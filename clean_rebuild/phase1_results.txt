@@ -1,0 +1,12 @@
+=== PHASE 1: INDICATOR SELECTION (2015-2019 STRICT) ===
+Total sideways days identified: 157 out of 1228
+
+Indicator            | Total Signals | Success Rate | Avg Return | Avg Days
+---------------------------------------------------------------------------
+Bollinger Bands      |           109 |       93.58% |      1.36% | 6.3
+RSI Wilder           |           154 |       97.40% |      0.72% | 3.6
+Z-Score              |           192 |       95.31% |      0.82% | 4.8
+ATR Overextension    |            13 |       76.92% |      0.90% | 6.1
+---------------------------------------------------------------------------
+
+SELECTED INDICATOR: RSI Wilder — Reason: Highest success rate (97.40%) with > 30 signals minimum threshold.

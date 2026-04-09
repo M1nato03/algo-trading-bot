@@ -1,0 +1,2659 @@
+=================================================================
+  MOMENTUM ROTATION v4  |  ~44-Stock NIFTY Large-Cap Universe
+  Period    : 2020-01-01 → 2024-01-01  (Full, no train/test split)
+  Holdings  : Top 6 by momentum, inverse-vol weighted
+  Filters   : Sector cap (max 2 per sector)
+  Regime    : NIFTY > 200-SMA → invest | NIFTY < 200-SMA → cash
+  Commission: 0.1% per trade (Zerodha)
+=================================================================
+
+Downloading data feeds (44 stocks + NIFTY) …
+  RELIANCE     → RELIANCE.NS
+  TCS          → TCS.NS
+  HDFCBANK     → HDFCBANK.NS
+  INFY         → INFY.NS
+  ICICIBANK    → ICICIBANK.NS
+  HINDUNILVR   → HINDUNILVR.NS
+  BAJFIN       → BAJFINANCE.NS
+  AXISBANK     → AXISBANK.NS
+  KOTAK        → KOTAKBANK.NS
+  LTIM         → LTIM.NS
+  MARUTI       → MARUTI.NS
+  BAJAJFINSV   → BAJAJFINSV.NS
+  ADANIENT     → ADANIENT.NS
+  SUNPHARMA    → SUNPHARMA.NS
+  WIPRO        → WIPRO.NS
+  NESTLEIND    → NESTLEIND.NS
+  ULTRACEMCO   → ULTRACEMCO.NS
+  ASIANPAINT   → ASIANPAINT.NS
+  TITAN        → TITAN.NS
+  HCLTECH      → HCLTECH.NS
+  TECHM        → TECHM.NS
+  POWERGRID    → POWERGRID.NS
+  NTPC         → NTPC.NS
+  ONGC         → ONGC.NS
+  COALINDIA    → COALINDIA.NS
+  JSWSTEEL     → JSWSTEEL.NS
+  TATASTEEL    → TATASTEEL.NS
+  HINDALCO     → HINDALCO.NS
+  DRREDDY      → DRREDDY.NS
+  CIPLA        → CIPLA.NS
+  DIVISLAB     → DIVISLAB.NS
+  BHARTIARTL   → BHARTIARTL.NS
+  BRITANNIA    → BRITANNIA.NS
+  EICHERMOT    → EICHERMOT.NS
+  M&M          → M&M.NS
+  HEROMOTOCO   → HEROMOTOCO.NS
+  BAJAJ-AUTO   → BAJAJ-AUTO.NS
+  LT           → LT.NS
+  SBILIFE      → SBILIFE.NS
+  HDFCLIFE     → HDFCLIFE.NS
+  SBIN         → SBIN.NS
+  INDUSINDBK   → INDUSINDBK.NS
+  PIDILITIND   → PIDILITIND.NS
+  UPL          → UPL.NS
+
+  NIFTY 50 B&H (benchmark) : 78.38%
+  Starting Capital          : ₹5,00,000.00
+
+  ── MONTHLY REBALANCE LOG ────────────────────────────────
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-10-31 | NIFTY: 11,877 | SMA200: 11,314 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-11-01 | NIFTY: 11,891 | SMA200: 11,319 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-12-02 | NIFTY: 12,048 | SMA200: 11,436 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-01-01 | NIFTY: 12,182 | SMA200: 11,569 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-02-03 | NIFTY: 11,708 | SMA200: 11,655 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     BHARTIARTL     TELECOM      +78.5% ← HOLD
+  2     BAJFIN         FINANCIAL    +71.7% ← HOLD
+  3     ADANIENT       INFRA        +51.0% ← HOLD
+  4     NESTLEIND      FMCG         +48.7% ← HOLD
+  5     HDFCLIFE       FINANCIAL    +48.0% ← HOLD
+  6     SBILIFE        FINANCIAL    +47.6%
+  7     BAJAJFINSV     FINANCIAL    +45.4%
+  8     ICICIBANK      BANKING      +38.9% ← HOLD
+  9     PIDILITIND     CHEMICALS    +36.8%
+  10    KOTAK          BANKING      +35.2%
+  11    ASIANPAINT     CONSUMER     +34.3%
+  12    DIVISLAB       PHARMA       +32.1%
+  13    HINDUNILVR     FMCG         +26.5%
+  14    TITAN          CONSUMER     +24.0%
+  15    BAJAJ-AUTO     AUTO         +23.4%
+  16    DRREDDY        PHARMA       +22.0%
+  17    HCLTECH        IT           +21.2%
+  18    RELIANCE       ENERGY       +17.7%
+  19    ULTRACEMCO     CEMENT       +14.7%
+  20    TCS            IT           +14.5%
+  21    TECHM          IT           +14.3%
+  22    HDFCBANK       BANKING      +12.9%
+  23    LTIM           IT           +10.1%
+  24    INFY           IT            +8.4%
+  25    SUNPHARMA      PHARMA        +7.6%
+  26    AXISBANK       BANKING       +6.8%
+  27    BRITANNIA      FMCG          +2.4%
+  28    UPL            CHEMICALS     +1.3%
+  29    SBIN           BANKING       +1.1%
+  30    POWERGRID      POWER         +1.0%
+  31    EICHERMOT      AUTO          -0.5%
+  32    LT             INFRA         -1.1%
+  33    MARUTI         AUTO          -3.4%
+  34    NTPC           POWER         -3.9%
+  35    TATASTEEL      METALS        -4.9%
+  36    WIPRO          IT            -7.9%
+  37    JSWSTEEL       METALS       -10.6%
+  38    CIPLA          PHARMA       -12.2%
+  39    HINDALCO       METALS       -12.3%
+  40    HEROMOTOCO     AUTO         -15.4%
+  41    INDUSINDBK     BANKING      -16.3%
+  42    COALINDIA      METALS       -20.4%
+  43    M&M            AUTO         -22.9%
+  44    ONGC           ENERGY       -26.0%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=20.8%    weight=19.6%
+    BAJFIN         vol=21.5%    weight=18.9%
+    HDFCLIFE       vol=26.0%    weight=15.6%
+    ADANIENT       vol=27.1%    weight=15.0%
+    NESTLEIND      vol=30.0%    weight=13.5%
+    BHARTIARTL     vol=32.7%    weight=12.4%
+
+  ↳ Portfolio: BHARTIARTL, BAJFIN, ADANIENT, NESTLEIND, HDFCLIFE, ICICIBANK
+    [2020-02-04] BUY  FILLED: ICICIBANK × 196 @ ₹502.94
+    [2020-02-04] BUY  FILLED: BAJFIN × 222 @ ₹428.84
+    [2020-02-04] BUY  FILLED: HDFCLIFE × 140 @ ₹559.44
+    [2020-02-04] BUY  FILLED: ADANIENT × 342 @ ₹220.55
+    [2020-02-04] BUY  FILLED: NESTLEIND × 88 @ ₹766.32
+    [2020-02-04] BUY  FILLED: BHARTIARTL × 127 @ ₹491.34
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-03-02 | NIFTY: 11,133 | SMA200: 11,683 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL ICICIBANK
+     SELL BAJFIN
+     SELL ADANIENT
+     SELL NESTLEIND
+     SELL BHARTIARTL
+     SELL HDFCLIFE
+    [2020-03-03] SELL FILLED: ICICIBANK × -196 @ ₹493.12
+    [2020-03-03] SELL FILLED: BAJFIN × -222 @ ₹431.01
+    [2020-03-03] SELL FILLED: ADANIENT × -342 @ ₹218.91
+    [2020-03-03] SELL FILLED: NESTLEIND × -88 @ ₹753.72
+    [2020-03-03] SELL FILLED: BHARTIARTL × -127 @ ₹500.90
+    [2020-03-03] SELL FILLED: HDFCLIFE × -140 @ ₹551.56
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-04-01 | NIFTY: 8,254 | SMA200: 11,430 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-05-04 | NIFTY: 9,294 | SMA200: 11,187 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-06-01 | NIFTY: 9,826 | SMA200: 10,976 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-07-01 | NIFTY: 10,430 | SMA200: 10,886 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-08-03 | NIFTY: 10,892 | SMA200: 10,855 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     DRREDDY        PHARMA       +73.1% ← HOLD
+  2     LTIM           IT           +71.0% ← HOLD
+  3     DIVISLAB       PHARMA       +65.5% ← HOLD
+  4     RELIANCE       ENERGY       +60.0% ← HOLD
+  5     BHARTIARTL     TELECOM      +59.8% ← HOLD
+  6     NESTLEIND      FMCG         +49.9% ← HOLD
+  7     BRITANNIA      FMCG         +40.4%
+  8     HCLTECH        IT           +40.0%
+  9     CIPLA          PHARMA       +36.0%
+  10    HINDUNILVR     FMCG         +33.3%
+  11    ADANIENT       INFRA        +32.2%
+  12    INFY           IT           +25.2%
+  13    EICHERMOT      AUTO         +23.6%
+  14    HDFCLIFE       FINANCIAL    +22.9%
+  15    SUNPHARMA      PHARMA       +22.4%
+  16    ASIANPAINT     CONSUMER     +22.3%
+  17    BAJAJ-AUTO     AUTO         +18.9%
+  18    SBILIFE        FINANCIAL    +14.8%
+  19    HEROMOTOCO     AUTO         +13.6%
+  20    PIDILITIND     CHEMICALS    +13.4%
+  21    TCS            IT           +10.9%
+  22    WIPRO          IT            +6.8%
+  23    M&M            AUTO          +6.2%
+  24    MARUTI         AUTO          +5.7%
+  25    TECHM          IT            +4.7%
+  26    TITAN          CONSUMER      +0.1%
+  27    BAJFIN         FINANCIAL     -2.0%
+  28    POWERGRID      POWER         -8.2%
+  29    KOTAK          BANKING      -10.0%
+  30    ULTRACEMCO     CEMENT       -11.5%
+  31    HDFCBANK       BANKING      -12.6%
+  32    BAJAJFINSV     FINANCIAL    -14.7%
+  33    JSWSTEEL       METALS       -15.7%
+  34    ICICIBANK      BANKING      -16.6%
+  35    HINDALCO       METALS       -19.7%
+  36    TATASTEEL      METALS       -19.8%
+  37    UPL            CHEMICALS    -29.2%
+  38    NTPC           POWER        -32.8%
+  39    LT             INFRA        -33.0%
+  40    COALINDIA      METALS       -36.8%
+  41    AXISBANK       BANKING      -42.6%
+  42    ONGC           ENERGY       -44.1%
+  43    SBIN           BANKING      -45.2%
+  44    INDUSINDBK     BANKING      -64.3%
+
+  Inverse-Vol Weights:
+    NESTLEIND      vol=19.3%    weight=23.9%
+    BHARTIARTL     vol=24.6%    weight=18.7%
+    DRREDDY        vol=32.4%    weight=14.2%
+    DIVISLAB       vol=33.7%    weight=13.7%
+    LTIM           vol=36.8%    weight=12.5%
+    RELIANCE       vol=38.6%    weight=11.9%
+
+  ↳ Portfolio: DRREDDY, LTIM, DIVISLAB, RELIANCE, BHARTIARTL, NESTLEIND
+    [2020-08-04] BUY  FILLED: RELIANCE × 64 @ ₹916.20
+    [2020-08-04] BUY  FILLED: LTIM × 26 @ ₹2,344.11
+    [2020-08-04] BUY  FILLED: NESTLEIND × 152 @ ₹780.20
+    [2020-08-04] BUY  FILLED: DRREDDY × 80 @ ₹878.10
+    [2020-08-04] BUY  FILLED: DIVISLAB × 26 @ ₹2,594.85
+    [2020-08-04] BUY  FILLED: BHARTIARTL × 177 @ ₹523.84
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-09-01 | NIFTY: 11,470 | SMA200: 10,816 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +123.1% ← HOLD
+  2     DIVISLAB       PHARMA      +107.5% ← HOLD
+  3     DRREDDY        PHARMA       +72.1% ← HOLD
+  4     RELIANCE       ENERGY       +69.7% ← HOLD
+  5     CIPLA          PHARMA       +60.4%
+  6     BRITANNIA      FMCG         +59.6% ← HOLD
+  7     LTIM           IT           +57.1% ← HOLD
+  8     BHARTIARTL     TELECOM      +55.4%
+  9     EICHERMOT      AUTO         +38.4%
+  10    JSWSTEEL       METALS       +33.6%
+  11    TATASTEEL      METALS       +31.8%
+  12    NESTLEIND      FMCG         +30.9%
+  13    HCLTECH        IT           +28.9%
+  14    SUNPHARMA      PHARMA       +26.9%
+  15    ASIANPAINT     CONSUMER     +26.9%
+  16    M&M            AUTO         +19.2%
+  17    HEROMOTOCO     AUTO         +18.4%
+  18    INFY           IT           +17.9%
+  19    HINDUNILVR     FMCG         +17.4%
+  20    BAJFIN         FINANCIAL    +17.3%
+  21    BAJAJ-AUTO     AUTO         +12.6%
+  22    MARUTI         AUTO         +12.2%
+  23    HINDALCO       METALS        +9.9%
+  24    HDFCLIFE       FINANCIAL     +9.6%
+  25    TECHM          IT            +8.9%
+  26    WIPRO          IT            +8.2%
+  27    TITAN          CONSUMER      +5.9%
+  28    TCS            IT            +5.2%
+  29    PIDILITIND     CHEMICALS     +4.9%
+  30    HDFCBANK       BANKING       +3.7%
+  31    SBILIFE        FINANCIAL     +2.5%
+  32    ULTRACEMCO     CEMENT        +2.3%
+  33    UPL            CHEMICALS     -1.4%
+  34    ICICIBANK      BANKING       -2.0%
+  35    KOTAK          BANKING       -3.2%
+  36    BAJAJFINSV     FINANCIAL     -6.0%
+  37    POWERGRID      POWER         -7.7%
+  38    NTPC           POWER         -9.8%
+  39    SBIN           BANKING      -18.8%
+  40    COALINDIA      METALS       -19.6%
+  41    LT             INFRA        -24.5%
+  42    AXISBANK       BANKING      -26.5%
+  43    ONGC           ENERGY       -27.1%
+  44    INDUSINDBK     BANKING      -53.0%
+
+  Inverse-Vol Weights:
+    BRITANNIA      vol=17.1%    weight=23.3%
+    RELIANCE       vol=17.2%    weight=23.2%
+    DRREDDY        vol=18.9%    weight=21.1%
+    LTIM           vol=26.9%    weight=14.8%
+    DIVISLAB       vol=47.5%    weight=8.4%
+    ADANIENT       vol=96.2%    weight=4.1%
+
+  ↳ Portfolio: ADANIENT, DIVISLAB, DRREDDY, RELIANCE, BRITANNIA, LTIM
+    [2020-09-02] ⚠️  Rejected: DRREDDY
+    [2020-09-02] SELL FILLED: NESTLEIND × -152 @ ₹759.36
+    [2020-09-02] SELL FILLED: BHARTIARTL × -177 @ ₹527.64
+    [2020-09-02] BUY  FILLED: RELIANCE × 59 @ ₹948.58
+    [2020-09-02] BUY  FILLED: BRITANNIA × 33 @ ₹3,496.07
+    [2020-09-02] BUY  FILLED: LTIM × 6 @ ₹2,344.11
+    [2020-09-02] BUY  FILLED: ADANIENT × 74 @ ₹282.31
+    [2020-09-02] SELL FILLED: DIVISLAB × -13 @ ₹3,150.00
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-10-01 | NIFTY: 11,417 | SMA200: 10,745 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +110.3% ← HOLD
+  2     DIVISLAB       PHARMA       +89.0% ← HOLD
+  3     DRREDDY        PHARMA       +85.5% ← HOLD
+  4     CIPLA          PHARMA       +79.7%
+  5     RELIANCE       ENERGY       +76.3% ← HOLD
+  6     LTIM           IT           +71.7% ← HOLD
+  7     HCLTECH        IT           +56.0% ← HOLD
+  8     INFY           IT           +31.8%
+  9     WIPRO          IT           +31.6%
+  10    BRITANNIA      FMCG         +29.6%
+  11    BHARTIARTL     TELECOM      +27.0%
+  12    EICHERMOT      AUTO         +25.9%
+  13    SUNPHARMA      PHARMA       +25.8%
+  14    TCS            IT           +25.4%
+  15    JSWSTEEL       METALS       +21.6%
+  16    HEROMOTOCO     AUTO         +20.9%
+  17    NESTLEIND      FMCG         +19.8%
+  18    TECHM          IT           +19.1%
+  19    ASIANPAINT     CONSUMER     +17.3%
+  20    M&M            AUTO         +14.6%
+  21    BAJAJ-AUTO     AUTO          +6.1%
+  22    HINDUNILVR     FMCG          +3.8%
+  23    TATASTEEL      METALS        +3.4%
+  24    MARUTI         AUTO          +3.3%
+  25    SBILIFE        FINANCIAL     +2.8%
+  26    PIDILITIND     CHEMICALS     +2.1%
+  27    HDFCLIFE       FINANCIAL     +2.0%
+  28    ULTRACEMCO     CEMENT        -3.9%
+  29    TITAN          CONSUMER      -5.2%
+  30    HINDALCO       METALS        -7.9%
+  31    HDFCBANK       BANKING      -10.7%
+  32    UPL            CHEMICALS    -11.3%
+  33    POWERGRID      POWER        -12.2%
+  34    BAJFIN         FINANCIAL    -12.2%
+  35    ICICIBANK      BANKING      -15.0%
+  36    KOTAK          BANKING      -18.5%
+  37    NTPC           POWER        -24.7%
+  38    BAJAJFINSV     FINANCIAL    -26.6%
+  39    SBIN           BANKING      -32.1%
+  40    COALINDIA      METALS       -33.6%
+  41    AXISBANK       BANKING      -36.2%
+  42    LT             INFRA        -36.3%
+  43    ONGC           ENERGY       -43.5%
+  44    INDUSINDBK     BANKING      -60.6%
+
+  Inverse-Vol Weights:
+    RELIANCE       vol=31.8%    weight=20.1%
+    DIVISLAB       vol=36.6%    weight=17.5%
+    LTIM           vol=40.0%    weight=16.0%
+    HCLTECH        vol=44.9%    weight=14.3%
+    ADANIENT       vol=46.3%    weight=13.8%
+    DRREDDY        vol=48.0%    weight=13.3%
+
+  ↳ Portfolio: ADANIENT, DIVISLAB, DRREDDY, RELIANCE, LTIM, HCLTECH
+    [2020-10-05] SELL FILLED: BRITANNIA × -33 @ ₹3,521.08
+    [2020-10-05] SELL FILLED: RELIANCE × -18 @ ₹1,017.50
+    [2020-10-05] BUY  FILLED: LTIM × 3 @ ₹2,394.27
+    [2020-10-05] BUY  FILLED: ADANIENT × 162 @ ₹310.75
+    [2020-10-05] BUY  FILLED: HCLTECH × 113 @ ₹671.75
+    [2020-10-05] SELL FILLED: DRREDDY × -10 @ ₹1,002.01
+    [2020-10-05] BUY  FILLED: DIVISLAB × 17 @ ₹2,987.71
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-11-02 | NIFTY: 11,669 | SMA200: 10,703 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     DRREDDY        PHARMA       +77.2% ← HOLD
+  2     DIVISLAB       PHARMA       +76.9% ← HOLD
+  3     ADANIENT       INFRA        +75.5% ← HOLD
+  4     LTIM           IT           +70.3% ← HOLD
+  5     INFY           IT           +66.3% ← HOLD
+  6     CIPLA          PHARMA       +63.3%
+  7     HCLTECH        IT           +45.7%
+  8     JSWSTEEL       METALS       +33.4% ← HOLD
+  9     WIPRO          IT           +32.0%
+  10    RELIANCE       ENERGY       +28.7%
+  11    BHARTIARTL     TELECOM      +24.8%
+  12    ASIANPAINT     CONSUMER     +20.1%
+  13    TCS            IT           +17.8%
+  14    NESTLEIND      FMCG         +16.1%
+  15    TECHM          IT           +14.6%
+  16    PIDILITIND     CHEMICALS    +14.5%
+  17    ULTRACEMCO     CEMENT       +10.7%
+  18    SUNPHARMA      PHARMA       +10.3%
+  19    HEROMOTOCO     AUTO          +9.6%
+  20    BRITANNIA      FMCG          +7.4%
+  21    TATASTEEL      METALS        +6.5%
+  22    KOTAK          BANKING       +0.1%
+  23    HDFCBANK       BANKING       -2.7%
+  24    HINDUNILVR     FMCG          -2.8%
+  25    M&M            AUTO          -2.9%
+  26    HDFCLIFE       FINANCIAL     -7.1%
+  27    BAJAJ-AUTO     AUTO          -7.8%
+  28    POWERGRID      POWER         -8.2%
+  29    MARUTI         AUTO          -8.3%
+  30    HINDALCO       METALS        -8.3%
+  31    EICHERMOT      AUTO          -9.1%
+  32    TITAN          CONSUMER     -10.9%
+  33    ICICIBANK      BANKING      -11.4%
+  34    BAJFIN         FINANCIAL    -14.1%
+  35    UPL            CHEMICALS    -22.9%
+  36    SBILIFE        FINANCIAL    -23.4%
+  37    NTPC           POWER        -23.5%
+  38    BAJAJFINSV     FINANCIAL    -29.4%
+  39    AXISBANK       BANKING      -30.1%
+  40    SBIN           BANKING      -32.4%
+  41    LT             INFRA        -35.5%
+  42    COALINDIA      METALS       -38.8%
+  43    ONGC           ENERGY       -49.8%
+  44    INDUSINDBK     BANKING      -51.6%
+
+  Inverse-Vol Weights:
+    DRREDDY        vol=18.3%    weight=25.1%
+    INFY           vol=24.7%    weight=18.6%
+    DIVISLAB       vol=29.8%    weight=15.4%
+    JSWSTEEL       vol=31.5%    weight=14.6%
+    ADANIENT       vol=33.0%    weight=13.9%
+    LTIM           vol=62.7%    weight=7.3%
+
+  ↳ Portfolio: DRREDDY, DIVISLAB, ADANIENT, LTIM, INFY, JSWSTEEL
+    [2020-11-03] SELL FILLED: RELIANCE × -105 @ ₹856.99
+    [2020-11-03] SELL FILLED: HCLTECH × -113 @ ₹674.19
+    [2020-11-03] BUY  FILLED: INFY × 103 @ ₹943.70
+    [2020-11-03] SELL FILLED: LTIM × -21 @ ₹2,714.83
+    [2020-11-03] SELL FILLED: ADANIENT × -22 @ ₹343.17
+    [2020-11-03] BUY  FILLED: JSWSTEEL × 261 @ ₹295.25
+    [2020-11-03] BUY  FILLED: DRREDDY × 69 @ ₹940.18
+    [2020-11-03] SELL FILLED: DIVISLAB × -3 @ ₹2,968.31
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-12-01 | NIFTY: 13,109 | SMA200: 10,755 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     LTIM           IT          +104.5% ← HOLD
+  2     DIVISLAB       PHARMA      +101.4% ← HOLD
+  3     ADANIENT       INFRA        +99.0% ← HOLD
+  4     INFY           IT           +67.5% ← HOLD
+  5     DRREDDY        PHARMA       +63.6% ← HOLD
+  6     CIPLA          PHARMA       +63.1%
+  7     HCLTECH        IT           +49.9%
+  8     WIPRO          IT           +47.6%
+  9     JSWSTEEL       METALS       +43.1% ← HOLD
+  10    TATASTEEL      METALS       +42.6%
+  11    M&M            AUTO         +36.6%
+  12    TCS            IT           +35.3%
+  13    ASIANPAINT     CONSUMER     +30.8%
+  14    HEROMOTOCO     AUTO         +27.9%
+  15    RELIANCE       ENERGY       +26.2%
+  16    TECHM          IT           +25.5%
+  17    NESTLEIND      FMCG         +21.5%
+  18    BRITANNIA      FMCG         +21.3%
+  19    SUNPHARMA      PHARMA       +18.6%
+  20    PIDILITIND     CHEMICALS    +18.6%
+  21    BAJFIN         FINANCIAL    +18.3%
+  22    ULTRACEMCO     CEMENT       +16.3%
+  23    KOTAK          BANKING      +15.9%
+  24    TITAN          CONSUMER     +15.3%
+  25    HINDALCO       METALS       +13.5%
+  26    HDFCBANK       BANKING      +12.1%
+  27    BHARTIARTL     TELECOM      +11.0%
+  28    EICHERMOT      AUTO         +10.9%
+  29    HDFCLIFE       FINANCIAL     +9.7%
+  30    BAJAJ-AUTO     AUTO          +5.5%
+  31    POWERGRID      POWER         +4.6%
+  32    HINDUNILVR     FMCG          +3.7%
+  33    MARUTI         AUTO          -1.8%
+  34    ICICIBANK      BANKING       -4.0%
+  35    BAJAJFINSV     FINANCIAL     -5.2%
+  36    SBILIFE        FINANCIAL    -10.2%
+  37    LT             INFRA        -12.9%
+  38    NTPC           POWER        -16.0%
+  39    AXISBANK       BANKING      -19.8%
+  40    UPL            CHEMICALS    -20.6%
+  41    COALINDIA      METALS       -27.2%
+  42    SBIN           BANKING      -27.8%
+  43    ONGC           ENERGY       -34.0%
+  44    INDUSINDBK     BANKING      -41.3%
+
+  Inverse-Vol Weights:
+    DRREDDY        vol=29.5%    weight=19.0%
+    INFY           vol=30.6%    weight=18.3%
+    JSWSTEEL       vol=32.6%    weight=17.2%
+    DIVISLAB       vol=35.9%    weight=15.6%
+    ADANIENT       vol=37.2%    weight=15.1%
+    LTIM           vol=57.8%    weight=9.7%
+
+  ↳ Portfolio: LTIM, DIVISLAB, ADANIENT, INFY, DRREDDY, JSWSTEEL
+    [2020-12-02] BUY  FILLED: INFY × 3 @ ₹998.28
+    [2020-12-02] BUY  FILLED: LTIM × 3 @ ₹3,154.07
+    [2020-12-02] SELL FILLED: ADANIENT × -6 @ ₹419.53
+    [2020-12-02] BUY  FILLED: JSWSTEEL × 33 @ ₹337.94
+    [2020-12-02] SELL FILLED: DRREDDY × -21 @ ₹940.39
+    [2020-12-02] SELL FILLED: DIVISLAB × -2 @ ₹3,513.47
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-01-01 | NIFTY: 14,018 | SMA200: 10,993 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +137.1% ← HOLD
+  2     LTIM           IT          +110.9% ← HOLD
+  3     DIVISLAB       PHARMA      +109.7% ← HOLD
+  4     DRREDDY        PHARMA       +82.6% ← HOLD
+  5     INFY           IT           +76.2% ← HOLD
+  6     CIPLA          PHARMA       +74.0%
+  7     HCLTECH        IT           +69.3%
+  8     WIPRO          IT           +56.5%
+  9     ASIANPAINT     CONSUMER     +55.0% ← HOLD
+  10    JSWSTEEL       METALS       +45.3%
+  11    SUNPHARMA      PHARMA       +39.9%
+  12    TATASTEEL      METALS       +39.0%
+  13    M&M            AUTO         +37.0%
+  14    TCS            IT           +36.7%
+  15    TECHM          IT           +32.6%
+  16    TITAN          CONSUMER     +31.1%
+  17    ULTRACEMCO     CEMENT       +31.0%
+  18    RELIANCE       ENERGY       +30.5%
+  19    HEROMOTOCO     AUTO         +29.9%
+  20    PIDILITIND     CHEMICALS    +26.4%
+  21    NESTLEIND      FMCG         +25.7%
+  22    HINDUNILVR     FMCG         +25.4%
+  23    BAJFIN         FINANCIAL    +24.7%
+  24    BRITANNIA      FMCG         +21.0%
+  25    KOTAK          BANKING      +18.0%
+  26    EICHERMOT      AUTO         +12.5%
+  27    BHARTIARTL     TELECOM      +12.3%
+  28    BAJAJ-AUTO     AUTO         +11.9%
+  29    HDFCBANK       BANKING      +11.1%
+  30    HINDALCO       METALS        +9.9%
+  31    POWERGRID      POWER         +8.4%
+  32    HDFCLIFE       FINANCIAL     +6.6%
+  33    MARUTI         AUTO          +4.6%
+  34    LT             INFRA         +3.8%
+  35    ICICIBANK      BANKING       -3.0%
+  36    BAJAJFINSV     FINANCIAL     -6.0%
+  37    SBILIFE        FINANCIAL     -8.3%
+  38    NTPC           POWER        -11.8%
+  39    SBIN           BANKING      -16.4%
+  40    AXISBANK       BANKING      -17.3%
+  41    UPL            CHEMICALS    -19.4%
+  42    ONGC           ENERGY       -21.8%
+  43    COALINDIA      METALS       -23.8%
+  44    INDUSINDBK     BANKING      -41.2%
+
+  Inverse-Vol Weights:
+    ASIANPAINT     vol=19.4%    weight=19.4%
+    DRREDDY        vol=20.3%    weight=18.6%
+    INFY           vol=20.9%    weight=18.1%
+    LTIM           vol=23.4%    weight=16.1%
+    DIVISLAB       vol=28.7%    weight=13.1%
+    ADANIENT       vol=39.1%    weight=9.6%
+
+  ↳ Portfolio: ADANIENT, LTIM, DIVISLAB, DRREDDY, INFY, ASIANPAINT
+    [2021-01-04] SELL FILLED: JSWSTEEL × -294 @ ₹371.08
+    [2021-01-04] SELL FILLED: INFY × -3 @ ₹1,117.13
+    [2021-01-04] BUY  FILLED: LTIM × 12 @ ₹3,514.61
+    [2021-01-04] SELL FILLED: ADANIENT × -83 @ ₹490.81
+    [2021-01-04] BUY  FILLED: ASIANPAINT × 46 @ ₹2,661.99
+    [2021-01-04] SELL FILLED: DRREDDY × -2 @ ₹1,019.45
+    [2021-01-04] SELL FILLED: DIVISLAB × -3 @ ₹3,737.55
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-02-01 | NIFTY: 14,281 | SMA200: 11,566 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +134.7% ← HOLD
+  2     LTIM           IT          +104.7% ← HOLD
+  3     DIVISLAB       PHARMA       +81.9% ← HOLD
+  4     CIPLA          PHARMA       +75.4% ← HOLD
+  5     WIPRO          IT           +72.2% ← HOLD
+  6     INFY           IT           +66.0%
+  7     HCLTECH        IT           +55.9%
+  8     TCS            IT           +47.4%
+  9     JSWSTEEL       METALS       +46.5% ← HOLD
+  10    HEROMOTOCO     AUTO         +41.2%
+  11    TATASTEEL      METALS       +41.1%
+  12    DRREDDY        PHARMA       +39.8%
+  13    BAJAJ-AUTO     AUTO         +39.5%
+  14    M&M            AUTO         +38.1%
+  15    ASIANPAINT     CONSUMER     +37.8%
+  16    EICHERMOT      AUTO         +35.8%
+  17    SUNPHARMA      PHARMA       +32.8%
+  18    RELIANCE       ENERGY       +27.5%
+  19    TECHM          IT           +26.3%
+  20    TITAN          CONSUMER     +24.2%
+  21    ULTRACEMCO     CEMENT       +23.2%
+  22    HINDALCO       METALS       +22.3%
+  23    BAJFIN         FINANCIAL    +21.8%
+  24    HDFCBANK       BANKING      +21.7%
+  25    PIDILITIND     CHEMICALS    +16.7%
+  26    HDFCLIFE       FINANCIAL    +16.6%
+  27    BRITANNIA      FMCG         +14.6%
+  28    BHARTIARTL     TELECOM      +13.0%
+  29    ICICIBANK      BANKING      +12.4%
+  30    LT             INFRA        +12.0%
+  31    KOTAK          BANKING      +11.3%
+  32    HINDUNILVR     FMCG         +11.0%
+  33    NESTLEIND      FMCG         +10.3%
+  34    POWERGRID      POWER         +6.5%
+  35    MARUTI         AUTO          +4.4%
+  36    BAJAJFINSV     FINANCIAL     +1.8%
+  37    UPL            CHEMICALS     +0.6%
+  38    SBIN           BANKING       -1.7%
+  39    AXISBANK       BANKING       -4.2%
+  40    SBILIFE        FINANCIAL    -11.9%
+  41    NTPC           POWER        -15.7%
+  42    ONGC           ENERGY       -16.8%
+  43    COALINDIA      METALS       -22.7%
+  44    INDUSINDBK     BANKING      -23.6%
+
+  Inverse-Vol Weights:
+    DIVISLAB       vol=22.8%    weight=23.5%
+    CIPLA          vol=27.7%    weight=19.4%
+    JSWSTEEL       vol=35.6%    weight=15.1%
+    WIPRO          vol=39.2%    weight=13.7%
+    ADANIENT       vol=40.5%    weight=13.3%
+    LTIM           vol=53.2%    weight=10.1%
+
+  ↳ Portfolio: ADANIENT, LTIM, DIVISLAB, CIPLA, WIPRO, JSWSTEEL
+    [2021-02-02] SELL FILLED: INFY × -103 @ ₹1,126.81
+    [2021-02-02] SELL FILLED: ASIANPAINT × -46 @ ₹2,354.64
+    [2021-02-02] SELL FILLED: DRREDDY × -116 @ ₹866.14
+    [2021-02-02] SELL FILLED: LTIM × -13 @ ₹3,747.99
+    [2021-02-02] BUY  FILLED: ADANIENT × 25 @ ₹540.74
+    [2021-02-02] BUY  FILLED: WIPRO × 426 @ ₹197.71
+    [2021-02-02] BUY  FILLED: JSWSTEEL × 253 @ ₹364.12
+    [2021-02-02] BUY  FILLED: CIPLA × 151 @ ₹777.30
+    [2021-02-02] BUY  FILLED: DIVISLAB × 20 @ ₹3,433.93
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-03-01 | NIFTY: 14,762 | SMA200: 12,136 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +248.0% ← HOLD
+  2     HINDALCO       METALS       +98.3% ← HOLD
+  3     CIPLA          PHARMA       +87.4% ← HOLD
+  4     LTIM           IT           +82.9% ← HOLD
+  5     TATASTEEL      METALS       +77.9% ← HOLD
+  6     WIPRO          IT           +70.1% ← HOLD
+  7     DIVISLAB       PHARMA       +63.6%
+  8     INFY           IT           +62.6%
+  9     HCLTECH        IT           +62.1%
+  10    M&M            AUTO         +61.7%
+  11    HEROMOTOCO     AUTO         +57.9%
+  12    SUNPHARMA      PHARMA       +57.1%
+  13    JSWSTEEL       METALS       +55.9%
+  14    RELIANCE       ENERGY       +50.4%
+  15    ULTRACEMCO     CEMENT       +47.0%
+  16    EICHERMOT      AUTO         +46.9%
+  17    DRREDDY        PHARMA       +45.2%
+  18    TCS            IT           +38.2%
+  19    BAJAJ-AUTO     AUTO         +35.2%
+  20    POWERGRID      POWER        +32.9%
+  21    ONGC           ENERGY       +31.1%
+  22    ASIANPAINT     CONSUMER     +30.2%
+  23    HDFCBANK       BANKING      +29.9%
+  24    HDFCLIFE       FINANCIAL    +23.8%
+  25    LT             INFRA        +23.6%
+  26    TECHM          IT           +20.9%
+  27    SBIN           BANKING      +20.9%
+  28    BRITANNIA      FMCG         +16.2%
+  29    TITAN          CONSUMER     +15.7%
+  30    ICICIBANK      BANKING      +14.6%
+  31    MARUTI         AUTO         +10.3%
+  32    KOTAK          BANKING      +10.1%
+  33    PIDILITIND     CHEMICALS     +9.6%
+  34    BAJFIN         FINANCIAL     +9.4%
+  35    UPL            CHEMICALS     +5.5%
+  36    NTPC           POWER         +5.3%
+  37    BAJAJFINSV     FINANCIAL     +2.7%
+  38    COALINDIA      METALS        +2.1%
+  39    NESTLEIND      FMCG          +0.6%
+  40    AXISBANK       BANKING       -0.0%
+  41    BHARTIARTL     TELECOM       -0.2%
+  42    HINDUNILVR     FMCG          -2.3%
+  43    SBILIFE        FINANCIAL     -2.8%
+  44    INDUSINDBK     BANKING       -7.4%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=22.0%    weight=23.7%
+    CIPLA          vol=27.1%    weight=19.2%
+    LTIM           vol=33.3%    weight=15.6%
+    TATASTEEL      vol=41.1%    weight=12.7%
+    HINDALCO       vol=42.6%    weight=12.2%
+    ADANIENT       vol=44.8%    weight=11.6%
+
+  ↳ Portfolio: ADANIENT, HINDALCO, CIPLA, LTIM, TATASTEEL, WIPRO
+    [2021-03-02] SELL FILLED: JSWSTEEL × -253 @ ₹385.09
+    [2021-03-02] SELL FILLED: DIVISLAB × -42 @ ₹3,366.03
+    [2021-03-02] BUY  FILLED: LTIM × 13 @ ₹3,430.69
+    [2021-03-02] SELL FILLED: ADANIENT × -61 @ ₹855.32
+    [2021-03-02] BUY  FILLED: WIPRO × 377 @ ₹193.88
+    [2021-03-02] BUY  FILLED: TATASTEEL × 1310 @ ₹62.88
+    [2021-03-02] BUY  FILLED: HINDALCO × 239 @ ₹332.22
+    [2021-03-02] BUY  FILLED: CIPLA × 13 @ ₹763.43
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-04-01 | NIFTY: 14,867 | SMA200: 12,683 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +689.4% ← HOLD
+  2     HINDALCO       METALS      +272.3% ← HOLD
+  3     JSWSTEEL       METALS      +243.2% ← HOLD
+  4     TATASTEEL      METALS      +211.3%
+  5     LTIM           IT          +191.6% ← HOLD
+  6     M&M            AUTO        +184.1% ← HOLD
+  7     WIPRO          IT          +128.6% ← HOLD
+  8     INDUSINDBK     BANKING     +127.9%
+  9     HCLTECH        IT          +127.2%
+  10    INFY           IT          +120.7%
+  11    ULTRACEMCO     CEMENT      +114.3%
+  12    CIPLA          PHARMA      +111.9%
+  13    UPL            CHEMICALS   +111.6%
+  14    AXISBANK       BANKING     +108.8%
+  15    TECHM          IT          +101.7%
+  16    SBIN           BANKING      +92.3%
+  17    RELIANCE       ENERGY       +92.2%
+  18    DIVISLAB       PHARMA       +92.0%
+  19    BAJAJFINSV     FINANCIAL    +90.2%
+  20    BAJFIN         FINANCIAL    +88.7%
+  21    SUNPHARMA      PHARMA       +82.5%
+  22    ICICIBANK      BANKING      +80.0%
+  23    TCS            IT           +78.7%
+  24    EICHERMOT      AUTO         +78.3%
+  25    BAJAJ-AUTO     AUTO         +77.7%
+  26    LT             INFRA        +77.3%
+  27    HEROMOTOCO     AUTO         +68.9%
+  28    TITAN          CONSUMER     +68.6%
+  29    HDFCBANK       BANKING      +65.0%
+  30    ONGC           ENERGY       +63.9%
+  31    ASIANPAINT     CONSUMER     +58.2%
+  32    DRREDDY        PHARMA       +56.6%
+  33    POWERGRID      POWER        +47.7%
+  34    HDFCLIFE       FINANCIAL    +44.7%
+  35    BRITANNIA      FMCG         +44.4%
+  36    NTPC           POWER        +44.0%
+  37    PIDILITIND     CHEMICALS    +43.8%
+  38    MARUTI         AUTO         +43.2%
+  39    SBILIFE        FINANCIAL    +42.9%
+  40    KOTAK          BANKING      +31.4%
+  41    COALINDIA      METALS       +17.8%
+  42    NESTLEIND      FMCG         +15.8%
+  43    HINDUNILVR     FMCG         +11.2%
+  44    BHARTIARTL     TELECOM      +11.0%
+
+  Inverse-Vol Weights:
+    M&M            vol=21.5%    weight=26.1%
+    WIPRO          vol=27.9%    weight=20.1%
+    LTIM           vol=39.9%    weight=14.0%
+    JSWSTEEL       vol=43.1%    weight=13.0%
+    HINDALCO       vol=44.9%    weight=12.5%
+    ADANIENT       vol=59.5%    weight=9.4%
+
+  ↳ Portfolio: ADANIENT, HINDALCO, JSWSTEEL, LTIM, M&M, WIPRO
+    [2021-04-05] SELL FILLED: TATASTEEL × -1310 @ ₹74.21
+    [2021-04-05] SELL FILLED: CIPLA × -164 @ ₹794.64
+    [2021-04-05] BUY  FILLED: M&M × 239 @ ₹771.12
+    [2021-04-05] SELL FILLED: LTIM × -4 @ ₹3,877.80
+    [2021-04-05] SELL FILLED: ADANIENT × -29 @ ₹1,124.27
+    [2021-04-05] SELL FILLED: WIPRO × -65 @ ₹192.38
+    [2021-04-05] BUY  FILLED: JSWSTEEL × 190 @ ₹486.09
+    [2021-04-05] BUY  FILLED: HINDALCO × 21 @ ₹337.68
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-05-03 | NIFTY: 14,634 | SMA200: 13,076 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +801.3% ← HOLD
+  2     JSWSTEEL       METALS      +358.5% ← HOLD
+  3     TATASTEEL      METALS      +299.3% ← HOLD
+  4     HINDALCO       METALS      +241.9%
+  5     WIPRO          IT          +171.8% ← HOLD
+  6     LTIM           IT          +171.1% ← HOLD
+  7     BAJFIN         FINANCIAL   +149.1% ← HOLD
+  8     BAJAJFINSV     FINANCIAL   +127.1%
+  9     M&M            AUTO        +125.1%
+  10    INFY           IT          +109.7%
+  11    HCLTECH        IT           +98.9%
+  12    INDUSINDBK     BANKING      +95.2%
+  13    TECHM          IT           +92.7%
+  14    SBIN           BANKING      +90.2%
+  15    ULTRACEMCO     CEMENT       +87.7%
+  16    UPL            CHEMICALS    +73.4%
+  17    DIVISLAB       PHARMA       +72.4%
+  18    EICHERMOT      AUTO         +67.3%
+  19    ICICIBANK      BANKING      +65.8%
+  20    TCS            IT           +65.2%
+  21    LT             INFRA        +61.0%
+  22    ONGC           ENERGY       +58.3%
+  23    BAJAJ-AUTO     AUTO         +56.3%
+  24    AXISBANK       BANKING      +54.3%
+  25    TITAN          CONSUMER     +53.2%
+  26    CIPLA          PHARMA       +52.1%
+  27    HDFCBANK       BANKING      +51.9%
+  28    POWERGRID      POWER        +50.2%
+  29    HEROMOTOCO     AUTO         +48.0%
+  30    ASIANPAINT     CONSUMER     +41.9%
+  31    SUNPHARMA      PHARMA       +40.6%
+  32    RELIANCE       ENERGY       +39.0%
+  33    HDFCLIFE       FINANCIAL    +38.2%
+  34    SBILIFE        FINANCIAL    +33.5%
+  35    DRREDDY        PHARMA       +32.1%
+  36    MARUTI         AUTO         +31.8%
+  37    KOTAK          BANKING      +30.1%
+  38    NTPC           POWER        +22.6%
+  39    PIDILITIND     CHEMICALS    +16.5%
+  40    BHARTIARTL     TELECOM      +15.5%
+  41    BRITANNIA      FMCG         +13.1%
+  42    COALINDIA      METALS        +7.3%
+  43    HINDUNILVR     FMCG          +7.0%
+  44    NESTLEIND      FMCG          -4.4%
+
+  Inverse-Vol Weights:
+    LTIM           vol=26.9%    weight=26.4%
+    WIPRO          vol=41.8%    weight=17.0%
+    TATASTEEL      vol=44.4%    weight=16.0%
+    JSWSTEEL       vol=55.2%    weight=12.9%
+    BAJFIN         vol=57.9%    weight=12.3%
+    ADANIENT       vol=68.4%    weight=10.4%
+
+  ↳ Portfolio: ADANIENT, JSWSTEEL, TATASTEEL, WIPRO, LTIM, BAJFIN
+    [2021-05-04] SELL FILLED: HINDALCO × -260 @ ₹359.01
+    [2021-05-04] SELL FILLED: M&M × -239 @ ₹724.08
+    [2021-05-04] BUY  FILLED: BAJFIN × 173 @ ₹549.54
+    [2021-05-04] BUY  FILLED: LTIM × 29 @ ₹3,713.82
+    [2021-05-04] BUY  FILLED: ADANIENT × 3 @ ₹1,281.89
+    [2021-05-04] SELL FILLED: WIPRO × -158 @ ₹225.11
+    [2021-05-04] SELL FILLED: JSWSTEEL × -46 @ ₹689.09
+    [2021-05-04] BUY  FILLED: TATASTEEL × 1339 @ ₹92.50
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-06-01 | NIFTY: 15,575 | SMA200: 13,473 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +892.8% ← HOLD
+  2     TATASTEEL      METALS      +282.2% ← HOLD
+  3     JSWSTEEL       METALS      +281.1% ← HOLD
+  4     BAJFIN         FINANCIAL   +197.0% ← HOLD
+  5     HINDALCO       METALS      +186.6%
+  6     BAJAJFINSV     FINANCIAL   +176.0% ← HOLD
+  7     SBIN           BANKING     +173.4% ← HOLD
+  8     WIPRO          IT          +172.9%
+  9     INDUSINDBK     BANKING     +161.1%
+  10    LTIM           IT          +119.7%
+  11    UPL            CHEMICALS   +111.0%
+  12    TECHM          IT          +103.7%
+  13    INFY           IT          +103.1%
+  14    ICICIBANK      BANKING      +98.9%
+  15    AXISBANK       BANKING      +90.6%
+  16    DIVISLAB       PHARMA       +84.7%
+  17    M&M            AUTO         +83.9%
+  18    HCLTECH        IT           +80.9%
+  19    ASIANPAINT     CONSUMER     +78.8%
+  20    TITAN          CONSUMER     +77.6%
+  21    ULTRACEMCO     CEMENT       +73.8%
+  22    LT             INFRA        +67.5%
+  23    EICHERMOT      AUTO         +64.2%
+  24    BAJAJ-AUTO     AUTO         +63.0%
+  25    HDFCBANK       BANKING      +59.9%
+  26    TCS            IT           +59.9%
+  27    POWERGRID      POWER        +52.6%
+  28    ONGC           ENERGY       +51.7%
+  29    CIPLA          PHARMA       +50.6%
+  30    RELIANCE       ENERGY       +47.9%
+  31    SUNPHARMA      PHARMA       +47.7%
+  32    KOTAK          BANKING      +46.2%
+  33    PIDILITIND     CHEMICALS    +45.0%
+  34    DRREDDY        PHARMA       +37.6%
+  35    HEROMOTOCO     AUTO         +33.4%
+  36    MARUTI         AUTO         +30.8%
+  37    SBILIFE        FINANCIAL    +29.5%
+  38    HDFCLIFE       FINANCIAL    +28.7%
+  39    NTPC           POWER        +22.4%
+  40    COALINDIA      METALS       +21.1%
+  41    HINDUNILVR     FMCG         +19.4%
+  42    BRITANNIA      FMCG          +8.1%
+  43    NESTLEIND      FMCG          +6.3%
+  44    BHARTIARTL     TELECOM       -5.0%
+
+  Inverse-Vol Weights:
+    BAJAJFINSV     vol=25.4%    weight=20.1%
+    BAJFIN         vol=26.8%    weight=19.0%
+    SBIN           vol=28.4%    weight=18.0%
+    JSWSTEEL       vol=33.5%    weight=15.3%
+    ADANIENT       vol=43.5%    weight=11.7%
+    TATASTEEL      vol=46.8%    weight=10.9%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, JSWSTEEL, BAJFIN, BAJAJFINSV, SBIN
+    [2021-06-02] SELL FILLED: LTIM × -54 @ ₹3,626.14
+    [2021-06-02] SELL FILLED: WIPRO × -580 @ ₹250.35
+    [2021-06-02] BUY  FILLED: BAJFIN × 93 @ ₹563.89
+    [2021-06-02] BUY  FILLED: SBIN × 356 @ ₹397.51
+    [2021-06-02] BUY  FILLED: BAJAJFINSV × 135 @ ₹1,168.27
+    [2021-06-02] BUY  FILLED: ADANIENT × 2 @ ₹1,422.10
+    [2021-06-02] BUY  FILLED: JSWSTEEL × 40 @ ₹659.79
+    [2021-06-02] SELL FILLED: TATASTEEL × -426 @ ₹95.13
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-07-01 | NIFTY: 15,680 | SMA200: 13,950 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +833.5% ← HOLD
+  2     TATASTEEL      METALS      +280.4% ← HOLD
+  3     JSWSTEEL       METALS      +260.6% ← HOLD
+  4     HINDALCO       METALS      +161.5%
+  5     WIPRO          IT          +146.0% ← HOLD
+  6     SBIN           BANKING     +136.7% ← HOLD
+  7     INFY           IT          +117.9% ← HOLD
+  8     LTIM           IT          +111.4%
+  9     INDUSINDBK     BANKING     +109.9%
+  10    TECHM          IT          +109.8%
+  11    BAJFIN         FINANCIAL   +108.8%
+  12    BAJAJFINSV     FINANCIAL   +100.6%
+  13    DIVISLAB       PHARMA       +91.5%
+  14    UPL            CHEMICALS    +85.4%
+  15    AXISBANK       BANKING      +84.4%
+  16    ICICIBANK      BANKING      +83.9%
+  17    HCLTECH        IT           +83.8%
+  18    TITAN          CONSUMER     +82.5%
+  19    ASIANPAINT     CONSUMER     +79.9%
+  20    ULTRACEMCO     CEMENT       +76.7%
+  21    LT             INFRA        +63.8%
+  22    TCS            IT           +61.1%
+  23    PIDILITIND     CHEMICALS    +56.6%
+  24    M&M            AUTO         +54.3%
+  25    CIPLA          PHARMA       +51.7%
+  26    EICHERMOT      AUTO         +47.7%
+  27    BAJAJ-AUTO     AUTO         +47.0%
+  28    ONGC           ENERGY       +46.7%
+  29    SUNPHARMA      PHARMA       +43.5%
+  30    DRREDDY        PHARMA       +40.8%
+  31    HDFCBANK       BANKING      +38.8%
+  32    POWERGRID      POWER        +38.4%
+  33    MARUTI         AUTO         +34.8%
+  34    NTPC           POWER        +31.4%
+  35    SBILIFE        FINANCIAL    +28.3%
+  36    HDFCLIFE       FINANCIAL    +28.0%
+  37    KOTAK          BANKING      +26.6%
+  38    RELIANCE       ENERGY       +22.7%
+  39    HEROMOTOCO     AUTO         +20.2%
+  40    COALINDIA      METALS       +18.7%
+  41    HINDUNILVR     FMCG         +15.6%
+  42    NESTLEIND      FMCG          +6.9%
+  43    BRITANNIA      FMCG          +6.5%
+  44    BHARTIARTL     TELECOM       -7.5%
+
+  Inverse-Vol Weights:
+    INFY           vol=16.6%    weight=23.1%
+    SBIN           vol=19.7%    weight=19.5%
+    WIPRO          vol=21.6%    weight=17.9%
+    JSWSTEEL       vol=26.5%    weight=14.5%
+    TATASTEEL      vol=28.0%    weight=13.8%
+    ADANIENT       vol=61.9%    weight=6.2%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, JSWSTEEL, WIPRO, SBIN, INFY
+    [2021-07-02] SELL FILLED: BAJFIN × -266 @ ₹587.74
+    [2021-07-02] SELL FILLED: BAJAJFINSV × -135 @ ₹1,194.21
+    [2021-07-02] BUY  FILLED: INFY × 133 @ ₹1,387.18
+    [2021-07-02] BUY  FILLED: SBIN × 44 @ ₹391.40
+    [2021-07-02] SELL FILLED: ADANIENT × -32 @ ₹1,487.60
+    [2021-07-02] BUY  FILLED: WIPRO × 576 @ ₹249.50
+    [2021-07-02] SELL FILLED: JSWSTEEL × -3 @ ₹644.70
+    [2021-07-02] BUY  FILLED: TATASTEEL × 167 @ ₹102.62
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-08-02 | NIFTY: 15,885 | SMA200: 14,410 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +729.2% ← HOLD
+  2     TATASTEEL      METALS      +312.5% ← HOLD
+  3     JSWSTEEL       METALS      +250.9% ← HOLD
+  4     HINDALCO       METALS      +172.1%
+  5     SBIN           BANKING     +131.7% ← HOLD
+  6     BAJAJFINSV     FINANCIAL   +122.7% ← HOLD
+  7     WIPRO          IT          +115.5% ← HOLD
+  8     DIVISLAB       PHARMA      +110.5%
+  9     LTIM           IT           +97.3%
+  10    ICICIBANK      BANKING      +94.1%
+  11    BAJFIN         FINANCIAL    +91.7%
+  12    TECHM          IT           +88.7%
+  13    INDUSINDBK     BANKING      +87.5%
+  14    ULTRACEMCO     CEMENT       +86.2%
+  15    LT             INFRA        +83.7%
+  16    UPL            CHEMICALS    +80.3%
+  17    INFY           IT           +73.1%
+  18    ASIANPAINT     CONSUMER     +70.1%
+  19    TITAN          CONSUMER     +69.3%
+  20    PIDILITIND     CHEMICALS    +67.7%
+  21    AXISBANK       BANKING      +65.0%
+  22    SUNPHARMA      PHARMA       +62.3%
+  23    HCLTECH        IT           +50.5%
+  24    ONGC           ENERGY       +49.1%
+  25    NTPC           POWER        +41.3%
+  26    TCS            IT           +41.2%
+  27    CIPLA          PHARMA       +39.0%
+  28    POWERGRID      POWER        +34.0%
+  29    HDFCBANK       BANKING      +31.5%
+  30    BAJAJ-AUTO     AUTO         +27.4%
+  31    SBILIFE        FINANCIAL    +25.7%
+  32    EICHERMOT      AUTO         +23.6%
+  33    M&M            AUTO         +23.5%
+  34    COALINDIA      METALS       +21.2%
+  35    KOTAK          BANKING      +20.3%
+  36    DRREDDY        PHARMA       +16.6%
+  37    MARUTI         AUTO         +13.7%
+  38    HINDUNILVR     FMCG          +5.9%
+  39    NESTLEIND      FMCG          +5.0%
+  40    HDFCLIFE       FINANCIAL     +5.0%
+  41    HEROMOTOCO     AUTO          +2.1%
+  42    BHARTIARTL     TELECOM       +0.5%
+  43    BRITANNIA      FMCG          -3.2%
+  44    RELIANCE       ENERGY        -4.5%
+
+  Inverse-Vol Weights:
+    ADANIENT       vol=20.1%    weight=21.7%
+    SBIN           vol=22.9%    weight=19.0%
+    BAJAJFINSV     vol=29.7%    weight=14.7%
+    WIPRO          vol=30.2%    weight=14.4%
+    JSWSTEEL       vol=31.5%    weight=13.8%
+    TATASTEEL      vol=38.3%    weight=11.4%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, JSWSTEEL, SBIN, BAJAJFINSV, WIPRO
+    [2021-08-03] ⚠️  Rejected: ADANIENT
+    [2021-08-03] ⚠️  Rejected: WIPRO
+    [2021-08-03] SELL FILLED: INFY × -133 @ ₹1,465.53
+    [2021-08-03] BUY  FILLED: SBIN × 7 @ ₹405.04
+    [2021-08-03] BUY  FILLED: BAJAJFINSV × 90 @ ₹1,422.15
+    [2021-08-03] SELL FILLED: JSWSTEEL × -13 @ ₹713.08
+    [2021-08-03] SELL FILLED: TATASTEEL × -286 @ ₹124.45
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-09-01 | NIFTY: 17,076 | SMA200: 14,897 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +448.5% ← HOLD
+  2     TATASTEEL      METALS      +239.5% ← HOLD
+  3     BAJAJFINSV     FINANCIAL   +155.8% ← HOLD
+  4     HINDALCO       METALS      +139.6% ← HOLD
+  5     JSWSTEEL       METALS      +138.7%
+  6     WIPRO          IT          +136.5% ← HOLD
+  7     LTIM           IT          +116.5% ← HOLD
+  8     TECHM          IT          +109.0%
+  9     SBIN           BANKING     +106.8%
+  10    BAJFIN         FINANCIAL   +106.6%
+  11    ULTRACEMCO     CEMENT       +91.3%
+  12    ICICIBANK      BANKING      +85.4%
+  13    INFY           IT           +80.3%
+  14    LT             INFRA        +79.4%
+  15    INDUSINDBK     BANKING      +76.8%
+  16    AXISBANK       BANKING      +72.4%
+  17    TITAN          CONSUMER     +71.4%
+  18    HCLTECH        IT           +69.2%
+  19    ASIANPAINT     CONSUMER     +68.6%
+  20    TCS            IT           +67.0%
+  21    DIVISLAB       PHARMA       +63.4%
+  22    PIDILITIND     CHEMICALS    +58.1%
+  23    UPL            CHEMICALS    +53.5%
+  24    SUNPHARMA      PHARMA       +51.9%
+  25    ONGC           ENERGY       +49.6%
+  26    SBILIFE        FINANCIAL    +45.8%
+  27    HDFCBANK       BANKING      +41.8%
+  28    POWERGRID      POWER        +35.1%
+  29    BHARTIARTL     TELECOM      +29.5%
+  30    M&M            AUTO         +26.9%
+  31    HINDUNILVR     FMCG         +26.9%
+  32    BAJAJ-AUTO     AUTO         +26.2%
+  33    NESTLEIND      FMCG         +24.1%
+  34    CIPLA          PHARMA       +24.1%
+  35    HDFCLIFE       FINANCIAL    +21.7%
+  36    KOTAK          BANKING      +21.6%
+  37    EICHERMOT      AUTO         +20.9%
+  38    NTPC           POWER        +15.7%
+  39    COALINDIA      METALS       +11.6%
+  40    DRREDDY        PHARMA        +7.9%
+  41    BRITANNIA      FMCG          +7.0%
+  42    RELIANCE       ENERGY        +6.4%
+  43    MARUTI         AUTO          -2.6%
+  44    HEROMOTOCO     AUTO         -10.4%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=17.5%    weight=27.3%
+    LTIM           vol=23.7%    weight=20.1%
+    BAJAJFINSV     vol=36.5%    weight=13.1%
+    HINDALCO       vol=38.6%    weight=12.4%
+    ADANIENT       vol=40.1%    weight=11.9%
+    TATASTEEL      vol=46.7%    weight=10.2%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, WIPRO, LTIM
+    [2021-09-02] SELL FILLED: JSWSTEEL × -168 @ ₹651.00
+    [2021-09-02] SELL FILLED: SBIN × -407 @ ₹401.74
+    [2021-09-02] BUY  FILLED: LTIM × 35 @ ₹5,019.10
+    [2021-09-02] SELL FILLED: BAJAJFINSV × -20 @ ₹1,683.12
+    [2021-09-02] BUY  FILLED: ADANIENT × 35 @ ₹1,568.20
+    [2021-09-02] BUY  FILLED: WIPRO × 248 @ ₹297.96
+    [2021-09-02] SELL FILLED: TATASTEEL × -56 @ ₹124.19
+    [2021-09-02] BUY  FILLED: HINDALCO × 249 @ ₹447.05
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-10-01 | NIFTY: 17,532 | SMA200: 15,371 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +439.7% ← HOLD
+  2     TATASTEEL      METALS      +285.8% ← HOLD
+  3     BAJAJFINSV     FINANCIAL   +216.7% ← HOLD
+  4     HINDALCO       METALS      +206.5% ← HOLD
+  5     JSWSTEEL       METALS      +163.3%
+  6     SBIN           BANKING     +158.5% ← HOLD
+  7     BAJFIN         FINANCIAL   +148.8% ← HOLD
+  8     LTIM           IT          +141.4%
+  9     ONGC           ENERGY      +126.7%
+  10    INDUSINDBK     BANKING     +126.3%
+  11    WIPRO          IT          +109.3%
+  12    ICICIBANK      BANKING     +106.8%
+  13    LT             INFRA       +105.6%
+  14    ULTRACEMCO     CEMENT       +99.1%
+  15    TITAN          CONSUMER     +97.9%
+  16    TECHM          IT           +94.5%
+  17    AXISBANK       BANKING      +90.9%
+  18    COALINDIA      METALS       +83.6%
+  19    NTPC           POWER        +79.4%
+  20    INFY           IT           +74.4%
+  21    PIDILITIND     CHEMICALS    +73.4%
+  22    SUNPHARMA      PHARMA       +72.1%
+  23    POWERGRID      POWER        +70.7%
+  24    HCLTECH        IT           +66.9%
+  25    ASIANPAINT     CONSUMER     +66.7%
+  26    BHARTIARTL     TELECOM      +64.2%
+  27    TCS            IT           +62.1%
+  28    DIVISLAB       PHARMA       +60.6%
+  29    KOTAK          BANKING      +60.1%
+  30    HDFCBANK       BANKING      +54.3%
+  31    SBILIFE        FINANCIAL    +50.7%
+  32    M&M            AUTO         +45.6%
+  33    UPL            CHEMICALS    +42.7%
+  34    EICHERMOT      AUTO         +37.1%
+  35    BAJAJ-AUTO     AUTO         +35.9%
+  36    CIPLA          PHARMA       +35.2%
+  37    HINDUNILVR     FMCG         +33.0%
+  38    NESTLEIND      FMCG         +29.8%
+  39    HDFCLIFE       FINANCIAL    +26.7%
+  40    RELIANCE       ENERGY       +16.1%
+  41    MARUTI         AUTO         +14.5%
+  42    BRITANNIA      FMCG         +10.7%
+  43    HEROMOTOCO     AUTO          +0.8%
+  44    DRREDDY        PHARMA        -1.0%
+
+  Inverse-Vol Weights:
+    BAJFIN         vol=25.0%    weight=20.2%
+    ADANIENT       vol=29.7%    weight=17.0%
+    SBIN           vol=30.2%    weight=16.7%
+    BAJAJFINSV     vol=31.0%    weight=16.3%
+    HINDALCO       vol=37.8%    weight=13.3%
+    TATASTEEL      vol=43.8%    weight=11.5%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, SBIN, BAJFIN
+    [2021-10-04] SELL FILLED: LTIM × -35 @ ₹5,511.22
+    [2021-10-04] SELL FILLED: WIPRO × -824 @ ₹295.60
+    [2021-10-04] BUY  FILLED: BAJFIN × 247 @ ₹744.49
+    [2021-10-04] BUY  FILLED: SBIN × 359 @ ₹422.59
+    [2021-10-04] BUY  FILLED: BAJAJFINSV × 15 @ ₹1,732.52
+    [2021-10-04] BUY  FILLED: ADANIENT × 37 @ ₹1,468.38
+    [2021-10-04] BUY  FILLED: TATASTEEL × 174 @ ₹114.23
+    [2021-10-04] BUY  FILLED: HINDALCO × 7 @ ₹472.27
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-11-01 | NIFTY: 17,930 | SMA200: 15,791 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +358.5% ← HOLD
+  2     TATASTEEL      METALS      +229.5% ← HOLD
+  3     BAJAJFINSV     FINANCIAL   +201.3% ← HOLD
+  4     HINDALCO       METALS      +164.2% ← HOLD
+  5     SBIN           BANKING     +156.6% ← HOLD
+  6     ONGC           ENERGY      +129.3% ← HOLD
+  7     LTIM           IT          +125.7%
+  8     BAJFIN         FINANCIAL   +123.9%
+  9     JSWSTEEL       METALS      +116.6%
+  10    INDUSINDBK     BANKING     +103.1%
+  11    LT             INFRA        +96.6%
+  12    TITAN          CONSUMER     +94.3%
+  13    ICICIBANK      BANKING      +93.4%
+  14    WIPRO          IT           +91.9%
+  15    TECHM          IT           +91.4%
+  16    ULTRACEMCO     CEMENT       +73.4%
+  17    DIVISLAB       PHARMA       +71.1%
+  18    SUNPHARMA      PHARMA       +69.5%
+  19    BHARTIARTL     TELECOM      +67.1%
+  20    NTPC           POWER        +65.0%
+  21    COALINDIA      METALS       +63.3%
+  22    UPL            CHEMICALS    +61.5%
+  23    PIDILITIND     CHEMICALS    +58.1%
+  24    POWERGRID      POWER        +56.5%
+  25    INFY           IT           +54.4%
+  26    SBILIFE        FINANCIAL    +51.4%
+  27    KOTAK          BANKING      +50.2%
+  28    ASIANPAINT     CONSUMER     +48.4%
+  29    AXISBANK       BANKING      +48.3%
+  30    HCLTECH        IT           +44.6%
+  31    M&M            AUTO         +40.8%
+  32    TCS            IT           +30.8%
+  33    HDFCBANK       BANKING      +30.5%
+  34    BAJAJ-AUTO     AUTO         +25.1%
+  35    HDFCLIFE       FINANCIAL    +22.6%
+  36    NESTLEIND      FMCG         +21.7%
+  37    CIPLA          PHARMA       +20.7%
+  38    RELIANCE       ENERGY       +20.5%
+  39    EICHERMOT      AUTO         +18.1%
+  40    HINDUNILVR     FMCG         +14.5%
+  41    BRITANNIA      FMCG          +8.2%
+  42    MARUTI         AUTO          +7.9%
+  43    DRREDDY        PHARMA        -3.9%
+  44    HEROMOTOCO     AUTO         -11.0%
+
+  Inverse-Vol Weights:
+    SBIN           vol=26.5%    weight=22.1%
+    BAJAJFINSV     vol=27.5%    weight=21.3%
+    TATASTEEL      vol=33.1%    weight=17.7%
+    HINDALCO       vol=48.1%    weight=12.2%
+    ONGC           vol=53.5%    weight=11.0%
+    ADANIENT       vol=55.1%    weight=10.7%
+
+  ↳ Portfolio: ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, SBIN, ONGC
+    [2021-11-02] SELL FILLED: BAJFIN × -247 @ ₹732.59
+    [2021-11-02] BUY  FILLED: SBIN × 69 @ ₹479.40
+    [2021-11-02] BUY  FILLED: BAJAJFINSV × 27 @ ₹1,761.47
+    [2021-11-02] SELL FILLED: ADANIENT × -37 @ ₹1,452.41
+    [2021-11-02] BUY  FILLED: ONGC × 894 @ ₹114.44
+    [2021-11-02] BUY  FILLED: TATASTEEL × 458 @ ₹120.58
+    [2021-11-02] SELL FILLED: HINDALCO × -13 @ ₹466.44
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-12-01 | NIFTY: 17,167 | SMA200: 16,112 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +314.2% ← HOLD
+  2     LTIM           IT          +114.0% ← HOLD
+  3     TATASTEEL      METALS      +103.8% ← HOLD
+  4     SBIN           BANKING     +101.0% ← HOLD
+  5     ONGC           ENERGY       +99.2% ← HOLD
+  6     BAJAJFINSV     FINANCIAL    +98.2% ← HOLD
+  7     HINDALCO       METALS       +96.2%
+  8     JSWSTEEL       METALS       +90.5%
+  9     TECHM          IT           +90.2%
+  10    WIPRO          IT           +78.8%
+  11    TITAN          CONSUMER     +75.6%
+  12    UPL            CHEMICALS    +63.8%
+  13    LT             INFRA        +60.4%
+  14    ICICIBANK      BANKING      +55.9%
+  15    BHARTIARTL     TELECOM      +54.2%
+  16    INFY           IT           +53.4%
+  17    POWERGRID      POWER        +50.9%
+  18    ULTRACEMCO     CEMENT       +50.5%
+  19    SUNPHARMA      PHARMA       +47.0%
+  20    BAJFIN         FINANCIAL    +46.5%
+  21    NTPC           POWER        +44.5%
+  22    ASIANPAINT     CONSUMER     +44.4%
+  23    HCLTECH        IT           +42.8%
+  24    SBILIFE        FINANCIAL    +40.5%
+  25    PIDILITIND     CHEMICALS    +39.6%
+  26    DIVISLAB       PHARMA       +34.6%
+  27    COALINDIA      METALS       +34.3%
+  28    TCS            IT           +32.8%
+  29    RELIANCE       ENERGY       +26.9%
+  30    CIPLA          PHARMA       +25.1%
+  31    M&M            AUTO         +19.7%
+  32    AXISBANK       BANKING      +14.1%
+  33    HINDUNILVR     FMCG         +11.6%
+  34    INDUSINDBK     BANKING      +10.4%
+  35    NESTLEIND      FMCG         +10.3%
+  36    BAJAJ-AUTO     AUTO          +9.2%
+  37    HDFCBANK       BANKING       +8.4%
+  38    HDFCLIFE       FINANCIAL     +5.2%
+  39    MARUTI         AUTO          +4.7%
+  40    KOTAK          BANKING       +3.0%
+  41    BRITANNIA      FMCG          +1.4%
+  42    DRREDDY        PHARMA        -4.2%
+  43    EICHERMOT      AUTO          -5.5%
+  44    HEROMOTOCO     AUTO         -17.3%
+
+  Inverse-Vol Weights:
+    SBIN           vol=29.1%    weight=17.7%
+    TATASTEEL      vol=31.9%    weight=16.2%
+    ONGC           vol=32.3%    weight=15.9%
+    BAJAJFINSV     vol=33.1%    weight=15.6%
+    LTIM           vol=33.2%    weight=15.5%
+    ADANIENT       vol=36.6%    weight=14.1%
+
+  ↳ Portfolio: ADANIENT, LTIM, TATASTEEL, SBIN, ONGC, BAJAJFINSV
+    [2021-12-02] SELL FILLED: HINDALCO × -243 @ ₹415.91
+    [2021-12-02] SELL FILLED: SBIN × -77 @ ₹441.87
+    [2021-12-02] BUY  FILLED: LTIM × 20 @ ₹6,590.67
+    [2021-12-02] SELL FILLED: BAJAJFINSV × -34 @ ₹1,736.52
+    [2021-12-02] BUY  FILLED: ADANIENT × 5 @ ₹1,689.49
+    [2021-12-02] BUY  FILLED: ONGC × 380 @ ₹108.31
+    [2021-12-02] BUY  FILLED: TATASTEEL × 118 @ ₹95.32
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-01-03 | NIFTY: 17,626 | SMA200: 16,361 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +250.1% ← HOLD
+  2     LTIM           IT          +109.1% ← HOLD
+  3     HINDALCO       METALS      +100.6% ← HOLD
+  4     TECHM          IT           +95.4% ← HOLD
+  5     BAJAJFINSV     FINANCIAL    +88.8% ← HOLD
+  6     WIPRO          IT           +88.1%
+  7     TATASTEEL      METALS       +84.6% ← HOLD
+  8     JSWSTEEL       METALS       +74.2%
+  9     SBIN           BANKING      +72.7%
+  10    UPL            CHEMICALS    +70.5%
+  11    TITAN          CONSUMER     +63.9%
+  12    ONGC           ENERGY       +63.4%
+  13    INFY           IT           +56.1%
+  14    POWERGRID      POWER        +53.1%
+  15    ULTRACEMCO     CEMENT       +50.9%
+  16    LT             INFRA        +50.8%
+  17    HCLTECH        IT           +49.1%
+  18    ICICIBANK      BANKING      +47.5%
+  19    SUNPHARMA      PHARMA       +46.3%
+  20    PIDILITIND     CHEMICALS    +41.3%
+  21    BAJFIN         FINANCIAL    +39.0%
+  22    BHARTIARTL     TELECOM      +35.0%
+  23    SBILIFE        FINANCIAL    +34.5%
+  24    NTPC           POWER        +32.9%
+  25    TCS            IT           +31.8%
+  26    ASIANPAINT     CONSUMER     +28.3%
+  27    COALINDIA      METALS       +26.7%
+  28    DIVISLAB       PHARMA       +24.0%
+  29    RELIANCE       ENERGY       +20.4%
+  30    M&M            AUTO         +18.0%
+  31    AXISBANK       BANKING      +12.7%
+  32    CIPLA          PHARMA       +12.7%
+  33    EICHERMOT      AUTO         +11.6%
+  34    HDFCBANK       BANKING       +8.0%
+  35    NESTLEIND      FMCG          +7.0%
+  36    INDUSINDBK     BANKING       +5.7%
+  37    BRITANNIA      FMCG          +2.4%
+  38    MARUTI         AUTO          +1.2%
+  39    HINDUNILVR     FMCG          +0.2%
+  40    BAJAJ-AUTO     AUTO          -0.7%
+  41    HDFCLIFE       FINANCIAL     -3.9%
+  42    DRREDDY        PHARMA        -6.3%
+  43    KOTAK          BANKING       -8.2%
+  44    HEROMOTOCO     AUTO         -17.0%
+
+  Inverse-Vol Weights:
+    TECHM          vol=23.1%    weight=19.6%
+    LTIM           vol=26.8%    weight=16.9%
+    ADANIENT       vol=27.9%    weight=16.3%
+    BAJAJFINSV     vol=28.2%    weight=16.1%
+    TATASTEEL      vol=32.2%    weight=14.1%
+    HINDALCO       vol=37.7%    weight=12.0%
+
+  ↳ Portfolio: ADANIENT, LTIM, HINDALCO, TECHM, BAJAJFINSV, TATASTEEL
+    [2022-01-04] SELL FILLED: ONGC × -1274 @ ₹110.31
+    [2022-01-04] SELL FILLED: SBIN × -351 @ ₹440.01
+    [2022-01-04] BUY  FILLED: LTIM × 1 @ ₹7,190.69
+    [2022-01-04] BUY  FILLED: BAJAJFINSV × 6 @ ₹1,706.48
+    [2022-01-04] BUY  FILLED: ADANIENT × 11 @ ₹1,722.68
+    [2022-01-04] BUY  FILLED: TECHM × 113 @ ₹1,560.69
+    [2022-01-04] SELL FILLED: TATASTEEL × -234 @ ₹101.48
+    [2022-01-04] BUY  FILLED: HINDALCO × 231 @ ₹465.47
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-02-01 | NIFTY: 17,577 | SMA200: 16,669 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +240.1% ← HOLD
+  2     HINDALCO       METALS      +114.1% ← HOLD
+  3     ONGC           ENERGY      +100.5% ← HOLD
+  4     SBIN           BANKING      +91.2% ← HOLD
+  5     TATASTEEL      METALS       +83.1% ← HOLD
+  6     BAJAJFINSV     FINANCIAL    +72.9% ← HOLD
+  7     JSWSTEEL       METALS       +72.8%
+  8     LTIM           IT           +63.4%
+  9     TITAN          CONSUMER     +62.5%
+  10    TECHM          IT           +60.6%
+  11    NTPC           POWER        +60.5%
+  12    POWERGRID      POWER        +60.2%
+  13    SUNPHARMA      PHARMA       +53.8%
+  14    ICICIBANK      BANKING      +51.0%
+  15    LT             INFRA        +47.9%
+  16    BAJFIN         FINANCIAL    +43.1%
+  17    SBILIFE        FINANCIAL    +41.2%
+  18    ULTRACEMCO     CEMENT       +40.7%
+  19    PIDILITIND     CHEMICALS    +40.6%
+  20    COALINDIA      METALS       +38.9%
+  21    INFY           IT           +36.4%
+  22    UPL            CHEMICALS    +35.0%
+  23    WIPRO          IT           +32.1%
+  24    ASIANPAINT     CONSUMER     +27.9%
+  25    BHARTIARTL     TELECOM      +26.8%
+  26    HCLTECH        IT           +24.4%
+  27    RELIANCE       ENERGY       +23.0%
+  28    AXISBANK       BANKING      +18.8%
+  29    TCS            IT           +16.7%
+  30    DIVISLAB       PHARMA       +15.6%
+  31    CIPLA          PHARMA       +13.7%
+  32    M&M            AUTO         +10.7%
+  33    INDUSINDBK     BANKING       +9.2%
+  34    NESTLEIND      FMCG          +8.4%
+  35    MARUTI         AUTO          +7.9%
+  36    KOTAK          BANKING       +5.0%
+  37    BRITANNIA      FMCG          +3.2%
+  38    HDFCBANK       BANKING       +2.8%
+  39    HINDUNILVR     FMCG          -2.6%
+  40    HDFCLIFE       FINANCIAL     -8.0%
+  41    EICHERMOT      AUTO          -8.1%
+  42    BAJAJ-AUTO     AUTO         -12.3%
+  43    DRREDDY        PHARMA       -14.8%
+  44    HEROMOTOCO     AUTO         -18.9%
+
+  Inverse-Vol Weights:
+    SBIN           vol=27.6%    weight=19.9%
+    ONGC           vol=30.7%    weight=18.0%
+    HINDALCO       vol=32.8%    weight=16.8%
+    ADANIENT       vol=37.6%    weight=14.7%
+    BAJAJFINSV     vol=38.6%    weight=14.3%
+    TATASTEEL      vol=48.7%    weight=11.3%
+
+  ↳ Portfolio: ADANIENT, HINDALCO, ONGC, SBIN, TATASTEEL, BAJAJFINSV
+    [2022-02-02] SELL FILLED: LTIM × -21 @ ₹6,028.75
+    [2022-02-02] SELL FILLED: TECHM × -113 @ ₹1,288.15
+    [2022-02-02] BUY  FILLED: SBIN × 340 @ ₹499.75
+    [2022-02-02] SELL FILLED: BAJAJFINSV × -8 @ ₹1,599.80
+    [2022-02-02] SELL FILLED: ADANIENT × -13 @ ₹1,751.87
+    [2022-02-02] BUY  FILLED: ONGC × 1153 @ ₹131.47
+    [2022-02-02] SELL FILLED: TATASTEEL × -323 @ ₹103.85
+    [2022-02-02] BUY  FILLED: HINDALCO × 54 @ ₹500.45
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-03-02 | NIFTY: 16,606 | SMA200: 16,923 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL BAJAJFINSV
+     SELL ADANIENT
+     SELL ONGC
+     SELL TATASTEEL
+     SELL HINDALCO
+     SELL SBIN
+    [2022-03-03] SELL FILLED: BAJAJFINSV × -76 @ ₹1,626.74
+    [2022-03-03] SELL FILLED: ADANIENT × -71 @ ₹1,667.03
+    [2022-03-03] SELL FILLED: ONGC × -1153 @ ₹131.10
+    [2022-03-03] SELL FILLED: TATASTEEL × -931 @ ₹114.95
+    [2022-03-03] SELL FILLED: HINDALCO × -285 @ ₹596.55
+    [2022-03-03] SELL FILLED: SBIN × -340 @ ₹446.99
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-04-01 | NIFTY: 17,670 | SMA200: 17,079 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +108.3% ← HOLD
+  2     BAJAJFINSV     FINANCIAL    +89.3% ← HOLD
+  3     TATASTEEL      METALS       +86.2% ← HOLD
+  4     HINDALCO       METALS       +82.9% ← HOLD
+  5     ONGC           ENERGY       +75.2% ← HOLD
+  6     TITAN          CONSUMER     +74.2% ← HOLD
+  7     JSWSTEEL       METALS       +68.8%
+  8     COALINDIA      METALS       +62.7%
+  9     LTIM           IT           +62.6%
+  10    SUNPHARMA      PHARMA       +59.5%
+  11    TECHM          IT           +59.2%
+  12    BHARTIARTL     TELECOM      +52.2%
+  13    WIPRO          IT           +50.8%
+  14    POWERGRID      POWER        +50.1%
+  15    NTPC           POWER        +46.8%
+  16    INFY           IT           +45.5%
+  17    BAJFIN         FINANCIAL    +44.9%
+  18    SBIN           BANKING      +44.4%
+  19    PIDILITIND     CHEMICALS    +41.4%
+  20    RELIANCE       ENERGY       +33.8%
+  21    UPL            CHEMICALS    +32.7%
+  22    LT             INFRA        +32.0%
+  23    ASIANPAINT     CONSUMER     +30.4%
+  24    CIPLA          PHARMA       +29.6%
+  25    SBILIFE        FINANCIAL    +29.5%
+  26    ICICIBANK      BANKING      +29.2%
+  27    DIVISLAB       PHARMA       +27.5%
+  28    HCLTECH        IT           +27.2%
+  29    TCS            IT           +24.0%
+  30    MARUTI         AUTO         +14.2%
+  31    AXISBANK       BANKING      +11.5%
+  32    BAJAJ-AUTO     AUTO         +10.5%
+  33    NESTLEIND      FMCG          +9.8%
+  34    M&M            AUTO          +5.6%
+  35    HDFCBANK       BANKING       +3.4%
+  36    INDUSINDBK     BANKING       +1.6%
+  37    KOTAK          BANKING       +0.8%
+  38    ULTRACEMCO     CEMENT        +0.5%
+  39    DRREDDY        PHARMA        -1.9%
+  40    EICHERMOT      AUTO          -3.2%
+  41    BRITANNIA      FMCG          -4.3%
+  42    HINDUNILVR     FMCG          -5.9%
+  43    HDFCLIFE       FINANCIAL    -17.2%
+  44    HEROMOTOCO     AUTO         -21.2%
+
+  Inverse-Vol Weights:
+    TATASTEEL      vol=32.6%    weight=19.1%
+    TITAN          vol=34.6%    weight=18.0%
+    ADANIENT       vol=35.1%    weight=17.7%
+    BAJAJFINSV     vol=36.2%    weight=17.2%
+    HINDALCO       vol=48.9%    weight=12.7%
+    ONGC           vol=60.2%    weight=10.3%
+
+  ↳ Portfolio: ADANIENT, BAJAJFINSV, TATASTEEL, HINDALCO, ONGC, TITAN
+    [2022-04-04] BUY  FILLED: BAJAJFINSV × 86 @ ₹1,716.46
+    [2022-04-04] BUY  FILLED: ADANIENT × 74 @ ₹2,046.35
+    [2022-04-04] BUY  FILLED: TITAN × 62 @ ₹2,507.44
+    [2022-04-04] BUY  FILLED: ONGC × 679 @ ₹130.05
+    [2022-04-04] BUY  FILLED: TATASTEEL × 1417 @ ₹115.92
+    [2022-04-04] BUY  FILLED: HINDALCO × 197 @ ₹555.84
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-05-02 | NIFTY: 17,069 | SMA200: 17,233 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL BAJAJFINSV
+     SELL ADANIENT
+     SELL TITAN
+     SELL ONGC
+     SELL TATASTEEL
+     SELL HINDALCO
+    [2022-05-04] SELL FILLED: BAJAJFINSV × -86 @ ₹1,492.74
+    [2022-05-04] SELL FILLED: ADANIENT × -74 @ ₹2,354.50
+    [2022-05-04] SELL FILLED: TITAN × -62 @ ₹2,325.48
+    [2022-05-04] SELL FILLED: ONGC × -679 @ ₹123.86
+    [2022-05-04] SELL FILLED: TATASTEEL × -1417 @ ₹116.82
+    [2022-05-04] SELL FILLED: HINDALCO × -197 @ ₹469.35
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-06-01 | NIFTY: 16,523 | SMA200: 17,266 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-07-01 | NIFTY: 15,752 | SMA200: 17,160 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-08-01 | NIFTY: 17,340 | SMA200: 17,022 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA        +90.1% ← HOLD
+  2     M&M            AUTO         +71.6% ← HOLD
+  3     COALINDIA      METALS       +65.3% ← HOLD
+  4     NTPC           POWER        +41.8% ← HOLD
+  5     POWERGRID      POWER        +38.6% ← HOLD
+  6     TITAN          CONSUMER     +38.4% ← HOLD
+  7     SUNPHARMA      PHARMA       +35.0%
+  8     ONGC           ENERGY       +28.8%
+  9     SBIN           BANKING      +27.4%
+  10    MARUTI         AUTO         +26.5%
+  11    RELIANCE       ENERGY       +26.4%
+  12    BHARTIARTL     TELECOM      +25.1%
+  13    EICHERMOT      AUTO         +21.8%
+  14    ICICIBANK      BANKING      +20.5%
+  15    BAJFIN         FINANCIAL    +16.4%
+  16    SBILIFE        FINANCIAL    +16.1%
+  17    LT             INFRA        +15.3%
+  18    BRITANNIA      FMCG         +14.5%
+  19    CIPLA          PHARMA       +13.5%
+  20    KOTAK          BANKING      +12.3%
+  21    HINDUNILVR     FMCG         +11.5%
+  22    ASIANPAINT     CONSUMER     +11.4%
+  23    LTIM           IT           +10.8%
+  24    PIDILITIND     CHEMICALS     +9.2%
+  25    NESTLEIND      FMCG          +8.0%
+  26    BAJAJ-AUTO     AUTO          +8.0%
+  27    BAJAJFINSV     FINANCIAL     +7.9%
+  28    HEROMOTOCO     AUTO          +5.9%
+  29    INDUSINDBK     BANKING       +5.3%
+  30    TCS            IT            +4.5%
+  31    HDFCBANK       BANKING       +3.2%
+  32    HINDALCO       METALS        +2.6%
+  33    AXISBANK       BANKING       +1.2%
+  34    HCLTECH        IT            +1.2%
+  35    INFY           IT            -1.5%
+  36    TECHM          IT            -2.5%
+  37    UPL            CHEMICALS     -4.5%
+  38    JSWSTEEL       METALS        -8.7%
+  39    DRREDDY        PHARMA       -12.5%
+  40    ULTRACEMCO     CEMENT       -12.6%
+  41    TATASTEEL      METALS       -16.4%
+  42    HDFCLIFE       FINANCIAL    -17.6%
+  43    DIVISLAB       PHARMA       -22.1%
+  44    WIPRO          IT           -26.8%
+
+  Inverse-Vol Weights:
+    NTPC           vol=16.0%    weight=21.1%
+    ADANIENT       vol=18.6%    weight=18.1%
+    COALINDIA      vol=19.1%    weight=17.6%
+    POWERGRID      vol=22.6%    weight=15.0%
+    TITAN          vol=25.8%    weight=13.1%
+    M&M            vol=33.5%    weight=10.1%
+
+  ↳ Portfolio: ADANIENT, M&M, COALINDIA, NTPC, POWERGRID, TITAN
+    [2022-08-02] BUY  FILLED: M&M × 69 @ ₹1,206.27
+    [2022-08-02] BUY  FILLED: ADANIENT × 56 @ ₹2,656.36
+    [2022-08-02] BUY  FILLED: TITAN × 46 @ ₹2,347.58
+    [2022-08-02] BUY  FILLED: POWERGRID × 906 @ ₹138.04
+    [2022-08-02] BUY  FILLED: NTPC × 1270 @ ₹138.52
+    [2022-08-02] BUY  FILLED: COALINDIA × 934 @ ₹157.33
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-09-01 | NIFTY: 17,543 | SMA200: 16,972 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +119.2% ← HOLD
+  2     COALINDIA      METALS       +90.4% ← HOLD
+  3     M&M            AUTO         +69.6% ← HOLD
+  4     NTPC           POWER        +53.7% ← HOLD
+  5     TITAN          CONSUMER     +44.9% ← HOLD
+  6     POWERGRID      POWER        +42.8% ← HOLD
+  7     MARUTI         AUTO         +37.5%
+  8     EICHERMOT      AUTO         +33.2%
+  9     SBIN           BANKING      +31.9%
+  10    BHARTIARTL     TELECOM      +28.2%
+  11    PIDILITIND     CHEMICALS    +27.1%
+  12    ONGC           ENERGY       +27.0%
+  13    ICICIBANK      BANKING      +25.9%
+  14    LT             INFRA        +21.4%
+  15    SUNPHARMA      PHARMA       +15.9%
+  16    RELIANCE       ENERGY       +15.2%
+  17    BAJAJ-AUTO     AUTO         +14.6%
+  18    ASIANPAINT     CONSUMER     +14.2%
+  19    CIPLA          PHARMA       +12.8%
+  20    SBILIFE        FINANCIAL    +12.8%
+  21    HEROMOTOCO     AUTO         +12.5%
+  22    KOTAK          BANKING      +12.2%
+  23    INDUSINDBK     BANKING      +11.9%
+  24    BAJAJFINSV     FINANCIAL     +9.1%
+  25    UPL            CHEMICALS     +6.5%
+  26    BAJFIN         FINANCIAL     +4.0%
+  27    JSWSTEEL       METALS        +1.5%
+  28    HINDALCO       METALS        +0.4%
+  29    AXISBANK       BANKING       -0.1%
+  30    NESTLEIND      FMCG          -0.5%
+  31    HINDUNILVR     FMCG          -0.8%
+  32    BRITANNIA      FMCG          -3.8%
+  33    HDFCBANK       BANKING       -4.2%
+  34    DRREDDY        PHARMA        -6.1%
+  35    ULTRACEMCO     CEMENT        -8.7%
+  36    LTIM           IT           -10.9%
+  37    TCS            IT           -13.6%
+  38    INFY           IT           -13.6%
+  39    HCLTECH        IT           -17.1%
+  40    HDFCLIFE       FINANCIAL    -17.4%
+  41    TATASTEEL      METALS       -18.4%
+  42    TECHM          IT           -24.5%
+  43    DIVISLAB       PHARMA       -25.2%
+  44    WIPRO          IT           -34.1%
+
+  Inverse-Vol Weights:
+    POWERGRID      vol=18.9%    weight=19.9%
+    TITAN          vol=19.1%    weight=19.6%
+    COALINDIA      vol=24.4%    weight=15.4%
+    M&M            vol=25.7%    weight=14.6%
+    NTPC           vol=28.4%    weight=13.2%
+    ADANIENT       vol=30.4%    weight=12.3%
+
+  ↳ Portfolio: ADANIENT, COALINDIA, M&M, NTPC, TITAN, POWERGRID
+    [2022-09-02] ⚠️  Rejected: M&M
+    [2022-09-02] ⚠️  Rejected: POWERGRID
+    [2022-09-02] SELL FILLED: ADANIENT × -22 @ ₹3,256.53
+    [2022-09-02] BUY  FILLED: TITAN × 22 @ ₹2,606.11
+    [2022-09-02] SELL FILLED: NTPC × -441 @ ₹146.48
+    [2022-09-02] SELL FILLED: COALINDIA × -127 @ ₹172.99
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-10-03 | NIFTY: 16,887 | SMA200: 16,980 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL ADANIENT
+     SELL TITAN
+     SELL POWERGRID
+     SELL NTPC
+     SELL COALINDIA
+     SELL M&M
+    [2022-10-04] SELL FILLED: ADANIENT × -34 @ ₹3,225.58
+    [2022-10-04] SELL FILLED: TITAN × -68 @ ₹2,604.13
+    [2022-10-04] SELL FILLED: POWERGRID × -906 @ ₹134.42
+    [2022-10-04] SELL FILLED: NTPC × -829 @ ₹145.54
+    [2022-10-04] SELL FILLED: COALINDIA × -807 @ ₹163.48
+    [2022-10-04] SELL FILLED: M&M × -69 @ ₹1,232.88
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-11-01 | NIFTY: 18,145 | SMA200: 16,995 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +131.7% ← HOLD
+  2     COALINDIA      METALS       +55.4% ← HOLD
+  3     M&M            AUTO         +52.9% ← HOLD
+  4     EICHERMOT      AUTO         +47.6% ← HOLD
+  5     NTPC           POWER        +33.2% ← HOLD
+  6     POWERGRID      POWER        +32.7% ← HOLD
+  7     MARUTI         AUTO         +30.4%
+  8     CIPLA          PHARMA       +29.9%
+  9     SUNPHARMA      PHARMA       +28.9%
+  10    BHARTIARTL     TELECOM      +20.5%
+  11    PIDILITIND     CHEMICALS    +14.5%
+  12    SBIN           BANKING      +14.3%
+  13    LT             INFRA        +14.1%
+  14    TITAN          CONSUMER     +12.6%
+  15    ICICIBANK      BANKING      +10.2%
+  16    SBILIFE        FINANCIAL     +8.5%
+  17    NESTLEIND      FMCG          +8.3%
+  18    ASIANPAINT     CONSUMER      +7.3%
+  19    HINDUNILVR     FMCG          +6.4%
+  20    BRITANNIA      FMCG          +4.3%
+  21    AXISBANK       BANKING       +3.7%
+  22    HEROMOTOCO     AUTO          +2.5%
+  23    BAJAJ-AUTO     AUTO          +2.1%
+  24    JSWSTEEL       METALS        +1.9%
+  25    UPL            CHEMICALS     +1.9%
+  26    INDUSINDBK     BANKING       +0.5%
+  27    DRREDDY        PHARMA        -2.1%
+  28    RELIANCE       ENERGY        -4.6%
+  29    HCLTECH        IT            -4.9%
+  30    TCS            IT            -5.1%
+  31    ULTRACEMCO     CEMENT        -5.6%
+  32    INFY           IT            -5.7%
+  33    BAJAJFINSV     FINANCIAL     -6.8%
+  34    HDFCBANK       BANKING       -7.4%
+  35    BAJFIN         FINANCIAL     -7.9%
+  36    ONGC           ENERGY       -11.1%
+  37    KOTAK          BANKING      -13.6%
+  38    HINDALCO       METALS       -14.0%
+  39    TATASTEEL      METALS       -20.6%
+  40    HDFCLIFE       FINANCIAL    -20.9%
+  41    DIVISLAB       PHARMA       -23.0%
+  42    LTIM           IT           -25.0%
+  43    TECHM          IT           -28.8%
+  44    WIPRO          IT           -40.7%
+
+  Inverse-Vol Weights:
+    M&M            vol=18.1%    weight=22.5%
+    POWERGRID      vol=21.1%    weight=19.4%
+    NTPC           vol=25.2%    weight=16.2%
+    COALINDIA      vol=26.4%    weight=15.4%
+    EICHERMOT      vol=32.9%    weight=12.4%
+    ADANIENT       vol=44.8%    weight=9.1%
+
+  ↳ Portfolio: ADANIENT, COALINDIA, M&M, EICHERMOT, NTPC, POWERGRID
+    [2022-11-02] BUY  FILLED: EICHERMOT × 30 @ ₹3,717.84
+    [2022-11-02] BUY  FILLED: M&M × 151 @ ₹1,319.66
+    [2022-11-02] BUY  FILLED: ADANIENT × 22 @ ₹3,575.10
+    [2022-11-02] BUY  FILLED: POWERGRID × 1155 @ ₹149.03
+    [2022-11-02] BUY  FILLED: NTPC × 879 @ ₹163.47
+    [2022-11-02] BUY  FILLED: COALINDIA × 747 @ ₹183.96
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-12-01 | NIFTY: 18,812 | SMA200: 17,067 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +134.6% ← HOLD
+  2     COALINDIA      METALS       +71.0% ← HOLD
+  3     M&M            AUTO         +53.1% ← HOLD
+  4     EICHERMOT      AUTO         +42.2% ← HOLD
+  5     NTPC           POWER        +40.2% ← HOLD
+  6     SUNPHARMA      PHARMA       +37.9% ← HOLD
+  7     AXISBANK       BANKING      +36.8%
+  8     SBIN           BANKING      +31.3%
+  9     INDUSINDBK     BANKING      +31.2%
+  10    ICICIBANK      BANKING      +31.0%
+  11    BRITANNIA      FMCG         +25.9%
+  12    MARUTI         AUTO         +25.8%
+  13    PIDILITIND     CHEMICALS    +23.0%
+  14    JSWSTEEL       METALS       +22.4%
+  15    POWERGRID      POWER        +20.8%
+  16    LT             INFRA        +19.9%
+  17    HEROMOTOCO     AUTO         +17.5%
+  18    CIPLA          PHARMA       +16.9%
+  19    HINDUNILVR     FMCG         +15.8%
+  20    TITAN          CONSUMER     +15.5%
+  21    BHARTIARTL     TELECOM      +15.4%
+  22    BAJAJ-AUTO     AUTO         +15.4%
+  23    SBILIFE        FINANCIAL    +14.4%
+  24    RELIANCE       ENERGY       +13.2%
+  25    HINDALCO       METALS       +12.1%
+  26    UPL            CHEMICALS    +12.1%
+  27    HDFCBANK       BANKING      +10.0%
+  28    HCLTECH        IT            +7.2%
+  29    NESTLEIND      FMCG          +5.4%
+  30    TATASTEEL      METALS        +4.9%
+  31    ONGC           ENERGY        +3.4%
+  32    TCS            IT            +2.2%
+  33    ASIANPAINT     CONSUMER      +1.9%
+  34    INFY           IT            +0.1%
+  35    BAJFIN         FINANCIAL     -0.5%
+  36    ULTRACEMCO     CEMENT        -1.1%
+  37    KOTAK          BANKING       -1.5%
+  38    BAJAJFINSV     FINANCIAL     -1.7%
+  39    DRREDDY        PHARMA        -5.2%
+  40    HDFCLIFE       FINANCIAL    -10.8%
+  41    TECHM          IT           -24.5%
+  42    LTIM           IT           -26.7%
+  43    DIVISLAB       PHARMA       -30.4%
+  44    WIPRO          IT           -32.8%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=12.3%    weight=24.1%
+    NTPC           vol=14.4%    weight=20.6%
+    COALINDIA      vol=17.7%    weight=16.7%
+    EICHERMOT      vol=24.3%    weight=12.2%
+    M&M            vol=24.6%    weight=12.0%
+    ADANIENT       vol=31.3%    weight=9.5%
+
+  ↳ Portfolio: ADANIENT, COALINDIA, M&M, EICHERMOT, NTPC, SUNPHARMA
+    [2022-12-02] SELL FILLED: POWERGRID × -1155 @ ₹141.82
+    [2022-12-02] BUY  FILLED: EICHERMOT × 1 @ ₹3,317.25
+    [2022-12-02] SELL FILLED: M&M × -69 @ ₹1,253.78
+    [2022-12-02] SELL FILLED: ADANIENT × -2 @ ₹3,899.65
+    [2022-12-02] BUY  FILLED: SUNPHARMA × 204 @ ₹1,011.61
+    [2022-12-02] BUY  FILLED: NTPC × 262 @ ₹154.93
+    [2022-12-02] BUY  FILLED: COALINDIA × 50 @ ₹180.26
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-01-02 | NIFTY: 18,197 | SMA200: 17,237 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIENT       INFRA       +119.5% ← HOLD
+  2     COALINDIA      METALS       +68.0% ← HOLD
+  3     M&M            AUTO         +52.1% ← HOLD
+  4     INDUSINDBK     BANKING      +45.0% ← HOLD
+  5     NTPC           POWER        +42.0% ← HOLD
+  6     AXISBANK       BANKING      +39.6% ← HOLD
+  7     SBIN           BANKING      +34.8%
+  8     EICHERMOT      AUTO         +31.0%
+  9     SUNPHARMA      PHARMA       +23.7%
+  10    ICICIBANK      BANKING      +23.4%
+  11    BRITANNIA      FMCG         +23.0%
+  12    JSWSTEEL       METALS       +21.6%
+  13    BHARTIARTL     TELECOM      +20.2%
+  14    ONGC           ENERGY       +17.2%
+  15    BAJAJ-AUTO     AUTO         +16.8%
+  16    HEROMOTOCO     AUTO         +16.3%
+  17    MARUTI         AUTO         +15.9%
+  18    CIPLA          PHARMA       +15.3%
+  19    HDFCBANK       BANKING      +12.8%
+  20    HINDUNILVR     FMCG         +12.5%
+  21    TATASTEEL      METALS       +11.5%
+  22    LT             INFRA        +11.4%
+  23    POWERGRID      POWER        +11.2%
+  24    TITAN          CONSUMER      +8.2%
+  25    RELIANCE       ENERGY        +7.8%
+  26    HINDALCO       METALS        +7.3%
+  27    SBILIFE        FINANCIAL     +5.5%
+  28    KOTAK          BANKING       +2.9%
+  29    PIDILITIND     CHEMICALS     +2.8%
+  30    NESTLEIND      FMCG          +2.2%
+  31    BAJAJFINSV     FINANCIAL     -3.5%
+  32    UPL            CHEMICALS     -3.9%
+  33    ULTRACEMCO     CEMENT        -4.7%
+  34    BAJFIN         FINANCIAL     -4.8%
+  35    ASIANPAINT     CONSUMER      -8.9%
+  36    DRREDDY        PHARMA       -10.1%
+  37    TCS            IT           -10.8%
+  38    HDFCLIFE       FINANCIAL    -11.0%
+  39    HCLTECH        IT           -15.2%
+  40    INFY           IT           -17.5%
+  41    DIVISLAB       PHARMA       -24.9%
+  42    LTIM           IT           -40.1%
+  43    TECHM          IT           -41.5%
+  44    WIPRO          IT           -43.7%
+
+  Inverse-Vol Weights:
+    NTPC           vol=16.5%    weight=21.4%
+    AXISBANK       vol=18.7%    weight=18.8%
+    COALINDIA      vol=21.4%    weight=16.5%
+    M&M            vol=21.8%    weight=16.2%
+    INDUSINDBK     vol=27.2%    weight=12.9%
+    ADANIENT       vol=38.2%    weight=9.2%
+
+  ↳ Portfolio: ADANIENT, COALINDIA, M&M, INDUSINDBK, NTPC, AXISBANK
+    [2023-01-03] SELL FILLED: SUNPHARMA × -204 @ ₹958.24
+    [2023-01-03] SELL FILLED: EICHERMOT × -31 @ ₹3,118.17
+    [2023-01-03] BUY  FILLED: M&M × 27 @ ₹1,230.93
+    [2023-01-03] BUY  FILLED: AXISBANK × 166 @ ₹942.25
+    [2023-01-03] BUY  FILLED: INDUSINDBK × 89 @ ₹1,199.92
+    [2023-01-03] SELL FILLED: ADANIENT × -1 @ ₹3,836.64
+    [2023-01-03] BUY  FILLED: NTPC × 33 @ ₹150.98
+    [2023-01-03] SELL FILLED: COALINDIA × -34 @ ₹179.38
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-02-01 | NIFTY: 17,616 | SMA200: 17,291 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     M&M            AUTO         +59.2% ← HOLD
+  2     COALINDIA      METALS       +52.9% ← HOLD
+  3     NTPC           POWER        +32.1% ← HOLD
+  4     BRITANNIA      FMCG         +27.3% ← HOLD
+  5     ADANIENT       INFRA        +26.7% ← HOLD
+  6     SUNPHARMA      PHARMA       +26.4% ← HOLD
+  7     EICHERMOT      AUTO         +25.8%
+  8     JSWSTEEL       METALS       +20.1%
+  9     INDUSINDBK     BANKING      +18.3%
+  10    TATASTEEL      METALS       +18.2%
+  11    HINDUNILVR     FMCG         +13.9%
+  12    LT             INFRA        +13.7%
+  13    BAJAJ-AUTO     AUTO         +12.9%
+  14    CIPLA          PHARMA       +11.8%
+  15    HDFCBANK       BANKING      +11.6%
+  16    AXISBANK       BANKING      +10.9%
+  17    HCLTECH        IT           +10.1%
+  18    BHARTIARTL     TELECOM       +9.2%
+  19    ICICIBANK      BANKING       +7.3%
+  20    POWERGRID      POWER         +7.1%
+  21    NESTLEIND      FMCG          +5.0%
+  22    HEROMOTOCO     AUTO          +4.0%
+  23    DRREDDY        PHARMA        +2.9%
+  24    TITAN          CONSUMER      +1.9%
+  25    SBIN           BANKING       +1.3%
+  26    ULTRACEMCO     CEMENT        +1.2%
+  27    RELIANCE       ENERGY        +0.4%
+  28    MARUTI         AUTO          +0.1%
+  29    UPL            CHEMICALS     -2.6%
+  30    TCS            IT            -3.3%
+  31    HINDALCO       METALS        -3.5%
+  32    ONGC           ENERGY        -5.4%
+  33    PIDILITIND     CHEMICALS     -5.5%
+  34    INFY           IT            -5.6%
+  35    KOTAK          BANKING       -7.6%
+  36    SBILIFE        FINANCIAL     -8.3%
+  37    ASIANPAINT     CONSUMER     -11.3%
+  38    DIVISLAB       PHARMA       -14.1%
+  39    BAJFIN         FINANCIAL    -14.6%
+  40    HDFCLIFE       FINANCIAL    -16.8%
+  41    BAJAJFINSV     FINANCIAL    -17.4%
+  42    LTIM           IT           -22.7%
+  43    WIPRO          IT           -25.3%
+  44    TECHM          IT           -25.8%
+
+  Inverse-Vol Weights:
+    BRITANNIA      vol=15.4%    weight=21.6%
+    SUNPHARMA      vol=15.7%    weight=21.1%
+    NTPC           vol=16.0%    weight=20.7%
+    M&M            vol=21.4%    weight=15.6%
+    COALINDIA      vol=24.4%    weight=13.6%
+    ADANIENT       vol=138.1%   weight=2.4%
+
+  ↳ Portfolio: M&M, COALINDIA, NTPC, BRITANNIA, ADANIENT, SUNPHARMA
+    [2023-02-02] ⚠️  Rejected: SUNPHARMA
+    [2023-02-02] SELL FILLED: AXISBANK × -166 @ ₹848.70
+    [2023-02-02] SELL FILLED: INDUSINDBK × -89 @ ₹1,012.43
+    [2023-02-02] BUY  FILLED: BRITANNIA × 39 @ ₹4,328.96
+    [2023-02-02] SELL FILLED: M&M × -18 @ ₹1,313.82
+    [2023-02-02] SELL FILLED: ADANIENT × -11 @ ₹2,345.63
+    [2023-02-02] SELL FILLED: NTPC × -124 @ ₹152.77
+    [2023-02-02] SELL FILLED: COALINDIA × -164 @ ₹176.19
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-03-01 | NIFTY: 17,451 | SMA200: 17,392 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     M&M            AUTO         +61.5% ← HOLD
+  2     COALINDIA      METALS       +61.3% ← HOLD
+  3     NTPC           POWER        +44.8% ← HOLD
+  4     BRITANNIA      FMCG         +29.3% ← HOLD
+  5     INDUSINDBK     BANKING      +26.7% ← HOLD
+  6     JSWSTEEL       METALS       +22.5% ← HOLD
+  7     LT             INFRA        +21.9%
+  8     ICICIBANK      BANKING      +21.8%
+  9     POWERGRID      POWER        +21.2%
+  10    EICHERMOT      AUTO         +20.7%
+  11    AXISBANK       BANKING      +18.6%
+  12    SUNPHARMA      PHARMA       +18.5%
+  13    HINDUNILVR     FMCG         +15.4%
+  14    SBIN           BANKING      +15.3%
+  15    UPL            CHEMICALS    +14.3%
+  16    ULTRACEMCO     CEMENT       +14.0%
+  17    HDFCBANK       BANKING      +13.9%
+  18    BHARTIARTL     TELECOM      +12.3%
+  19    BAJAJ-AUTO     AUTO         +11.3%
+  20    ONGC           ENERGY        +9.1%
+  21    MARUTI         AUTO          +7.5%
+  22    NESTLEIND      FMCG          +7.0%
+  23    DRREDDY        PHARMA        +6.9%
+  24    SBILIFE        FINANCIAL     +6.3%
+  25    HCLTECH        IT            +5.0%
+  26    RELIANCE       ENERGY        +4.2%
+  27    TATASTEEL      METALS        +3.5%
+  28    TCS            IT            +3.0%
+  29    HEROMOTOCO     AUTO          +1.4%
+  30    ADANIENT       INFRA         +1.4%
+  31    CIPLA          PHARMA        +0.9%
+  32    PIDILITIND     CHEMICALS     +0.3%
+  33    TITAN          CONSUMER      -0.7%
+  34    KOTAK          BANKING       -2.7%
+  35    ASIANPAINT     CONSUMER      -6.8%
+  36    BAJFIN         FINANCIAL     -6.8%
+  37    HDFCLIFE       FINANCIAL     -7.8%
+  38    INFY           IT            -8.9%
+  39    TECHM          IT           -11.5%
+  40    BAJAJFINSV     FINANCIAL    -11.8%
+  41    LTIM           IT           -14.3%
+  42    HINDALCO       METALS       -19.5%
+  43    WIPRO          IT           -26.4%
+  44    DIVISLAB       PHARMA       -27.2%
+
+  Inverse-Vol Weights:
+    COALINDIA      vol=16.0%    weight=20.1%
+    NTPC           vol=19.3%    weight=16.6%
+    M&M            vol=20.3%    weight=15.8%
+    JSWSTEEL       vol=21.7%    weight=14.8%
+    BRITANNIA      vol=22.3%    weight=14.4%
+    INDUSINDBK     vol=23.8%    weight=13.5%
+
+  ↳ Portfolio: M&M, COALINDIA, NTPC, BRITANNIA, INDUSINDBK, JSWSTEEL
+    [2023-03-02] SELL FILLED: ADANIENT × -8 @ ₹1,497.85
+    [2023-03-02] SELL FILLED: BRITANNIA × -13 @ ₹4,205.43
+    [2023-03-02] BUY  FILLED: M&M × 6 @ ₹1,246.08
+    [2023-03-02] BUY  FILLED: INDUSINDBK × 95 @ ₹1,076.07
+    [2023-03-02] SELL FILLED: NTPC × -250 @ ₹158.80
+    [2023-03-02] BUY  FILLED: COALINDIA × 261 @ ₹178.67
+    [2023-03-02] BUY  FILLED: JSWSTEEL × 169 @ ₹670.23
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-04-03 | NIFTY: 17,398 | SMA200: 17,491 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL NTPC
+     SELL COALINDIA
+     SELL JSWSTEEL
+     SELL BRITANNIA
+     SELL M&M
+     SELL INDUSINDBK
+    [2023-04-05] SELL FILLED: NTPC × -800 @ ₹164.42
+    [2023-04-05] SELL FILLED: COALINDIA × -860 @ ₹179.94
+    [2023-04-05] SELL FILLED: JSWSTEEL × -169 @ ₹668.60
+    [2023-04-05] SELL FILLED: BRITANNIA × -26 @ ₹4,151.79
+    [2023-04-05] SELL FILLED: M&M × -97 @ ₹1,142.24
+    [2023-04-05] SELL FILLED: INDUSINDBK × -95 @ ₹1,065.36
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-05-02 | NIFTY: 18,148 | SMA200: 17,666 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     LT             INFRA        +45.7% ← HOLD
+  2     BRITANNIA      FMCG         +41.6% ← HOLD
+  3     COALINDIA      METALS       +38.5% ← HOLD
+  4     M&M            AUTO         +38.3% ← HOLD
+  5     EICHERMOT      AUTO         +30.2% ← HOLD
+  6     BAJAJ-AUTO     AUTO         +26.7%
+  7     HDFCBANK       BANKING      +25.0% ← HOLD
+  8     ICICIBANK      BANKING      +23.3%
+  9     INDUSINDBK     BANKING      +22.6%
+  10    DRREDDY        PHARMA       +21.1%
+  11    NESTLEIND      FMCG         +21.0%
+  12    HINDUNILVR     FMCG         +18.5%
+  13    SBIN           BANKING      +18.1%
+  14    NTPC           POWER        +17.6%
+  15    POWERGRID      POWER        +14.0%
+  16    ULTRACEMCO     CEMENT       +13.7%
+  17    HEROMOTOCO     AUTO         +13.3%
+  18    AXISBANK       BANKING      +11.7%
+  19    MARUTI         AUTO         +11.7%
+  20    KOTAK          BANKING      +11.2%
+  21    SUNPHARMA      PHARMA        +9.3%
+  22    TITAN          CONSUMER      +8.9%
+  23    BHARTIARTL     TELECOM       +7.4%
+  24    ONGC           ENERGY        +6.8%
+  25    JSWSTEEL       METALS        +6.3%
+  26    SBILIFE        FINANCIAL     +5.7%
+  27    HCLTECH        IT            +4.4%
+  28    HDFCLIFE       FINANCIAL     +1.1%
+  29    PIDILITIND     CHEMICALS     +0.9%
+  30    CIPLA          PHARMA        -3.3%
+  31    TATASTEEL      METALS        -4.7%
+  32    UPL            CHEMICALS     -5.0%
+  33    LTIM           IT            -5.2%
+  34    TCS            IT            -6.1%
+  35    ASIANPAINT     CONSUMER      -6.7%
+  36    RELIANCE       ENERGY        -9.1%
+  37    HINDALCO       METALS        -9.1%
+  38    BAJFIN         FINANCIAL    -10.5%
+  39    BAJAJFINSV     FINANCIAL    -11.6%
+  40    TECHM          IT           -13.1%
+  41    ADANIENT       INFRA        -15.9%
+  42    INFY           IT           -16.4%
+  43    DIVISLAB       PHARMA       -25.7%
+  44    WIPRO          IT           -26.5%
+
+  Inverse-Vol Weights:
+    M&M            vol=12.1%    weight=21.8%
+    HDFCBANK       vol=14.5%    weight=18.2%
+    COALINDIA      vol=16.3%    weight=16.2%
+    BRITANNIA      vol=18.6%    weight=14.2%
+    LT             vol=20.6%    weight=12.8%
+    EICHERMOT      vol=22.5%    weight=11.8%
+
+  ↳ Portfolio: LT, BRITANNIA, COALINDIA, M&M, EICHERMOT, HDFCBANK
+    [2023-05-03] BUY  FILLED: BRITANNIA × 24 @ ₹4,374.97
+    [2023-05-03] BUY  FILLED: EICHERMOT × 27 @ ₹3,252.46
+    [2023-05-03] BUY  FILLED: M&M × 137 @ ₹1,205.88
+    [2023-05-03] BUY  FILLED: HDFCBANK × 170 @ ₹810.74
+    [2023-05-03] BUY  FILLED: LT × 41 @ ₹2,317.28
+    [2023-05-03] BUY  FILLED: COALINDIA × 637 @ ₹192.80
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-06-01 | NIFTY: 18,488 | SMA200: 17,846 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     INDUSINDBK     BANKING      +44.9% ← HOLD
+  2     M&M            AUTO         +43.3% ← HOLD
+  3     LT             INFRA        +42.9% ← HOLD
+  4     COALINDIA      METALS       +39.0% ← HOLD
+  5     EICHERMOT      AUTO         +37.3% ← HOLD
+  6     AXISBANK       BANKING      +34.8% ← HOLD
+  7     BRITANNIA      FMCG         +34.7%
+  8     ULTRACEMCO     CEMENT       +34.3%
+  9     TITAN          CONSUMER     +32.5%
+  10    LTIM           IT           +29.8%
+  11    JSWSTEEL       METALS       +29.7%
+  12    ICICIBANK      BANKING      +29.3%
+  13    SBIN           BANKING      +26.7%
+  14    NESTLEIND      FMCG         +25.3%
+  15    BAJAJ-AUTO     AUTO         +24.9%
+  16    PIDILITIND     CHEMICALS    +24.8%
+  17    HCLTECH        IT           +22.1%
+  18    ADANIENT       INFRA        +21.8%
+  19    BAJFIN         FINANCIAL    +21.5%
+  20    MARUTI         AUTO         +20.3%
+  21    HINDUNILVR     FMCG         +20.2%
+  22    BHARTIARTL     TELECOM      +19.9%
+  23    HDFCBANK       BANKING      +18.7%
+  24    NTPC           POWER        +18.3%
+  25    BAJAJFINSV     FINANCIAL    +16.3%
+  26    ASIANPAINT     CONSUMER     +14.9%
+  27    ONGC           ENERGY       +11.6%
+  28    SUNPHARMA      PHARMA       +10.9%
+  29    HEROMOTOCO     AUTO         +10.4%
+  30    SBILIFE        FINANCIAL     +9.5%
+  31    TECHM          IT            +8.8%
+  32    POWERGRID      POWER         +8.5%
+  33    DRREDDY        PHARMA        +6.5%
+  34    TATASTEEL      METALS        +6.1%
+  35    TCS            IT            +5.9%
+  36    DIVISLAB       PHARMA        +3.0%
+  37    KOTAK          BANKING       +1.2%
+  38    HDFCLIFE       FINANCIAL     +1.0%
+  39    HINDALCO       METALS        +0.5%
+  40    CIPLA          PHARMA        +0.5%
+  41    RELIANCE       ENERGY        -4.5%
+  42    INFY           IT            -5.3%
+  43    UPL            CHEMICALS     -8.1%
+  44    WIPRO          IT           -10.0%
+
+  Inverse-Vol Weights:
+    AXISBANK       vol=13.8%    weight=24.1%
+    M&M            vol=20.1%    weight=16.6%
+    LT             vol=22.1%    weight=15.1%
+    COALINDIA      vol=22.5%    weight=14.9%
+    EICHERMOT      vol=25.2%    weight=13.2%
+    INDUSINDBK     vol=30.0%    weight=11.1%
+
+  ↳ Portfolio: INDUSINDBK, M&M, LT, COALINDIA, EICHERMOT, AXISBANK
+    [2023-06-02] SELL FILLED: HDFCBANK × -170 @ ₹784.76
+    [2023-06-02] SELL FILLED: BRITANNIA × -24 @ ₹4,518.21
+    [2023-06-02] BUY  FILLED: EICHERMOT × 1 @ ₹3,592.49
+    [2023-06-02] SELL FILLED: M&M × -39 @ ₹1,291.21
+    [2023-06-02] BUY  FILLED: LT × 12 @ ₹2,158.75
+    [2023-06-02] BUY  FILLED: AXISBANK × 201 @ ₹920.21
+    [2023-06-02] BUY  FILLED: INDUSINDBK × 67 @ ₹1,268.32
+    [2023-06-02] SELL FILLED: COALINDIA × -33 @ ₹186.63
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-07-03 | NIFTY: 19,323 | SMA200: 17,962 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     INDUSINDBK     BANKING      +74.4% ← HOLD
+  2     LT             INFRA        +66.3% ← HOLD
+  3     ULTRACEMCO     CEMENT       +55.7% ← HOLD
+  4     AXISBANK       BANKING      +55.1% ← HOLD
+  5     TITAN          CONSUMER     +49.1% ← HOLD
+  6     BRITANNIA      FMCG         +46.8% ← HOLD
+  7     NTPC           POWER        +46.4%
+  8     COALINDIA      METALS       +45.1%
+  9     JSWSTEEL       METALS       +44.2%
+  10    M&M            AUTO         +38.3%
+  11    TATASTEEL      METALS       +36.9%
+  12    HINDALCO       METALS       +33.3%
+  13    BAJAJFINSV     FINANCIAL    +33.1%
+  14    ICICIBANK      BANKING      +32.9%
+  15    NESTLEIND      FMCG         +32.8%
+  16    BAJFIN         FINANCIAL    +32.3%
+  17    BHARTIARTL     TELECOM      +31.6%
+  18    SBIN           BANKING      +31.4%
+  19    ONGC           ENERGY       +30.9%
+  20    LTIM           IT           +30.7%
+  21    BAJAJ-AUTO     AUTO         +29.3%
+  22    HDFCBANK       BANKING      +28.5%
+  23    HCLTECH        IT           +28.1%
+  24    EICHERMOT      AUTO         +27.0%
+  25    POWERGRID      POWER        +26.9%
+  26    SUNPHARMA      PHARMA       +26.6%
+  27    ASIANPAINT     CONSUMER     +22.6%
+  28    SBILIFE        FINANCIAL    +20.6%
+  29    TECHM          IT           +19.7%
+  30    DRREDDY        PHARMA       +19.1%
+  31    PIDILITIND     CHEMICALS    +19.1%
+  32    HINDUNILVR     FMCG         +19.0%
+  33    MARUTI         AUTO         +16.4%
+  34    HDFCLIFE       FINANCIAL    +16.3%
+  35    ADANIENT       INFRA        +10.4%
+  36    HEROMOTOCO     AUTO          +9.1%
+  37    KOTAK          BANKING       +8.6%
+  38    CIPLA          PHARMA        +7.8%
+  39    UPL            CHEMICALS     +7.6%
+  40    RELIANCE       ENERGY        +5.0%
+  41    TCS            IT            +2.9%
+  42    DIVISLAB       PHARMA        -1.8%
+  43    INFY           IT            -5.2%
+  44    WIPRO          IT            -6.3%
+
+  Inverse-Vol Weights:
+    TITAN          vol=13.9%    weight=18.4%
+    LT             vol=14.1%    weight=18.2%
+    ULTRACEMCO     vol=15.3%    weight=16.8%
+    BRITANNIA      vol=17.5%    weight=14.7%
+    AXISBANK       vol=17.8%    weight=14.4%
+    INDUSINDBK     vol=20.7%    weight=12.4%
+
+  ↳ Portfolio: INDUSINDBK, LT, ULTRACEMCO, AXISBANK, TITAN, BRITANNIA
+    [2023-07-04] SELL FILLED: COALINDIA × -604 @ ₹189.70
+    [2023-07-04] SELL FILLED: EICHERMOT × -28 @ ₹3,433.19
+    [2023-07-04] SELL FILLED: M&M × -98 @ ₹1,449.24
+    [2023-07-04] BUY  FILLED: BRITANNIA × 24 @ ₹4,880.00
+    [2023-07-04] BUY  FILLED: LT × 8 @ ₹2,389.30
+    [2023-07-04] SELL FILLED: AXISBANK × -82 @ ₹979.51
+    [2023-07-04] BUY  FILLED: INDUSINDBK × 6 @ ₹1,373.75
+    [2023-07-04] BUY  FILLED: ULTRACEMCO × 16 @ ₹8,356.50
+    [2023-07-04] BUY  FILLED: TITAN × 49 @ ₹3,012.72
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-08-01 | NIFTY: 19,734 | SMA200: 18,194 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     NTPC           POWER        +56.9% ← HOLD
+  2     ONGC           ENERGY       +50.2% ← HOLD
+  3     LT             INFRA        +49.6% ← HOLD
+  4     INDUSINDBK     BANKING      +47.7% ← HOLD
+  5     JSWSTEEL       METALS       +40.8% ← HOLD
+  6     SUNPHARMA      PHARMA       +33.6% ← HOLD
+  7     M&M            AUTO         +32.9%
+  8     TATASTEEL      METALS       +32.4%
+  9     COALINDIA      METALS       +32.3%
+  10    AXISBANK       BANKING      +32.1%
+  11    BHARTIARTL     TELECOM      +32.0%
+  12    DRREDDY        PHARMA       +31.9%
+  13    ULTRACEMCO     CEMENT       +31.1%
+  14    TITAN          CONSUMER     +29.3%
+  15    POWERGRID      POWER        +28.2%
+  16    HCLTECH        IT           +27.9%
+  17    BAJAJ-AUTO     AUTO         +26.2%
+  18    BRITANNIA      FMCG         +26.1%
+  19    ICICIBANK      BANKING      +24.9%
+  20    BAJAJFINSV     FINANCIAL    +24.7%
+  21    CIPLA          PHARMA       +24.4%
+  22    HDFCLIFE       FINANCIAL    +22.4%
+  23    NESTLEIND      FMCG         +21.8%
+  24    HINDALCO       METALS       +21.0%
+  25    SBIN           BANKING      +20.5%
+  26    HDFCBANK       BANKING      +20.4%
+  27    TECHM          IT           +17.4%
+  28    BAJFIN         FINANCIAL    +17.2%
+  29    HEROMOTOCO     AUTO         +14.8%
+  30    PIDILITIND     CHEMICALS    +13.9%
+  31    MARUTI         AUTO         +13.4%
+  32    TCS            IT           +12.9%
+  33    RELIANCE       ENERGY       +12.9%
+  34    SBILIFE        FINANCIAL    +12.1%
+  35    LTIM           IT           +12.0%
+  36    EICHERMOT      AUTO         +11.4%
+  37    ASIANPAINT     CONSUMER      +8.5%
+  38    KOTAK          BANKING       +3.1%
+  39    HINDUNILVR     FMCG          -1.3%
+  40    WIPRO          IT            -1.7%
+  41    ADANIENT       INFRA         -2.7%
+  42    DIVISLAB       PHARMA        -2.8%
+  43    INFY           IT            -7.0%
+  44    UPL            CHEMICALS    -13.6%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=15.1%    weight=21.1%
+    ONGC           vol=18.3%    weight=17.4%
+    INDUSINDBK     vol=20.9%    weight=15.2%
+    JSWSTEEL       vol=21.6%    weight=14.8%
+    LT             vol=21.7%    weight=14.7%
+    NTPC           vol=27.1%    weight=11.7%
+
+  ↳ Portfolio: NTPC, ONGC, LT, INDUSINDBK, JSWSTEEL, SUNPHARMA
+    [2023-08-02] SELL FILLED: AXISBANK × -119 @ ₹949.95
+    [2023-08-02] SELL FILLED: ULTRACEMCO × -16 @ ₹8,167.49
+    [2023-08-02] SELL FILLED: TITAN × -49 @ ₹2,986.86
+    [2023-08-02] SELL FILLED: BRITANNIA × -24 @ ₹4,715.03
+    [2023-08-02] SELL FILLED: LT × -15 @ ₹2,593.24
+    [2023-08-02] BUY  FILLED: INDUSINDBK × 16 @ ₹1,374.74
+    [2023-08-02] BUY  FILLED: SUNPHARMA × 153 @ ₹1,116.13
+    [2023-08-02] BUY  FILLED: NTPC × 458 @ ₹207.53
+    [2023-08-02] BUY  FILLED: ONGC × 929 @ ₹152.16
+    [2023-08-02] BUY  FILLED: JSWSTEEL × 147 @ ₹808.47
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-09-01 | NIFTY: 19,435 | SMA200: 18,374 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     NTPC           POWER        +46.9% ← HOLD
+  2     ONGC           ENERGY       +43.8% ← HOLD
+  3     LT             INFRA        +43.4% ← HOLD
+  4     INDUSINDBK     BANKING      +33.9% ← HOLD
+  5     AXISBANK       BANKING      +33.2% ← HOLD
+  6     DRREDDY        PHARMA       +33.1% ← HOLD
+  7     HCLTECH        IT           +31.1%
+  8     SUNPHARMA      PHARMA       +27.4%
+  9     ULTRACEMCO     CEMENT       +27.4%
+  10    M&M            AUTO         +26.2%
+  11    BRITANNIA      FMCG         +25.0%
+  12    TITAN          CONSUMER     +23.5%
+  13    CIPLA          PHARMA       +23.0%
+  14    TATASTEEL      METALS       +22.2%
+  15    JSWSTEEL       METALS       +21.4%
+  16    MARUTI         AUTO         +19.6%
+  17    BHARTIARTL     TELECOM      +19.0%
+  18    BAJAJ-AUTO     AUTO         +18.7%
+  19    TECHM          IT           +18.1%
+  20    POWERGRID      POWER        +16.9%
+  21    LTIM           IT           +15.2%
+  22    COALINDIA      METALS       +14.3%
+  23    HDFCLIFE       FINANCIAL    +13.5%
+  24    NESTLEIND      FMCG         +13.5%
+  25    ICICIBANK      BANKING      +12.2%
+  26    SBIN           BANKING      +10.8%
+  27    HDFCBANK       BANKING       +8.7%
+  28    TCS            IT            +8.6%
+  29    HINDALCO       METALS        +8.2%
+  30    HEROMOTOCO     AUTO          +7.5%
+  31    BAJFIN         FINANCIAL     +4.1%
+  32    EICHERMOT      AUTO          +2.5%
+  33    DIVISLAB       PHARMA        +0.9%
+  34    SBILIFE        FINANCIAL     +0.8%
+  35    RELIANCE       ENERGY        +0.2%
+  36    WIPRO          IT            +0.0%
+  37    ASIANPAINT     CONSUMER      -1.1%
+  38    HINDUNILVR     FMCG          -1.1%
+  39    INFY           IT            -2.8%
+  40    PIDILITIND     CHEMICALS     -5.9%
+  41    KOTAK          BANKING       -6.8%
+  42    BAJAJFINSV     FINANCIAL     -7.0%
+  43    UPL            CHEMICALS    -19.4%
+  44    ADANIENT       INFRA        -21.9%
+
+  Inverse-Vol Weights:
+    AXISBANK       vol=15.0%    weight=19.3%
+    LT             vol=15.8%    weight=18.4%
+    DRREDDY        vol=17.9%    weight=16.2%
+    ONGC           vol=19.7%    weight=14.7%
+    NTPC           vol=21.4%    weight=13.6%
+    INDUSINDBK     vol=22.6%    weight=12.8%
+
+  ↳ Portfolio: NTPC, ONGC, LT, INDUSINDBK, AXISBANK, DRREDDY
+    [2023-09-04] SELL FILLED: SUNPHARMA × -153 @ ₹1,086.91
+    [2023-09-04] SELL FILLED: JSWSTEEL × -147 @ ₹803.48
+    [2023-09-04] BUY  FILLED: LT × 10 @ ₹2,686.63
+    [2023-09-04] BUY  FILLED: AXISBANK × 159 @ ₹992.14
+    [2023-09-04] SELL FILLED: INDUSINDBK × -15 @ ₹1,408.22
+    [2023-09-04] BUY  FILLED: NTPC × 55 @ ₹218.52
+    [2023-09-04] SELL FILLED: ONGC × -164 @ ₹158.49
+    [2023-09-04] BUY  FILLED: DRREDDY × 119 @ ₹1,103.43
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-10-03 | NIFTY: 19,529 | SMA200: 18,503 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     LT             INFRA        +67.9% ← HOLD
+  2     ONGC           ENERGY       +61.6% ← HOLD
+  3     NTPC           POWER        +58.2% ← HOLD
+  4     COALINDIA      METALS       +50.3% ← HOLD
+  5     BAJAJ-AUTO     AUTO         +44.6% ← HOLD
+  6     HCLTECH        IT           +42.8% ← HOLD
+  7     POWERGRID      POWER        +41.6%
+  8     AXISBANK       BANKING      +40.3%
+  9     ULTRACEMCO     CEMENT       +35.1%
+  10    DRREDDY        PHARMA       +33.3%
+  11    TATASTEEL      METALS       +32.4%
+  12    HINDALCO       METALS       +29.4%
+  13    SUNPHARMA      PHARMA       +28.1%
+  14    INDUSINDBK     BANKING      +26.2%
+  15    M&M            AUTO         +25.6%
+  16    BHARTIARTL     TELECOM      +23.1%
+  17    TECHM          IT           +22.9%
+  18    NESTLEIND      FMCG         +22.3%
+  19    HDFCLIFE       FINANCIAL    +21.6%
+  20    TCS            IT           +21.5%
+  21    TITAN          CONSUMER     +20.8%
+  22    BRITANNIA      FMCG         +20.7%
+  23    JSWSTEEL       METALS       +19.7%
+  24    LTIM           IT           +19.6%
+  25    MARUTI         AUTO         +18.2%
+  26    HEROMOTOCO     AUTO         +15.0%
+  27    SBIN           BANKING      +13.1%
+  28    CIPLA          PHARMA       +11.9%
+  29    BAJFIN         FINANCIAL    +10.2%
+  30    ICICIBANK      BANKING      +10.1%
+  31    HDFCBANK       BANKING       +6.9%
+  32    INFY           IT            +6.4%
+  33    RELIANCE       ENERGY        +6.0%
+  34    WIPRO          IT            +3.0%
+  35    SBILIFE        FINANCIAL     +2.8%
+  36    DIVISLAB       PHARMA        +2.3%
+  37    EICHERMOT      AUTO          -3.6%
+  38    KOTAK          BANKING       -5.5%
+  39    HINDUNILVR     FMCG          -5.8%
+  40    BAJAJFINSV     FINANCIAL     -6.9%
+  41    ASIANPAINT     CONSUMER      -7.1%
+  42    UPL            CHEMICALS     -9.3%
+  43    PIDILITIND     CHEMICALS    -13.1%
+  44    ADANIENT       INFRA        -33.4%
+
+  Inverse-Vol Weights:
+    HCLTECH        vol=19.3%    weight=19.4%
+    LT             vol=19.6%    weight=19.1%
+    ONGC           vol=22.1%    weight=16.9%
+    BAJAJ-AUTO     vol=25.1%    weight=14.9%
+    NTPC           vol=25.8%    weight=14.5%
+    COALINDIA      vol=36.3%    weight=10.3%
+
+  ↳ Portfolio: LT, ONGC, NTPC, COALINDIA, BAJAJ-AUTO, HCLTECH
+    [2023-10-04] SELL FILLED: AXISBANK × -159 @ ₹1,033.67
+    [2023-10-04] SELL FILLED: DRREDDY × -119 @ ₹1,079.72
+    [2023-10-04] SELL FILLED: INDUSINDBK × -74 @ ₹1,409.21
+    [2023-10-04] BUY  FILLED: BAJAJ-AUTO × 26 @ ₹4,847.98
+    [2023-10-04] SELL FILLED: LT × -3 @ ₹3,012.11
+    [2023-10-04] BUY  FILLED: HCLTECH × 145 @ ₹1,128.65
+    [2023-10-04] BUY  FILLED: NTPC × 32 @ ₹225.35
+    [2023-10-04] BUY  FILLED: ONGC × 138 @ ₹159.01
+    [2023-10-04] BUY  FILLED: COALINDIA × 360 @ ₹241.68
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-11-01 | NIFTY: 18,989 | SMA200: 18,629 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ONGC           ENERGY       +54.3% ← HOLD
+  2     BAJAJ-AUTO     AUTO         +50.7% ← HOLD
+  3     LT             INFRA        +50.2% ← HOLD
+  4     NTPC           POWER        +42.9% ← HOLD
+  5     COALINDIA      METALS       +41.8% ← HOLD
+  6     ULTRACEMCO     CEMENT       +31.2% ← HOLD
+  7     POWERGRID      POWER        +31.0%
+  8     HCLTECH        IT           +28.2%
+  9     INDUSINDBK     BANKING      +27.3%
+  10    HEROMOTOCO     AUTO         +24.1%
+  11    DRREDDY        PHARMA       +21.3%
+  12    BRITANNIA      FMCG         +20.5%
+  13    NESTLEIND      FMCG         +19.7%
+  14    TITAN          CONSUMER     +19.2%
+  15    TATASTEEL      METALS       +19.0%
+  16    HINDALCO       METALS       +16.9%
+  17    HDFCLIFE       FINANCIAL    +16.6%
+  18    M&M            AUTO         +14.7%
+  19    MARUTI         AUTO         +14.6%
+  20    BHARTIARTL     TELECOM      +14.4%
+  21    SUNPHARMA      PHARMA       +13.8%
+  22    JSWSTEEL       METALS       +12.9%
+  23    TCS            IT            +9.1%
+  24    TECHM          IT            +8.5%
+  25    AXISBANK       BANKING       +7.7%
+  26    SBILIFE        FINANCIAL     +6.7%
+  27    BAJFIN         FINANCIAL     +5.6%
+  28    LTIM           IT            +5.6%
+  29    CIPLA          PHARMA        +4.8%
+  30    HDFCBANK       BANKING       +2.8%
+  31    RELIANCE       ENERGY        +2.3%
+  32    HINDUNILVR     FMCG          +0.2%
+  33    SBIN           BANKING       -0.2%
+  34    ICICIBANK      BANKING       -0.4%
+  35    WIPRO          IT            -0.7%
+  36    ASIANPAINT     CONSUMER      -4.1%
+  37    BAJAJFINSV     FINANCIAL     -5.1%
+  38    DIVISLAB       PHARMA        -6.2%
+  39    KOTAK          BANKING       -6.5%
+  40    PIDILITIND     CHEMICALS     -7.7%
+  41    INFY           IT            -7.9%
+  42    EICHERMOT      AUTO         -10.6%
+  43    UPL            CHEMICALS    -22.2%
+  44    ADANIENT       INFRA        -32.8%
+
+  Inverse-Vol Weights:
+    ONGC           vol=15.9%    weight=20.5%
+    LT             vol=17.2%    weight=19.1%
+    NTPC           vol=19.9%    weight=16.5%
+    ULTRACEMCO     vol=20.2%    weight=16.2%
+    COALINDIA      vol=28.3%    weight=11.6%
+    BAJAJ-AUTO     vol=29.3%    weight=11.2%
+
+  ↳ Portfolio: ONGC, BAJAJ-AUTO, LT, NTPC, COALINDIA, ULTRACEMCO
+    [2023-11-02] SELL FILLED: HCLTECH × -145 @ ₹1,168.98
+    [2023-11-02] SELL FILLED: BAJAJ-AUTO × -8 @ ₹5,208.49
+    [2023-11-02] BUY  FILLED: LT × 4 @ ₹2,885.20
+    [2023-11-02] BUY  FILLED: ULTRACEMCO × 16 @ ₹8,283.56
+    [2023-11-02] BUY  FILLED: NTPC × 100 @ ₹218.99
+    [2023-11-02] BUY  FILLED: ONGC × 186 @ ₹161.21
+    [2023-11-02] BUY  FILLED: COALINDIA × 28 @ ₹256.76
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-12-01 | NIFTY: 20,268 | SMA200: 18,808 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     BAJAJ-AUTO     AUTO         +72.1% ← HOLD
+  2     NTPC           POWER        +66.7% ← HOLD
+  3     COALINDIA      METALS       +65.4% ← HOLD
+  4     LT             INFRA        +57.2% ← HOLD
+  5     ONGC           ENERGY       +47.9% ← HOLD
+  6     HEROMOTOCO     AUTO         +46.0% ← HOLD
+  7     POWERGRID      POWER        +35.1%
+  8     TITAN          CONSUMER     +34.1%
+  9     ULTRACEMCO     CEMENT       +32.3%
+  10    DRREDDY        PHARMA       +31.3%
+  11    M&M            AUTO         +31.0%
+  12    TATASTEEL      METALS       +27.2%
+  13    AXISBANK       BANKING      +25.9%
+  14    INDUSINDBK     BANKING      +25.6%
+  15    NESTLEIND      FMCG         +24.7%
+  16    HCLTECH        IT           +23.7%
+  17    BRITANNIA      FMCG         +20.6%
+  18    SUNPHARMA      PHARMA       +20.3%
+  19    BHARTIARTL     TELECOM      +20.2%
+  20    HDFCLIFE       FINANCIAL    +19.5%
+  21    MARUTI         AUTO         +19.2%
+  22    HINDALCO       METALS       +18.8%
+  23    TECHM          IT           +18.4%
+  24    EICHERMOT      AUTO         +16.5%
+  25    DIVISLAB       PHARMA       +15.7%
+  26    SBILIFE        FINANCIAL    +15.0%
+  27    LTIM           IT           +14.6%
+  28    JSWSTEEL       METALS       +12.2%
+  29    CIPLA          PHARMA       +11.0%
+  30    BAJFIN         FINANCIAL     +7.7%
+  31    TCS            IT            +7.6%
+  32    BAJAJFINSV     FINANCIAL     +3.2%
+  33    ASIANPAINT     CONSUMER      +2.7%
+  34    WIPRO          IT            +2.6%
+  35    HINDUNILVR     FMCG          +2.1%
+  36    ICICIBANK      BANKING       +1.7%
+  37    RELIANCE       ENERGY        +0.9%
+  38    HDFCBANK       BANKING       -3.2%
+  39    SBIN           BANKING       -4.3%
+  40    PIDILITIND     CHEMICALS     -4.8%
+  41    INFY           IT            -8.5%
+  42    KOTAK          BANKING       -9.9%
+  43    UPL            CHEMICALS    -24.5%
+  44    ADANIENT       INFRA        -39.7%
+
+  Inverse-Vol Weights:
+    BAJAJ-AUTO     vol=14.3%    weight=21.1%
+    NTPC           vol=15.3%    weight=19.7%
+    LT             vol=15.6%    weight=19.3%
+    ONGC           vol=21.5%    weight=14.0%
+    HEROMOTOCO     vol=27.8%    weight=10.8%
+    COALINDIA      vol=29.9%    weight=10.1%
+
+  ↳ Portfolio: BAJAJ-AUTO, NTPC, COALINDIA, LT, ONGC, HEROMOTOCO
+    [2023-12-04] ⚠️  Rejected: LT
+    [2023-12-04] ⚠️  Rejected: NTPC
+    [2023-12-04] SELL FILLED: ULTRACEMCO × -16 @ ₹9,038.76
+    [2023-12-04] BUY  FILLED: HEROMOTOCO × 29 @ ₹3,552.85
+    [2023-12-04] ⚠️  Rejected: BAJAJ-AUTO
+    [2023-12-04] SELL FILLED: ONGC × -322 @ ₹174.47
+    [2023-12-04] SELL FILLED: COALINDIA × -72 @ ₹305.18
+
+
+  ── REBALANCE HISTORY (47 months) ──────────────────────────
+  Date          Regime   Portfolio                                          Weights
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  2020-02-03    BULL     BHARTIARTL, BAJFIN, ADANIENT, NESTLEIND, HDFCLIFE, ICICIBANK ICICIBANK=20%, BAJFIN=19%, HDFCLIFE=16%, ADANIENT=15%, NESTLEIND=14%, BHARTIARTL=12%
+  2020-03-02    BEAR     CASH                                               
+  2020-04-01    BEAR     CASH                                               
+  2020-05-04    BEAR     CASH                                               
+  2020-06-01    BEAR     CASH                                               
+  2020-07-01    BEAR     CASH                                               
+  2020-08-03    BULL     DRREDDY, LTIM, DIVISLAB, RELIANCE, BHARTIARTL, NESTLEIND NESTLEIND=24%, BHARTIARTL=19%, DRREDDY=14%, DIVISLAB=14%, LTIM=13%, RELIANCE=12%
+  2020-09-01    BULL     ADANIENT, DIVISLAB, DRREDDY, RELIANCE, BRITANNIA, LTIM BRITANNIA=23%, RELIANCE=23%, DRREDDY=21%, LTIM=15%, DIVISLAB=8%, ADANIENT=4%
+  2020-10-01    BULL     ADANIENT, DIVISLAB, DRREDDY, RELIANCE, LTIM, HCLTECH RELIANCE=20%, DIVISLAB=17%, LTIM=16%, HCLTECH=14%, ADANIENT=14%, DRREDDY=13%
+  2020-11-02    BULL     DRREDDY, DIVISLAB, ADANIENT, LTIM, INFY, JSWSTEEL  DRREDDY=25%, INFY=19%, DIVISLAB=15%, JSWSTEEL=15%, ADANIENT=14%, LTIM=7%
+  2020-12-01    BULL     LTIM, DIVISLAB, ADANIENT, INFY, DRREDDY, JSWSTEEL  DRREDDY=19%, INFY=18%, JSWSTEEL=17%, DIVISLAB=16%, ADANIENT=15%, LTIM=10%
+  2021-01-01    BULL     ADANIENT, LTIM, DIVISLAB, DRREDDY, INFY, ASIANPAINT ASIANPAINT=19%, DRREDDY=19%, INFY=18%, LTIM=16%, DIVISLAB=13%, ADANIENT=10%
+  2021-02-01    BULL     ADANIENT, LTIM, DIVISLAB, CIPLA, WIPRO, JSWSTEEL   DIVISLAB=23%, CIPLA=19%, JSWSTEEL=15%, WIPRO=14%, ADANIENT=13%, LTIM=10%
+  2021-03-01    BULL     ADANIENT, HINDALCO, CIPLA, LTIM, TATASTEEL, WIPRO  WIPRO=24%, CIPLA=19%, LTIM=16%, TATASTEEL=13%, HINDALCO=12%, ADANIENT=12%
+  2021-04-01    BULL     ADANIENT, HINDALCO, JSWSTEEL, LTIM, M&M, WIPRO     M&M=26%, WIPRO=20%, LTIM=14%, JSWSTEEL=13%, HINDALCO=12%, ADANIENT=9%
+  2021-05-03    BULL     ADANIENT, JSWSTEEL, TATASTEEL, WIPRO, LTIM, BAJFIN LTIM=26%, WIPRO=17%, TATASTEEL=16%, JSWSTEEL=13%, BAJFIN=12%, ADANIENT=10%
+  2021-06-01    BULL     ADANIENT, TATASTEEL, JSWSTEEL, BAJFIN, BAJAJFINSV, SBIN BAJAJFINSV=20%, BAJFIN=19%, SBIN=18%, JSWSTEEL=15%, ADANIENT=12%, TATASTEEL=11%
+  2021-07-01    BULL     ADANIENT, TATASTEEL, JSWSTEEL, WIPRO, SBIN, INFY   INFY=23%, SBIN=20%, WIPRO=18%, JSWSTEEL=15%, TATASTEEL=14%, ADANIENT=6%
+  2021-08-02    BULL     ADANIENT, TATASTEEL, JSWSTEEL, SBIN, BAJAJFINSV, WIPRO ADANIENT=22%, SBIN=19%, BAJAJFINSV=15%, WIPRO=14%, JSWSTEEL=14%, TATASTEEL=11%
+  2021-09-01    BULL     ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, WIPRO, LTIM WIPRO=27%, LTIM=20%, BAJAJFINSV=13%, HINDALCO=12%, ADANIENT=12%, TATASTEEL=10%
+  2021-10-01    BULL     ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, SBIN, BAJFIN BAJFIN=20%, ADANIENT=17%, SBIN=17%, BAJAJFINSV=16%, HINDALCO=13%, TATASTEEL=12%
+  2021-11-01    BULL     ADANIENT, TATASTEEL, BAJAJFINSV, HINDALCO, SBIN, ONGC SBIN=22%, BAJAJFINSV=21%, TATASTEEL=18%, HINDALCO=12%, ONGC=11%, ADANIENT=11%
+  2021-12-01    BULL     ADANIENT, LTIM, TATASTEEL, SBIN, ONGC, BAJAJFINSV  SBIN=18%, TATASTEEL=16%, ONGC=16%, BAJAJFINSV=16%, LTIM=16%, ADANIENT=14%
+  2022-01-03    BULL     ADANIENT, LTIM, HINDALCO, TECHM, BAJAJFINSV, TATASTEEL TECHM=20%, LTIM=17%, ADANIENT=16%, BAJAJFINSV=16%, TATASTEEL=14%, HINDALCO=12%
+  2022-02-01    BULL     ADANIENT, HINDALCO, ONGC, SBIN, TATASTEEL, BAJAJFINSV SBIN=20%, ONGC=18%, HINDALCO=17%, ADANIENT=15%, BAJAJFINSV=14%, TATASTEEL=11%
+  2022-03-02    BEAR     CASH                                               
+  2022-04-01    BULL     ADANIENT, BAJAJFINSV, TATASTEEL, HINDALCO, ONGC, TITAN TATASTEEL=19%, TITAN=18%, ADANIENT=18%, BAJAJFINSV=17%, HINDALCO=13%, ONGC=10%
+  2022-05-02    BEAR     CASH                                               
+  2022-06-01    BEAR     CASH                                               
+  2022-07-01    BEAR     CASH                                               
+  2022-08-01    BULL     ADANIENT, M&M, COALINDIA, NTPC, POWERGRID, TITAN   NTPC=21%, ADANIENT=18%, COALINDIA=18%, POWERGRID=15%, TITAN=13%, M&M=10%
+  2022-09-01    BULL     ADANIENT, COALINDIA, M&M, NTPC, TITAN, POWERGRID   POWERGRID=20%, TITAN=20%, COALINDIA=15%, M&M=15%, NTPC=13%, ADANIENT=12%
+  2022-10-03    BEAR     CASH                                               
+  2022-11-01    BULL     ADANIENT, COALINDIA, M&M, EICHERMOT, NTPC, POWERGRID M&M=23%, POWERGRID=19%, NTPC=16%, COALINDIA=15%, EICHERMOT=12%, ADANIENT=9%
+  2022-12-01    BULL     ADANIENT, COALINDIA, M&M, EICHERMOT, NTPC, SUNPHARMA SUNPHARMA=24%, NTPC=21%, COALINDIA=17%, EICHERMOT=12%, M&M=12%, ADANIENT=9%
+  2023-01-02    BULL     ADANIENT, COALINDIA, M&M, INDUSINDBK, NTPC, AXISBANK NTPC=21%, AXISBANK=19%, COALINDIA=16%, M&M=16%, INDUSINDBK=13%, ADANIENT=9%
+  2023-02-01    BULL     M&M, COALINDIA, NTPC, BRITANNIA, ADANIENT, SUNPHARMA BRITANNIA=22%, SUNPHARMA=21%, NTPC=21%, M&M=16%, COALINDIA=14%, ADANIENT=2%
+  2023-03-01    BULL     M&M, COALINDIA, NTPC, BRITANNIA, INDUSINDBK, JSWSTEEL COALINDIA=20%, NTPC=17%, M&M=16%, JSWSTEEL=15%, BRITANNIA=14%, INDUSINDBK=13%
+  2023-04-03    BEAR     CASH                                               
+  2023-05-02    BULL     LT, BRITANNIA, COALINDIA, M&M, EICHERMOT, HDFCBANK M&M=22%, HDFCBANK=18%, COALINDIA=16%, BRITANNIA=14%, LT=13%, EICHERMOT=12%
+  2023-06-01    BULL     INDUSINDBK, M&M, LT, COALINDIA, EICHERMOT, AXISBANK AXISBANK=24%, M&M=17%, LT=15%, COALINDIA=15%, EICHERMOT=13%, INDUSINDBK=11%
+  2023-07-03    BULL     INDUSINDBK, LT, ULTRACEMCO, AXISBANK, TITAN, BRITANNIA TITAN=18%, LT=18%, ULTRACEMCO=17%, BRITANNIA=15%, AXISBANK=14%, INDUSINDBK=12%
+  2023-08-01    BULL     NTPC, ONGC, LT, INDUSINDBK, JSWSTEEL, SUNPHARMA    SUNPHARMA=21%, ONGC=17%, INDUSINDBK=15%, JSWSTEEL=15%, LT=15%, NTPC=12%
+  2023-09-01    BULL     NTPC, ONGC, LT, INDUSINDBK, AXISBANK, DRREDDY      AXISBANK=19%, LT=18%, DRREDDY=16%, ONGC=15%, NTPC=14%, INDUSINDBK=13%
+  2023-10-03    BULL     LT, ONGC, NTPC, COALINDIA, BAJAJ-AUTO, HCLTECH     HCLTECH=19%, LT=19%, ONGC=17%, BAJAJ-AUTO=15%, NTPC=14%, COALINDIA=10%
+  2023-11-01    BULL     ONGC, BAJAJ-AUTO, LT, NTPC, COALINDIA, ULTRACEMCO  ONGC=21%, LT=19%, NTPC=16%, ULTRACEMCO=16%, COALINDIA=12%, BAJAJ-AUTO=11%
+  2023-12-01    BULL     BAJAJ-AUTO, NTPC, COALINDIA, LT, ONGC, HEROMOTOCO  BAJAJ-AUTO=21%, NTPC=20%, LT=19%, ONGC=14%, HEROMOTOCO=11%, COALINDIA=10%
+
+=================================================================
+  PERFORMANCE SUMMARY — v4 (Expanded Universe, Top 6)
+=================================================================
+  Final Portfolio Value  : ₹10,29,313.33
+  Total Return %         : 105.86%
+  Sharpe Ratio           : 0.58
+  Max Drawdown %         : 25.64%
+  Total Rebalances       : 47
+  Active Universe Size   : 44 stocks
+  ─────────────────────────────────────────────────────────
+  Benchmark (NIFTY B&H)  : 78.38%  ✅ BEATEN
+
+  ─────────────────────────────────────────────────────────
+  v2 vs v4 COMPARISON
+  ─────────────────────────────────────────────────────────
+  Metric                 v2 (15-stock, Top 4)   v4 (44-stock, Top 6)     Change
+  ─────────────────────────────────────────────────────────────────────────────
+  Total Return           121.33                 105.86                  -15.47%
+  Sharpe Ratio           0.44                   0.58                     +0.14
+  Max Drawdown           26.33                  25.64                    -0.69%
+
+=================================================================
+
+  WHAT CHANGED IN v4
+  ──────────────────
+  1. Expanded universe to ~44 NIFTY 50 large caps.
+  2. Increased holdings from Top 4 to Top 6.
+  3. Increased diversification naturally helps reduce individual
+     stock risk and should stabilise the Sharpe ratio and Drawdown.
+
+  NEXT IMPROVEMENTS
+  ────────────────────────
+  1. Risk-Parity position sizing instead of simple inverse volatility.
+  2. Add back trailing stop/reversal exclusion and optimise for new universe.
+

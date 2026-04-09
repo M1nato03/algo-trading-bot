@@ -1,0 +1,625 @@
+================================================================================
+  BEAR DIP BUYER — Quant Sniper v8 | Bear Market Module
+  35 Iron Gate Stocks | 3-Tranche DCA | Walk-Forward 2015–2024
+  Capital: ₹5,00,000.00 per period | Commission: 0.35%
+================================================================================
+
+✅ Loaded universe: 35 stocks from approved_universe.json
+
+📰 Loading news sentiment cache...
+  ℹ️  No sentiment cache found — running without news veto.
+      Run: python news_filter.py --refresh  to populate cache.
+
+⬇️  Downloading data (35 stocks + NIFTY)…
+  ✅ Loaded: 31 | ❌ Failed: 4
+  Failed tickers: ['HYUNDAI.NS', 'PREMIERENE.NS', 'WAAREEENER.NS', 'AIIL.NS']
+
+
+================================================================================
+  Test A — 200-SMA Distance Only
+================================================================================
+
+  ───── Period 1 (2015–18) | Test A ─────
+    [2018-10-04] 📥 T1 BUY  CDSL × 129 @ ₹255.67
+    [2018-10-04] 📥 T1 BUY  BSE × 510 @ ₹64.67
+    [2018-10-04] 📥 T1 BUY  DIXON × 66 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS × 64 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON × 6305 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO × 15 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX × 1143 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT × 16 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP × 157 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO × 124 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND × 48 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI × 4 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  UNOMINDA × 204 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY × 85 @ ₹385.58
+    [2018-10-05]   ✅ BUY  FILLED: CDSL × 129 @ ₹255.72
+    [2018-10-05]   ✅ BUY  FILLED: BSE × 510 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: DIXON × 66 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS × 64 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON × 6305 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO × 15 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX × 1143 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT × 16 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP × 157 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO × 124 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND × 48 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI × 4 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA × 204 @ ₹161.43
+    [2018-10-05]   ✅ BUY  FILLED: OBEROIRLTY × 85 @ ₹381.34
+    [2018-10-05] 📥 T2 BUY  SUZLON × 6409 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX × 1120 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT × 16 @ ₹1,989.82
+    [2018-10-08]   ✅ BUY  FILLED: SUZLON × 6409 @ ₹5.05
+    [2018-10-08] 📥 T2 BUY  CDSL × 131 @ ₹242.69
+    [2018-10-08] 📥 T2 BUY  DIXON × 67 @ ₹474.20
+    [2018-10-08] 📥 T3 BUY  SUZLON × 6528 @ ₹5.05
+    [2018-10-08] 📥 T3 BUY  HEXATRADEX × 1188 @ ₹27.75
+    [2018-10-23] 📥 T2 BUY  BLUESTARCO × 134 @ ₹240.25
+    [2018-11-06] 📤 EXIT PIIND | SMA200 cross-above | P&L: +16.3%
+    [2018-11-07]   ✅ SELL FILLED: PIIND × -48 @ ₹801.08
+    [2018-11-09] 📤 EXIT GODFRYPHLP | SMA200 cross-above | P&L: +20.1%
+    [2018-11-12]   ✅ SELL FILLED: GODFRYPHLP × -157 @ ₹251.96
+    [2018-11-16] 📤 EXIT DIXON | STOP LOSS -21.6% | P&L: -21.6%
+    [2018-11-19]   ✅ SELL FILLED: DIXON × -66 @ ₹406.24
+    [2018-11-19] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,763 > SMA 10,753)
+    [2018-11-19] 📤 EXIT CDSL | NIFTY BULL handoff | P&L: +5.3%
+    [2018-11-19] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -9.4%
+    [2018-11-19] 📤 EXIT APARINDS | NIFTY BULL handoff | P&L: +7.0%
+    [2018-11-19] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -3.6%
+    [2018-11-19] 📤 EXIT HEROMOTOCO | NIFTY BULL handoff | P&L: +8.1%
+    [2018-11-19] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: -2.7%
+    [2018-11-19] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +15.3%
+    [2018-11-19] 📤 EXIT BLUESTARCO | NIFTY BULL handoff | P&L: +17.1%
+    [2018-11-19] 📤 EXIT MARUTI | NIFTY BULL handoff | P&L: +5.1%
+    [2018-11-19] 📤 EXIT UNOMINDA | NIFTY BULL handoff | P&L: +4.1%
+    [2018-11-19] 📤 EXIT OBEROIRLTY | NIFTY BULL handoff | P&L: +8.0%
+    [2018-11-20]   ✅ SELL FILLED: CDSL × -129 @ ₹268.64
+    [2018-11-20]   ✅ SELL FILLED: BSE × -510 @ ₹58.52
+    [2018-11-20]   ✅ SELL FILLED: APARINDS × -64 @ ₹573.87
+    [2018-11-20]   ✅ SELL FILLED: SUZLON × -12714 @ ₹5.00
+    [2018-11-20]   ✅ SELL FILLED: HEROMOTOCO × -15 @ ₹2,303.37
+    [2018-11-20]   ✅ SELL FILLED: HEXATRADEX × -1143 @ ₹27.55
+    [2018-11-20]   ✅ SELL FILLED: EICHERMOT × -16 @ ₹2,337.88
+    [2018-11-20]   ✅ SELL FILLED: BLUESTARCO × -124 @ ₹305.43
+    [2018-11-20]   ✅ SELL FILLED: MARUTI × -4 @ ₹6,943.43
+    [2018-11-20]   ✅ SELL FILLED: UNOMINDA × -204 @ ₹167.81
+    [2018-11-20]   ✅ SELL FILLED: OBEROIRLTY × -85 @ ₹413.53
+    [2018-11-20] 📥 T1 BUY  CDSL × 129 @ ₹262.96
+    [2018-11-20] 📥 T1 BUY  BSE × 589 @ ₹57.91
+    [2018-11-20] 📥 T1 BUY  DIXON × 84 @ ₹404.94
+    [2018-11-20] 📥 T1 BUY  SUZLON × 6880 @ ₹4.96
+    [2018-11-20] 📥 T1 BUY  HEXATRADEX × 1218 @ ₹28.00
+    [2018-11-20] 📥 T1 BUY  UNOMINDA × 217 @ ₹157.07
+    [2018-11-21]   ✅ BUY  FILLED: CDSL × 129 @ ₹263.20
+    [2018-11-21]   ✅ BUY  FILLED: BSE × 589 @ ₹57.95
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 84 @ ₹406.24
+    [2018-11-21]   ✅ BUY  FILLED: SUZLON × 6880 @ ₹5.00
+    [2018-11-21]   ✅ BUY  FILLED: HEXATRADEX × 1218 @ ₹27.00
+    [2018-11-21]   ✅ BUY  FILLED: UNOMINDA × 217 @ ₹157.71
+    [2018-11-21] 📥 T2 BUY  DIXON × 84 @ ₹406.19
+    [2018-11-21] 📥 T2 BUY  SUZLON × 6706 @ ₹5.10
+    [2018-11-21] 📥 T2 BUY  HEXATRADEX × 1251 @ ₹27.30
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 84 @ ₹412.27
+    [2018-11-21]   ✅ BUY  FILLED: SUZLON × 6706 @ ₹5.10
+    [2018-11-21]   ✅ BUY  FILLED: HEXATRADEX × 1251 @ ₹27.35
+    [2018-11-21] 📥 T3 BUY  SUZLON × 6882 @ ₹5.10
+    [2018-11-26]   ✅ BUY  FILLED: SUZLON × 6882 @ ₹5.10
+    [2018-11-29] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,859 > SMA 10,742)
+    [2018-11-29] 📤 EXIT CDSL | NIFTY BULL handoff | P&L: +2.3%
+    [2018-11-29] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -0.6%
+    [2018-11-29] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: +0.5%
+    [2018-11-29] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -7.5%
+    [2018-11-29] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: -1.6%
+    [2018-11-29] 📤 EXIT UNOMINDA | NIFTY BULL handoff | P&L: +0.4%
+    [2018-11-30]   ✅ SELL FILLED: CDSL × -129 @ ₹269.68
+    [2018-11-30]   ✅ SELL FILLED: BSE × -589 @ ₹57.90
+    [2018-11-30]   ✅ SELL FILLED: DIXON × -168 @ ₹412.21
+    [2018-11-30]   ✅ SELL FILLED: SUZLON × -20468 @ ₹4.73
+    [2018-11-30]   ✅ SELL FILLED: HEXATRADEX × -2469 @ ₹25.70
+    [2018-11-30]   ✅ SELL FILLED: UNOMINDA × -217 @ ₹158.37
+    [2018-12-06] 📥 T1 BUY  CDSL × 127 @ ₹261.82
+    [2018-12-06] 📥 T1 BUY  BSE × 574 @ ₹58.07
+    [2018-12-06] 📥 T1 BUY  DIXON × 84 @ ₹394.93
+    [2018-12-06] 📥 T1 BUY  SUZLON × 6986 @ ₹4.77
+    [2018-12-06] 📥 T1 BUY  HEXATRADEX × 1273 @ ₹26.20
+    [2018-12-06] 📥 T1 BUY  EICHERMOT × 15 @ ₹2,085.68
+    [2018-12-06] 📥 T1 BUY  UNOMINDA × 214 @ ₹155.55
+    [2018-12-07]   ✅ BUY  FILLED: CDSL × 127 @ ₹265.56
+    [2018-12-07]   ✅ BUY  FILLED: BSE × 574 @ ₹58.10
+    [2018-12-07]   ✅ BUY  FILLED: DIXON × 84 @ ₹399.27
+    [2018-12-07]   ✅ BUY  FILLED: SUZLON × 6986 @ ₹4.77
+    [2018-12-07]   ✅ BUY  FILLED: HEXATRADEX × 1273 @ ₹25.50
+    [2018-12-07]   ✅ BUY  FILLED: EICHERMOT × 15 @ ₹2,103.40
+    [2018-12-07]   ✅ BUY  FILLED: UNOMINDA × 214 @ ₹155.55
+    [2018-12-07] 📥 T2 BUY  DIXON × 85 @ ₹389.77
+    [2018-12-07] 📥 T2 BUY  SUZLON × 7062 @ ₹4.73
+    [2018-12-07] 📥 T2 BUY  HEXATRADEX × 1227 @ ₹27.20
+    [2018-12-10]   ✅ BUY  FILLED: DIXON × 85 @ ₹386.32
+    [2018-12-10]   ✅ BUY  FILLED: SUZLON × 7062 @ ₹4.68
+    [2018-12-10]   ✅ BUY  FILLED: HEXATRADEX × 1227 @ ₹27.20
+    [2018-12-10] 📥 T3 BUY  SUZLON × 7295 @ ₹4.68
+    [2018-12-11]   ✅ BUY  FILLED: SUZLON × 7295 @ ₹4.64
+    [2018-12-13] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,792 > SMA 10,755)
+    [2018-12-13] 📤 EXIT CDSL | NIFTY BULL handoff | P&L: +2.4%
+    [2018-12-13] 📤 EXIT BSE | NIFTY BULL handoff | P&L: +0.6%
+    [2018-12-13] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: -0.4%
+    [2018-12-13] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: +2.6%
+    [2018-12-13] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: +4.4%
+    [2018-12-13] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +4.0%
+    [2018-12-13] 📤 EXIT UNOMINDA | NIFTY BULL handoff | P&L: +4.5%
+    [2018-12-14]   ✅ SELL FILLED: CDSL × -127 @ ₹270.96
+    [2018-12-14]   ✅ SELL FILLED: BSE × -574 @ ₹58.58
+    [2018-12-14]   ✅ SELL FILLED: DIXON × -169 @ ₹390.31
+    [2018-12-14]   ✅ SELL FILLED: SUZLON × -21343 @ ₹4.87
+    [2018-12-14]   ✅ SELL FILLED: HEXATRADEX × -2500 @ ₹26.15
+    [2018-12-14]   ✅ SELL FILLED: EICHERMOT × -15 @ ₹2,192.60
+    [2018-12-14]   ✅ SELL FILLED: UNOMINDA × -214 @ ₹159.98
+    [2018-12-21] 📥 T1 BUY  BSE × 593 @ ₹56.58
+    [2018-12-21] 📥 T1 BUY  DIXON × 78 @ ₹427.14
+    [2018-12-21] 📥 T1 BUY  SUZLON × 6650 @ ₹5.05
+    [2018-12-21] 📥 T1 BUY  HEXATRADEX × 1248 @ ₹26.90
+    [2018-12-24]   ✅ BUY  FILLED: BSE × 593 @ ₹56.65
+    [2018-12-24]   ✅ BUY  FILLED: DIXON × 78 @ ₹436.11
+    [2018-12-24]   ✅ BUY  FILLED: SUZLON × 6650 @ ₹5.05
+    [2018-12-24]   ✅ BUY  FILLED: HEXATRADEX × 1248 @ ₹26.25
+    [2018-12-24] 📥 T2 BUY  DIXON × 79 @ ₹418.40
+    [2018-12-24] 📥 T2 BUY  SUZLON × 6619 @ ₹5.05
+    [2018-12-24] 📥 T2 BUY  HEXATRADEX × 1305 @ ₹25.60
+    [2018-12-26]   ✅ BUY  FILLED: DIXON × 79 @ ₹421.37
+    [2018-12-26]   ✅ BUY  FILLED: SUZLON × 6619 @ ₹5.05
+    [2018-12-26]   ✅ BUY  FILLED: HEXATRADEX × 1305 @ ₹25.60
+    [2018-12-27] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,780 > SMA 10,772)
+    [2018-12-27] 📤 EXIT BSE | NIFTY BULL handoff | P&L: +0.7%
+    [2018-12-27] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: -3.4%
+    [2018-12-27] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -0.9%
+    [2018-12-27] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: -2.8%
+    [2018-12-28]   ✅ SELL FILLED: BSE × -593 @ ₹56.94
+    [2018-12-28]   ✅ SELL FILLED: DIXON × -157 @ ₹412.62
+    [2018-12-28]   ✅ SELL FILLED: SUZLON × -13269 @ ₹5.00
+    [2018-12-28]   ✅ SELL FILLED: HEXATRADEX × -2553 @ ₹25.05
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +0.41%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -45.191
+  Max DD     : 4.90%
+  Win Rate   : 54.8%  (31 trades)
+  Avg Hold   : 24 days
+  Tranches   : T1=31  T2=15  T3=4
+  Active Stks: 25
+
+  ───── Period 2 (2019–21) | Test A ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 29
+
+  ───── Period 3 (2022–24) | Test A ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 31
+
+
+================================================================================
+  Test B — RSI Cascade Only
+================================================================================
+
+  ───── Period 1 (2015–18) | Test B ─────
+    [2018-10-04] 📥 T1 BUY  CDSL × 129 @ ₹255.67
+    [2018-10-04] 📥 T1 BUY  BSE × 510 @ ₹64.67
+    [2018-10-04] 📥 T1 BUY  MCX × 258 @ ₹127.69
+    [2018-10-04] 📥 T1 BUY  DIXON × 66 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS × 64 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON × 6305 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO × 15 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX × 1143 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT × 16 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP × 157 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO × 124 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND × 48 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI × 4 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  ZFCVINDIA × 5 @ ₹6,359.63
+    [2018-10-04] 📥 T1 BUY  UNOMINDA × 204 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY × 85 @ ₹385.58
+    [2018-10-05]   ✅ BUY  FILLED: CDSL × 129 @ ₹255.72
+    [2018-10-05]   ✅ BUY  FILLED: BSE × 510 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: MCX × 258 @ ₹126.47
+    [2018-10-05]   ✅ BUY  FILLED: DIXON × 66 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS × 64 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON × 6305 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO × 15 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX × 1143 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT × 16 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP × 157 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO × 124 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND × 48 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI × 4 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: ZFCVINDIA × 5 @ ₹6,338.04
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA × 204 @ ₹161.43
+    [2018-10-05] 📥 T2 BUY  CDSL × 126 @ ₹255.24
+    [2018-10-05] 📥 T2 BUY  BSE × 507 @ ₹63.59
+    [2018-10-05] 📥 T2 BUY  MCX × 262 @ ₹123.20
+    [2018-10-05] 📥 T2 BUY  DIXON × 66 @ ₹488.92
+    [2018-10-05] 📥 T2 BUY  APARINDS × 63 @ ₹512.15
+    [2018-10-05] 📥 T2 BUY  SUZLON × 6394 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEROMOTOCO × 15 @ ₹2,112.14
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX × 1117 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT × 16 @ ₹1,989.82
+    [2018-10-05] 📥 T2 BUY  GODFRYPHLP × 161 @ ₹200.34
+    [2018-10-05] 📥 T2 BUY  BLUESTARCO × 119 @ ₹269.69
+    [2018-10-05] 📥 T2 BUY  PIIND × 47 @ ₹685.31
+    [2018-10-05] 📥 T2 BUY  MARUTI × 4 @ ₹6,468.18
+    [2018-10-05] 📥 T2 BUY  ZFCVINDIA × 5 @ ₹6,285.01
+    [2018-10-05] 📥 T2 BUY  UNOMINDA × 201 @ ₹160.10
+    [2018-10-05] 📥 T2 BUY  OBEROIRLTY × 84 @ ₹380.37
+    [2018-10-08] 📥 T3 BUY  CDSL × 135 @ ₹242.69
+    [2018-10-08] 📥 T3 BUY  BSE × 522 @ ₹63.09
+    [2018-10-08] 📥 T3 BUY  EICHERMOT × 15 @ ₹2,078.49
+    [2018-10-08] 📥 T3 BUY  GODFRYPHLP × 166 @ ₹197.37
+    [2018-10-08] 📥 T3 BUY  BLUESTARCO × 127 @ ₹259.33
+    [2018-10-08] 📥 T3 BUY  MARUTI × 5 @ ₹6,454.50
+    [2018-10-08] 📥 T3 BUY  ZFCVINDIA × 5 @ ₹6,143.64
+    [2018-10-08] 📥 T3 BUY  UNOMINDA × 219 @ ₹150.17
+    [2018-10-08] 📥 T3 BUY  OBEROIRLTY × 89 @ ₹368.61
+    [2018-10-09] 📥 T3 BUY  DIXON × 69 @ ₹467.37
+    [2018-10-09] 📥 T3 BUY  SUZLON × 6614 @ ₹4.91
+    [2018-10-09] 📥 T3 BUY  HEXATRADEX × 1187 @ ₹27.35
+    [2018-10-16] 📤 EXIT MCX | SMA200 cross-above | P&L: +15.9%
+    [2018-10-17]   ✅ SELL FILLED: MCX × -258 @ ₹147.54
+    [2018-11-06] 📤 EXIT PIIND | SMA200 cross-above | P&L: +16.3%
+    [2018-11-07]   ✅ SELL FILLED: PIIND × -48 @ ₹801.08
+    [2018-11-09] 📤 EXIT GODFRYPHLP | SMA200 cross-above | P&L: +20.1%
+    [2018-11-12]   ✅ SELL FILLED: GODFRYPHLP × -157 @ ₹251.96
+    [2018-11-16] 📤 EXIT DIXON | STOP LOSS -21.6% | P&L: -21.6%
+    [2018-11-19]   ✅ SELL FILLED: DIXON × -66 @ ₹406.24
+    [2018-11-19] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,763 > SMA 10,753)
+    [2018-11-19] 📤 EXIT CDSL | NIFTY BULL handoff | P&L: +5.3%
+    [2018-11-19] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -9.4%
+    [2018-11-19] 📤 EXIT APARINDS | NIFTY BULL handoff | P&L: +7.0%
+    [2018-11-19] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -5.3%
+    [2018-11-19] 📤 EXIT HEROMOTOCO | NIFTY BULL handoff | P&L: +8.1%
+    [2018-11-19] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: -2.7%
+    [2018-11-19] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +15.3%
+    [2018-11-19] 📤 EXIT BLUESTARCO | NIFTY BULL handoff | P&L: +17.1%
+    [2018-11-19] 📤 EXIT MARUTI | NIFTY BULL handoff | P&L: +5.1%
+    [2018-11-19] 📤 EXIT ZFCVINDIA | NIFTY BULL handoff | P&L: +8.3%
+    [2018-11-19] 📤 EXIT UNOMINDA | NIFTY BULL handoff | P&L: +4.1%
+    [2018-11-20]   ✅ SELL FILLED: CDSL × -129 @ ₹268.64
+    [2018-11-20]   ✅ SELL FILLED: BSE × -510 @ ₹58.52
+    [2018-11-20]   ✅ SELL FILLED: APARINDS × -64 @ ₹573.87
+    [2018-11-20]   ✅ SELL FILLED: SUZLON × -6305 @ ₹5.00
+    [2018-11-20]   ✅ SELL FILLED: HEROMOTOCO × -15 @ ₹2,303.37
+    [2018-11-20]   ✅ SELL FILLED: HEXATRADEX × -1143 @ ₹27.55
+    [2018-11-20]   ✅ SELL FILLED: EICHERMOT × -16 @ ₹2,337.88
+    [2018-11-20]   ✅ SELL FILLED: BLUESTARCO × -124 @ ₹305.43
+    [2018-11-20]   ✅ SELL FILLED: MARUTI × -4 @ ₹6,943.43
+    [2018-11-20]   ✅ SELL FILLED: ZFCVINDIA × -5 @ ₹6,882.71
+    [2018-11-20]   ✅ SELL FILLED: UNOMINDA × -204 @ ₹167.81
+    [2018-11-20] 📥 T1 BUY  BSE × 595 @ ₹57.91
+    [2018-11-20] 📥 T1 BUY  DIXON × 85 @ ₹404.94
+    [2018-11-20] 📥 T1 BUY  SUZLON × 6956 @ ₹4.96
+    [2018-11-20] 📥 T1 BUY  CIPLA × 69 @ ₹493.48
+    [2018-11-21]   ✅ BUY  FILLED: BSE × 595 @ ₹57.95
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 85 @ ₹406.24
+    [2018-11-21]   ✅ BUY  FILLED: SUZLON × 6956 @ ₹5.00
+    [2018-11-21]   ✅ BUY  FILLED: CIPLA × 69 @ ₹495.47
+    [2018-11-21] 📥 T1 BUY  COALINDIA × 253 @ ₹136.14
+    [2018-11-21] 📥 T2 BUY  BSE × 596 @ ₹57.88
+    [2018-11-21] 📥 T2 BUY  DIXON × 84 @ ₹406.19
+    [2018-11-21] 📥 T2 BUY  CIPLA × 69 @ ₹494.85
+    [2018-11-21]   ✅ BUY  FILLED: COALINDIA × 253 @ ₹136.17
+    [2018-11-21]   ✅ BUY  FILLED: BSE × 596 @ ₹58.19
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 84 @ ₹412.27
+    [2018-11-21]   ✅ BUY  FILLED: CIPLA × 69 @ ₹495.66
+    [2018-11-21] 📥 T3 BUY  CIPLA × 72 @ ₹490.87
+    [2018-11-26]   ✅ BUY  FILLED: CIPLA × 72 @ ₹492.81
+    [2018-11-26] 📥 T2 BUY  COALINDIA × 261 @ ₹130.82
+    [2018-11-26] 📥 T2 BUY  SUZLON × 6908 @ ₹4.96
+    [2018-11-27]   ✅ BUY  FILLED: COALINDIA × 261 @ ₹131.74
+    [2018-11-27]   ✅ BUY  FILLED: SUZLON × 6908 @ ₹5.05
+    [2018-11-28] 📥 T3 BUY  COALINDIA × 271 @ ₹129.31
+    [2018-11-29]   ✅ BUY  FILLED: COALINDIA × 271 @ ₹130.43
+    [2018-11-29] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,859 > SMA 10,742)
+    [2018-11-29] 📤 EXIT COALINDIA | NIFTY BULL handoff | P&L: -2.9%
+    [2018-11-29] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -0.8%
+    [2018-11-29] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: +0.5%
+    [2018-11-29] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -6.8%
+    [2018-11-29] 📤 EXIT CIPLA | NIFTY BULL handoff | P&L: +0.5%
+    [2018-11-30]   ✅ SELL FILLED: COALINDIA × -785 @ ₹128.87
+    [2018-11-30]   ✅ SELL FILLED: BSE × -1191 @ ₹57.90
+    [2018-11-30]   ✅ SELL FILLED: DIXON × -169 @ ₹412.21
+    [2018-11-30]   ✅ SELL FILLED: SUZLON × -13864 @ ₹4.73
+    [2018-11-30]   ✅ SELL FILLED: CIPLA × -210 @ ₹500.40
+    [2018-12-06] 📥 T1 BUY  COALINDIA × 270 @ ₹125.53
+    [2018-12-06] 📥 T1 BUY  NATIONALUM × 833 @ ₹40.69
+    [2018-12-06] 📥 T1 BUY  DIXON × 85 @ ₹394.93
+    [2018-12-06] 📥 T1 BUY  SUZLON × 7105 @ ₹4.77
+    [2018-12-06] 📥 T1 BUY  EICHERMOT × 16 @ ₹2,085.68
+    [2018-12-06] 📥 T1 BUY  CIPLA × 69 @ ₹488.36
+    [2018-12-07]   ✅ BUY  FILLED: COALINDIA × 270 @ ₹126.23
+    [2018-12-07]   ✅ BUY  FILLED: NATIONALUM × 833 @ ₹41.21
+    [2018-12-07]   ✅ BUY  FILLED: DIXON × 85 @ ₹399.27
+    [2018-12-07]   ✅ BUY  FILLED: SUZLON × 7105 @ ₹4.77
+    [2018-12-07]   ✅ BUY  FILLED: EICHERMOT × 16 @ ₹2,103.40
+    [2018-12-07]   ✅ BUY  FILLED: CIPLA × 69 @ ₹492.81
+    [2018-12-07] 📥 T2 BUY  COALINDIA × 272 @ ₹123.52
+    [2018-12-07] 📥 T2 BUY  DIXON × 86 @ ₹389.77
+    [2018-12-10]   ✅ BUY  FILLED: COALINDIA × 272 @ ₹122.47
+    [2018-12-10]   ✅ BUY  FILLED: DIXON × 86 @ ₹386.32
+    [2018-12-10] 📥 T2 BUY  NATIONALUM × 843 @ ₹39.79
+    [2018-12-10] 📥 T3 BUY  DIXON × 90 @ ₹381.30
+    [2018-12-11]   ✅ BUY  FILLED: NATIONALUM × 843 @ ₹39.34
+    [2018-12-11]   ✅ BUY  FILLED: DIXON × 90 @ ₹378.36
+    [2018-12-13] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,792 > SMA 10,755)
+    [2018-12-13] 📤 EXIT COALINDIA | NIFTY BULL handoff | P&L: +2.6%
+    [2018-12-13] 📤 EXIT NATIONALUM | NIFTY BULL handoff | P&L: +3.3%
+    [2018-12-13] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: +0.9%
+    [2018-12-13] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: +1.0%
+    [2018-12-13] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +4.0%
+    [2018-12-13] 📤 EXIT CIPLA | NIFTY BULL handoff | P&L: +1.3%
+    [2018-12-14]   ✅ SELL FILLED: COALINDIA × -542 @ ₹127.59
+    [2018-12-14]   ✅ SELL FILLED: NATIONALUM × -1676 @ ₹41.40
+    [2018-12-14]   ✅ SELL FILLED: DIXON × -261 @ ₹390.31
+    [2018-12-14]   ✅ SELL FILLED: SUZLON × -7105 @ ₹4.87
+    [2018-12-14]   ✅ SELL FILLED: EICHERMOT × -16 @ ₹2,192.60
+    [2018-12-14]   ✅ SELL FILLED: CIPLA × -69 @ ₹500.73
+    [2018-12-21] 📥 T1 BUY  BSE × 604 @ ₹56.58
+    [2018-12-21] 📥 T1 BUY  NATIONALUM × 853 @ ₹40.11
+    [2018-12-24]   ✅ BUY  FILLED: BSE × 604 @ ₹56.65
+    [2018-12-24]   ✅ BUY  FILLED: NATIONALUM × 853 @ ₹40.34
+    [2018-12-26] 📥 T1 BUY  CIPLA × 70 @ ₹487.41
+    [2018-12-27]   ✅ BUY  FILLED: CIPLA × 70 @ ₹491.77
+    [2018-12-27] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,780 > SMA 10,772)
+    [2018-12-27] 📤 EXIT BSE | NIFTY BULL handoff | P&L: +0.7%
+    [2018-12-27] 📤 EXIT NATIONALUM | NIFTY BULL handoff | P&L: +0.2%
+    [2018-12-27] 📤 EXIT CIPLA | NIFTY BULL handoff | P&L: -0.2%
+    [2018-12-28]   ✅ SELL FILLED: BSE × -604 @ ₹56.94
+    [2018-12-28]   ✅ SELL FILLED: NATIONALUM × -853 @ ₹40.56
+    [2018-12-28]   ✅ SELL FILLED: CIPLA × -70 @ ₹487.41
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +3.59%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -4.786
+  Max DD     : 5.40%
+  Win Rate   : 62.1%  (29 trades)
+  Avg Hold   : 25 days
+  Tranches   : T1=30  T2=24  T3=15
+  Active Stks: 25
+
+  ───── Period 2 (2019–21) | Test B ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 29
+
+  ───── Period 3 (2022–24) | Test B ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 31
+
+
+================================================================================
+  Test C — Combined (RECOMMENDED)
+================================================================================
+
+  ───── Period 1 (2015–18) | Test C ─────
+    [2018-10-04] 📥 T1 BUY  CDSL × 129 @ ₹255.67
+    [2018-10-04] 📥 T1 BUY  BSE × 510 @ ₹64.67
+    [2018-10-04] 📥 T1 BUY  DIXON × 66 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS × 64 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON × 6305 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO × 15 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX × 1143 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT × 16 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP × 157 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO × 124 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND × 48 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI × 4 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  UNOMINDA × 204 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY × 85 @ ₹385.58
+    [2018-10-05]   ✅ BUY  FILLED: CDSL × 129 @ ₹255.72
+    [2018-10-05]   ✅ BUY  FILLED: BSE × 510 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: DIXON × 66 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS × 64 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON × 6305 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO × 15 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX × 1143 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT × 16 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP × 157 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO × 124 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND × 48 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI × 4 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA × 204 @ ₹161.43
+    [2018-10-05]   ✅ BUY  FILLED: OBEROIRLTY × 85 @ ₹381.34
+    [2018-10-05] 📥 T2 BUY  SUZLON × 6409 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX × 1120 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT × 16 @ ₹1,989.82
+    [2018-10-08]   ✅ BUY  FILLED: SUZLON × 6409 @ ₹5.05
+    [2018-10-08] 📥 T2 BUY  CDSL × 131 @ ₹242.69
+    [2018-10-08] 📥 T2 BUY  DIXON × 67 @ ₹474.20
+    [2018-10-09] 📥 T3 BUY  SUZLON × 6621 @ ₹4.91
+    [2018-10-09] 📥 T3 BUY  HEXATRADEX × 1189 @ ₹27.35
+    [2018-10-23] 📥 T2 BUY  BLUESTARCO × 134 @ ₹240.25
+    [2018-11-06] 📤 EXIT PIIND | SMA200 cross-above | P&L: +16.3%
+    [2018-11-07]   ✅ SELL FILLED: PIIND × -48 @ ₹801.08
+    [2018-11-09] 📤 EXIT GODFRYPHLP | SMA200 cross-above | P&L: +20.1%
+    [2018-11-12]   ✅ SELL FILLED: GODFRYPHLP × -157 @ ₹251.96
+    [2018-11-16] 📤 EXIT DIXON | STOP LOSS -21.6% | P&L: -21.6%
+    [2018-11-19]   ✅ SELL FILLED: DIXON × -66 @ ₹406.24
+    [2018-11-19] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,763 > SMA 10,753)
+    [2018-11-19] 📤 EXIT CDSL | NIFTY BULL handoff | P&L: +5.3%
+    [2018-11-19] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -9.4%
+    [2018-11-19] 📤 EXIT APARINDS | NIFTY BULL handoff | P&L: +7.0%
+    [2018-11-19] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -3.6%
+    [2018-11-19] 📤 EXIT HEROMOTOCO | NIFTY BULL handoff | P&L: +8.1%
+    [2018-11-19] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: -2.7%
+    [2018-11-19] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +15.3%
+    [2018-11-19] 📤 EXIT BLUESTARCO | NIFTY BULL handoff | P&L: +17.1%
+    [2018-11-19] 📤 EXIT MARUTI | NIFTY BULL handoff | P&L: +5.1%
+    [2018-11-19] 📤 EXIT UNOMINDA | NIFTY BULL handoff | P&L: +4.1%
+    [2018-11-19] 📤 EXIT OBEROIRLTY | NIFTY BULL handoff | P&L: +8.0%
+    [2018-11-20]   ✅ SELL FILLED: CDSL × -129 @ ₹268.64
+    [2018-11-20]   ✅ SELL FILLED: BSE × -510 @ ₹58.52
+    [2018-11-20]   ✅ SELL FILLED: APARINDS × -64 @ ₹573.87
+    [2018-11-20]   ✅ SELL FILLED: SUZLON × -12714 @ ₹5.00
+    [2018-11-20]   ✅ SELL FILLED: HEROMOTOCO × -15 @ ₹2,303.37
+    [2018-11-20]   ✅ SELL FILLED: HEXATRADEX × -1143 @ ₹27.55
+    [2018-11-20]   ✅ SELL FILLED: EICHERMOT × -16 @ ₹2,337.88
+    [2018-11-20]   ✅ SELL FILLED: BLUESTARCO × -124 @ ₹305.43
+    [2018-11-20]   ✅ SELL FILLED: MARUTI × -4 @ ₹6,943.43
+    [2018-11-20]   ✅ SELL FILLED: UNOMINDA × -204 @ ₹167.81
+    [2018-11-20]   ✅ SELL FILLED: OBEROIRLTY × -85 @ ₹413.53
+    [2018-11-20] 📥 T1 BUY  BSE × 589 @ ₹57.91
+    [2018-11-20] 📥 T1 BUY  DIXON × 84 @ ₹404.94
+    [2018-11-20] 📥 T1 BUY  SUZLON × 6880 @ ₹4.96
+    [2018-11-21]   ✅ BUY  FILLED: BSE × 589 @ ₹57.95
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 84 @ ₹406.24
+    [2018-11-21]   ✅ BUY  FILLED: SUZLON × 6880 @ ₹5.00
+    [2018-11-21] 📥 T2 BUY  DIXON × 84 @ ₹406.19
+    [2018-11-21]   ✅ BUY  FILLED: DIXON × 84 @ ₹412.27
+    [2018-11-21] 📥 T1 BUY  HEXATRADEX × 1294 @ ₹26.35
+    [2018-11-26]   ✅ BUY  FILLED: HEXATRADEX × 1294 @ ₹26.35
+    [2018-11-26] 📥 T2 BUY  SUZLON × 6873 @ ₹4.96
+    [2018-11-27]   ✅ BUY  FILLED: SUZLON × 6873 @ ₹5.05
+    [2018-11-29] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,859 > SMA 10,742)
+    [2018-11-29] 📤 EXIT BSE | NIFTY BULL handoff | P&L: -0.6%
+    [2018-11-29] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: +0.5%
+    [2018-11-29] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: -6.8%
+    [2018-11-29] 📤 EXIT HEXATRADEX | NIFTY BULL handoff | P&L: +1.5%
+    [2018-11-30]   ✅ SELL FILLED: BSE × -589 @ ₹57.90
+    [2018-11-30]   ✅ SELL FILLED: DIXON × -168 @ ₹412.21
+    [2018-11-30]   ✅ SELL FILLED: SUZLON × -13753 @ ₹4.73
+    [2018-11-30]   ✅ SELL FILLED: HEXATRADEX × -1294 @ ₹25.70
+    [2018-12-06] 📥 T1 BUY  DIXON × 85 @ ₹394.93
+    [2018-12-06] 📥 T1 BUY  SUZLON × 7063 @ ₹4.77
+    [2018-12-06] 📥 T1 BUY  EICHERMOT × 16 @ ₹2,085.68
+    [2018-12-07]   ✅ BUY  FILLED: DIXON × 85 @ ₹399.27
+    [2018-12-07]   ✅ BUY  FILLED: SUZLON × 7063 @ ₹4.77
+    [2018-12-07]   ✅ BUY  FILLED: EICHERMOT × 16 @ ₹2,103.40
+    [2018-12-07] 📥 T2 BUY  DIXON × 86 @ ₹389.77
+    [2018-12-10]   ✅ BUY  FILLED: DIXON × 86 @ ₹386.32
+    [2018-12-13] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,792 > SMA 10,755)
+    [2018-12-13] 📤 EXIT DIXON | NIFTY BULL handoff | P&L: -0.4%
+    [2018-12-13] 📤 EXIT SUZLON | NIFTY BULL handoff | P&L: +1.0%
+    [2018-12-13] 📤 EXIT EICHERMOT | NIFTY BULL handoff | P&L: +4.0%
+    [2018-12-14]   ✅ SELL FILLED: DIXON × -171 @ ₹390.31
+    [2018-12-14]   ✅ SELL FILLED: SUZLON × -7063 @ ₹4.87
+    [2018-12-14]   ✅ SELL FILLED: EICHERMOT × -16 @ ₹2,192.60
+    [2018-12-21] 📥 T1 BUY  BSE × 596 @ ₹56.58
+    [2018-12-24]   ✅ BUY  FILLED: BSE × 596 @ ₹56.65
+    [2018-12-27] 🟢 BULL REGIME RESTORED — Exiting all bear positions (NIFTY 10,780 > SMA 10,772)
+    [2018-12-27] 📤 EXIT BSE | NIFTY BULL handoff | P&L: +0.7%
+    [2018-12-28]   ✅ SELL FILLED: BSE × -596 @ ₹56.94
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +2.33%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -7.629
+  Max DD     : 4.90%
+  Win Rate   : 59.1%  (22 trades)
+  Avg Hold   : 31 days
+  Tranches   : T1=22  T2=9  T3=2
+  Active Stks: 25
+
+  ───── Period 2 (2019–21) | Test C ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 29
+
+  ───── Period 3 (2022–24) | Test C ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 31
+
+
+================================================================================
+  WALK-FORWARD SUMMARY — ALL 3 TESTS × ALL 3 PERIODS
+================================================================================
+
+  Mode   | Period               |   Return |    NIFTY |  Beat? |  Sharpe |  Max DD |  WinRt | Trades |  AvgHold | T1 / T2 / T3
+  -------------------------------------------------------------------------------------------------------------------
+  A      | Period 1 (2015–18)   |   +0.41% |  +29.39% |      ❌ | -45.191 |   4.90% |  54.8% |     31 |      24d |  31 /  15 /   4
+  A      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  A      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 1 (2015–18)   |   +3.59% |  +29.39% |      ❌ |  -4.786 |   5.40% |  62.1% |     29 |      25d |  30 /  24 /  15
+  B      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 1 (2015–18)   |   +2.33% |  +29.39% |      ❌ |  -7.629 |   4.90% |  59.1% |     22 |      31d |  22 /   9 /   2
+  C      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+
+
+  ================================================================================
+  AVERAGE METRICS PER TEST MODE
+  ================================================================================
+
+  Mode   | Label                                |  Avg Ret |  Sharpe | Worst DD |  Win Rt | NIFTY Wins
+  ------------------------------------------------------------------------------------------
+  A      | Test A — 200-SMA Distance Only       |   +0.14% | -15.064 |    4.90% |   18.3% | 0/3
+  B      | Test B — RSI Cascade Only            |   +1.20% |  -1.595 |    5.40% |   20.7% | 0/3
+  C      | Test C — Combined (RECOMMENDED)      |   +0.78% |  -2.543 |    4.90% |   19.7% | 0/3
+
+
+  ================================================================================
+  TRANCHE TRIGGER FREQUENCY (all periods, per test mode)
+  ================================================================================
+
+  Mode   | T1 Entries | T2 Entries | T3 Entries | Total
+  -------------------------------------------------------
+  A      |         31 |         15 |          4 | 50
+  B      |         30 |         24 |         15 | 69
+  C      |         22 |          9 |          2 | 33
+
+
+  ================================================================================
+  RECOMMENDATION FOR LIVE DEPLOYMENT
+  ================================================================================
+
+  Test C (Combined) — 3-Period Average:
+    Return  : +0.78%
+    Sharpe  : -2.543
+    NIFTY W : 0/3 periods
+
+  → If Sharpe ≥ 0.30 and beats NIFTY in ≥ 2/3 periods:
+    Activate Test C in paper_trader.py as the BEAR module.
+  → If results are negative: tighten RSI thresholds or
+    widen SMA thresholds (e.g. -10%/-20%/-30%).
+
+  ARCHITECTURE HANDOFF:
+    BEAR  regime  → BearDipBuyer.py (this engine)
+    BULL  regime  → momentum_rotation_v5_ml.py (ML Sniper)
+    Trigger       → NIFTY 200-SMA daily crossover

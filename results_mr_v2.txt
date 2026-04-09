@@ -1,0 +1,52 @@
+=== MEAN REVERSION v2 BACKTEST RESULTS (OOS ONLY) ===
+OOS Period: 2022-03-15 to 2024-01-01
+Universe: 39 Large Cap Stocks
+Total Return: 1.72% (Bench NIFTY: 30.42%)
+Sharpe Ratio: 0.611
+Max Drawdown: 3.14%
+Win Rate: 66.67% (12W / 6L)
+Total Trades: 18
+Final Capital: ₹101,724.81
+------------------------------------------------------------
+EXIT REASONS BREAKDOWN:
+- Take Profit (RSI>52): 14
+- Stop Loss (5%): 2
+- Time Exit (15 days): 2
+------------------------------------------------------------
+PER STOCK PNL CONTRIBUTION (₹):
+- LTIM.NS         : ₹2,395.43
+- SBIN.NS         : ₹814.59
+- LT.NS           : ₹765.58
+- BAJAJ-AUTO.NS   : ₹677.13
+- HCLTECH.NS      : ₹675.31
+- TECHM.NS        : ₹667.10
+- ICICIBANK.NS    : ₹666.01
+- HINDUNILVR.NS   : ₹542.01
+- DRREDDY.NS      : ₹507.06
+- JSWSTEEL.NS     : ₹185.26
+- INDUSINDBK.NS   : ₹-99.98
+- BAJAJFINSV.NS   : ₹-155.23
+- BRITANNIA.NS    : ₹-1,942.43
+- TCS.NS          : ₹-2,820.66
+------------------------------------------------------------
+TRADE LOG (OUT-OF-SAMPLE):
+Entry Date   | Stock           | EnPrice  | EnRSI | ExPrice  | PnL%   | Days | Reason
+------------------------------------------------------------------------------------------
+2022-09-30   | ICICIBANK.NS    |   838.93 |  45.3 |   856.01 |   2.04 |    3 | Take Profit (RSI>52)
+2022-12-26   | INDUSINDBK.NS   |  1175.56 |  50.8 |  1171.99 |  -0.30 |    1 | Take Profit (RSI>52)
+2022-12-14   | HCLTECH.NS      |   929.12 |  43.4 |   910.08 |  -2.05 |   10 | Time Exit (15 days)
+2022-12-26   | SBIN.NS         |   567.84 |  48.2 |   581.88 |   2.47 |    3 | Take Profit (RSI>52)
+2023-01-05   | HINDUNILVR.NS   |  2441.94 |  46.3 |  2483.63 |   1.71 |    2 | Take Profit (RSI>52)
+2023-03-01   | HCLTECH.NS      |   972.07 |  48.7 |  1006.58 |   3.55 |    2 | Take Profit (RSI>52)
+2023-03-01   | BAJAJ-AUTO.NS   |  3502.35 |  45.2 |  3577.58 |   2.15 |    4 | Take Profit (RSI>52)
+2023-03-01   | TCS.NS          |  3091.01 |  46.8 |  2897.42 |  -6.26 |   10 | Stop Loss (5%)
+2023-05-22   | JSWSTEEL.NS     |   699.64 |  47.0 |   703.58 |   0.56 |   10 | Take Profit (RSI>52)
+2023-07-13   | LTIM.NS         |  4784.06 |  45.2 |  4978.33 |   4.06 |    1 | Take Profit (RSI>52)
+2023-07-14   | HCLTECH.NS      |  1044.59 |  51.9 |  1050.94 |   0.61 |    1 | Take Profit (RSI>52)
+2023-07-31   | TECHM.NS        |  1047.90 |  45.8 |  1069.41 |   2.05 |    1 | Take Profit (RSI>52)
+2023-07-26   | BRITANNIA.NS    |  4837.81 |  49.0 |  4514.07 |  -6.69 |    8 | Stop Loss (5%)
+2023-10-05   | LTIM.NS         |  5099.76 |  42.9 |  5304.72 |   4.02 |   10 | Take Profit (RSI>52)
+2023-10-20   | TCS.NS          |  3234.48 |  45.9 |  3146.01 |  -2.74 |   10 | Time Exit (15 days)
+2023-10-27   | LT.NS           |  2850.01 |  41.2 |  2919.61 |   2.44 |    6 | Take Profit (RSI>52)
+2023-11-06   | BAJAJFINSV.NS   |  1600.21 |  45.9 |  1592.82 |  -0.46 |    4 | Take Profit (RSI>52)
+2023-12-12   | DRREDDY.NS      |  1099.37 |  44.8 |  1116.27 |   1.54 |    5 | Take Profit (RSI>52)

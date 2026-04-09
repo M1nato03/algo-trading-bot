@@ -1,0 +1,14 @@
+
+2026-03-20 11:22:22.698961 — Rebalance complete
+Holdings: ['ADANIPOWER', 'PAYTM', 'MUTHOOTFIN', 'SBIN', 'BEL', 'SHRIRAMFIN']
+Portfolio Value: ₹500,037.99
+
+2026-03-20 11:23:39.085181 — Rebalance complete
+Holdings: ['ADANIPOWER', 'PAYTM', 'SBIN', 'BEL', 'SHRIRAMFIN', 'HEROMOTOCO']
+Portfolio Value: ₹499,667.68
+
+2026-04-07 11:31:11.977358 — Rebalance complete (BEAR 🔴)
+Portfolio Value: ₹493,735.98 | Cash: ₹609.98
+
+2026-04-09 11:51:58.304082 — Rebalance complete (BEAR 🔴)
+Portfolio Value: ₹498,827.02 | Cash: ₹350,532.98

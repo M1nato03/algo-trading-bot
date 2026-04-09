@@ -1,0 +1,882 @@
+=================================================================
+  MOMENTUM ROTATION v4  |  ~44-Stock NIFTY Large-Cap Universe
+  Period    : 2020-01-01 → 2024-01-01  (Full, no train/test split)
+  Holdings  : Top 6 by momentum, inverse-vol weighted
+  Filters   : Sector cap (max 2 per sector)
+  Regime    : NIFTY > 200-SMA → invest | NIFTY < 200-SMA → cash
+  Commission: 0.1% per trade (Zerodha)
+=================================================================
+
+Downloading data feeds (40 stocks + NIFTY) …
+  HEROMOTOCO   → HEROMOTOCO.NS
+  BEL          → BEL.NS
+  ADANIPOWER   → ADANIPOWER.NS
+  SHRIRAMFIN   → SHRIRAMFIN.NS
+  SBIN         → SBIN.NS
+  MUTHOOTFIN   → MUTHOOTFIN.NS
+  PAYTM        → PAYTM.NS
+  EICHERMOT    → EICHERMOT.NS
+  FORTIS       → FORTIS.NS
+  TITAN        → TITAN.NS
+  HINDALCO     → HINDALCO.NS
+  SBILIFE      → SBILIFE.NS
+  TATASTEEL    → TATASTEEL.NS
+  COALINDIA    → COALINDIA.NS
+  BHEL         → BHEL.NS
+  BRITANNIA    → BRITANNIA.NS
+  ONGC         → ONGC.NS
+  MARICO       → MARICO.NS
+  INDUSINDBK   → INDUSINDBK.NS
+  BAJAJ-AUTO   → BAJAJ-AUTO.NS
+  ADANIPORTS   → ADANIPORTS.NS
+  AXISBANK     → AXISBANK.NS
+  APOLLOHOSP   → APOLLOHOSP.NS
+  BHARTIARTL   → BHARTIARTL.NS
+  NTPC         → NTPC.NS
+  RELIANCE     → RELIANCE.NS
+  TATACONSUM   → TATACONSUM.NS
+  POWERGRID    → POWERGRID.NS
+  M&M          → M&M.NS
+  JSWSTEEL     → JSWSTEEL.NS
+  NESTLEIND    → NESTLEIND.NS
+  MARUTI       → MARUTI.NS
+  DRREDDY      → DRREDDY.NS
+  GRASIM       → GRASIM.NS
+  PFC          → PFC.NS
+  LT           → LT.NS
+  DIVISLAB     → DIVISLAB.NS
+  HAL          → HAL.NS
+  ICICIGI      → ICICIGI.NS
+  SUNPHARMA    → SUNPHARMA.NS
+
+  NIFTY 50 B&H (benchmark) : 22.33%
+  Starting Capital          : ₹5,00,000.00
+
+  ── MONTHLY REBALANCE LOG ────────────────────────────────
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-09-07 | NIFTY: 17,624 | SMA200: 16,964 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-10-03 | NIFTY: 16,887 | SMA200: 16,980 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-11-01 | NIFTY: 18,145 | SMA200: 16,995 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-12-01 | NIFTY: 18,812 | SMA200: 17,067 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIPOWER     ADANIPOWER  +226.3% ← HOLD
+  2     HAL            HAL         +121.0% ← HOLD
+  3     COALINDIA      METALS       +71.0% ← HOLD
+  4     BEL            BEL          +60.9% ← HOLD
+  5     M&M            AUTO         +53.1% ← HOLD
+  6     BHEL           BHEL         +43.3% ← HOLD
+  7     EICHERMOT      AUTO         +42.2%
+  8     NTPC           POWER        +40.2%
+  9     SUNPHARMA      PHARMA       +37.9%
+  10    AXISBANK       BANKING      +36.8%
+  11    SBIN           BANKING      +31.3%
+  12    INDUSINDBK     BANKING      +31.2%
+  13    PFC            PFC          +29.9%
+  14    BRITANNIA      FMCG         +25.9%
+  15    MARUTI         AUTO         +25.8%
+  16    ADANIPORTS     ADANIPORTS   +25.0%
+  17    JSWSTEEL       METALS       +22.4%
+  18    POWERGRID      POWER        +20.8%
+  19    LT             INFRA        +19.9%
+  20    HEROMOTOCO     AUTO         +17.5%
+  21    TITAN          CONSUMER     +15.5%
+  22    BHARTIARTL     TELECOM      +15.4%
+  23    BAJAJ-AUTO     AUTO         +15.4%
+  24    SBILIFE        FINANCIAL    +14.4%
+  25    RELIANCE       ENERGY       +13.2%
+  26    HINDALCO       METALS       +12.1%
+  27    GRASIM         GRASIM        +7.2%
+  28    TATACONSUM     TATACONSUM    +6.9%
+  29    NESTLEIND      FMCG          +5.4%
+  30    TATASTEEL      METALS        +4.9%
+  31    ONGC           ENERGY        +3.4%
+  32    FORTIS         FORTIS        +2.7%
+  33    DRREDDY        PHARMA        -5.2%
+  34    MARICO         MARICO        -6.6%
+  35    SHRIRAMFIN     SHRIRAMFIN   -10.0%
+  36    ICICIGI        ICICIGI      -15.1%
+  37    APOLLOHOSP     APOLLOHOSP   -15.8%
+  38    MUTHOOTFIN     MUTHOOTFIN   -21.7%
+  39    DIVISLAB       PHARMA       -30.4%
+  40    PAYTM          PAYTM        -71.9%
+
+  Inverse-Vol Weights:
+    COALINDIA      vol=17.7%    weight=23.4%
+    BEL            vol=21.6%    weight=19.1%
+    M&M            vol=24.6%    weight=16.8%
+    HAL            vol=32.0%    weight=12.9%
+    ADANIPOWER     vol=32.5%    weight=12.7%
+    BHEL           vol=41.1%    weight=10.0%
+
+  ↳ Portfolio: ADANIPOWER, HAL, COALINDIA, BEL, M&M, BHEL
+    [2022-12-02] BUY  FILLED: BEL × 955 @ ₹100.50
+    [2022-12-02] BUY  FILLED: ADANIPOWER × 962 @ ₹65.80
+    [2022-12-02] BUY  FILLED: HAL × 48 @ ₹1,322.49
+    [2022-12-02] BUY  FILLED: COALINDIA × 648 @ ₹180.26
+    [2022-12-02] BUY  FILLED: BHEL × 597 @ ₹84.56
+    [2022-12-02] BUY  FILLED: M&M × 66 @ ₹1,253.78
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-01-02 | NIFTY: 18,197 | SMA200: 17,237 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIPOWER     ADANIPOWER  +195.2% ← HOLD
+  2     HAL            HAL         +111.8% ← HOLD
+  3     COALINDIA      METALS       +68.0% ← HOLD
+  4     M&M            AUTO         +52.1% ← HOLD
+  5     BEL            BEL          +48.2% ← HOLD
+  6     INDUSINDBK     BANKING      +45.0% ← HOLD
+  7     NTPC           POWER        +42.0%
+  8     AXISBANK       BANKING      +39.6%
+  9     PFC            PFC          +39.1%
+  10    BHEL           BHEL         +38.6%
+  11    SBIN           BANKING      +34.8%
+  12    EICHERMOT      AUTO         +31.0%
+  13    SUNPHARMA      PHARMA       +23.7%
+  14    BRITANNIA      FMCG         +23.0%
+  15    JSWSTEEL       METALS       +21.6%
+  16    BHARTIARTL     TELECOM      +20.2%
+  17    ONGC           ENERGY       +17.2%
+  18    BAJAJ-AUTO     AUTO         +16.8%
+  19    HEROMOTOCO     AUTO         +16.3%
+  20    MARUTI         AUTO         +15.9%
+  21    SHRIRAMFIN     SHRIRAMFIN   +15.6%
+  22    ADANIPORTS     ADANIPORTS   +13.5%
+  23    TATASTEEL      METALS       +11.5%
+  24    LT             INFRA        +11.4%
+  25    POWERGRID      POWER        +11.2%
+  26    TITAN          CONSUMER      +8.2%
+  27    RELIANCE       ENERGY        +7.8%
+  28    GRASIM         GRASIM        +7.4%
+  29    HINDALCO       METALS        +7.3%
+  30    TATACONSUM     TATACONSUM    +5.7%
+  31    SBILIFE        FINANCIAL     +5.5%
+  32    MARICO         MARICO        +2.4%
+  33    NESTLEIND      FMCG          +2.2%
+  34    FORTIS         FORTIS        -0.3%
+  35    APOLLOHOSP     APOLLOHOSP    -7.8%
+  36    ICICIGI        ICICIGI       -9.9%
+  37    DRREDDY        PHARMA       -10.1%
+  38    DIVISLAB       PHARMA       -24.9%
+  39    MUTHOOTFIN     MUTHOOTFIN   -25.7%
+  40    PAYTM          PAYTM        -60.7%
+
+  Inverse-Vol Weights:
+    COALINDIA      vol=21.4%    weight=19.4%
+    M&M            vol=21.8%    weight=19.0%
+    BEL            vol=23.5%    weight=17.6%
+    HAL            vol=27.0%    weight=15.4%
+    INDUSINDBK     vol=27.2%    weight=15.2%
+    ADANIPOWER     vol=49.5%    weight=8.4%
+
+  ↳ Portfolio: ADANIPOWER, HAL, COALINDIA, M&M, BEL, INDUSINDBK
+    [2023-01-03] SELL FILLED: BHEL × -597 @ ₹80.09
+    [2023-01-03] SELL FILLED: BEL × -79 @ ₹96.41
+    [2023-01-03] SELL FILLED: ADANIPOWER × -289 @ ₹59.63
+    [2023-01-03] BUY  FILLED: HAL × 12 @ ₹1,222.36
+    [2023-01-03] SELL FILLED: COALINDIA × -129 @ ₹179.38
+    [2023-01-03] BUY  FILLED: INDUSINDBK × 60 @ ₹1,199.92
+    [2023-01-03] BUY  FILLED: M&M × 8 @ ₹1,230.93
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-02-01 | NIFTY: 17,616 | SMA200: 17,291 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     ADANIPOWER     ADANIPOWER  +101.3% ← HOLD
+  2     HAL            HAL          +71.4% ← HOLD
+  3     M&M            AUTO         +59.2% ← HOLD
+  4     COALINDIA      METALS       +52.9% ← HOLD
+  5     BEL            BEL          +35.9% ← HOLD
+  6     NTPC           POWER        +32.1% ← HOLD
+  7     BHEL           BHEL         +28.1%
+  8     PFC            PFC          +27.9%
+  9     BRITANNIA      FMCG         +27.3%
+  10    SUNPHARMA      PHARMA       +26.4%
+  11    EICHERMOT      AUTO         +25.8%
+  12    JSWSTEEL       METALS       +20.1%
+  13    INDUSINDBK     BANKING      +18.3%
+  14    TATASTEEL      METALS       +18.2%
+  15    LT             INFRA        +13.7%
+  16    BAJAJ-AUTO     AUTO         +12.9%
+  17    AXISBANK       BANKING      +10.9%
+  18    MARICO         MARICO       +10.5%
+  19    BHARTIARTL     TELECOM       +9.2%
+  20    POWERGRID      POWER         +7.1%
+  21    SHRIRAMFIN     SHRIRAMFIN    +6.9%
+  22    FORTIS         FORTIS        +5.9%
+  23    TATACONSUM     TATACONSUM    +5.8%
+  24    NESTLEIND      FMCG          +5.0%
+  25    HEROMOTOCO     AUTO          +4.0%
+  26    DRREDDY        PHARMA        +2.9%
+  27    TITAN          CONSUMER      +1.9%
+  28    SBIN           BANKING       +1.3%
+  29    RELIANCE       ENERGY        +0.4%
+  30    MARUTI         AUTO          +0.1%
+  31    APOLLOHOSP     APOLLOHOSP    -0.4%
+  32    HINDALCO       METALS        -3.5%
+  33    GRASIM         GRASIM        -5.3%
+  34    ONGC           ENERGY        -5.4%
+  35    SBILIFE        FINANCIAL     -8.3%
+  36    DIVISLAB       PHARMA       -14.1%
+  37    ICICIGI        ICICIGI      -17.4%
+  38    MUTHOOTFIN     MUTHOOTFIN   -28.2%
+  39    ADANIPORTS     ADANIPORTS   -29.7%
+  40    PAYTM          PAYTM        -41.4%
+
+  Inverse-Vol Weights:
+    NTPC           vol=16.0%    weight=26.0%
+    M&M            vol=21.4%    weight=19.5%
+    COALINDIA      vol=24.4%    weight=17.1%
+    HAL            vol=34.5%    weight=12.1%
+    ADANIPOWER     vol=40.6%    weight=10.3%
+    BEL            vol=42.1%    weight=9.9%
+
+  ↳ Portfolio: ADANIPOWER, HAL, M&M, COALINDIA, BEL, NTPC
+    [2023-02-02] SELL FILLED: INDUSINDBK × -60 @ ₹1,012.43
+    [2023-02-02] SELL FILLED: BEL × -367 @ ₹86.08
+    [2023-02-02] BUY  FILLED: ADANIPOWER × 414 @ ₹40.41
+    [2023-02-02] SELL FILLED: HAL × -13 @ ₹1,105.14
+    [2023-02-02] SELL FILLED: COALINDIA × -83 @ ₹176.19
+    [2023-02-02] BUY  FILLED: NTPC × 765 @ ₹152.77
+    [2023-02-02] SELL FILLED: M&M × -8 @ ₹1,313.82
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-03-01 | NIFTY: 17,451 | SMA200: 17,392 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     HAL            HAL         +112.8% ← HOLD
+  2     BHEL           BHEL         +65.2% ← HOLD
+  3     M&M            AUTO         +61.5% ← HOLD
+  4     COALINDIA      METALS       +61.3% ← HOLD
+  5     BEL            BEL          +58.0% ← HOLD
+  6     PFC            PFC          +53.2% ← HOLD
+  7     NTPC           POWER        +44.8%
+  8     ADANIPOWER     ADANIPOWER   +38.2%
+  9     BRITANNIA      FMCG         +29.3%
+  10    INDUSINDBK     BANKING      +26.7%
+  11    JSWSTEEL       METALS       +22.5%
+  12    LT             INFRA        +21.9%
+  13    POWERGRID      POWER        +21.2%
+  14    EICHERMOT      AUTO         +20.7%
+  15    AXISBANK       BANKING      +18.6%
+  16    SUNPHARMA      PHARMA       +18.5%
+  17    SHRIRAMFIN     SHRIRAMFIN   +16.9%
+  18    SBIN           BANKING      +15.3%
+  19    FORTIS         FORTIS       +15.3%
+  20    BHARTIARTL     TELECOM      +12.3%
+  21    BAJAJ-AUTO     AUTO         +11.3%
+  22    ONGC           ENERGY        +9.1%
+  23    MARUTI         AUTO          +7.5%
+  24    NESTLEIND      FMCG          +7.0%
+  25    DRREDDY        PHARMA        +6.9%
+  26    TATACONSUM     TATACONSUM    +6.4%
+  27    SBILIFE        FINANCIAL     +6.3%
+  28    RELIANCE       ENERGY        +4.2%
+  29    GRASIM         GRASIM        +3.8%
+  30    TATASTEEL      METALS        +3.5%
+  31    MARICO         MARICO        +2.6%
+  32    HEROMOTOCO     AUTO          +1.4%
+  33    APOLLOHOSP     APOLLOHOSP    +1.1%
+  34    TITAN          CONSUMER      -0.7%
+  35    ADANIPORTS     ADANIPORTS    -7.4%
+  36    ICICIGI        ICICIGI      -10.6%
+  37    HINDALCO       METALS       -19.5%
+  38    PAYTM          PAYTM        -21.8%
+  39    MUTHOOTFIN     MUTHOOTFIN   -25.8%
+  40    DIVISLAB       PHARMA       -27.2%
+
+  Inverse-Vol Weights:
+    COALINDIA      vol=16.0%    weight=23.2%
+    M&M            vol=20.3%    weight=18.2%
+    BEL            vol=21.3%    weight=17.4%
+    PFC            vol=25.4%    weight=14.5%
+    BHEL           vol=33.5%    weight=11.0%
+    HAL            vol=34.5%    weight=10.7%
+
+  ↳ Portfolio: HAL, BHEL, M&M, COALINDIA, BEL, PFC
+    [2023-03-02] SELL FILLED: ADANIPOWER × -1087 @ ₹32.25
+    [2023-03-02] SELL FILLED: NTPC × -765 @ ₹158.80
+    [2023-03-02] BUY  FILLED: BEL × 317 @ ₹94.02
+    [2023-03-02] BUY  FILLED: PFC × 614 @ ₹106.02
+    [2023-03-02] SELL FILLED: HAL × -10 @ ₹1,302.60
+    [2023-03-02] BUY  FILLED: COALINDIA × 143 @ ₹178.67
+    [2023-03-02] BUY  FILLED: BHEL × 681 @ ₹72.39
+    [2023-03-02] SELL FILLED: M&M × -1 @ ₹1,246.08
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-04-03 | NIFTY: 17,398 | SMA200: 17,491 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL BEL
+     SELL COALINDIA
+     SELL BHEL
+     SELL M&M
+     SELL PFC
+     SELL HAL
+    [2023-04-05] SELL FILLED: BEL × -826 @ ₹92.54
+    [2023-04-05] SELL FILLED: COALINDIA × -579 @ ₹179.94
+    [2023-04-05] SELL FILLED: BHEL × -681 @ ₹69.61
+    [2023-04-05] SELL FILLED: M&M × -65 @ ₹1,142.24
+    [2023-04-05] SELL FILLED: PFC × -614 @ ₹110.37
+    [2023-04-05] SELL FILLED: HAL × -37 @ ₹1,319.71
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-05-02 | NIFTY: 18,148 | SMA200: 17,666 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     HAL            HAL          +84.0% ← HOLD
+  2     PFC            PFC          +62.0% ← HOLD
+  3     BHEL           BHEL         +58.8% ← HOLD
+  4     LT             INFRA        +45.7% ← HOLD
+  5     BRITANNIA      FMCG         +41.6% ← HOLD
+  6     COALINDIA      METALS       +38.5% ← HOLD
+  7     M&M            AUTO         +38.3%
+  8     EICHERMOT      AUTO         +30.2%
+  9     BEL            BEL          +29.6%
+  10    BAJAJ-AUTO     AUTO         +26.7%
+  11    INDUSINDBK     BANKING      +22.6%
+  12    SHRIRAMFIN     SHRIRAMFIN   +22.2%
+  13    DRREDDY        PHARMA       +21.1%
+  14    NESTLEIND      FMCG         +21.0%
+  15    SBIN           BANKING      +18.1%
+  16    NTPC           POWER        +17.6%
+  17    POWERGRID      POWER        +14.0%
+  18    HEROMOTOCO     AUTO         +13.3%
+  19    AXISBANK       BANKING      +11.7%
+  20    MARUTI         AUTO         +11.7%
+  21    PAYTM          PAYTM        +10.3%
+  22    SUNPHARMA      PHARMA        +9.3%
+  23    TITAN          CONSUMER      +8.9%
+  24    BHARTIARTL     TELECOM       +7.4%
+  25    ONGC           ENERGY        +6.8%
+  26    JSWSTEEL       METALS        +6.3%
+  27    SBILIFE        FINANCIAL     +5.7%
+  28    GRASIM         GRASIM        +3.3%
+  29    TATACONSUM     TATACONSUM    -0.9%
+  30    MARICO         MARICO        -2.2%
+  31    FORTIS         FORTIS        -3.5%
+  32    APOLLOHOSP     APOLLOHOSP    -3.6%
+  33    TATASTEEL      METALS        -4.7%
+  34    RELIANCE       ENERGY        -9.1%
+  35    HINDALCO       METALS        -9.1%
+  36    ADANIPOWER     ADANIPOWER   -13.3%
+  37    ICICIGI        ICICIGI      -16.1%
+  38    MUTHOOTFIN     MUTHOOTFIN   -17.8%
+  39    ADANIPORTS     ADANIPORTS   -20.2%
+  40    DIVISLAB       PHARMA       -25.7%
+
+  Inverse-Vol Weights:
+    COALINDIA      vol=16.3%    weight=20.3%
+    HAL            vol=18.1%    weight=18.3%
+    BRITANNIA      vol=18.6%    weight=17.8%
+    LT             vol=20.6%    weight=16.1%
+    BHEL           vol=25.8%    weight=12.8%
+    PFC            vol=33.8%    weight=9.8%
+
+  ↳ Portfolio: HAL, PFC, BHEL, LT, BRITANNIA, COALINDIA
+    [2023-05-03] BUY  FILLED: PFC × 352 @ ₹123.07
+    [2023-05-03] BUY  FILLED: LT × 30 @ ₹2,317.28
+    [2023-05-03] BUY  FILLED: HAL × 56 @ ₹1,419.92
+    [2023-05-03] BUY  FILLED: COALINDIA × 466 @ ₹192.80
+    [2023-05-03] BUY  FILLED: BHEL × 700 @ ₹80.94
+    [2023-05-03] BUY  FILLED: BRITANNIA × 17 @ ₹4,374.97
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-06-01 | NIFTY: 18,488 | SMA200: 17,846 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC          +83.1% ← HOLD
+  2     HAL            HAL          +78.1% ← HOLD
+  3     BHEL           BHEL         +64.4% ← HOLD
+  4     BEL            BEL          +52.6% ← HOLD
+  5     INDUSINDBK     BANKING      +44.9% ← HOLD
+  6     M&M            AUTO         +43.3% ← HOLD
+  7     LT             INFRA        +42.9%
+  8     COALINDIA      METALS       +39.0%
+  9     EICHERMOT      AUTO         +37.3%
+  10    AXISBANK       BANKING      +34.8%
+  11    BRITANNIA      FMCG         +34.7%
+  12    TITAN          CONSUMER     +32.5%
+  13    APOLLOHOSP     APOLLOHOSP   +32.0%
+  14    JSWSTEEL       METALS       +29.7%
+  15    SBIN           BANKING      +26.7%
+  16    NESTLEIND      FMCG         +25.3%
+  17    BAJAJ-AUTO     AUTO         +24.9%
+  18    SHRIRAMFIN     SHRIRAMFIN   +24.3%
+  19    GRASIM         GRASIM       +23.0%
+  20    MARUTI         AUTO         +20.3%
+  21    BHARTIARTL     TELECOM      +19.9%
+  22    NTPC           POWER        +18.3%
+  23    FORTIS         FORTIS       +17.1%
+  24    PAYTM          PAYTM        +15.8%
+  25    TATACONSUM     TATACONSUM   +12.0%
+  26    ONGC           ENERGY       +11.6%
+  27    SUNPHARMA      PHARMA       +10.9%
+  28    HEROMOTOCO     AUTO         +10.4%
+  29    SBILIFE        FINANCIAL     +9.5%
+  30    POWERGRID      POWER         +8.5%
+  31    DRREDDY        PHARMA        +6.5%
+  32    TATASTEEL      METALS        +6.1%
+  33    MARICO         MARICO        +5.9%
+  34    ADANIPORTS     ADANIPORTS    +5.1%
+  35    DIVISLAB       PHARMA        +3.0%
+  36    MUTHOOTFIN     MUTHOOTFIN    +1.1%
+  37    HINDALCO       METALS        +0.5%
+  38    ICICIGI        ICICIGI       -2.6%
+  39    RELIANCE       ENERGY        -4.5%
+  40    ADANIPOWER     ADANIPOWER   -19.1%
+
+  Inverse-Vol Weights:
+    BEL            vol=17.5%    weight=22.2%
+    M&M            vol=20.1%    weight=19.3%
+    HAL            vol=22.7%    weight=17.2%
+    INDUSINDBK     vol=30.0%    weight=13.0%
+    PFC            vol=30.1%    weight=12.9%
+    BHEL           vol=37.6%    weight=10.4%
+
+  ↳ Portfolio: PFC, HAL, BHEL, BEL, INDUSINDBK, M&M
+    [2023-06-02] SELL FILLED: COALINDIA × -466 @ ₹186.63
+    [2023-06-02] SELL FILLED: BRITANNIA × -17 @ ₹4,518.21
+    [2023-06-02] SELL FILLED: LT × -30 @ ₹2,158.75
+    [2023-06-02] BUY  FILLED: BEL × 899 @ ₹110.41
+    [2023-06-02] BUY  FILLED: PFC × 91 @ ₹130.18
+    [2023-06-02] SELL FILLED: HAL × -5 @ ₹1,497.32
+    [2023-06-02] SELL FILLED: BHEL × -135 @ ₹81.88
+    [2023-06-02] BUY  FILLED: INDUSINDBK × 45 @ ₹1,268.32
+    [2023-06-02] BUY  FILLED: M&M × 66 @ ₹1,291.21
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-07-03 | NIFTY: 19,323 | SMA200: 17,962 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC         +134.5% ← HOLD
+  2     HAL            HAL         +113.9% ← HOLD
+  3     BHEL           BHEL         +95.1% ← HOLD
+  4     INDUSINDBK     BANKING      +74.4% ← HOLD
+  5     LT             INFRA        +66.3% ← HOLD
+  6     BEL            BEL          +61.9% ← HOLD
+  7     AXISBANK       BANKING      +55.1%
+  8     TITAN          CONSUMER     +49.1%
+  9     BRITANNIA      FMCG         +46.8%
+  10    NTPC           POWER        +46.4%
+  11    COALINDIA      METALS       +45.1%
+  12    SHRIRAMFIN     SHRIRAMFIN   +44.8%
+  13    JSWSTEEL       METALS       +44.2%
+  14    M&M            AUTO         +38.3%
+  15    TATASTEEL      METALS       +36.9%
+  16    GRASIM         GRASIM       +36.4%
+  17    HINDALCO       METALS       +33.3%
+  18    FORTIS         FORTIS       +33.0%
+  19    NESTLEIND      FMCG         +32.8%
+  20    APOLLOHOSP     APOLLOHOSP   +32.6%
+  21    BHARTIARTL     TELECOM      +31.6%
+  22    SBIN           BANKING      +31.4%
+  23    PAYTM          PAYTM        +31.0%
+  24    ONGC           ENERGY       +30.9%
+  25    MUTHOOTFIN     MUTHOOTFIN   +29.4%
+  26    BAJAJ-AUTO     AUTO         +29.3%
+  27    EICHERMOT      AUTO         +27.0%
+  28    POWERGRID      POWER        +26.9%
+  29    SUNPHARMA      PHARMA       +26.6%
+  30    ICICIGI        ICICIGI      +21.0%
+  31    SBILIFE        FINANCIAL    +20.6%
+  32    DRREDDY        PHARMA       +19.1%
+  33    TATACONSUM     TATACONSUM   +19.1%
+  34    MARUTI         AUTO         +16.4%
+  35    MARICO         MARICO       +11.6%
+  36    HEROMOTOCO     AUTO          +9.1%
+  37    ADANIPORTS     ADANIPORTS    +8.2%
+  38    RELIANCE       ENERGY        +5.0%
+  39    DIVISLAB       PHARMA        -1.8%
+  40    ADANIPOWER     ADANIPOWER    -6.1%
+
+  Inverse-Vol Weights:
+    LT             vol=14.1%    weight=26.1%
+    INDUSINDBK     vol=20.7%    weight=17.8%
+    BHEL           vol=23.5%    weight=15.7%
+    PFC            vol=28.9%    weight=12.8%
+    BEL            vol=29.9%    weight=12.4%
+    HAL            vol=36.1%    weight=10.2%
+
+  ↳ Portfolio: PFC, HAL, BHEL, INDUSINDBK, LT, BEL
+    [2023-07-04] SELL FILLED: M&M × -66 @ ₹1,449.24
+    [2023-07-04] SELL FILLED: BEL × -387 @ ₹120.73
+    [2023-07-04] SELL FILLED: PFC × -42 @ ₹159.11
+    [2023-07-04] BUY  FILLED: LT × 54 @ ₹2,389.30
+    [2023-07-04] SELL FILLED: HAL × -24 @ ₹1,824.49
+    [2023-07-04] BUY  FILLED: BHEL × 330 @ ₹87.89
+    [2023-07-04] BUY  FILLED: INDUSINDBK × 20 @ ₹1,373.75
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-08-01 | NIFTY: 19,734 | SMA200: 18,194 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC         +150.3% ← HOLD
+  2     HAL            HAL         +107.0% ← HOLD
+  3     BHEL           BHEL         +95.7% ← HOLD
+  4     NTPC           POWER        +56.9% ← HOLD
+  5     ONGC           ENERGY       +50.2% ← HOLD
+  6     LT             INFRA        +49.6% ← HOLD
+  7     INDUSINDBK     BANKING      +47.7%
+  8     BEL            BEL          +47.6%
+  9     JSWSTEEL       METALS       +40.8%
+  10    SUNPHARMA      PHARMA       +33.6%
+  11    M&M            AUTO         +32.9%
+  12    TATASTEEL      METALS       +32.4%
+  13    COALINDIA      METALS       +32.3%
+  14    AXISBANK       BANKING      +32.1%
+  15    BHARTIARTL     TELECOM      +32.0%
+  16    DRREDDY        PHARMA       +31.9%
+  17    MUTHOOTFIN     MUTHOOTFIN   +30.8%
+  18    TITAN          CONSUMER     +29.3%
+  19    POWERGRID      POWER        +28.2%
+  20    SHRIRAMFIN     SHRIRAMFIN   +27.0%
+  21    BAJAJ-AUTO     AUTO         +26.2%
+  22    BRITANNIA      FMCG         +26.1%
+  23    FORTIS         FORTIS       +25.8%
+  24    GRASIM         GRASIM       +23.4%
+  25    NESTLEIND      FMCG         +21.8%
+  26    HINDALCO       METALS       +21.0%
+  27    APOLLOHOSP     APOLLOHOSP   +20.6%
+  28    SBIN           BANKING      +20.5%
+  29    ICICIGI        ICICIGI      +16.0%
+  30    HEROMOTOCO     AUTO         +14.8%
+  31    MARUTI         AUTO         +13.4%
+  32    RELIANCE       ENERGY       +12.9%
+  33    SBILIFE        FINANCIAL    +12.1%
+  34    EICHERMOT      AUTO         +11.4%
+  35    MARICO         MARICO        +7.8%
+  36    TATACONSUM     TATACONSUM    +7.2%
+  37    PAYTM          PAYTM         +3.9%
+  38    ADANIPORTS     ADANIPORTS    +2.7%
+  39    DIVISLAB       PHARMA        -2.8%
+  40    ADANIPOWER     ADANIPOWER    -6.3%
+
+  Inverse-Vol Weights:
+    ONGC           vol=18.3%    weight=20.7%
+    HAL            vol=20.7%    weight=18.2%
+    LT             vol=21.7%    weight=17.4%
+    NTPC           vol=27.1%    weight=13.9%
+    PFC            vol=27.8%    weight=13.6%
+    BHEL           vol=33.9%    weight=11.2%
+
+  ↳ Portfolio: PFC, HAL, BHEL, NTPC, ONGC, LT
+    [2023-08-02] SELL FILLED: BEL × -512 @ ₹127.01
+    [2023-08-02] SELL FILLED: INDUSINDBK × -65 @ ₹1,374.74
+    [2023-08-02] SELL FILLED: PFC × -8 @ ₹186.72
+    [2023-08-02] SELL FILLED: LT × -18 @ ₹2,593.24
+    [2023-08-02] BUY  FILLED: HAL × 25 @ ₹1,870.93
+    [2023-08-02] SELL FILLED: BHEL × -313 @ ₹103.73
+    [2023-08-02] BUY  FILLED: ONGC × 738 @ ₹152.16
+    [2023-08-02] BUY  FILLED: NTPC × 364 @ ₹207.53
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-09-01 | NIFTY: 19,435 | SMA200: 18,374 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     BHEL           BHEL        +137.8% ← HOLD
+  2     PFC            PFC         +133.7% ← HOLD
+  3     HAL            HAL          +76.6% ← HOLD
+  4     SHRIRAMFIN     SHRIRAMFIN   +47.1% ← HOLD
+  5     NTPC           POWER        +46.9% ← HOLD
+  6     ONGC           ENERGY       +43.8% ← HOLD
+  7     LT             INFRA        +43.4%
+  8     BEL            BEL          +37.8%
+  9     INDUSINDBK     BANKING      +33.9%
+  10    AXISBANK       BANKING      +33.2%
+  11    DRREDDY        PHARMA       +33.1%
+  12    SUNPHARMA      PHARMA       +27.4%
+  13    M&M            AUTO         +26.2%
+  14    BRITANNIA      FMCG         +25.0%
+  15    TITAN          CONSUMER     +23.5%
+  16    MUTHOOTFIN     MUTHOOTFIN   +23.0%
+  17    TATASTEEL      METALS       +22.2%
+  18    JSWSTEEL       METALS       +21.4%
+  19    MARUTI         AUTO         +19.6%
+  20    BHARTIARTL     TELECOM      +19.0%
+  21    BAJAJ-AUTO     AUTO         +18.7%
+  22    POWERGRID      POWER        +16.9%
+  23    APOLLOHOSP     APOLLOHOSP   +15.2%
+  24    COALINDIA      METALS       +14.3%
+  25    NESTLEIND      FMCG         +13.5%
+  26    PAYTM          PAYTM        +12.5%
+  27    FORTIS         FORTIS       +11.7%
+  28    MARICO         MARICO       +11.4%
+  29    SBIN           BANKING      +10.8%
+  30    GRASIM         GRASIM        +8.7%
+  31    HINDALCO       METALS        +8.2%
+  32    HEROMOTOCO     AUTO          +7.5%
+  33    ICICIGI        ICICIGI       +7.4%
+  34    TATACONSUM     TATACONSUM    +6.4%
+  35    EICHERMOT      AUTO          +2.5%
+  36    DIVISLAB       PHARMA        +0.9%
+  37    SBILIFE        FINANCIAL     +0.8%
+  38    RELIANCE       ENERGY        +0.2%
+  39    ADANIPORTS     ADANIPORTS    -3.9%
+  40    ADANIPOWER     ADANIPOWER   -12.1%
+
+  Inverse-Vol Weights:
+    SHRIRAMFIN     vol=18.9%    weight=19.9%
+    ONGC           vol=19.7%    weight=19.1%
+    HAL            vol=21.2%    weight=17.7%
+    NTPC           vol=21.4%    weight=17.6%
+    PFC            vol=25.5%    weight=14.8%
+    BHEL           vol=62.5%    weight=6.0%
+
+  ↳ Portfolio: BHEL, PFC, HAL, SHRIRAMFIN, NTPC, ONGC
+    [2023-09-04] SELL FILLED: LT × -36 @ ₹2,686.63
+    [2023-09-04] BUY  FILLED: PFC × 59 @ ₹187.40
+    [2023-09-04] BUY  FILLED: SHRIRAMFIN × 309 @ ₹367.75
+    [2023-09-04] SELL FILLED: BHEL × -329 @ ₹136.85
+    [2023-09-04] SELL FILLED: ONGC × -44 @ ₹158.49
+    [2023-09-04] BUY  FILLED: NTPC × 101 @ ₹218.52
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-10-03 | NIFTY: 19,529 | SMA200: 18,503 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC         +216.2% ← HOLD
+  2     BHEL           BHEL        +137.9% ← HOLD
+  3     HAL            HAL          +70.4% ← HOLD
+  4     LT             INFRA        +67.9% ← HOLD
+  5     SHRIRAMFIN     SHRIRAMFIN   +67.7% ← HOLD
+  6     ONGC           ENERGY       +61.6% ← HOLD
+  7     NTPC           POWER        +58.2%
+  8     COALINDIA      METALS       +50.3%
+  9     BAJAJ-AUTO     AUTO         +44.6%
+  10    POWERGRID      POWER        +41.6%
+  11    BEL            BEL          +40.7%
+  12    AXISBANK       BANKING      +40.3%
+  13    DRREDDY        PHARMA       +33.3%
+  14    PAYTM          PAYTM        +33.3%
+  15    TATASTEEL      METALS       +32.4%
+  16    FORTIS         FORTIS       +32.1%
+  17    MUTHOOTFIN     MUTHOOTFIN   +31.9%
+  18    HINDALCO       METALS       +29.4%
+  19    SUNPHARMA      PHARMA       +28.1%
+  20    INDUSINDBK     BANKING      +26.2%
+  21    M&M            AUTO         +25.6%
+  22    BHARTIARTL     TELECOM      +23.1%
+  23    NESTLEIND      FMCG         +22.3%
+  24    TITAN          CONSUMER     +20.8%
+  25    BRITANNIA      FMCG         +20.7%
+  26    APOLLOHOSP     APOLLOHOSP   +19.9%
+  27    JSWSTEEL       METALS       +19.7%
+  28    MARUTI         AUTO         +18.2%
+  29    GRASIM         GRASIM       +16.0%
+  30    HEROMOTOCO     AUTO         +15.0%
+  31    ICICIGI        ICICIGI      +14.9%
+  32    SBIN           BANKING      +13.1%
+  33    TATACONSUM     TATACONSUM   +12.9%
+  34    MARICO         MARICO       +10.4%
+  35    RELIANCE       ENERGY        +6.0%
+  36    SBILIFE        FINANCIAL     +2.8%
+  37    DIVISLAB       PHARMA        +2.3%
+  38    ADANIPOWER     ADANIPOWER    +0.1%
+  39    ADANIPORTS     ADANIPORTS    -3.1%
+  40    EICHERMOT      AUTO          -3.6%
+
+  Inverse-Vol Weights:
+    LT             vol=19.6%    weight=22.2%
+    HAL            vol=21.5%    weight=20.2%
+    ONGC           vol=22.1%    weight=19.7%
+    SHRIRAMFIN     vol=24.8%    weight=17.5%
+    BHEL           vol=51.6%    weight=8.4%
+    PFC            vol=62.6%    weight=6.9%
+
+  ↳ Portfolio: PFC, BHEL, HAL, LT, SHRIRAMFIN, ONGC
+    [2023-10-04] SELL FILLED: NTPC × -465 @ ₹225.35
+    [2023-10-04] SELL FILLED: PFC × -270 @ ₹227.02
+    [2023-10-04] SELL FILLED: SHRIRAMFIN × -27 @ ₹366.21
+    [2023-10-04] BUY  FILLED: LT × 43 @ ₹3,012.11
+    [2023-10-04] BUY  FILLED: HAL × 11 @ ₹1,901.28
+    [2023-10-04] BUY  FILLED: BHEL × 130 @ ₹130.42
+    [2023-10-04] BUY  FILLED: ONGC × 41 @ ₹159.01
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-11-01 | NIFTY: 18,989 | SMA200: 18,629 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC         +206.0% ← HOLD
+  2     BHEL           BHEL         +71.6% ← HOLD
+  3     SHRIRAMFIN     SHRIRAMFIN   +60.3% ← HOLD
+  4     ONGC           ENERGY       +54.3% ← HOLD
+  5     BAJAJ-AUTO     AUTO         +50.7% ← HOLD
+  6     LT             INFRA        +50.2% ← HOLD
+  7     HAL            HAL          +48.3%
+  8     NTPC           POWER        +42.9%
+  9     COALINDIA      METALS       +41.8%
+  10    PAYTM          PAYTM        +39.2%
+  11    POWERGRID      POWER        +31.0%
+  12    BEL            BEL          +28.2%
+  13    INDUSINDBK     BANKING      +27.3%
+  14    MUTHOOTFIN     MUTHOOTFIN   +26.3%
+  15    HEROMOTOCO     AUTO         +24.1%
+  16    FORTIS         FORTIS       +23.5%
+  17    DRREDDY        PHARMA       +21.3%
+  18    BRITANNIA      FMCG         +20.5%
+  19    NESTLEIND      FMCG         +19.7%
+  20    TITAN          CONSUMER     +19.2%
+  21    ICICIGI        ICICIGI      +19.1%
+  22    TATACONSUM     TATACONSUM   +19.0%
+  23    TATASTEEL      METALS       +19.0%
+  24    HINDALCO       METALS       +16.9%
+  25    M&M            AUTO         +14.7%
+  26    MARUTI         AUTO         +14.6%
+  27    BHARTIARTL     TELECOM      +14.4%
+  28    SUNPHARMA      PHARMA       +13.8%
+  29    JSWSTEEL       METALS       +12.9%
+  30    ADANIPOWER     ADANIPOWER    +9.9%
+  31    GRASIM         GRASIM        +9.6%
+  32    APOLLOHOSP     APOLLOHOSP    +9.3%
+  33    AXISBANK       BANKING       +7.7%
+  34    SBILIFE        FINANCIAL     +6.7%
+  35    MARICO         MARICO        +4.6%
+  36    RELIANCE       ENERGY        +2.3%
+  37    SBIN           BANKING       -0.2%
+  38    ADANIPORTS     ADANIPORTS    -3.3%
+  39    DIVISLAB       PHARMA        -6.2%
+  40    EICHERMOT      AUTO         -10.6%
+
+  Inverse-Vol Weights:
+    ONGC           vol=15.9%    weight=25.0%
+    LT             vol=17.2%    weight=23.2%
+    BAJAJ-AUTO     vol=29.3%    weight=13.6%
+    PFC            vol=34.0%    weight=11.7%
+    BHEL           vol=35.7%    weight=11.2%
+    SHRIRAMFIN     vol=38.5%    weight=10.4%
+
+  ↳ Portfolio: PFC, BHEL, SHRIRAMFIN, ONGC, BAJAJ-AUTO, LT
+    [2023-11-02] SELL FILLED: HAL × -63 @ ₹1,782.71
+    [2023-11-02] BUY  FILLED: PFC × 125 @ ₹221.77
+    [2023-11-02] SELL FILLED: SHRIRAMFIN × -120 @ ₹367.07
+    [2023-11-02] BUY  FILLED: LT × 3 @ ₹2,885.20
+    [2023-11-02] BUY  FILLED: BHEL × 145 @ ₹122.19
+    [2023-11-02] BUY  FILLED: ONGC × 156 @ ₹161.21
+    [2023-11-02] BUY  FILLED: BAJAJ-AUTO × 15 @ ₹5,208.49
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-12-01 | NIFTY: 20,268 | SMA200: 18,808 | BULL 🟢
+  Rank  Stock          Sector      12M Ret
+  ────────────────────────────────────────
+  1     PFC            PFC         +275.7% ← HOLD
+  2     BHEL           BHEL        +128.9% ← HOLD
+  3     PAYTM          PAYTM        +97.4% ← HOLD
+  4     HAL            HAL          +82.5% ← HOLD
+  5     BAJAJ-AUTO     AUTO         +72.1% ← HOLD
+  6     NTPC           POWER        +66.7% ← HOLD
+  7     COALINDIA      METALS       +65.4%
+  8     SHRIRAMFIN     SHRIRAMFIN   +58.2%
+  9     LT             INFRA        +57.2%
+  10    ONGC           ENERGY       +47.9%
+  11    HEROMOTOCO     AUTO         +46.0%
+  12    BEL            BEL          +40.2%
+  13    MUTHOOTFIN     MUTHOOTFIN   +38.0%
+  14    ADANIPOWER     ADANIPOWER   +35.5%
+  15    FORTIS         FORTIS       +35.3%
+  16    POWERGRID      POWER        +35.1%
+  17    TITAN          CONSUMER     +34.1%
+  18    DRREDDY        PHARMA       +31.3%
+  19    M&M            AUTO         +31.0%
+  20    TATASTEEL      METALS       +27.2%
+  21    AXISBANK       BANKING      +25.9%
+  22    INDUSINDBK     BANKING      +25.6%
+  23    ICICIGI        ICICIGI      +25.6%
+  24    NESTLEIND      FMCG         +24.7%
+  25    BRITANNIA      FMCG         +20.6%
+  26    SUNPHARMA      PHARMA       +20.3%
+  27    TATACONSUM     TATACONSUM   +20.2%
+  28    BHARTIARTL     TELECOM      +20.2%
+  29    MARUTI         AUTO         +19.2%
+  30    HINDALCO       METALS       +18.8%
+  31    GRASIM         GRASIM       +17.6%
+  32    APOLLOHOSP     APOLLOHOSP   +16.5%
+  33    EICHERMOT      AUTO         +16.5%
+  34    DIVISLAB       PHARMA       +15.7%
+  35    SBILIFE        FINANCIAL    +15.0%
+  36    JSWSTEEL       METALS       +12.2%
+  37    MARICO         MARICO       +11.3%
+  38    RELIANCE       ENERGY        +0.9%
+  39    SBIN           BANKING       -4.3%
+  40    ADANIPORTS     ADANIPORTS    -4.9%
+
+  Inverse-Vol Weights:
+    BAJAJ-AUTO     vol=14.3%    weight=25.0%
+    NTPC           vol=15.3%    weight=23.3%
+    HAL            vol=23.2%    weight=15.4%
+    PAYTM          vol=25.5%    weight=14.0%
+    BHEL           vol=39.6%    weight=9.0%
+    PFC            vol=42.4%    weight=8.4%
+
+  ↳ Portfolio: PFC, BHEL, PAYTM, HAL, BAJAJ-AUTO, NTPC
+    [2023-12-04] SELL FILLED: SHRIRAMFIN × -162 @ ₹392.36
+    [2023-12-04] SELL FILLED: ONGC × -891 @ ₹174.47
+    [2023-12-04] SELL FILLED: LT × -46 @ ₹3,229.26
+    [2023-12-04] SELL FILLED: PFC × -139 @ ₹350.49
+    [2023-12-04] BUY  FILLED: HAL × 43 @ ₹2,461.79
+    [2023-12-04] BUY  FILLED: PAYTM × 107 @ ₹878.35
+    [2023-12-04] SELL FILLED: BHEL × -172 @ ₹174.59
+    [2023-12-04] BUY  FILLED: BAJAJ-AUTO × 13 @ ₹5,892.12
+    [2023-12-04] BUY  FILLED: NTPC × 616 @ ₹260.57
+
+
+  ── REBALANCE HISTORY (14 months) ──────────────────────────
+  Date          Regime   Portfolio                                          Weights
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  2022-10-03    BEAR     CASH                                               
+  2022-12-01    BULL     ADANIPOWER, HAL, COALINDIA, BEL, M&M, BHEL         COALINDIA=23%, BEL=19%, M&M=17%, HAL=13%, ADANIPOWER=13%, BHEL=10%
+  2023-01-02    BULL     ADANIPOWER, HAL, COALINDIA, M&M, BEL, INDUSINDBK   COALINDIA=19%, M&M=19%, BEL=18%, HAL=15%, INDUSINDBK=15%, ADANIPOWER=8%
+  2023-02-01    BULL     ADANIPOWER, HAL, M&M, COALINDIA, BEL, NTPC         NTPC=26%, M&M=20%, COALINDIA=17%, HAL=12%, ADANIPOWER=10%, BEL=10%
+  2023-03-01    BULL     HAL, BHEL, M&M, COALINDIA, BEL, PFC                COALINDIA=23%, M&M=18%, BEL=17%, PFC=15%, BHEL=11%, HAL=11%
+  2023-04-03    BEAR     CASH                                               
+  2023-05-02    BULL     HAL, PFC, BHEL, LT, BRITANNIA, COALINDIA           COALINDIA=20%, HAL=18%, BRITANNIA=18%, LT=16%, BHEL=13%, PFC=10%
+  2023-06-01    BULL     PFC, HAL, BHEL, BEL, INDUSINDBK, M&M               BEL=22%, M&M=19%, HAL=17%, INDUSINDBK=13%, PFC=13%, BHEL=10%
+  2023-07-03    BULL     PFC, HAL, BHEL, INDUSINDBK, LT, BEL                LT=26%, INDUSINDBK=18%, BHEL=16%, PFC=13%, BEL=12%, HAL=10%
+  2023-08-01    BULL     PFC, HAL, BHEL, NTPC, ONGC, LT                     ONGC=21%, HAL=18%, LT=17%, NTPC=14%, PFC=14%, BHEL=11%
+  2023-09-01    BULL     BHEL, PFC, HAL, SHRIRAMFIN, NTPC, ONGC             SHRIRAMFIN=20%, ONGC=19%, HAL=18%, NTPC=18%, PFC=15%, BHEL=6%
+  2023-10-03    BULL     PFC, BHEL, HAL, LT, SHRIRAMFIN, ONGC               LT=22%, HAL=20%, ONGC=20%, SHRIRAMFIN=18%, BHEL=8%, PFC=7%
+  2023-11-01    BULL     PFC, BHEL, SHRIRAMFIN, ONGC, BAJAJ-AUTO, LT        ONGC=25%, LT=23%, BAJAJ-AUTO=14%, PFC=12%, BHEL=11%, SHRIRAMFIN=10%
+  2023-12-01    BULL     PFC, BHEL, PAYTM, HAL, BAJAJ-AUTO, NTPC            BAJAJ-AUTO=25%, NTPC=23%, HAL=15%, PAYTM=14%, BHEL=9%, PFC=8%
+
+=================================================================
+  PERFORMANCE SUMMARY — v4 (Expanded Universe, Top 6)
+=================================================================
+  Final Portfolio Value  : ₹7,17,830.25
+  Total Return %         : 43.57%
+  Sharpe Ratio           : 0.33
+  Max Drawdown %         : 15.58%
+  Total Rebalances       : 14
+  Active Universe Size   : 40 stocks
+  ─────────────────────────────────────────────────────────
+  Benchmark (NIFTY B&H)  : 22.33%  ✅ BEATEN
+
+| Metric | v4 Fixed Universe | v4 Dynamic Universe |
+| Total Return | 105.86% | 43.57% |
+| Sharpe Ratio | 0.58 | 0.33 |
+| Max Drawdown | 25.64% | 15.58% |
+| Beats NIFTY 78.38% | Yes | Yes |
+
+=================================================================
+
+  WHAT CHANGED IN v4
+  ──────────────────
+  1. Expanded universe to ~44 NIFTY 50 large caps.
+  2. Increased holdings from Top 4 to Top 6.
+  3. Increased diversification naturally helps reduce individual
+     stock risk and should stabilise the Sharpe ratio and Drawdown.
+
+  NEXT IMPROVEMENTS
+  ────────────────────────
+  1. Risk-Parity position sizing instead of simple inverse volatility.
+  2. Add back trailing stop/reversal exclusion and optimise for new universe.
+

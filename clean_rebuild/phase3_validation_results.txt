@@ -1,0 +1,112 @@
+=== PHASE 3: VALIDATION RESULTS (2020-2022) ===
+UNIVERSE: 10 Statistically Mean-Reverting Stocks
+Parameters: RSI(14) cross 40 | SL: 5% | Time: 15 | Sizing: 33% | Capital: ₹5L
+------------------------------------------------------------
+Total Return: 25.47% (Bench NIFTY: 48.62%)
+Sharpe Ratio: -0.530
+Max Drawdown: 11.78%
+Win Rate: 65.79% (50W / 26L)
+Total Trades: 76
+Avg Holding : 8.3 days
+Final Capital: ₹627,349.20
+------------------------------------------------------------
+EXIT REASONS BREAKDOWN:
+- Take Profit (RSI>55): 45
+- Stop Loss (5%): 18
+- Time Exit (15 days): 13
+------------------------------------------------------------
+PER STOCK PNL CONTRIBUTION (₹):
+- JSWSTEEL.NS     : ₹44,060.29
+- POWERGRID.NS    : ₹33,027.02
+- INFY.NS         : ₹5,186.11
+- HCLTECH.NS      : ₹7,280.50
+- CIPLA.NS        : ₹-6,311.69
+- TATASTEEL.NS    : ₹46,938.86
+- ASIANPAINT.NS   : ₹-4,139.54
+- BAJAJ-AUTO.NS   : ₹19,189.43
+- BAJFINANCE.NS   : ₹-21,132.48
+- WIPRO.NS        : ₹20,766.99
+------------------------------------------------------------
+TRADE LOG (2020-2022 UNSEEN VALIDATION):
+Entry Date   | Stock           | EnPrice  | EnRSI | ExPrice  | PnL%   | Days | Reason
+------------------------------------------------------------------------------------------
+2020-01-07   | ASIANPAINT.NS   |  1612.97 |  40.8 |  1710.93 |   6.07 |    3 | Take Profit (RSI>55)
+2020-01-08   | BAJFINANCE.NS   |   401.28 |  44.3 |   409.49 |   2.05 |    4 | Take Profit (RSI>55)
+2020-01-10   | BAJAJ-AUTO.NS   |  2599.41 |  41.4 |  2636.23 |   1.42 |   14 | Take Profit (RSI>55)
+2020-01-29   | TATASTEEL.NS    |    37.92 |  41.5 |    40.11 |   5.78 |    5 | Take Profit (RSI>55)
+2020-01-27   | CIPLA.NS        |   443.25 |  43.6 |   419.42 |  -5.38 |    8 | Stop Loss (5%)
+2020-02-11   | CIPLA.NS        |   433.67 |  42.5 |   412.74 |  -4.82 |    4 | Stop Loss (5%)
+2020-02-03   | POWERGRID.NS    |    73.88 |  40.9 |    72.57 |  -1.78 |   15 | Time Exit (15 days)
+2020-02-19   | CIPLA.NS        |   427.04 |  46.3 |   391.87 |  -8.24 |    4 | Stop Loss (5%)
+2020-02-17   | TATASTEEL.NS    |    36.42 |  40.5 |    33.04 |  -9.29 |    8 | Stop Loss (5%)
+2020-07-17   | POWERGRID.NS    |    66.41 |  40.9 |    70.76 |   6.55 |    2 | Take Profit (RSI>55)
+2020-09-07   | BAJAJ-AUTO.NS   |  2535.95 |  40.7 |  2636.56 |   3.97 |    7 | Take Profit (RSI>55)
+2020-09-18   | POWERGRID.NS    |    71.14 |  45.6 |    66.98 |  -5.85 |    4 | Stop Loss (5%)
+2020-09-25   | JSWSTEEL.NS     |   256.49 |  45.9 |   268.08 |   4.52 |    2 | Take Profit (RSI>55)
+2020-09-28   | POWERGRID.NS    |    70.30 |  46.0 |    66.64 |  -5.21 |    6 | Stop Loss (5%)
+2020-10-01   | BAJAJ-AUTO.NS   |  2637.78 |  52.5 |  2684.66 |   1.78 |    3 | Take Profit (RSI>55)
+2020-09-29   | TATASTEEL.NS    |    31.94 |  40.7 |    34.23 |   7.16 |   12 | Take Profit (RSI>55)
+2020-10-13   | POWERGRID.NS    |    66.75 |  40.7 |    70.74 |   5.98 |    8 | Take Profit (RSI>55)
+2020-11-03   | BAJAJ-AUTO.NS   |  2540.37 |  45.4 |  2645.31 |   4.13 |    6 | Take Profit (RSI>55)
+2020-11-11   | CIPLA.NS        |   715.08 |  44.6 |   734.92 |   2.77 |   15 | Time Exit (15 days)
+2021-02-01   | POWERGRID.NS    |    81.53 |  44.2 |    88.15 |   8.12 |    2 | Take Profit (RSI>55)
+2021-02-01   | TATASTEEL.NS    |    55.35 |  46.9 |    59.74 |   7.93 |    4 | Take Profit (RSI>55)
+2021-02-09   | ASIANPAINT.NS   |  2420.69 |  47.8 |  2320.18 |  -4.15 |    6 | Stop Loss (5%)
+2021-02-18   | ASIANPAINT.NS   |  2365.07 |  46.8 |  2201.49 |  -6.92 |    6 | Stop Loss (5%)
+2021-03-01   | WIPRO.NS        |   193.88 |  43.0 |   198.13 |   2.19 |    2 | Take Profit (RSI>55)
+2021-03-10   | BAJAJ-AUTO.NS   |  3391.24 |  46.1 |  3212.10 |  -5.28 |    2 | Stop Loss (5%)
+2021-03-01   | CIPLA.NS        |   763.43 |  40.1 |   749.18 |  -1.87 |   15 | Time Exit (15 days)
+2021-03-01   | ASIANPAINT.NS   |  2283.81 |  42.3 |  2307.07 |   1.02 |   15 | Time Exit (15 days)
+2021-03-26   | BAJFINANCE.NS   |   512.79 |  41.7 |   494.68 |  -3.53 |    4 | Stop Loss (5%)
+2021-03-30   | WIPRO.NS        |   193.93 |  49.7 |   196.33 |   1.24 |    4 | Take Profit (RSI>55)
+2021-04-07   | BAJFINANCE.NS   |   499.58 |  41.9 |   444.24 | -11.08 |    3 | Stop Loss (5%)
+2021-03-23   | BAJAJ-AUTO.NS   |  3201.47 |  40.3 |  3082.72 |  -3.71 |   15 | Time Exit (15 days)
+2021-04-20   | BAJAJ-AUTO.NS   |  3143.58 |  45.8 |  3331.82 |   5.99 |    4 | Take Profit (RSI>55)
+2021-04-13   | POWERGRID.NS    |    90.39 |  45.1 |    97.00 |   7.31 |    9 | Take Profit (RSI>55)
+2021-04-26   | BAJFINANCE.NS   |   465.00 |  42.3 |   524.07 |  12.70 |    2 | Take Profit (RSI>55)
+2021-05-06   | HCLTECH.NS      |   763.71 |  42.2 |   789.50 |   3.38 |   13 | Take Profit (RSI>55)
+2021-05-17   | INFY.NS         |  1177.87 |  43.6 |  1236.15 |   4.95 |    7 | Take Profit (RSI>55)
+2021-07-14   | WIPRO.NS        |   259.15 |  64.7 |   267.93 |   3.39 |    1 | Take Profit (RSI>55)
+2021-07-30   | POWERGRID.NS    |    99.42 |  45.5 |   102.08 |   2.68 |    6 | Take Profit (RSI>55)
+2021-07-30   | CIPLA.NS        |   894.14 |  41.7 |   874.57 |  -2.19 |   15 | Time Exit (15 days)
+2021-08-02   | BAJAJ-AUTO.NS   |  3465.09 |  40.5 |  3375.93 |  -2.57 |   15 | Time Exit (15 days)
+2021-08-24   | JSWSTEEL.NS     |   665.29 |  41.1 |   669.16 |   0.58 |   15 | Time Exit (15 days)
+2021-08-30   | BAJAJ-AUTO.NS   |  3377.29 |  42.4 |  3474.14 |   2.87 |   12 | Take Profit (RSI>55)
+2021-09-21   | JSWSTEEL.NS     |   642.16 |  43.1 |   644.07 |   0.30 |   15 | Time Exit (15 days)
+2021-09-23   | TATASTEEL.NS    |   116.18 |  41.1 |   124.80 |   7.42 |   15 | Take Profit (RSI>55)
+2021-10-26   | CIPLA.NS        |   888.08 |  40.9 |   913.45 |   2.86 |   13 | Take Profit (RSI>55)
+2021-10-27   | ASIANPAINT.NS   |  2988.33 |  43.6 |  3129.75 |   4.73 |   14 | Take Profit (RSI>55)
+2021-11-01   | BAJAJ-AUTO.NS   |  3379.14 |  41.8 |  3229.86 |  -4.42 |   12 | Stop Loss (5%)
+2021-11-29   | HCLTECH.NS      |   956.01 |  42.1 |  1002.42 |   4.85 |    3 | Take Profit (RSI>55)
+2021-12-01   | JSWSTEEL.NS     |   609.85 |  42.8 |   651.91 |   6.90 |    7 | Take Profit (RSI>55)
+2021-11-30   | WIPRO.NS        |   296.85 |  42.9 |   308.37 |   3.88 |   13 | Take Profit (RSI>55)
+2021-12-07   | TATASTEEL.NS    |   102.01 |  41.7 |    95.94 |  -5.95 |    9 | Stop Loss (5%)
+2021-12-16   | BAJFINANCE.NS   |   686.80 |  44.3 |   659.84 |  -3.93 |    2 | Stop Loss (5%)
+2021-12-20   | CIPLA.NS        |   865.66 |  47.0 |   902.65 |   4.27 |    5 | Take Profit (RSI>55)
+2021-12-22   | BAJFINANCE.NS   |   671.10 |  41.1 |   711.33 |   5.99 |    8 | Take Profit (RSI>55)
+2021-12-22   | TATASTEEL.NS    |   100.16 |  43.4 |   103.15 |   2.99 |   10 | Take Profit (RSI>55)
+2021-12-29   | BAJAJ-AUTO.NS   |  2965.68 |  46.6 |  3026.12 |   2.04 |    5 | Take Profit (RSI>55)
+2022-01-24   | CIPLA.NS        |   863.33 |  44.5 |   897.38 |   3.94 |    2 | Take Profit (RSI>55)
+2022-01-25   | TATASTEEL.NS    |    95.94 |  41.2 |   105.18 |   9.63 |    8 | Take Profit (RSI>55)
+2022-01-25   | JSWSTEEL.NS     |   591.69 |  40.8 |   639.43 |   8.07 |   11 | Take Profit (RSI>55)
+2022-01-31   | INFY.NS         |  1585.44 |  40.1 |  1526.01 |  -3.75 |   15 | Time Exit (15 days)
+2022-02-15   | BAJFINANCE.NS   |   704.95 |  49.7 |   667.18 |  -5.36 |    7 | Stop Loss (5%)
+2022-02-15   | ASIANPAINT.NS   |  3158.79 |  51.6 |  2990.26 |  -5.34 |    7 | Stop Loss (5%)
+2022-04-28   | HCLTECH.NS      |   946.42 |  43.4 |   890.19 |  -5.94 |   14 | Stop Loss (5%)
+2022-08-30   | INFY.NS         |  1324.58 |  41.8 |  1358.10 |   2.53 |    9 | Take Profit (RSI>55)
+2022-08-30   | WIPRO.NS        |   191.24 |  43.3 |   185.69 |  -2.90 |   15 | Time Exit (15 days)
+2022-08-30   | HCLTECH.NS      |   802.47 |  46.2 |   785.23 |  -2.15 |   15 | Time Exit (15 days)
+2022-09-26   | HCLTECH.NS      |   797.18 |  42.4 |   835.89 |   4.86 |    6 | Take Profit (RSI>55)
+2022-09-30   | TATASTEEL.NS    |    92.39 |  41.9 |    93.83 |   1.56 |   15 | Time Exit (15 days)
+2022-09-30   | POWERGRID.NS    |   134.99 |  42.2 |   138.70 |   2.75 |   15 | Take Profit (RSI>55)
+2022-10-25   | JSWSTEEL.NS     |   640.52 |  49.8 |   666.73 |   4.09 |    1 | Take Profit (RSI>55)
+2022-10-12   | BAJAJ-AUTO.NS   |  3395.15 |  44.2 |  3516.38 |   3.57 |   13 | Take Profit (RSI>55)
+2022-10-28   | WIPRO.NS        |   180.35 |  40.3 |   187.86 |   4.17 |    9 | Take Profit (RSI>55)
+2022-10-28   | BAJFINANCE.NS   |   698.56 |  40.6 |   657.82 |  -5.83 |   15 | Stop Loss (5%)
+2022-11-15   | ASIANPAINT.NS   |  2986.90 |  41.5 |  3095.25 |   3.63 |   11 | Take Profit (RSI>55)
+2022-11-24   | BAJAJ-AUTO.NS   |  3409.60 |  40.5 |  3514.55 |   3.08 |    4 | Take Profit (RSI>55)
+2022-11-25   | CIPLA.NS        |  1070.54 |  43.7 |  1114.34 |   4.09 |    3 | Take Profit (RSI>55)
+
+=======================================================
+HOLDOUT TEST (2023-2024) NOT YET RUN — PARAMETERS LOCKED
+=======================================================

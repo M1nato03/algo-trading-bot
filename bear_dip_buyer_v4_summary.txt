@@ -1,0 +1,470 @@
+================================================================================
+  BEAR DIP BUYER — Quant Sniper v8 | Bear Market Module
+  35 Iron Gate Stocks | 3-Tranche DCA | Walk-Forward 2015–2024
+  Capital: ₹5,00,000.00 per period | Commission: 0.35%
+================================================================================
+
+✅ Loaded universe: 35 stocks from approved_universe.json
+
+📰 Loading news sentiment cache...
+  ℹ️  No sentiment cache found — running without news veto.
+      Run: python news_filter.py --refresh  to populate cache.
+
+⬇️  Downloading data (35 stocks + NIFTY)…
+  ✅ Loaded: 30 | ❌ Failed: 5
+  Failed tickers: ['532714.BO.NS', 'HYUNDAI.NS', 'PREMIERENE.NS', 'WAAREEENER.NS', 'AIIL.NS']
+
+
+================================================================================
+  Test A — 200-SMA Distance Only
+================================================================================
+
+  ───── Period 1 (2015–18) | Test A ─────
+    [2018-10-04] 📥 T1 BUY  BSE.NS × 318 @ ₹64.67
+  ⚠️ Telegram Warning: Bot token missing. Skipping alert (further warnings suppressed).
+    [2018-10-04] 📥 T1 BUY  DIXON.NS × 41 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS.NS × 40 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO.NS × 9 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX.NS × 714 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT.NS × 10 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP.NS × 98 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO.NS × 77 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND.NS × 30 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI.NS × 3 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY.NS × 53 @ ₹385.58
+    [2018-10-05]   ✅ BUY  FILLED: BSE.NS × 318 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: DIXON.NS × 41 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS.NS × 40 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO.NS × 9 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX.NS × 714 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP.NS × 98 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO.NS × 77 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND.NS × 30 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI.NS × 3 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-05]   ✅ BUY  FILLED: OBEROIRLTY.NS × 53 @ ₹381.34
+    [2018-10-05] 📥 T2 BUY  SUZLON.NS × 4035 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX.NS × 705 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT.NS × 10 @ ₹1,989.82
+    [2018-10-08]   ✅ BUY  FILLED: SUZLON.NS × 4035 @ ₹5.05
+    [2018-10-08]   ✅ BUY  FILLED: HEXATRADEX.NS × 705 @ ₹29.95
+    [2018-10-08]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹2,009.49
+    [2018-10-08] 📥 T2 BUY  DIXON.NS × 42 @ ₹474.20
+    [2018-10-08] 📥 T3 BUY  SUZLON.NS × 4128 @ ₹5.05
+    [2018-10-08] 📥 T3 BUY  HEXATRADEX.NS × 751 @ ₹27.75
+    [2018-10-09]   ✅ BUY  FILLED: DIXON.NS × 42 @ ₹477.91
+    [2018-10-09]   ✅ BUY  FILLED: SUZLON.NS × 4128 @ ₹5.05
+    [2018-10-09]   ✅ BUY  FILLED: HEXATRADEX.NS × 751 @ ₹27.75
+    [2018-10-23] 📥 T2 BUY  BLUESTARCO.NS × 84 @ ₹240.25
+    [2018-10-24]   ✅ BUY  FILLED: BLUESTARCO.NS × 84 @ ₹242.98
+    [2018-11-12] 📤 EXIT GODFRYPHLP.NS | SMA200 double close-above | P&L: +17.6%
+    [2018-11-12] 📤 EXIT PIIND.NS | SMA200 double close-above | P&L: +17.5%
+    [2018-11-13]   ✅ SELL FILLED: GODFRYPHLP.NS × -98 @ ₹243.71
+    [2018-11-13]   ✅ SELL FILLED: PIIND.NS × -30 @ ₹799.63
+    [2018-12-07] 📤 EXIT OBEROIRLTY.NS | SMA200 double close-above | P&L: +22.1%
+    [2018-12-10]   ✅ SELL FILLED: OBEROIRLTY.NS × -53 @ ₹460.83
+    [2018-12-21] 📤 EXIT HEROMOTOCO.NS | SMA200 double close-above | P&L: +20.5%
+    [2018-12-24]   ✅ SELL FILLED: HEROMOTOCO.NS × -9 @ ₹2,543.12
+    [2018-12-27] 📤 EXIT APARINDS.NS | SMA200 double close-above | P&L: +13.3%
+    [2018-12-28]   ✅ SELL FILLED: APARINDS.NS × -40 @ ₹603.79
+    [2018-12-31] 📤 EXIT BSE.NS | PERIOD END | P&L: -10.3%
+    [2018-12-31] 📤 EXIT DIXON.NS | PERIOD END | P&L: -16.5%
+    [2018-12-31] 📤 EXIT SUZLON.NS | PERIOD END | P&L: -3.0%
+    [2018-12-31] 📤 EXIT HEXATRADEX.NS | PERIOD END | P&L: -11.1%
+    [2018-12-31] 📤 EXIT EICHERMOT.NS | PERIOD END | P&L: +7.7%
+    [2018-12-31] 📤 EXIT BLUESTARCO.NS | PERIOD END | P&L: +15.1%
+    [2018-12-31] 📤 EXIT MARUTI.NS | PERIOD END | P&L: +5.8%
+    [2018-12-31] 📤 EXIT UNOMINDA.NS | PERIOD END | P&L: -2.1%
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +1.62%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -11.151
+  Max DD     : 4.28%
+  Win Rate   : 100.0%  (5 trades)
+  Avg Hold   : 78 days
+  Tranches   : T1=13  T2=5  T3=2
+  Active Stks: 24
+
+  ───── Period 2 (2019–21) | Test A ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 28
+
+  ───── Period 3 (2022–24) | Test A ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 30
+
+
+================================================================================
+  Test B — RSI Cascade Only
+================================================================================
+
+  ───── Period 1 (2015–18) | Test B ─────
+    [2018-10-04] 📥 T1 BUY  COALINDIA.NS × 144 @ ₹142.59
+    [2018-10-04] 📥 T1 BUY  BSE.NS × 318 @ ₹64.67
+    [2018-10-04] 📥 T1 BUY  NATIONALUM.NS × 462 @ ₹44.56
+    [2018-10-04] 📥 T1 BUY  MCX.NS × 161 @ ₹127.69
+    [2018-10-04] 📥 T1 BUY  DIXON.NS × 41 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS.NS × 40 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO.NS × 9 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX.NS × 714 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT.NS × 10 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP.NS × 98 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO.NS × 77 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND.NS × 30 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI.NS × 3 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  ZFCVINDIA.NS × 3 @ ₹6,359.63
+    [2018-10-04] 📥 T1 BUY  UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY.NS × 53 @ ₹385.58
+    [2018-10-04] 📥 T1 BUY  INDHOTEL.NS × 176 @ ₹117.03
+    [2018-10-05]   ✅ BUY  FILLED: COALINDIA.NS × 144 @ ₹142.95
+    [2018-10-05]   ✅ BUY  FILLED: BSE.NS × 318 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: NATIONALUM.NS × 462 @ ₹44.18
+    [2018-10-05]   ✅ BUY  FILLED: MCX.NS × 161 @ ₹126.47
+    [2018-10-05]   ✅ BUY  FILLED: DIXON.NS × 41 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS.NS × 40 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO.NS × 9 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX.NS × 714 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP.NS × 98 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO.NS × 77 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND.NS × 30 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI.NS × 3 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: ZFCVINDIA.NS × 3 @ ₹6,338.04
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-05]   ✅ BUY  FILLED: OBEROIRLTY.NS × 53 @ ₹381.34
+    [2018-10-05]   ✅ BUY  FILLED: INDHOTEL.NS × 176 @ ₹116.55
+    [2018-10-05] 📥 T2 BUY  COALINDIA.NS × 147 @ ₹137.21
+    [2018-10-05] 📥 T2 BUY  BSE.NS × 318 @ ₹63.59
+    [2018-10-05] 📥 T2 BUY  MCX.NS × 164 @ ₹123.20
+    [2018-10-05] 📥 T2 BUY  DIXON.NS × 41 @ ₹488.92
+    [2018-10-05] 📥 T2 BUY  APARINDS.NS × 39 @ ₹512.15
+    [2018-10-05] 📥 T2 BUY  SUZLON.NS × 4014 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEROMOTOCO.NS × 9 @ ₹2,112.14
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX.NS × 701 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT.NS × 10 @ ₹1,989.82
+    [2018-10-05] 📥 T2 BUY  GODFRYPHLP.NS × 101 @ ₹200.34
+    [2018-10-05] 📥 T2 BUY  BLUESTARCO.NS × 75 @ ₹269.69
+    [2018-10-05] 📥 T2 BUY  PIIND.NS × 29 @ ₹685.31
+    [2018-10-05] 📥 T2 BUY  MARUTI.NS × 3 @ ₹6,468.18
+    [2018-10-05] 📥 T2 BUY  ZFCVINDIA.NS × 3 @ ₹6,285.01
+    [2018-10-05] 📥 T2 BUY  UNOMINDA.NS × 126 @ ₹160.10
+    [2018-10-05] 📥 T2 BUY  OBEROIRLTY.NS × 53 @ ₹380.37
+    [2018-10-08]   ✅ BUY  FILLED: COALINDIA.NS × 147 @ ₹137.21
+    [2018-10-08]   ✅ BUY  FILLED: BSE.NS × 318 @ ₹63.37
+    [2018-10-08]   ✅ BUY  FILLED: MCX.NS × 164 @ ₹121.33
+    [2018-10-08]   ✅ BUY  FILLED: DIXON.NS × 41 @ ₹486.49
+    [2018-10-08]   ✅ BUY  FILLED: APARINDS.NS × 39 @ ₹512.20
+    [2018-10-08]   ✅ BUY  FILLED: SUZLON.NS × 4014 @ ₹5.05
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T2 NATIONALUM.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 DIXON.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 APARINDS.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 SUZLON.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 EICHERMOT.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 GODFRYPHLP.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 PIIND.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 MARUTI.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 ZFCVINDIA.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-08] ⚠️ CAP EXCEEDED: Cannot buy T2 INDHOTEL.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T2 NATIONALUM.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 MCX.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 DIXON.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 SUZLON.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 EICHERMOT.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 GODFRYPHLP.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 MARUTI.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 ZFCVINDIA.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-09] ⚠️ CAP EXCEEDED: Cannot buy T2 INDHOTEL.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 MARUTI.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 ZFCVINDIA.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-10] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 DIXON.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 EICHERMOT.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 MARUTI.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-11] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-12] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-12] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-12] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-12] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-15] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-15] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-15] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-16] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-16] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 BSE.NS - 95% portfolio limit reached.
+    [2018-10-17] 📤 EXIT MCX.NS | SMA200 double close-above | P&L: +15.7%
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 DIXON.NS - 95% portfolio limit reached.
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 HEROMOTOCO.NS - 95% portfolio limit reached.
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 MARUTI.NS - 95% portfolio limit reached.
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 UNOMINDA.NS - 95% portfolio limit reached.
+    [2018-10-17] ⚠️ CAP EXCEEDED: Cannot buy T3 OBEROIRLTY.NS - 95% portfolio limit reached.
+    [2018-10-19]   ✅ SELL FILLED: MCX.NS × -325 @ ₹142.93
+    [2018-10-19] 📥 T3 BUY  BSE.NS × 350 @ ₹60.39
+    [2018-10-19] 📥 T3 BUY  DIXON.NS × 47 @ ₹449.99
+    [2018-10-19] 📥 T3 BUY  HEROMOTOCO.NS × 10 @ ₹2,090.56
+    [2018-10-19] 📥 T3 BUY  MARUTI.NS × 3 @ ₹6,329.62
+    [2018-10-19] 📥 T3 BUY  UNOMINDA.NS × 138 @ ₹152.99
+    [2018-10-19] 📥 T3 BUY  OBEROIRLTY.NS × 58 @ ₹364.03
+    [2018-10-22]   ✅ BUY  FILLED: BSE.NS × 350 @ ₹60.60
+    [2018-10-22]   ✅ BUY  FILLED: DIXON.NS × 47 @ ₹452.83
+    [2018-10-22] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-23] ⚠️ CAP EXCEEDED: Cannot buy T3 APARINDS.NS - 95% portfolio limit reached.
+    [2018-10-23] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-24] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-24] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-25] ⚠️ CAP EXCEEDED: Cannot buy T3 APARINDS.NS - 95% portfolio limit reached.
+    [2018-10-25] ⚠️ CAP EXCEEDED: Cannot buy T3 HEXATRADEX.NS - 95% portfolio limit reached.
+    [2018-10-25] ⚠️ CAP EXCEEDED: Cannot buy T3 BLUESTARCO.NS - 95% portfolio limit reached.
+    [2018-10-26] 📤 EXIT COALINDIA.NS | SMA200 double close-above | P&L: +4.7%
+    [2018-10-29]   ✅ SELL FILLED: COALINDIA.NS × -291 @ ₹146.87
+    [2018-10-30] 📤 EXIT NATIONALUM.NS | SMA200 double close-above | P&L: +0.9%
+    [2018-10-30] 📥 T3 BUY  EICHERMOT.NS × 10 @ ₹1,974.39
+    [2018-10-31]   ✅ SELL FILLED: NATIONALUM.NS × -462 @ ₹44.50
+    [2018-10-31]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹1,990.71
+    [2018-11-01] 📥 T3 BUY  APARINDS.NS × 43 @ ₹493.16
+    [2018-11-02]   ✅ BUY  FILLED: APARINDS.NS × 43 @ ₹491.93
+    [2018-11-12] 📤 EXIT GODFRYPHLP.NS | SMA200 double close-above | P&L: +17.6%
+    [2018-11-12] 📤 EXIT PIIND.NS | SMA200 double close-above | P&L: +17.5%
+    [2018-11-13]   ✅ SELL FILLED: GODFRYPHLP.NS × -98 @ ₹243.71
+    [2018-11-13]   ✅ SELL FILLED: PIIND.NS × -30 @ ₹799.63
+    [2018-11-19] 📤 EXIT INDHOTEL.NS | SMA200 double close-above | P&L: +9.1%
+    [2018-11-20]   ✅ SELL FILLED: INDHOTEL.NS × -176 @ ₹126.50
+    [2018-11-20] 📥 T3 BUY  SUZLON.NS × 4429 @ ₹4.96
+    [2018-11-21]   ✅ BUY  FILLED: SUZLON.NS × 4429 @ ₹5.00
+    [2018-12-07] 📤 EXIT OBEROIRLTY.NS | SMA200 double close-above | P&L: +22.1%
+    [2018-12-10]   ✅ SELL FILLED: OBEROIRLTY.NS × -53 @ ₹460.83
+    [2018-12-21] 📤 EXIT HEROMOTOCO.NS | SMA200 double close-above | P&L: +20.5%
+    [2018-12-24]   ✅ SELL FILLED: HEROMOTOCO.NS × -9 @ ₹2,543.12
+    [2018-12-27] 📤 EXIT APARINDS.NS | SMA200 double close-above | P&L: +18.0%
+    [2018-12-28]   ✅ SELL FILLED: APARINDS.NS × -122 @ ₹603.79
+    [2018-12-31] 📤 EXIT BSE.NS | PERIOD END | P&L: -7.7%
+    [2018-12-31] 📤 EXIT DIXON.NS | PERIOD END | P&L: -14.5%
+    [2018-12-31] 📤 EXIT SUZLON.NS | PERIOD END | P&L: -2.6%
+    [2018-12-31] 📤 EXIT HEXATRADEX.NS | PERIOD END | P&L: -12.9%
+    [2018-12-31] 📤 EXIT EICHERMOT.NS | PERIOD END | P&L: +8.2%
+    [2018-12-31] 📤 EXIT BLUESTARCO.NS | PERIOD END | P&L: +9.9%
+    [2018-12-31] 📤 EXIT MARUTI.NS | PERIOD END | P&L: +5.8%
+    [2018-12-31] 📤 EXIT ZFCVINDIA.NS | PERIOD END | P&L: +8.8%
+    [2018-12-31] 📤 EXIT UNOMINDA.NS | PERIOD END | P&L: -2.1%
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +4.50%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -3.731
+  Max DD     : 4.43%
+  Win Rate   : 100.0%  (9 trades)
+  Avg Hold   : 67 days
+  Tranches   : T1=18  T2=16  T3=9
+  Active Stks: 24
+
+  ───── Period 2 (2019–21) | Test B ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 28
+
+  ───── Period 3 (2022–24) | Test B ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 30
+
+
+================================================================================
+  Test C — Combined (RECOMMENDED)
+================================================================================
+
+  ───── Period 1 (2015–18) | Test C ─────
+    [2018-10-04] 📥 T1 BUY  BSE.NS × 318 @ ₹64.67
+    [2018-10-04] 📥 T1 BUY  DIXON.NS × 41 @ ₹499.39
+    [2018-10-04] 📥 T1 BUY  APARINDS.NS × 40 @ ₹514.84
+    [2018-10-04] 📥 T1 BUY  SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-04] 📥 T1 BUY  HEROMOTOCO.NS × 9 @ ₹2,129.67
+    [2018-10-04] 📥 T1 BUY  HEXATRADEX.NS × 714 @ ₹28.85
+    [2018-10-04] 📥 T1 BUY  EICHERMOT.NS × 10 @ ₹2,057.18
+    [2018-10-04] 📥 T1 BUY  GODFRYPHLP.NS × 98 @ ₹209.75
+    [2018-10-04] 📥 T1 BUY  BLUESTARCO.NS × 77 @ ₹265.35
+    [2018-10-04] 📥 T1 BUY  PIIND.NS × 30 @ ₹686.48
+    [2018-10-04] 📥 T1 BUY  MARUTI.NS × 3 @ ₹6,743.98
+    [2018-10-04] 📥 T1 BUY  UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-04] 📥 T1 BUY  OBEROIRLTY.NS × 53 @ ₹385.58
+    [2018-10-05]   ✅ BUY  FILLED: BSE.NS × 318 @ ₹64.59
+    [2018-10-05]   ✅ BUY  FILLED: DIXON.NS × 41 @ ₹506.80
+    [2018-10-05]   ✅ BUY  FILLED: APARINDS.NS × 40 @ ₹532.83
+    [2018-10-05]   ✅ BUY  FILLED: SUZLON.NS × 3940 @ ₹5.23
+    [2018-10-05]   ✅ BUY  FILLED: HEROMOTOCO.NS × 9 @ ₹2,125.43
+    [2018-10-05]   ✅ BUY  FILLED: HEXATRADEX.NS × 714 @ ₹29.75
+    [2018-10-05]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹2,028.02
+    [2018-10-05]   ✅ BUY  FILLED: GODFRYPHLP.NS × 98 @ ₹208.46
+    [2018-10-05]   ✅ BUY  FILLED: BLUESTARCO.NS × 77 @ ₹266.43
+    [2018-10-05]   ✅ BUY  FILLED: PIIND.NS × 30 @ ₹688.58
+    [2018-10-05]   ✅ BUY  FILLED: MARUTI.NS × 3 @ ₹6,609.12
+    [2018-10-05]   ✅ BUY  FILLED: UNOMINDA.NS × 127 @ ₹161.43
+    [2018-10-05]   ✅ BUY  FILLED: OBEROIRLTY.NS × 53 @ ₹381.34
+    [2018-10-05] 📥 T2 BUY  SUZLON.NS × 4035 @ ₹5.05
+    [2018-10-05] 📥 T2 BUY  HEXATRADEX.NS × 705 @ ₹28.90
+    [2018-10-05] 📥 T2 BUY  EICHERMOT.NS × 10 @ ₹1,989.82
+    [2018-10-08]   ✅ BUY  FILLED: SUZLON.NS × 4035 @ ₹5.05
+    [2018-10-08]   ✅ BUY  FILLED: HEXATRADEX.NS × 705 @ ₹29.95
+    [2018-10-08]   ✅ BUY  FILLED: EICHERMOT.NS × 10 @ ₹2,009.49
+    [2018-10-08] 📥 T2 BUY  DIXON.NS × 42 @ ₹474.20
+    [2018-10-08] 📥 T3 BUY  SUZLON.NS × 4128 @ ₹5.05
+    [2018-10-08] 📥 T3 BUY  HEXATRADEX.NS × 751 @ ₹27.75
+    [2018-10-09]   ✅ BUY  FILLED: DIXON.NS × 42 @ ₹477.91
+    [2018-10-09]   ✅ BUY  FILLED: SUZLON.NS × 4128 @ ₹5.05
+    [2018-10-09]   ✅ BUY  FILLED: HEXATRADEX.NS × 751 @ ₹27.75
+    [2018-10-23] 📥 T2 BUY  BLUESTARCO.NS × 84 @ ₹240.25
+    [2018-10-24]   ✅ BUY  FILLED: BLUESTARCO.NS × 84 @ ₹242.98
+    [2018-11-12] 📤 EXIT GODFRYPHLP.NS | SMA200 double close-above | P&L: +17.6%
+    [2018-11-12] 📤 EXIT PIIND.NS | SMA200 double close-above | P&L: +17.5%
+    [2018-11-13]   ✅ SELL FILLED: GODFRYPHLP.NS × -98 @ ₹243.71
+    [2018-11-13]   ✅ SELL FILLED: PIIND.NS × -30 @ ₹799.63
+    [2018-12-07] 📤 EXIT OBEROIRLTY.NS | SMA200 double close-above | P&L: +22.1%
+    [2018-12-10]   ✅ SELL FILLED: OBEROIRLTY.NS × -53 @ ₹460.83
+    [2018-12-21] 📤 EXIT HEROMOTOCO.NS | SMA200 double close-above | P&L: +20.5%
+    [2018-12-24]   ✅ SELL FILLED: HEROMOTOCO.NS × -9 @ ₹2,543.12
+    [2018-12-27] 📤 EXIT APARINDS.NS | SMA200 double close-above | P&L: +13.3%
+    [2018-12-28]   ✅ SELL FILLED: APARINDS.NS × -40 @ ₹603.79
+    [2018-12-31] 📤 EXIT BSE.NS | PERIOD END | P&L: -10.3%
+    [2018-12-31] 📤 EXIT DIXON.NS | PERIOD END | P&L: -16.5%
+    [2018-12-31] 📤 EXIT SUZLON.NS | PERIOD END | P&L: -3.0%
+    [2018-12-31] 📤 EXIT HEXATRADEX.NS | PERIOD END | P&L: -11.1%
+    [2018-12-31] 📤 EXIT EICHERMOT.NS | PERIOD END | P&L: +7.7%
+    [2018-12-31] 📤 EXIT BLUESTARCO.NS | PERIOD END | P&L: +15.1%
+    [2018-12-31] 📤 EXIT MARUTI.NS | PERIOD END | P&L: +5.8%
+    [2018-12-31] 📤 EXIT UNOMINDA.NS | PERIOD END | P&L: -2.1%
+
+  ── Period 1 (2015–18) Results ──────────────────────────────────
+  Return     : +1.62%  (NIFTY: +29.39%)  ❌ lags NIFTY
+  Sharpe     : -11.151
+  Max DD     : 4.28%
+  Win Rate   : 100.0%  (5 trades)
+  Avg Hold   : 78 days
+  Tranches   : T1=13  T2=5  T3=2
+  Active Stks: 24
+
+  ───── Period 2 (2019–21) | Test C ─────
+
+  ── Period 2 (2019–21) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +60.80%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 28
+
+  ───── Period 3 (2022–24) | Test C ─────
+
+  ── Period 3 (2022–24) Results ──────────────────────────────────
+  Return     : +0.00%  (NIFTY: +23.29%)  ❌ lags NIFTY
+  Sharpe     : 0.000
+  Max DD     : 0.00%
+  Win Rate   : 0.0%  (0 trades)
+  Avg Hold   : 0 days
+  Tranches   : T1=0  T2=0  T3=0
+  Active Stks: 30
+
+
+================================================================================
+  WALK-FORWARD SUMMARY — ALL 3 TESTS × ALL 3 PERIODS
+================================================================================
+
+  Mode   | Period               |   Return |    NIFTY |  Beat? |  Sharpe |  Max DD |  WinRt | Trades |  AvgHold | T1 / T2 / T3
+  -------------------------------------------------------------------------------------------------------------------
+  A      | Period 1 (2015–18)   |   +1.62% |  +29.39% |      ❌ | -11.151 |   4.28% | 100.0% |      5 |      78d |  13 /   5 /   2
+  A      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  A      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 1 (2015–18)   |   +4.50% |  +29.39% |      ❌ |  -3.731 |   4.43% | 100.0% |      9 |      67d |  18 /  16 /   9
+  B      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 1 (2015–18)   |   +1.62% |  +29.39% |      ❌ | -11.151 |   4.28% | 100.0% |      5 |      78d |  13 /   5 /   2
+  C      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+
+
+  ================================================================================
+  AVERAGE METRICS PER TEST MODE
+  ================================================================================
+
+  Mode   | Label                                |  Avg Ret |  Sharpe | Worst DD |  Win Rt | NIFTY Wins
+  ------------------------------------------------------------------------------------------
+  A      | Test A — 200-SMA Distance Only       |   +0.54% |  -3.717 |    4.28% |   33.3% | 0/3
+  B      | Test B — RSI Cascade Only            |   +1.50% |  -1.244 |    4.43% |   33.3% | 0/3
+  C      | Test C — Combined (RECOMMENDED)      |   +0.54% |  -3.717 |    4.28% |   33.3% | 0/3
+
+
+  ================================================================================
+  TRANCHE TRIGGER FREQUENCY (all periods, per test mode)
+  ================================================================================
+
+  Mode   | T1 Entries | T2 Entries | T3 Entries | Total
+  -------------------------------------------------------
+  A      |         13 |          5 |          2 | 20
+  B      |         18 |         16 |          9 | 43
+  C      |         13 |          5 |          2 | 20
+
+
+  ================================================================================
+  RECOMMENDATION FOR LIVE DEPLOYMENT
+  ================================================================================
+
+  Test C (Combined) — 3-Period Average:
+    Return  : +0.54%
+    Sharpe  : -3.717
+    NIFTY W : 0/3 periods
+
+  → If Sharpe ≥ 0.30 and beats NIFTY in ≥ 2/3 periods:
+    Activate Test C in paper_trader.py as the BEAR module.
+  → If results are negative: tighten RSI thresholds or
+    widen SMA thresholds (e.g. -10%/-20%/-30%).
+
+  ARCHITECTURE HANDOFF:
+    BEAR  regime  → BearDipBuyer.py (this engine)
+    BULL  regime  → momentum_rotation_v5_ml.py (ML Sniper)
+    Trigger       → NIFTY 200-SMA daily crossover

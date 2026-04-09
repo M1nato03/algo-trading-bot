@@ -1,0 +1,187 @@
+
+======================================================================
+POOL B SCANNER — 2026-04-08 18:41:47 IST
+======================================================================
+  ⚠️  Parse error in E:\Python\python_youtube\project\dip_buyer_trades.json — will try next
+  ℹ️  No trades file found — initialising fresh Pool B portfolio
+  Portfolio loaded | Cash: ₹1.50 L | Open positions: 0
+  NIFTY: ₹23,997 | SMA200: ₹25,185 | Gap: -4.72% | 🔴 BEAR
+  No open positions — exit check skipped
+  Universe: 200 stocks from approved_universe.json
+  📥 BUY T1 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+  📥 BUY T2 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+  📥 BUY T3 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+  📥 BUY T1 IREDA × 49 sh @ ₹122.46 | SMA: ₹141.31 (-13.3%) | RSI: 57.1 | Cost: ₹6,006.54
+  📥 BUY T1 JIOFIN × 24 sh @ ₹246.86 | SMA: ₹293.39 (-15.9%) | RSI: 54.4 | Cost: ₹5,930.56
+  📥 BUY T1 MANKIND × 2 sh @ ₹2,041.90 | SMA: ₹2,318.38 (-11.9%) | RSI: 46.8 | Cost: ₹4,087.88
+  📥 BUY T1 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T2 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T3 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T1 SBICARD × 8 sh @ ₹752.02 | SMA: ₹801.37 (-6.2%) | RSI: 49.0 | Cost: ₹6,022.16
+  📥 BUY T1 SWIGGY × 21 sh @ ₹277.65 | SMA: ₹378.08 (-26.6%) | RSI: 44.2 | Cost: ₹5,836.48
+  📥 BUY T1 UPL × 10 sh @ ₹580.92 | SMA: ₹627.53 (-7.4%) | RSI: 51.9 | Cost: ₹5,814.99
+
+======================================================================
+POOL B SCANNER — 2026-04-08 18:43:19 IST
+======================================================================
+  ⚠️  Parse error in E:\Python\python_youtube\project\dip_buyer_trades.json — will try next
+  ℹ️  No trades file found — initialising fresh Pool B portfolio
+  Portfolio loaded | Cash: ₹1.50 L | Open positions: 0
+  NIFTY: ₹23,997 | SMA200: ₹25,185 | Gap: -4.72% | 🔴 BEAR
+  No open positions — exit check skipped
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  📥 BUY T1 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+    ⛔ T1 signal on UNITDSPR skipped — max 8 positions reached
+    ⛔ T1 signal on VMM skipped — max 8 positions reached
+  Entry scan complete: T1=8  T2=2  T3=2 | Cash deployed: ₹66,899.04
+  Portfolio saved → E:\Python\python_youtube\project\dip_buyer_trades.json
+  ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹1.63 L | Open: 8/8
+Exits=0 | Entries=12 (T1=8, T2=2, T3=2) | Cash=₹83,100.96 | Open=8/8
+  📥 BUY T2 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+  📥 BUY T3 HYUNDAI × 3 sh @ ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Cost: ₹5,342.04
+  📥 BUY T1 IREDA × 49 sh @ ₹122.46 | SMA: ₹141.31 (-13.3%) | RSI: 57.1 | Cost: ₹6,006.54
+  📥 BUY T1 JIOFIN × 24 sh @ ₹246.86 | SMA: ₹293.39 (-15.9%) | RSI: 54.4 | Cost: ₹5,930.56
+  📥 BUY T1 MANKIND × 2 sh @ ₹2,041.90 | SMA: ₹2,318.38 (-11.9%) | RSI: 46.8 | Cost: ₹4,087.88
+  📥 BUY T1 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T2 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T3 PAYTM × 9 sh @ ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Cost: ₹5,724.77
+  📥 BUY T1 SBICARD × 8 sh @ ₹752.02 | SMA: ₹801.37 (-6.2%) | RSI: 49.0 | Cost: ₹6,022.16
+  📥 BUY T1 SWIGGY × 21 sh @ ₹277.65 | SMA: ₹378.08 (-26.6%) | RSI: 44.2 | Cost: ₹5,836.48
+  📥 BUY T1 UPL × 10 sh @ ₹580.92 | SMA: ₹627.53 (-7.4%) | RSI: 51.9 | Cost: ₹5,814.99
+    ⛔ T1 signal on UNITDSPR skipped — max 8 positions reached
+    ⛔ T1 signal on VMM skipped — max 8 positions reached
+  Entry scan complete: T1=8  T2=2  T3=2 | Cash deployed: ₹66,899.04
+  Portfolio saved → E:\Python\python_youtube\project\dip_buyer_trades.json
+  ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹1.63 L | Open: 8/8
+Exits=0 | Entries=12 (T1=8, T2=2, T3=2) | Cash=₹83,100.96 | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-04-08 19:13:07 IST
+======================================================================
+  Portfolio loaded | Cash: ₹83,100.96 | Open positions: 8
+  NIFTY: ₹23,997 | SMA200: ₹25,185 | Gap: -4.72% | 🔴 BEAR
+    📊 HOLD HYUNDAI: ₹1,778.90 | SMA: ₹2,259.53 (-21.3%) | RSI: 34.5 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD IREDA: ₹122.46 | SMA: ₹141.31 (-13.3%) | RSI: 57.1 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD JIOFIN: ₹246.86 | SMA: ₹293.39 (-15.9%) | RSI: 54.4 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD MANKIND: ₹2,041.90 | SMA: ₹2,318.38 (-11.9%) | RSI: 46.8 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD PAYTM: ₹635.45 | SMA: ₹786.42 (-19.2%) | RSI: 29.5 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD SBICARD: ₹752.02 | SMA: ₹801.37 (-6.2%) | RSI: 49.0 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD SWIGGY: ₹277.65 | SMA: ₹378.08 (-26.6%) | RSI: 44.2 | Days above SMA: 0 | P&L est: +0.0%
+    📊 HOLD UPL: ₹580.92 | SMA: ₹627.53 (-7.4%) | RSI: 51.9 | Days above SMA: 0 | P&L est: +0.0%
+  Exit check complete: 0 position(s) closed
+  Universe: 200 stocks loaded (NIFTY 200 target)
+    ⛔ T1 signal on UNITDSPR skipped — max 8 positions reached
+    ⛔ T1 signal on VMM skipped — max 8 positions reached
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  Portfolio saved → E:\Python\python_youtube\project\dip_buyer_trades.json
+  ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹1.63 L | Open: 8/8
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹83,100.96 | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-04-09 15:19:34 IST
+======================================================================
+  ℹ️  No trades file found — initialising fresh Pool B portfolio
+  Portfolio loaded | Cash: ₹5.00 L | Open positions: 0
+  NIFTY: ₹23,774 | SMA200: ₹25,180 | Gap: -5.58% | 🔴 BEAR
+  No open positions — exit check skipped
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  📥 BUY T1 360ONE × 20 sh @ ₹998.00 | SMA: ₹1,104.28 (-9.6%) | RSI: 46.6 | Cost: ₹19,979.96
+  📥 BUY T1 ADANIENT × 9 sh @ ₹2,040.90 | SMA: ₹2,309.03 (-11.6%) | RSI: 56.1 | Cost: ₹18,386.47
+  📥 BUY T1 ATGL × 36 sh @ ₹549.20 | SMA: ₹591.29 (-7.1%) | RSI: 55.3 | Cost: ₹19,790.97
+  📥 BUY T1 AMBUJACEM × 46 sh @ ₹434.20 | SMA: ₹545.87 (-20.5%) | RSI: 46.7 | Cost: ₹19,993.17
+  📥 BUY T1 ASIANPAINT × 8 sh @ ₹2,269.40 | SMA: ₹2,514.26 (-9.7%) | RSI: 50.8 | Cost: ₹18,173.35
+  📥 BUY T1 BAJFINANCE × 22 sh @ ₹902.60 | SMA: ₹962.26 (-6.2%) | RSI: 52.8 | Cost: ₹19,877.06
+  📥 BUY T1 BAJAJFINSV × 11 sh @ ₹1,766.10 | SMA: ₹1,992.27 (-11.4%) | RSI: 48.6 | Cost: ₹19,446.53
+  📥 BUY T1 BAJAJHLDNG × 2 sh @ ₹9,902.50 | SMA: ₹12,004.85 (-17.5%) | RSI: 52.4 | Cost: ₹19,824.80
+    ⛔ T1 signal on BDL skipped — max 8 positions reached
+    ⛔ T1 signal on BPCL skipped — max 8 positions reached
+    ⛔ T1 signal on BHARTIARTL skipped — max 8 positions reached
+    ⛔ T1 signal on BIOCON skipped — max 8 positions reached
+    ⛔ T1 signal on BLUESTARCO skipped — max 8 positions reached
+    ⛔ T1 signal on BRITANNIA skipped — max 8 positions reached
+    ⛔ T1 signal on CIPLA skipped — max 8 positions reached
+    ⛔ T1 signal on COCHINSHIP skipped — max 8 positions reached
+    ⛔ T1 signal on COFORGE skipped — max 8 positions reached
+    ⛔ T1 signal on COLPAL skipped — max 8 positions reached
+    ⛔ T1 signal on CONCOR skipped — max 8 positions reached
+    ⛔ T1 signal on DLF skipped — max 8 positions reached
+    ⛔ T1 signal on DABUR skipped — max 8 positions reached
+    ⛔ T1 signal on DIVISLAB skipped — max 8 positions reached
+    ⛔ T1 signal on DIXON skipped — max 8 positions reached
+    ⛔ T1 signal on ETERNAL skipped — max 8 positions reached
+    ⛔ T1 signal on EXIDEIND skipped — max 8 positions reached
+    ⛔ T1 signal on FORTIS skipped — max 8 positions reached
+    ⛔ T1 signal on GAIL skipped — max 8 positions reached
+    ⛔ T1 signal on GODFRYPHLP skipped — max 8 positions reached
+    ⛔ T1 signal on GODREJCP skipped — max 8 positions reached
+    ⛔ T1 signal on GODREJPROP skipped — max 8 positions reached
+    ⛔ T1 signal on HDFCAMC skipped — max 8 positions reached
+    ⛔ T1 signal on HDFCBANK skipped — max 8 positions reached
+    ⛔ T1 signal on HDFCLIFE skipped — max 8 positions reached
+    ⛔ T1 signal on HAVELLS skipped — max 8 positions reached
+    ⛔ T1 signal on HAL skipped — max 8 positions reached
+    ⛔ T1 signal on HINDPETRO skipped — max 8 positions reached
+    ⛔ T1 signal on HINDUNILVR skipped — max 8 positions reached
+    ⛔ T1 signal on HUDCO skipped — max 8 positions reached
+    ⛔ T1 signal on HYUNDAI skipped — max 8 positions reached
+    ⛔ T1 signal on ICICIBANK skipped — max 8 positions reached
+    ⛔ T1 signal on ICICIGI skipped — max 8 positions reached
+    ⛔ T1 signal on IDFCFIRSTB skipped — max 8 positions reached
+    ⛔ T1 signal on ITC skipped — max 8 positions reached
+    ⛔ T1 signal on INDHOTEL skipped — max 8 positions reached
+    ⛔ T1 signal on IOC skipped — max 8 positions reached
+    ⛔ T1 signal on IRCTC skipped — max 8 positions reached
+    ⛔ T1 signal on IRFC skipped — max 8 positions reached
+    ⛔ T1 signal on IREDA skipped — max 8 positions reached
+    ⛔ T1 signal on NAUKRI skipped — max 8 positions reached
+    ⛔ T1 signal on INFY skipped — max 8 positions reached
+    ⛔ T1 signal on INDIGO skipped — max 8 positions reached
+    ⛔ T1 signal on JIOFIN skipped — max 8 positions reached
+    ⛔ T1 signal on JUBLFOOD skipped — max 8 positions reached
+    ⛔ T1 signal on KPITTECH skipped — max 8 positions reached
+    ⛔ T1 signal on KALYANKJIL skipped — max 8 positions reached
+    ⛔ T1 signal on KOTAKBANK skipped — max 8 positions reached
+    ⛔ T1 signal on LODHA skipped — max 8 positions reached
+    ⛔ T1 signal on MRF skipped — max 8 positions reached
+    ⛔ T1 signal on M&MFIN skipped — max 8 positions reached
+    ⛔ T1 signal on M&M skipped — max 8 positions reached
+    ⛔ T1 signal on MANKIND skipped — max 8 positions reached
+    ⛔ T1 signal on MARUTI skipped — max 8 positions reached
+    ⛔ T1 signal on MAXHEALTH skipped — max 8 positions reached
+    ⛔ T1 signal on MAZDOCK skipped — max 8 positions reached
+    ⛔ T1 signal on MOTILALOFS skipped — max 8 positions reached
+    ⛔ T1 signal on MPHASIS skipped — max 8 positions reached
+    ⛔ T1 signal on PAYTM skipped — max 8 positions reached
+    ⛔ T1 signal on OFSS skipped — max 8 positions reached
+    ⛔ T1 signal on POLICYBZR skipped — max 8 positions reached
+    ⛔ T1 signal on PIIND skipped — max 8 positions reached
+    ⛔ T1 signal on PAGEIND skipped — max 8 positions reached
+    ⛔ T1 signal on PATANJALI skipped — max 8 positions reached
+    ⛔ T1 signal on PIDILITIND skipped — max 8 positions reached
+    ⛔ T1 signal on PRESTIGE skipped — max 8 positions reached
+    ⛔ T1 signal on PNB skipped — max 8 positions reached
+    ⛔ T1 signal on RADICO skipped — max 8 positions reached
+    ⛔ T1 signal on RVNL skipped — max 8 positions reached
+    ⛔ T1 signal on RELIANCE skipped — max 8 positions reached
+    ⛔ T1 signal on SBICARD skipped — max 8 positions reached
+    ⛔ T1 signal on SRF skipped — max 8 positions reached
+    ⛔ T1 signal on SHREECEM skipped — max 8 positions reached
+    ⛔ T1 signal on SUZLON skipped — max 8 positions reached
+    ⛔ T1 signal on SWIGGY skipped — max 8 positions reached
+    ⛔ T1 signal on TATACOMM skipped — max 8 positions reached
+    ⛔ T1 signal on TCS skipped — max 8 positions reached
+    ⛔ T1 signal on TATAELXSI skipped — max 8 positions reached
+    ⛔ T1 signal on TATAINVEST skipped — max 8 positions reached
+    ⛔ T1 signal on TRENT skipped — max 8 positions reached
+    ⛔ T1 signal on UPL skipped — max 8 positions reached
+    ⛔ T1 signal on ULTRACEMCO skipped — max 8 positions reached
+    ⛔ T1 signal on UNITDSPR skipped — max 8 positions reached
+    ⛔ T1 signal on VBL skipped — max 8 positions reached
+    ⛔ T1 signal on VMM skipped — max 8 positions reached
+    ⛔ T1 signal on VOLTAS skipped — max 8 positions reached
+    ⛔ T1 signal on WIPRO skipped — max 8 positions reached
+    ⛔ T1 signal on YESBANK skipped — max 8 positions reached
+  Entry scan complete: T1=8  T2=0  T3=0 | Cash deployed: ₹1.55 L
+  Portfolio saved → E:\Python\python_youtube\project\dip_buyer_trades.json
+  ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹5.00 L | Open: 8/8
+Exits=0 | Entries=8 (T1=8, T2=0, T3=0) | Cash=₹3.45 L | Open=8/8

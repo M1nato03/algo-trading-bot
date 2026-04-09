@@ -1,0 +1,90 @@
+==========================================================================================
+  COMBINED PORTFOLIO — WALK-FORWARD (3 Periods × 2 Strategies)
+  Momentum (v7 NIFTY 200) + Mean Reversion (RSI 40/55)
+  Universe: ~171 stocks | MR stocks: POWERGRID, HDFCBANK, BRITANNIA, MARUTI, HINDUNILVR, NESTLEIND
+  Fresh ₹5,00,000 capital each period | Commission: 0.1%
+==========================================================================================
+
+Downloading data (171 stocks + NIFTY), global 2013-12-01 → 2024-01-01...
+  ✅ Loaded: 168 | ❌ Failed: 3
+
+==========================================================================================
+  PERIOD: P1 (2015-18)  (2015-01-01 → 2018-12-31)
+==========================================================================================
+  Running COMBINED (momentum + MR)...
+  Running MOMENTUM-ONLY baseline...
+
+  ── P1 (2015-18) RESULTS ──
+  Metric                 |   Combined |   Mom-Only |  NIFTY B&H
+  ----------------------------------------------------------
+  Return                 |     -6.46% |     -3.48% |    +29.39%
+  Sharpe                 |      -3.36 |      -5.85 |          —
+  Max Drawdown           |     10.36% |      7.14% |          —
+  Total Trades           |         21 |         13 |          —
+  MR Trades              |          8 |        N/A |          —
+  Final Value            | ₹4,67,706.57 | ₹4,82,611.80 |          —
+  Beats NIFTY            |          ❌ |          ❌ |          —
+  ----------------------------------------------------------
+  Sharpe Δ: +2.49 → COMBINED ✅
+  MR exits — RSI>55: 2, Stop Loss: 4, Time Exit: 2
+  Top Momentum Stocks: JUBLFOOD(6m), BSOFT(4m), LTIM(4m)
+
+==========================================================================================
+  PERIOD: P2 (2019-21)  (2019-01-01 → 2021-12-31)
+==========================================================================================
+  Running COMBINED (momentum + MR)...
+  Running MOMENTUM-ONLY baseline...
+
+  ── P2 (2019-21) RESULTS ──
+  Metric                 |   Combined |   Mom-Only |  NIFTY B&H
+  ----------------------------------------------------------
+  Return                 |    +16.69% |    +17.39% |    +60.80%
+  Sharpe                 |      -0.55 |      -0.51 |          —
+  Max Drawdown           |      5.65% |      4.58% |          —
+  Total Trades           |         41 |         23 |          —
+  MR Trades              |         19 |        N/A |          —
+  Final Value            | ₹5,83,426.45 | ₹5,86,951.14 |          —
+  Beats NIFTY            |          ❌ |          ❌ |          —
+  ----------------------------------------------------------
+  Sharpe Δ: -0.04 → MOM-ONLY ✅
+  MR exits — RSI>55: 8, Stop Loss: 5, Time Exit: 6
+  Top Momentum Stocks: ADANIENT(10m), TATAELXSI(9m), LAURUSLABS(6m)
+
+==========================================================================================
+  PERIOD: P3 (2022-24)  (2022-01-01 → 2024-01-01)
+==========================================================================================
+  Running COMBINED (momentum + MR)...
+  Running MOMENTUM-ONLY baseline...
+
+  ── P3 (2022-24) RESULTS ──
+  Metric                 |   Combined |   Mom-Only |  NIFTY B&H
+  ----------------------------------------------------------
+  Return                 |    +27.83% |    +25.96% |    +23.29%
+  Sharpe                 |      -0.02 |      -0.06 |          —
+  Max Drawdown           |      9.91% |     10.41% |          —
+  Total Trades           |         57 |         34 |          —
+  MR Trades              |         23 |        N/A |          —
+  Final Value            | ₹6,39,161.23 | ₹6,29,813.95 |          —
+  Beats NIFTY            |          ✅ |          ✅ |          —
+  ----------------------------------------------------------
+  Sharpe Δ: +0.04 → COMBINED ✅
+  MR exits — RSI>55: 14, Stop Loss: 1, Time Exit: 8
+  Top Momentum Stocks: KALYANKJIL(11m), UNIONBANK(7m), JSL(7m)
+
+
+==========================================================================================
+  WALK-FORWARD SUMMARY: COMBINED vs MOMENTUM-ONLY
+==========================================================================================
+  Period         |  C Return |  M Return |  C Sharpe |  M Sharpe |  Δ Sharpe | Winner         | MR Trades
+  ----------------------------------------------------------------------------------------
+  P1 (2015-18)   |    -6.46% |    -3.48% |     -3.36 |     -5.85 |     +2.49 | COMBINED ✅     |         8
+  P2 (2019-21)   |   +16.69% |   +17.39% |     -0.55 |     -0.51 |     -0.04 | MOM-ONLY ✅     |        19
+  P3 (2022-24)   |   +27.83% |   +25.96% |     -0.02 |     -0.06 |     +0.04 | COMBINED ✅     |        23
+  ----------------------------------------------------------------------------------------
+  AVERAGE        |   +12.69% |   +13.29% |     -1.31 |     -2.14 |     +0.83 | COMBINED ✅     |        50
+
+  Sharpe winner per period: Combined 2/3, Momentum-Only 1/3
+  Average Sharpe Δ: +0.83 (positive = combined better)
+  Beats NIFTY: Combined 1/3, Momentum-Only 1/3
+  Total MR trades across all periods: 50
+==========================================================================================

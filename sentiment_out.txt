@@ -1,0 +1,6 @@
+=== SENTIMENT FILTER TEST ===
+  Sentiment [RELIANCE]: score=0.478 → OK ✅
+  Sentiment [HDFCBANK]: score=0.0 → OK ✅
+  Sentiment [ADANIPOWER]: score=0.0 → OK ✅
+  Sentiment [SBIN]: score=0.149 → OK ✅
+  Sentiment [HAL]: score=1.0 → OK ✅

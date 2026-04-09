@@ -1,0 +1,19 @@
+=== MEAN REVERSION INDICATOR ANALYSIS ===
+Stock: HDFCBANK.NS
+Period: 2018-01-01 to 2024-01-01 (Sideways Markets Only)
+Total Sideways Days Identified: 509
+----------------------------------------------------------------------
+        Indicator  Signals  Success Rate (%)  Avg Days  Avg Return (%)
+  Bollinger Bands        8             75.00      5.67            2.86
+         RSI < 35        6             50.00      5.33            1.39
+   Z-Score < -1.5       28             57.14      5.00            0.56
+ATR Overextension       10             60.00      3.17            0.55
+----------------------------------------------------------------------
+
+RECOMMENDATION:
+The best indicator for predicting short-term mean reversion on HDFCBANK during sideways markets is Bollinger Bands.
+Reasoning:
+- Generated 8 signals.
+- Highest Success Rate: 75.0% of trades successfully reverted to the 20-day SMA within 10 days.
+- Fast Recovery: On average, winning trades hit the target in 5.67 days.
+- Profitability: The average return per signal was 2.86% (including both wins and losses).

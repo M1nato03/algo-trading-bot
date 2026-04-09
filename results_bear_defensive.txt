@@ -1,0 +1,149 @@
+================================================================================
+  BEAR DEFENSIVE ROTATION — ETF Refuge
+================================================================================
+⬇️  Downloading NIFTY and ETF Data...
+
+🚀 Running Period 1 (2015–18)...
+    [2015-01-01] 🟢 BULL REGIME: NIFTY 8,283 > SMA 7,612 | Selling defense, going 100% CASH
+    [2015-04-27] 🔴 BEAR REGIME: NIFTY 8,214 < SMA 8,242 | Rotating to defensive assets
+    [2015-04-28] Order failed: JUNIORBEES (Margin)
+    [2015-04-28] 🟢 BULL REGIME: NIFTY 8,286 > SMA 8,246 | Selling defense, going 100% CASH
+    [2015-04-29] 🔴 BEAR REGIME: NIFTY 8,240 < SMA 8,249 | Rotating to defensive assets
+    [2015-04-30] Order failed: JUNIORBEES (Margin)
+    [2015-05-04] 🟢 BULL REGIME: NIFTY 8,332 > SMA 8,256 | Selling defense, going 100% CASH
+    [2015-05-06] 🔴 BEAR REGIME: NIFTY 8,097 < SMA 8,262 | Rotating to defensive assets
+    [2015-05-07] Order failed: JUNIORBEES (Margin)
+    [2015-05-11] 🟢 BULL REGIME: NIFTY 8,325 > SMA 8,269 | Selling defense, going 100% CASH
+    [2015-05-12] 🔴 BEAR REGIME: NIFTY 8,127 < SMA 8,271 | Rotating to defensive assets
+    [2015-05-13] Order failed: JUNIORBEES (Margin)
+    [2015-05-18] 🟢 BULL REGIME: NIFTY 8,374 > SMA 8,285 | Selling defense, going 100% CASH
+    [2015-06-02] 🔴 BEAR REGIME: NIFTY 8,236 < SMA 8,323 | Rotating to defensive assets
+    [2015-06-03] Order failed: JUNIORBEES (Margin)
+    [2015-06-22] 🟢 BULL REGIME: NIFTY 8,353 > SMA 8,350 | Selling defense, going 100% CASH
+    [2015-06-29] 🔴 BEAR REGIME: NIFTY 8,318 < SMA 8,362 | Rotating to defensive assets
+    [2015-06-30] Order failed: JUNIORBEES (Margin)
+    [2015-06-30] 🟢 BULL REGIME: NIFTY 8,368 > SMA 8,364 | Selling defense, going 100% CASH
+    [2015-07-08] 🔴 BEAR REGIME: NIFTY 8,363 < SMA 8,376 | Rotating to defensive assets
+    [2015-07-09] Order failed: JUNIORBEES (Margin)
+    [2015-07-13] 🟢 BULL REGIME: NIFTY 8,460 > SMA 8,380 | Selling defense, going 100% CASH
+    [2015-07-27] 🔴 BEAR REGIME: NIFTY 8,361 < SMA 8,404 | Rotating to defensive assets
+    [2015-07-28] Order failed: JUNIORBEES (Margin)
+    [2015-07-30] 🟢 BULL REGIME: NIFTY 8,422 > SMA 8,410 | Selling defense, going 100% CASH
+    [2015-08-12] 🔴 BEAR REGIME: NIFTY 8,349 < SMA 8,439 | Rotating to defensive assets
+    [2015-08-13] Order failed: JUNIORBEES (Margin)
+    [2015-08-14] 🟢 BULL REGIME: NIFTY 8,519 > SMA 8,445 | Selling defense, going 100% CASH
+    [2015-08-20] 🔴 BEAR REGIME: NIFTY 8,373 < SMA 8,455 | Rotating to defensive assets
+    [2015-08-21] Order failed: JUNIORBEES (Margin)
+    [2016-04-18] 🟢 BULL REGIME: NIFTY 7,915 > SMA 7,875 | Selling defense, going 100% CASH
+    [2016-04-25] 🔴 BEAR REGIME: NIFTY 7,855 < SMA 7,866 | Rotating to defensive assets
+    [2016-04-26] Order failed: JUNIORBEES (Margin)
+    [2016-04-26] 🟢 BULL REGIME: NIFTY 7,963 > SMA 7,864 | Selling defense, going 100% CASH
+    [2016-04-28] 🔴 BEAR REGIME: NIFTY 7,847 < SMA 7,859 | Rotating to defensive assets
+    [2016-04-29] Order failed: JUNIORBEES (Margin)
+    [2016-05-09] 🟢 BULL REGIME: NIFTY 7,866 > SMA 7,836 | Selling defense, going 100% CASH
+    [2016-05-13] 🔴 BEAR REGIME: NIFTY 7,815 < SMA 7,823 | Rotating to defensive assets
+    [2016-05-16] Order failed: JUNIORBEES (Margin)
+    [2016-05-16] 🟢 BULL REGIME: NIFTY 7,861 > SMA 7,819 | Selling defense, going 100% CASH
+    [2016-05-19] 🔴 BEAR REGIME: NIFTY 7,783 < SMA 7,808 | Rotating to defensive assets
+    [2016-05-20] Order failed: JUNIORBEES (Margin)
+    [2016-05-25] 🟢 BULL REGIME: NIFTY 7,935 > SMA 7,795 | Selling defense, going 100% CASH
+    [2016-11-15] 🔴 BEAR REGIME: NIFTY 8,108 < SMA 8,114 | Rotating to defensive assets
+    [2016-11-16] Order failed: JUNIORBEES (Margin)
+    [2016-11-30] 🟢 BULL REGIME: NIFTY 8,224 > SMA 8,149 | Selling defense, going 100% CASH
+    [2016-12-02] 🔴 BEAR REGIME: NIFTY 8,087 < SMA 8,156 | Rotating to defensive assets
+    [2016-12-05] Order failed: JUNIORBEES (Margin)
+    [2016-12-08] 🟢 BULL REGIME: NIFTY 8,247 > SMA 8,175 | Selling defense, going 100% CASH
+    [2016-12-12] 🔴 BEAR REGIME: NIFTY 8,171 < SMA 8,186 | Rotating to defensive assets
+    [2016-12-13] Order failed: JUNIORBEES (Margin)
+    [2016-12-13] 🟢 BULL REGIME: NIFTY 8,222 > SMA 8,192 | Selling defense, going 100% CASH
+    [2016-12-14] 🔴 BEAR REGIME: NIFTY 8,182 < SMA 8,198 | Rotating to defensive assets
+    [2016-12-15] Order failed: JUNIORBEES (Margin)
+    [2017-01-05] 🟢 BULL REGIME: NIFTY 8,274 > SMA 8,264 | Selling defense, going 100% CASH
+    [2017-01-06] 🔴 BEAR REGIME: NIFTY 8,244 < SMA 8,268 | Rotating to defensive assets
+    [2017-01-09] Order failed: JUNIORBEES (Margin)
+    [2017-01-10] 🟢 BULL REGIME: NIFTY 8,289 > SMA 8,276 | Selling defense, going 100% CASH
+    [2018-03-19] 🔴 BEAR REGIME: NIFTY 10,094 < SMA 10,160 | Rotating to defensive assets
+    [2018-03-20] Order failed: JUNIORBEES (Margin)
+    [2018-03-27] 🟢 BULL REGIME: NIFTY 10,184 > SMA 10,174 | Selling defense, going 100% CASH
+    [2018-03-28] 🔴 BEAR REGIME: NIFTY 10,114 < SMA 10,176 | Rotating to defensive assets
+    [2018-04-02] Order failed: JUNIORBEES (Margin)
+    [2018-04-02] 🟢 BULL REGIME: NIFTY 10,212 > SMA 10,179 | Selling defense, going 100% CASH
+    [2018-04-04] 🔴 BEAR REGIME: NIFTY 10,128 < SMA 10,185 | Rotating to defensive assets
+    [2018-04-05] Order failed: JUNIORBEES (Margin)
+    [2018-04-05] 🟢 BULL REGIME: NIFTY 10,325 > SMA 10,188 | Selling defense, going 100% CASH
+    [2018-10-04] 🔴 BEAR REGIME: NIFTY 10,599 < SMA 10,778 | Rotating to defensive assets
+    [2018-10-05] Order failed: JUNIORBEES (Margin)
+    [2018-11-19] 🟢 BULL REGIME: NIFTY 10,763 > SMA 10,753 | Selling defense, going 100% CASH
+    [2018-11-20] 🔴 BEAR REGIME: NIFTY 10,656 < SMA 10,751 | Rotating to defensive assets
+    [2018-11-21] Order failed: JUNIORBEES (Margin)
+    [2018-11-29] 🟢 BULL REGIME: NIFTY 10,859 > SMA 10,742 | Selling defense, going 100% CASH
+    [2018-12-06] 🔴 BEAR REGIME: NIFTY 10,601 < SMA 10,750 | Rotating to defensive assets
+    [2018-12-07] Order failed: JUNIORBEES (Margin)
+    [2018-12-13] 🟢 BULL REGIME: NIFTY 10,792 > SMA 10,755 | Selling defense, going 100% CASH
+    [2018-12-21] 🔴 BEAR REGIME: NIFTY 10,754 < SMA 10,767 | Rotating to defensive assets
+    [2018-12-24] Order failed: JUNIORBEES (Margin)
+    [2018-12-27] 🟢 BULL REGIME: NIFTY 10,780 > SMA 10,772 | Selling defense, going 100% CASH
+  Total Return : -7.21%  (NIFTY B&H: +29.39%)
+  Max Drawdown : 7.39%
+  Sharpe Ratio : -3.532
+  Regime Split : BULL 697 days vs BEAR 290 days
+
+🚀 Running Period 2 (2019–21)...
+    [2019-12-16] 🟢 BULL REGIME: NIFTY 12,054 > SMA 11,489 | Selling defense, going 100% CASH
+    [2020-02-26] 🔴 BEAR REGIME: NIFTY 11,678 < SMA 11,684 | Rotating to defensive assets
+    [2020-02-27] Order failed: BHARATBOND (Margin)
+    [2020-07-17] 🟢 BULL REGIME: NIFTY 10,902 > SMA 10,869 | Selling defense, going 100% CASH
+  Total Return : +2.54%  (NIFTY B&H: +60.80%)
+  Max Drawdown : 9.52%
+  Sharpe Ratio : -6.400
+  Regime Split : BULL 415 days vs BEAR 95 days
+
+🚀 Running Period 3 (2022–24)...
+    [2022-01-03] 🟢 BULL REGIME: NIFTY 17,626 > SMA 16,361 | Selling defense, going 100% CASH
+    [2022-02-24] 🔴 BEAR REGIME: NIFTY 16,248 < SMA 16,894 | Rotating to defensive assets
+    [2022-02-25] Order failed: BHARATBOND (Margin)
+    [2022-03-17] 🟢 BULL REGIME: NIFTY 17,287 > SMA 16,997 | Selling defense, going 100% CASH
+    [2022-04-19] 🔴 BEAR REGIME: NIFTY 16,959 < SMA 17,170 | Rotating to defensive assets
+    [2022-04-20] Order failed: BHARATBOND (Margin)
+    [2022-04-21] 🟢 BULL REGIME: NIFTY 17,393 > SMA 17,186 | Selling defense, going 100% CASH
+    [2022-04-22] 🔴 BEAR REGIME: NIFTY 17,172 < SMA 17,193 | Rotating to defensive assets
+    [2022-04-25] Order failed: BHARATBOND (Margin)
+    [2022-04-28] 🟢 BULL REGIME: NIFTY 17,245 > SMA 17,219 | Selling defense, going 100% CASH
+    [2022-04-29] 🔴 BEAR REGIME: NIFTY 17,103 < SMA 17,226 | Rotating to defensive assets
+    [2022-05-02] Order failed: BHARATBOND (Margin)
+    [2022-07-29] 🟢 BULL REGIME: NIFTY 17,158 > SMA 17,025 | Selling defense, going 100% CASH
+    [2022-09-28] 🔴 BEAR REGIME: NIFTY 16,859 < SMA 16,987 | Rotating to defensive assets
+    [2022-09-29] Order failed: BHARATBOND (Margin)
+    [2022-09-30] 🟢 BULL REGIME: NIFTY 17,094 > SMA 16,982 | Selling defense, going 100% CASH
+    [2022-10-03] 🔴 BEAR REGIME: NIFTY 16,887 < SMA 16,980 | Rotating to defensive assets
+    [2022-10-04] Order failed: BHARATBOND (Margin)
+    [2022-10-04] 🟢 BULL REGIME: NIFTY 17,274 > SMA 16,980 | Selling defense, going 100% CASH
+    [2022-10-11] 🔴 BEAR REGIME: NIFTY 16,984 < SMA 16,986 | Rotating to defensive assets
+    [2022-10-12] Order failed: BHARATBOND (Margin)
+    [2022-10-12] 🟢 BULL REGIME: NIFTY 17,124 > SMA 16,987 | Selling defense, going 100% CASH
+    [2023-02-28] 🔴 BEAR REGIME: NIFTY 17,304 < SMA 17,384 | Rotating to defensive assets
+    [2023-03-01] Order failed: BHARATBOND (Margin)
+    [2023-03-01] 🟢 BULL REGIME: NIFTY 17,451 > SMA 17,392 | Selling defense, going 100% CASH
+    [2023-03-02] 🔴 BEAR REGIME: NIFTY 17,322 < SMA 17,397 | Rotating to defensive assets
+    [2023-03-03] Order failed: BHARATBOND (Margin)
+    [2023-03-03] 🟢 BULL REGIME: NIFTY 17,594 > SMA 17,404 | Selling defense, going 100% CASH
+    [2023-03-10] 🔴 BEAR REGIME: NIFTY 17,413 < SMA 17,434 | Rotating to defensive assets
+    [2023-03-13] Order failed: BHARATBOND (Margin)
+    [2023-04-05] 🟢 BULL REGIME: NIFTY 17,557 > SMA 17,500 | Selling defense, going 100% CASH
+  Total Return : +1.10%  (NIFTY B&H: +23.29%)
+  Max Drawdown : 7.98%
+  Sharpe Ratio : -8.249
+  Regime Split : BULL 387 days vs BEAR 106 days
+
+
+================================================================================
+  BEAR DEFENSIVE ROTATION — WALK-FORWARD SUMMARY
+================================================================================
+
+  Period               | Strat Ret | NIFTY B&H |   Max DD |  Sharpe | Bull Days / Bear Days
+  -----------------------------------------------------------------------------------------------
+  Period 1 (2015–18)   |    -7.21% |    29.39% |    7.39% |  -3.532 |  697 /  290
+  Period 2 (2019–21)   |     2.54% |    60.80% |    9.52% |  -6.400 |  415 /   95
+  Period 3 (2022–24)   |     1.10% |    23.29% |    7.98% |  -8.249 |  387 /  106
+
+  AVERAGE (3 Periods)  |    -1.19% |          |    8.30% |         |  499 /  163

@@ -1,0 +1,2319 @@
+================================================================================
+  COMBINED PORTFOLIO | Momentum (v7) + Mean Reversion (Final v2)
+================================================================================
+  Period    : 2020-01-01 → 2024-01-01
+  Capital   : ₹5,00,000.00
+  Commission: 0.1% per trade
+
+  MOMENTUM LEG:
+    Universe    : NIFTY 200 (~171 stocks)
+    Holdings    : Top 6 by 12M momentum, inverse-vol weighted
+    Sector Cap  : Max 2 per sector
+    Allocation  : 31.62% of total (Half-Kelly)
+    Regime      : NIFTY > SMA-200
+
+  MEAN REVERSION LEG:
+    Universe    : POWERGRID, HDFCBANK, BRITANNIA, MARUTI, HINDUNILVR, NESTLEIND
+    Entry       : RSI(14) crosses up through 40
+    Exit        : RSI > 55 OR 5% Stop-Loss OR 15-day Time Exit
+    Allocation  : 27.25% of total (Half-Kelly from 72% WR)
+    Max Pos     : 2 simultaneous
+    Regime      : NIFTY > SMA-200 AND 20-day return in [-8%, +8%]
+
+  OVERLAP RULE : Momentum gets priority
+  TOTAL ALLOC  : ~58.87% max (rest = cash safety margin)
+================================================================================
+
+Downloading data feeds (171 stocks + NIFTY)...
+  ✅ Loaded: 168 stocks
+  ❌ Failed: 3 stocks
+
+  Running COMBINED portfolio...
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-01-01 | NIFTY: 12,182 | SMA200: 11,569 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +295.8% ← HOLD
+  2     NAM-INDIA      FINANCIAL     +119.3% ← HOLD
+  3     HDFCAMC        FINANCIAL     +106.2% ← HOLD
+  4     MANAPPURAM     FINANCIAL     +103.7%
+  5     PIIND          CHEMICALS      +72.9% ← HOLD
+  6     SBILIFE        FINANCIAL      +72.8%
+  7     BAJFINANCE     FINANCIAL      +70.5%
+  8     IGL            ENERGY         +69.1% ← HOLD
+  9     WHIRLPOOL      CONSUMER       +67.3% ← HOLD
+  10    MCX            EXCHANGE       +66.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAM-INDIA, HDFCAMC, PIIND, IGL, WHIRLPOOL
+    [2020-01-02] BUY  FILLED: WHIRLPOOL × 8 @ ₹2,294.69
+    [2020-01-02] BUY  FILLED: NAM-INDIA × 81 @ ₹296.69
+    [2020-01-02] BUY  FILLED: PIIND × 28 @ ₹1,427.14
+    [2020-01-02] BUY  FILLED: HDFCAMC × 13 @ ₹1,426.99
+    [2020-01-02] BUY  FILLED: IGL × 193 @ ₹190.09
+    [2020-01-02] BUY  FILLED: ADANIGREEN × 102 @ ₹179.15
+    [2020-01-07] MR BUY  HDFCBANK | RSI: 47.3 | Size: 113 @ ₹597.00
+    [2020-01-08] BUY  FILLED: HDFCBANK × 113 @ ₹590.54
+    [2020-01-09] MR BUY  HINDUNILVR | RSI: 40.3 | Size: 39 @ ₹1,748.58
+    [2020-01-10] BUY  FILLED: HINDUNILVR × 39 @ ₹1,753.86
+    [2020-01-13] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 4 | Entry: ₹597.00 → Exit: ₹609.03
+    [2020-01-13] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 2 | Entry: ₹1,748.58 → Exit: ₹1,802.61
+    [2020-01-14] SELL FILLED: HDFCBANK × -113 @ ₹610.45
+    [2020-01-14] SELL FILLED: HINDUNILVR × -39 @ ₹1,803.20
+    [2020-01-23] MR BUY  HDFCBANK | RSI: 41.0 | Size: 118 @ ₹589.55
+    [2020-01-24] BUY  FILLED: HDFCBANK × 118 @ ₹590.09
+    [2020-02-03] MR BUY  MARUTI | RSI: 41.4 | Size: 10 @ ₹6,659.99
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-02-03 | NIFTY: 11,708 | SMA200: 11,655 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +406.2% ← HOLD
+  2     NAM-INDIA      FINANCIAL     +136.4% ← HOLD
+  3     HDFCAMC        FINANCIAL     +110.0% ← HOLD
+  4     MANAPPURAM     FINANCIAL      +92.3%
+  5     JKCEMENT       CEMENT         +86.5% ← HOLD
+  6     SRF            CHEMICALS      +83.9% ← HOLD
+  7     IGL            ENERGY         +83.0% ← HOLD
+  8     CANFINHOME     FINANCIAL      +82.4%
+  9     PIIND          CHEMICALS      +81.3%
+  10    NAVINFLUOR     CHEMICALS      +78.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAM-INDIA, HDFCAMC, JKCEMENT, SRF, IGL
+    [2020-02-04] BUY  FILLED: MARUTI × 10 @ ₹6,668.25
+    [2020-02-04] SELL FILLED: PIIND × -28 @ ₹1,520.95
+    [2020-02-04] SELL FILLED: WHIRLPOOL × -8 @ ₹2,392.97
+    [2020-02-04] BUY  FILLED: SRF × 75 @ ₹753.25
+    [2020-02-04] SELL FILLED: NAM-INDIA × -15 @ ₹290.83
+    [2020-02-04] BUY  FILLED: HDFCAMC × 7 @ ₹1,390.70
+    [2020-02-04] BUY  FILLED: JKCEMENT × 17 @ ₹1,337.03
+    [2020-02-04] SELL FILLED: IGL × -83 @ ₹227.26
+    [2020-02-04] SELL FILLED: ADANIGREEN × -53 @ ₹201.90
+    [2020-02-13] MR SELL HDFCBANK | Reason: Time Exit | Bars: 15 | Entry: ₹589.55 → Exit: ₹587.91
+    [2020-02-14] SELL FILLED: HDFCBANK × -118 @ ₹588.76
+    [2020-02-19] MR BUY  HDFCBANK | RSI: 45.7 | Size: 122 @ ₹581.19
+    [2020-02-20] BUY  FILLED: HDFCBANK × 122 @ ₹582.51
+    [2020-02-24] MR SELL MARUTI | Reason: Stop Loss | Bars: 14 | Entry: ₹6,659.99 → Exit: ₹6,146.19
+    [2020-02-25] SELL FILLED: MARUTI × -10 @ ₹6,179.44
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-03-02 | NIFTY: 11,133 | SMA200: 11,683 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2020-03-03] SELL FILLED: SRF × -75 @ ₹772.97
+    [2020-03-03] SELL FILLED: NAM-INDIA × -66 @ ₹337.06
+    [2020-03-03] SELL FILLED: HDFCAMC × -20 @ ₹1,375.13
+    [2020-03-03] SELL FILLED: JKCEMENT × -17 @ ₹1,375.92
+    [2020-03-03] SELL FILLED: IGL × -110 @ ₹194.42
+    [2020-03-03] SELL FILLED: ADANIGREEN × -49 @ ₹162.90
+    [2020-03-04] MR SELL HDFCBANK | Reason: Stop Loss | Bars: 9 | Entry: ₹581.19 → Exit: ₹544.08
+    [2020-03-05] SELL FILLED: HDFCBANK × -122 @ ₹546.05
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-04-01 | NIFTY: 8,254 | SMA200: 11,430 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-05-04 | NIFTY: 9,294 | SMA200: 11,187 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-06-01 | NIFTY: 9,826 | SMA200: 10,976 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-07-01 | NIFTY: 10,430 | SMA200: 10,886 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2020-07-17] MR BUY  POWERGRID | RSI: 40.9 | Size: 1035 @ ₹66.41
+    [2020-07-20] BUY  FILLED: POWERGRID × 1035 @ ₹66.41
+    [2020-07-21] MR SELL POWERGRID | Reason: RSI>55 | Bars: 2 | Entry: ₹66.41 → Exit: ₹70.62
+    [2020-07-22] SELL FILLED: POWERGRID × -1035 @ ₹70.76
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-08-03 | NIFTY: 10,892 | SMA200: 10,855 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +626.1% ← HOLD
+  2     NAVINFLUOR     CHEMICALS     +200.6% ← HOLD
+  3     LAURUSLABS     PHARMA        +194.8% ← HOLD
+  4     TATACOMM       TELECOM       +173.0% ← HOLD
+  5     DEEPAKNTR      CHEMICALS     +123.9% ← HOLD
+  6     ESCORTS        AUTO          +123.3% ← HOLD
+  7     MUTHOOTFIN     FINANCIAL     +113.0%
+  8     COROMANDEL     CHEMICALS     +108.8%
+  9     IPCALAB        PHARMA        +107.5%
+  10    APLLTD         CHEMICALS      +94.8%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAVINFLUOR, LAURUSLABS, TATACOMM, DEEPAKNTR, ESCORTS
+    [2020-08-04] BUY  FILLED: LAURUSLABS × 92 @ ₹198.19
+    [2020-08-04] BUY  FILLED: DEEPAKNTR × 42 @ ₹640.49
+    [2020-08-04] BUY  FILLED: ESCORTS × 24 @ ₹1,068.34
+    [2020-08-04] BUY  FILLED: TATACOMM × 29 @ ₹761.14
+    [2020-08-04] BUY  FILLED: ADANIGREEN × 73 @ ₹339.15
+    [2020-08-04] BUY  FILLED: NAVINFLUOR × 25 @ ₹1,739.63
+    [2020-08-04] MR BUY  HDFCBANK | RSI: 45.4 | Size: 140 @ ₹493.31
+    [2020-08-05] BUY  FILLED: HDFCBANK × 140 @ ₹496.30
+    [2020-08-17] MR BUY  NESTLEIND | RSI: 40.5 | Size: 91 @ ₹770.23
+    [2020-08-18] BUY  FILLED: NESTLEIND × 91 @ ₹769.16
+    [2020-08-21] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 13 | Entry: ₹493.31 → Exit: ₹514.15
+    [2020-08-24] SELL FILLED: HDFCBANK × -140 @ ₹514.32
+    [2020-09-01] MR BUY  HINDUNILVR | RSI: 45.1 | Size: 36 @ ₹1,975.08
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-09-01 | NIFTY: 11,470 | SMA200: 10,816 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY       +1037.1% ← HOLD
+  2     LAURUSLABS     PHARMA        +242.0% ← HOLD
+  3     TATACOMM       TELECOM       +232.1% ← HOLD
+  4     BSOFT          IT            +190.8% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +185.5% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +172.5% ← HOLD
+  7     ESCORTS        AUTO          +157.5%
+  8     JINDALSTEL     METALS        +124.9%
+  9     ADANIENT       INFRA         +123.1%
+  10    TATACONSUM     FMCG          +113.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, TATACOMM, BSOFT, NAVINFLUOR, DEEPAKNTR
+    [2020-09-02] BUY  FILLED: HINDUNILVR × 36 @ ₹1,983.62
+    [2020-09-02] SELL FILLED: ESCORTS × -24 @ ₹1,082.16
+    [2020-09-02] BUY  FILLED: LAURUSLABS × 41 @ ₹222.44
+    [2020-09-02] BUY  FILLED: BSOFT × 141 @ ₹158.81
+    [2020-09-02] SELL FILLED: DEEPAKNTR × -10 @ ₹694.60
+    [2020-09-02] BUY  FILLED: TATACOMM × 14 @ ₹811.18
+    [2020-09-02] SELL FILLED: ADANIGREEN × -14 @ ₹508.95
+    [2020-09-02] SELL FILLED: NAVINFLUOR × -10 @ ₹1,945.78
+    [2020-09-07] MR SELL NESTLEIND | Reason: Time Exit | Bars: 15 | Entry: ₹770.23 → Exit: ₹769.32
+    [2020-09-08] SELL FILLED: NESTLEIND × -91 @ ₹767.73
+    [2020-09-15] MR BUY  HDFCBANK | RSI: 43.6 | Size: 150 @ ₹506.98
+    [2020-09-16] BUY  FILLED: HDFCBANK × 150 @ ₹506.83
+    [2020-09-21] MR SELL HINDUNILVR | Reason: Stop Loss | Bars: 14 | Entry: ₹1,975.08 → Exit: ₹1,861.92
+    [2020-09-22] SELL FILLED: HINDUNILVR × -36 @ ₹1,864.43
+    [2020-09-23] MR BUY  BRITANNIA | RSI: 40.7 | Size: 22 @ ₹3,345.62
+    [2020-09-24] BUY  FILLED: BRITANNIA × 22 @ ₹3,313.41
+    [2020-09-30] MR SELL BRITANNIA | Reason: RSI>55 | Bars: 5 | Entry: ₹3,345.62 → Exit: ₹3,505.53
+    [2020-10-01] SELL FILLED: BRITANNIA × -22 @ ₹3,525.69
+    [2020-10-01] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 12 | Entry: ₹506.98 → Exit: ₹524.24
+    [2020-10-01] MR BUY  POWERGRID | RSI: 43.1 | Size: 1126 @ ₹68.47
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-10-01 | NIFTY: 11,417 | SMA200: 10,745 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY       +1321.7% ← HOLD
+  2     LAURUSLABS     PHARMA        +297.5% ← HOLD
+  3     BSOFT          IT            +182.7% ← HOLD
+  4     DEEPAKNTR      CHEMICALS     +177.8% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +173.3% ← HOLD
+  6     IPCALAB        PHARMA        +143.1% ← HOLD
+  7     PERSISTENT     IT            +132.8%
+  8     TATACOMM       TELECOM       +125.9%
+  9     STAR           HEALTHCARE    +119.5%
+  10    ESCORTS        AUTO          +118.9%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, DEEPAKNTR, NAVINFLUOR, IPCALAB
+    [2020-10-05] SELL FILLED: HDFCBANK × -150 @ ₹526.63
+    [2020-10-05] BUY  FILLED: POWERGRID × 1126 @ ₹68.22
+    [2020-10-05] SELL FILLED: TATACOMM × -43 @ ₹800.88
+    [2020-10-05] BUY  FILLED: IPCALAB × 34 @ ₹1,103.71
+    [2020-10-05] SELL FILLED: LAURUSLABS × -35 @ ₹271.51
+    [2020-10-05] SELL FILLED: BSOFT × -17 @ ₹183.94
+    [2020-10-05] BUY  FILLED: DEEPAKNTR × 2 @ ₹811.93
+    [2020-10-05] SELL FILLED: ADANIGREEN × -23 @ ₹769.60
+    [2020-10-05] BUY  FILLED: NAVINFLUOR × 2 @ ₹2,112.95
+    [2020-10-15] MR SELL POWERGRID | Reason: Stop Loss | Bars: 9 | Entry: ₹68.47 → Exit: ₹64.79
+    [2020-10-16] SELL FILLED: POWERGRID × -1126 @ ₹64.94
+    [2020-10-16] MR BUY  POWERGRID | RSI: 41.4 | Size: 1152 @ ₹66.12
+    [2020-10-19] BUY  FILLED: POWERGRID × 1152 @ ₹66.54
+    [2020-10-19] MR BUY  NESTLEIND | RSI: 53.6 | Size: 100 @ ₹754.77
+    [2020-10-20] BUY  FILLED: NESTLEIND × 100 @ ₹745.71
+    [2020-10-20] MR SELL NESTLEIND | Reason: RSI>55 | Bars: 1 | Entry: ₹754.77 → Exit: ₹762.25
+    [2020-10-21] SELL FILLED: NESTLEIND × -100 @ ₹761.66
+    [2020-10-23] MR SELL POWERGRID | Reason: RSI>55 | Bars: 5 | Entry: ₹66.12 → Exit: ₹70.78
+    [2020-10-26] SELL FILLED: POWERGRID × -1152 @ ₹70.74
+    [2020-10-27] MR BUY  BRITANNIA | RSI: 43.8 | Size: 23 @ ₹3,297.03
+    [2020-10-28] BUY  FILLED: BRITANNIA × 23 @ ₹3,296.99
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-11-02 | NIFTY: 11,669 | SMA200: 10,703 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +855.7% ← HOLD
+  2     LAURUSLABS     PHARMA        +314.1% ← HOLD
+  3     TATACOMM       TELECOM       +170.3% ← HOLD
+  4     BSOFT          IT            +166.1% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +146.8% ← HOLD
+  6     IPCALAB        PHARMA        +137.1% ← HOLD
+  7     IDEA           TELECOM       +130.3%
+  8     DEEPAKNTR      CHEMICALS     +112.6%
+  9     PERSISTENT     IT             +90.9%
+  10    TATAELXSI      IT             +85.1%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, TATACOMM, BSOFT, NAVINFLUOR, IPCALAB
+    [2020-11-03] SELL FILLED: DEEPAKNTR × -34 @ ₹712.69
+    [2020-11-03] SELL FILLED: IPCALAB × -8 @ ₹1,125.41
+    [2020-11-03] SELL FILLED: LAURUSLABS × -11 @ ₹298.96
+    [2020-11-03] BUY  FILLED: BSOFT × 89 @ ₹166.28
+    [2020-11-03] BUY  FILLED: TATACOMM × 30 @ ₹903.44
+    [2020-11-03] SELL FILLED: ADANIGREEN × -6 @ ₹881.00
+    [2020-11-03] SELL FILLED: NAVINFLUOR × -1 @ ₹2,153.24
+    [2020-11-05] MR BUY  HINDUNILVR | RSI: 47.8 | Size: 40 @ ₹1,933.33
+    [2020-11-06] BUY  FILLED: HINDUNILVR × 40 @ ₹1,935.77
+    [2020-11-12] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 5 | Entry: ₹1,933.33 → Exit: ₹2,015.87
+    [2020-11-13] SELL FILLED: HINDUNILVR × -40 @ ₹2,027.73
+    [2020-11-18] MR SELL BRITANNIA | Reason: Time Exit | Bars: 15 | Entry: ₹3,297.03 → Exit: ₹3,230.67
+    [2020-11-19] SELL FILLED: BRITANNIA × -23 @ ₹3,220.20
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-12-01 | NIFTY: 13,109 | SMA200: 10,755 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +801.3% ← HOLD
+  2     LAURUSLABS     PHARMA        +361.2% ← HOLD
+  3     NAVINFLUOR     CHEMICALS     +203.5% ← HOLD
+  4     BSOFT          IT            +185.0% ← HOLD
+  5     DEEPAKNTR      CHEMICALS     +153.7% ← HOLD
+  6     TATACOMM       TELECOM       +153.1% ← HOLD
+  7     ESCORTS        AUTO          +112.5%
+  8     TATAELXSI      IT            +107.7%
+  9     IPCALAB        PHARMA        +105.3%
+  10    LTIM           IT            +104.5%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, NAVINFLUOR, BSOFT, DEEPAKNTR, TATACOMM
+    [2020-12-02] SELL FILLED: IPCALAB × -26 @ ₹1,119.58
+    [2020-12-02] SELL FILLED: LAURUSLABS × -14 @ ₹318.94
+    [2020-12-02] SELL FILLED: BSOFT × -21 @ ₹183.19
+    [2020-12-02] BUY  FILLED: DEEPAKNTR × 45 @ ₹852.18
+    [2020-12-02] BUY  FILLED: TATACOMM × 7 @ ₹975.23
+    [2020-12-02] SELL FILLED: ADANIGREEN × -7 @ ₹1,140.00
+    [2020-12-02] SELL FILLED: NAVINFLUOR × -5 @ ₹2,657.84
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-01-01 | NIFTY: 14,018 | SMA200: 10,993 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +572.3% ← HOLD
+  2     LAURUSLABS     PHARMA        +396.4% ← HOLD
+  3     BSOFT          IT            +262.6% ← HOLD
+  4     SUZLON         POWER         +252.6% ← HOLD
+  5     TATACOMM       TELECOM       +185.0% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +166.1% ← HOLD
+  7     NAVINFLUOR     CHEMICALS     +158.0%
+  8     STAR           HEALTHCARE    +141.9%
+  9     ADANIENT       INFRA         +137.1%
+  10    TATAELXSI      IT            +128.3%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, SUZLON, TATACOMM, DEEPAKNTR
+    [2021-01-04] SELL FILLED: NAVINFLUOR × -11 @ ₹2,595.01
+    [2021-01-04] BUY  FILLED: LAURUSLABS × 25 @ ₹349.71
+    [2021-01-04] BUY  FILLED: SUZLON × 5813 @ ₹6.43
+    [2021-01-04] SELL FILLED: BSOFT × -124 @ ₹235.79
+    [2021-01-04] SELL FILLED: DEEPAKNTR × -13 @ ₹987.15
+    [2021-01-04] SELL FILLED: TATACOMM × -6 @ ₹1,031.36
+    [2021-01-04] BUY  FILLED: ADANIGREEN × 19 @ ₹1,088.40
+    [2021-01-08] MR BUY  BRITANNIA | RSI: 44.3 | Size: 25 @ ₹3,299.80
+    [2021-01-11] BUY  FILLED: BRITANNIA × 25 @ ₹3,326.15
+    [2021-01-14] MR SELL BRITANNIA | Reason: RSI>55 | Bars: 4 | Entry: ₹3,299.80 → Exit: ₹3,383.05
+    [2021-01-15] SELL FILLED: BRITANNIA × -25 @ ₹3,396.48
+    [2021-01-27] MR BUY  NESTLEIND | RSI: 40.8 | Size: 99 @ ₹829.08
+    [2021-01-28] BUY  FILLED: NESTLEIND × 99 @ ₹825.86
+    [2021-01-29] MR BUY  HDFCBANK | RSI: 42.1 | Size: 125 @ ₹658.52
+    [2021-02-01] BUY  FILLED: HDFCBANK × 125 @ ₹667.88
+    [2021-02-01] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 1 | Entry: ₹658.52 → Exit: ₹699.37
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-02-01 | NIFTY: 14,281 | SMA200: 11,566 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +437.0% ← HOLD
+  2     LAURUSLABS     PHARMA        +317.1% ← HOLD
+  3     BSOFT          IT            +252.2% ← HOLD
+  4     TATAELXSI      IT            +218.6% ← HOLD
+  5     SUZLON         POWER         +175.0% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +150.1% ← HOLD
+  7     ADANIENT       INFRA         +134.7%
+  8     TATACOMM       TELECOM       +121.5%
+  9     PERSISTENT     IT            +118.2%
+  10    NAVINFLUOR     CHEMICALS     +113.0%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, TATAELXSI, SUZLON, DEEPAKNTR
+    [2021-02-02] SELL FILLED: HDFCBANK × -125 @ ₹710.86
+    [2021-02-02] SELL FILLED: TATACOMM × -31 @ ₹927.63
+    [2021-02-02] BUY  FILLED: TATAELXSI × 6 @ ₹2,844.22
+    [2021-02-02] BUY  FILLED: LAURUSLABS × 13 @ ₹348.04
+    [2021-02-02] SELL FILLED: SUZLON × -2415 @ ₹6.34
+    [2021-02-02] BUY  FILLED: BSOFT × 82 @ ₹238.14
+    [2021-02-02] BUY  FILLED: DEEPAKNTR × 20 @ ₹964.69
+    [2021-02-02] SELL FILLED: ADANIGREEN × -13 @ ₹1,033.50
+    [2021-02-04] MR BUY  BRITANNIA | RSI: 49.4 | Size: 25 @ ₹3,304.18
+    [2021-02-05] BUY  FILLED: BRITANNIA × 25 @ ₹3,337.41
+    [2021-02-16] MR SELL BRITANNIA | Reason: Stop Loss | Bars: 8 | Entry: ₹3,304.18 → Exit: ₹3,128.31
+    [2021-02-17] SELL FILLED: BRITANNIA × -25 @ ₹3,110.36
+    [2021-02-17] MR SELL NESTLEIND | Reason: Time Exit | Bars: 15 | Entry: ₹829.08 → Exit: ₹791.40
+    [2021-02-18] SELL FILLED: NESTLEIND × -99 @ ₹792.10
+    [2021-02-24] MR BUY  BRITANNIA | RSI: 42.1 | Size: 26 @ ₹3,143.17
+    [2021-02-25] BUY  FILLED: BRITANNIA × 26 @ ₹3,156.51
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-03-01 | NIFTY: 14,762 | SMA200: 12,136 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +532.0% ← HOLD
+  2     LAURUSLABS     PHARMA        +326.5% ← HOLD
+  3     ADANIENT       INFRA         +248.0% ← HOLD
+  4     DEEPAKNTR      CHEMICALS     +211.8% ← HOLD
+  5     TATACOMM       TELECOM       +190.6% ← HOLD
+  6     IDEA           TELECOM       +179.7% ← HOLD
+  7     TATAELXSI      IT            +169.9%
+  8     PERSISTENT     IT            +139.5%
+  9     TATACHEM       CHEMICALS     +133.1%
+  10    BSOFT          IT            +128.3%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, ADANIENT, DEEPAKNTR, TATACOMM, IDEA
+    [2021-03-02] SELL FILLED: TATAELXSI × -6 @ ₹2,525.20
+    [2021-03-02] SELL FILLED: BSOFT × -150 @ ₹214.19
+    [2021-03-02] SELL FILLED: SUZLON × -3398 @ ₹5.42
+    [2021-03-02] BUY  FILLED: LAURUSLABS × 17 @ ₹359.77
+    [2021-03-02] BUY  FILLED: ADANIENT × 37 @ ₹855.32
+    [2021-03-02] SELL FILLED: DEEPAKNTR × -39 @ ₹1,558.09
+    [2021-03-02] BUY  FILLED: IDEA × 2456 @ ₹11.10
+    [2021-03-02] BUY  FILLED: TATACOMM × 31 @ ₹1,044.97
+    [2021-03-02] BUY  FILLED: ADANIGREEN × 6 @ ₹1,155.00
+    [2021-03-02] MR BUY  HINDUNILVR | RSI: 42.8 | Size: 43 @ ₹2,002.85
+    [2021-03-03] BUY  FILLED: HINDUNILVR × 43 @ ₹2,027.73
+    [2021-03-04] MR SELL BRITANNIA | Reason: RSI>55 | Bars: 6 | Entry: ₹3,143.17 → Exit: ₹3,232.10
+    [2021-03-05] SELL FILLED: BRITANNIA × -26 @ ₹3,217.43
+    [2021-03-16] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 9 | Entry: ₹2,002.85 → Exit: ₹2,063.64
+    [2021-03-17] SELL FILLED: HINDUNILVR × -43 @ ₹2,072.79
+    [2021-03-19] MR BUY  NESTLEIND | RSI: 43.1 | Size: 111 @ ₹777.68
+    [2021-03-22] BUY  FILLED: NESTLEIND × 111 @ ₹777.69
+    [2021-03-23] MR BUY  HDFCBANK | RSI: 45.2 | Size: 124 @ ₹710.45
+    [2021-03-24] BUY  FILLED: HDFCBANK × 124 @ ₹706.07
+    [2021-03-30] MR SELL NESTLEIND | Reason: RSI>55 | Bars: 6 | Entry: ₹777.68 → Exit: ₹811.44
+    [2021-03-30] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 4 | Entry: ₹710.45 → Exit: ₹735.81
+    [2021-03-31] SELL FILLED: NESTLEIND × -111 @ ₹817.77
+    [2021-03-31] SELL FILLED: HDFCBANK × -124 @ ₹733.11
+    [2021-04-01] MR BUY  MARUTI | RSI: 41.0 | Size: 13 @ ₹6,636.13
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-04-01 | NIFTY: 14,867 | SMA200: 12,683 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +689.4% ← HOLD
+  2     ADANIGREEN     ENERGY        +662.7% ← HOLD
+  3     LAURUSLABS     PHARMA        +437.5% ← HOLD
+  4     KPITTECH       IT            +404.2% ← HOLD
+  5     TATACOMM       TELECOM       +373.4% ← HOLD
+  6     TATAELXSI      IT            +354.8% ← HOLD
+  7     BSOFT          IT            +337.3%
+  8     DEEPAKNTR      CHEMICALS     +324.2%
+  9     JINDALSTEL     METALS        +317.4%
+  10    SAIL           METALS        +290.8%
+
+  ↳ Momentum Portfolio: ADANIENT, ADANIGREEN, LAURUSLABS, KPITTECH, TATACOMM, TATAELXSI
+    [2021-04-05] BUY  FILLED: MARUTI × 13 @ ₹6,621.37
+    [2021-04-05] SELL FILLED: IDEA × -2456 @ ₹9.95
+    [2021-04-05] SELL FILLED: DEEPAKNTR × -13 @ ₹1,619.82
+    [2021-04-05] BUY  FILLED: TATAELXSI × 18 @ ₹2,653.33
+    [2021-04-05] SELL FILLED: LAURUSLABS × -15 @ ₹362.23
+    [2021-04-05] SELL FILLED: ADANIENT × -13 @ ₹1,124.27
+    [2021-04-05] BUY  FILLED: KPITTECH × 172 @ ₹170.88
+    [2021-04-05] SELL FILLED: TATACOMM × -3 @ ₹1,043.29
+    [2021-04-05] SELL FILLED: ADANIGREEN × -10 @ ₹1,165.00
+    [2021-04-07] MR BUY  HDFCBANK | RSI: 41.2 | Size: 132 @ ₹685.38
+    [2021-04-08] BUY  FILLED: HDFCBANK × 132 @ ₹688.12
+    [2021-04-12] MR SELL MARUTI | Reason: Stop Loss | Bars: 6 | Entry: ₹6,636.13 → Exit: ₹6,249.59
+    [2021-04-12] MR SELL HDFCBANK | Reason: Stop Loss | Bars: 3 | Entry: ₹685.38 → Exit: ₹647.42
+    [2021-04-13] SELL FILLED: MARUTI × -13 @ ₹6,249.01
+    [2021-04-13] SELL FILLED: HDFCBANK × -132 @ ₹647.87
+    [2021-04-13] MR BUY  MARUTI | RSI: 44.4 | Size: 13 @ ₹6,532.52
+    [2021-04-13] MR BUY  POWERGRID | RSI: 45.1 | Size: 977 @ ₹90.76
+    [2021-04-15] BUY  FILLED: MARUTI × 13 @ ₹6,562.04
+    [2021-04-15] BUY  FILLED: POWERGRID × 977 @ ₹90.39
+    [2021-04-28] MR SELL POWERGRID | Reason: RSI>55 | Bars: 9 | Entry: ₹90.76 → Exit: ₹96.04
+    [2021-04-29] SELL FILLED: POWERGRID × -977 @ ₹97.00
+    [2021-04-30] MR SELL MARUTI | Reason: Stop Loss | Bars: 11 | Entry: ₹6,532.52 → Exit: ₹6,187.34
+    [2021-05-03] SELL FILLED: MARUTI × -13 @ ₹6,162.75
+    [2021-05-03] MR BUY  MARUTI | RSI: 43.2 | Size: 14 @ ₹6,323.63
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-05-03 | NIFTY: 14,634 | SMA200: 13,076 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +801.3% ← HOLD
+  2     JINDALSTEL     METALS        +430.8% ← HOLD
+  3     ADANIGREEN     ENERGY        +409.0% ← HOLD
+  4     SAIL           METALS        +373.7% ← HOLD
+  5     JSWSTEEL       METALS        +358.5%
+  6     PERSISTENT     IT            +357.7% ← HOLD
+  7     LAURUSLABS     PHARMA        +356.2% ← HOLD
+  8     TATAELXSI      IT            +341.4%
+  9     TATASTEEL      METALS        +299.3%
+  10    KPITTECH       IT            +298.1%
+
+  ↳ Momentum Portfolio: ADANIENT, JINDALSTEL, ADANIGREEN, SAIL, PERSISTENT, LAURUSLABS
+    [2021-05-04] BUY  FILLED: MARUTI × 14 @ ₹6,363.98
+    [2021-05-04] SELL FILLED: TATAELXSI × -18 @ ₹3,413.73
+    [2021-05-04] SELL FILLED: TATACOMM × -28 @ ₹1,029.31
+    [2021-05-04] SELL FILLED: KPITTECH × -172 @ ₹199.99
+    [2021-05-04] BUY  FILLED: PERSISTENT × 46 @ ₹1,060.59
+    [2021-05-04] BUY  FILLED: JINDALSTEL × 77 @ ₹443.73
+    [2021-05-04] SELL FILLED: ADANIENT × -5 @ ₹1,281.89
+    [2021-05-04] SELL FILLED: LAURUSLABS × -27 @ ₹474.44
+    [2021-05-04] BUY  FILLED: SAIL × 201 @ ₹111.86
+    [2021-05-04] BUY  FILLED: ADANIGREEN × 15 @ ₹1,050.00
+    [2021-05-07] MR BUY  BRITANNIA | RSI: 40.1 | Size: 28 @ ₹3,247.45
+    [2021-05-10] BUY  FILLED: BRITANNIA × 28 @ ₹3,263.16
+    [2021-05-24] MR SELL MARUTI | Reason: RSI>55 | Bars: 14 | Entry: ₹6,323.63 → Exit: ₹6,586.00
+    [2021-05-25] SELL FILLED: MARUTI × -14 @ ₹6,651.51
+    [2021-05-31] MR SELL BRITANNIA | Reason: Time Exit | Bars: 15 | Entry: ₹3,247.45 → Exit: ₹3,246.89
+    [2021-06-01] SELL FILLED: BRITANNIA × -28 @ ₹3,256.45
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-06-01 | NIFTY: 15,575 | SMA200: 13,473 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +892.8% ← HOLD
+  2     LAURUSLABS     PHARMA        +484.2% ← HOLD
+  3     ADANIGREEN     ENERGY        +416.7% ← HOLD
+  4     KPITTECH       IT            +401.1% ← HOLD
+  5     TATAELXSI      IT            +386.2% ← HOLD
+  6     PERSISTENT     IT            +369.4%
+  7     BSOFT          IT            +321.3%
+  8     SAIL           METALS        +307.7% ← HOLD
+  9     CHOLAFIN       FINANCIAL     +305.0%
+  10    TATASTEEL      METALS        +282.2%
+
+  ↳ Momentum Portfolio: ADANIENT, LAURUSLABS, ADANIGREEN, KPITTECH, TATAELXSI, SAIL
+    [2021-06-02] SELL FILLED: PERSISTENT × -46 @ ₹1,209.77
+    [2021-06-02] SELL FILLED: JINDALSTEL × -77 @ ₹390.88
+    [2021-06-02] BUY  FILLED: TATAELXSI × 11 @ ₹3,450.29
+    [2021-06-02] BUY  FILLED: LAURUSLABS × 14 @ ₹524.51
+    [2021-06-02] BUY  FILLED: ADANIENT × 5 @ ₹1,422.10
+    [2021-06-02] BUY  FILLED: KPITTECH × 145 @ ₹229.73
+    [2021-06-02] BUY  FILLED: SAIL × 47 @ ₹104.75
+    [2021-06-02] SELL FILLED: ADANIGREEN × -14 @ ₹1,275.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-07-01 | NIFTY: 15,680 | SMA200: 13,950 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +833.5% ← HOLD
+  2     LAURUSLABS     PHARMA        +549.0% ← HOLD
+  3     TATAELXSI      IT            +387.1% ← HOLD
+  4     PERSISTENT     IT            +372.2% ← HOLD
+  5     BSOFT          IT            +343.8%
+  6     SAIL           METALS        +336.5% ← HOLD
+  7     KPITTECH       IT            +322.4%
+  8     DEEPAKNTR      CHEMICALS     +281.7% ← HOLD
+  9     TATASTEEL      METALS        +280.4%
+  10    JSWSTEEL       METALS        +260.6%
+
+  ↳ Momentum Portfolio: ADANIENT, LAURUSLABS, TATAELXSI, PERSISTENT, SAIL, DEEPAKNTR
+    [2021-07-02] SELL FILLED: KPITTECH × -145 @ ₹257.04
+    [2021-07-02] SELL FILLED: ADANIGREEN × -26 @ ₹1,015.30
+    [2021-07-02] SELL FILLED: TATAELXSI × -3 @ ₹4,118.26
+    [2021-07-02] BUY  FILLED: PERSISTENT × 38 @ ₹1,427.94
+    [2021-07-02] SELL FILLED: LAURUSLABS × -47 @ ₹660.18
+    [2021-07-02] SELL FILLED: ADANIENT × -10 @ ₹1,487.60
+    [2021-07-02] BUY  FILLED: DEEPAKNTR × 25 @ ₹1,865.78
+    [2021-07-02] BUY  FILLED: SAIL × 37 @ ₹110.14
+    [2021-07-07] MR BUY  BRITANNIA | RSI: 40.3 | Size: 29 @ ₹3,316.10
+    [2021-07-08] BUY  FILLED: BRITANNIA × 29 @ ₹3,295.06
+    [2021-07-29] MR SELL BRITANNIA | Reason: Time Exit | Bars: 15 | Entry: ₹3,316.10 → Exit: ₹3,207.10
+    [2021-07-30] SELL FILLED: BRITANNIA × -29 @ ₹3,224.43
+    [2021-07-30] MR BUY  POWERGRID | RSI: 45.5 | Size: 991 @ ₹99.22
+    [2021-08-02] BUY  FILLED: POWERGRID × 991 @ ₹99.42
+    [2021-08-02] MR BUY  MARUTI | RSI: 40.3 | Size: 14 @ ₹6,782.82
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-08-02 | NIFTY: 15,885 | SMA200: 14,410 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +729.2% ← HOLD
+  2     TATAELXSI      IT            +363.4% ← HOLD
+  3     KPITTECH       IT            +344.8% ← HOLD
+  4     JSL            METALS        +333.8% ← HOLD
+  5     LAURUSLABS     PHARMA        +333.1% ← HOLD
+  6     TATASTEEL      METALS        +312.5% ← HOLD
+  7     SAIL           METALS        +298.7%
+  8     PERSISTENT     IT            +257.4%
+  9     JSWSTEEL       METALS        +250.9%
+  10    BSOFT          IT            +243.9%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, KPITTECH, JSL, LAURUSLABS, TATASTEEL
+    [2021-08-03] BUY  FILLED: MARUTI × 14 @ ₹6,828.82
+    [2021-08-03] SELL FILLED: PERSISTENT × -38 @ ₹1,528.63
+    [2021-08-03] SELL FILLED: DEEPAKNTR × -25 @ ₹2,050.45
+    [2021-08-03] SELL FILLED: SAIL × -285 @ ₹120.44
+    [2021-08-03] BUY  FILLED: TATAELXSI × 3 @ ₹4,079.64
+    [2021-08-03] BUY  FILLED: TATASTEEL × 257 @ ₹124.45
+    [2021-08-03] BUY  FILLED: LAURUSLABS × 7 @ ₹648.35
+    [2021-08-03] BUY  FILLED: ADANIENT × 28 @ ₹1,464.39
+    [2021-08-03] BUY  FILLED: KPITTECH × 121 @ ₹288.20
+    [2021-08-03] BUY  FILLED: JSL × 101 @ ₹156.49
+    [2021-08-09] MR SELL POWERGRID | Reason: RSI>55 | Bars: 6 | Entry: ₹99.22 → Exit: ₹102.29
+    [2021-08-10] SELL FILLED: POWERGRID × -991 @ ₹102.08
+    [2021-08-24] MR SELL MARUTI | Reason: Time Exit | Bars: 15 | Entry: ₹6,782.82 → Exit: ₹6,562.02
+    [2021-08-25] SELL FILLED: MARUTI × -14 @ ₹6,595.58
+    [2021-08-30] MR BUY  MARUTI | RSI: 41.8 | Size: 15 @ ₹6,555.94
+    [2021-08-31] BUY  FILLED: MARUTI × 15 @ ₹6,578.22
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-09-01 | NIFTY: 17,076 | SMA200: 14,897 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +448.5% ← HOLD
+  2     TATAELXSI      IT            +346.3% ← HOLD
+  3     KPITTECH       IT            +261.4% ← HOLD
+  4     TATASTEEL      METALS        +239.5% ← HOLD
+  5     PERSISTENT     IT            +219.9%
+  6     DEEPAKNTR      CHEMICALS     +211.3% ← HOLD
+  7     APOLLOHOSP     HEALTHCARE    +205.9% ← HOLD
+  8     MAXHEALTH      HEALTHCARE    +203.2%
+  9     IEX            EXCHANGE      +197.4%
+  10    SAIL           METALS        +194.3%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, KPITTECH, TATASTEEL, DEEPAKNTR, APOLLOHOSP
+    [2021-09-02] SELL FILLED: JSL × -101 @ ₹145.04
+    [2021-09-02] SELL FILLED: LAURUSLABS × -60 @ ₹650.52
+    [2021-09-02] SELL FILLED: ADANIENT × -18 @ ₹1,568.20
+    [2021-09-02] SELL FILLED: KPITTECH × -29 @ ₹322.69
+    [2021-09-02] BUY  FILLED: DEEPAKNTR × 21 @ ₹2,271.26
+    [2021-09-02] BUY  FILLED: APOLLOHOSP × 5 @ ₹4,977.05
+    [2021-09-02] BUY  FILLED: TATASTEEL × 12 @ ₹124.19
+    [2021-09-17] MR SELL MARUTI | Reason: RSI>55 | Bars: 13 | Entry: ₹6,555.94 → Exit: ₹6,765.78
+    [2021-09-20] SELL FILLED: MARUTI × -15 @ ₹6,732.45
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-10-01 | NIFTY: 17,532 | SMA200: 15,371 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +439.7% ← HOLD
+  2     TATAELXSI      IT            +393.0% ← HOLD
+  3     JSL            METALS        +314.1% ← HOLD
+  4     TATASTEEL      METALS        +285.8% ← HOLD
+  5     SAIL           METALS        +260.7%
+  6     NATIONALUM     METALS        +237.6%
+  7     TATACHEM       CHEMICALS     +231.1% ← HOLD
+  8     MAXHEALTH      HEALTHCARE    +229.8% ← HOLD
+  9     IEX            EXCHANGE      +229.8%
+  10    TATAPOWER      POWER         +228.6%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, JSL, TATASTEEL, TATACHEM, MAXHEALTH
+    [2021-10-04] SELL FILLED: DEEPAKNTR × -21 @ ₹2,354.96
+    [2021-10-04] SELL FILLED: KPITTECH × -92 @ ₹333.25
+    [2021-10-04] SELL FILLED: APOLLOHOSP × -5 @ ₹4,405.02
+    [2021-10-04] SELL FILLED: TATAELXSI × -5 @ ₹5,624.42
+    [2021-10-04] BUY  FILLED: TATASTEEL × 18 @ ₹114.23
+    [2021-10-04] BUY  FILLED: TATACHEM × 44 @ ₹866.52
+    [2021-10-04] BUY  FILLED: ADANIENT × 9 @ ₹1,468.38
+    [2021-10-04] BUY  FILLED: MAXHEALTH × 118 @ ₹358.27
+    [2021-10-04] BUY  FILLED: JSL × 226 @ ₹167.16
+    [2021-10-06] MR BUY  BRITANNIA | RSI: 47.1 | Size: 27 @ ₹3,709.03
+    [2021-10-07] BUY  FILLED: BRITANNIA × 27 @ ₹3,729.00
+    [2021-10-12] MR BUY  NESTLEIND | RSI: 48.0 | Size: 110 @ ₹922.83
+    [2021-10-13] BUY  FILLED: NESTLEIND × 110 @ ₹926.83
+    [2021-10-21] MR SELL BRITANNIA | Reason: Stop Loss | Bars: 10 | Entry: ₹3,709.03 → Exit: ₹3,497.85
+    [2021-10-22] SELL FILLED: BRITANNIA × -27 @ ₹3,516.36
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-11-01 | NIFTY: 17,930 | SMA200: 15,791 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +358.5% ← HOLD
+  2     TATAPOWER      POWER         +308.6% ← HOLD
+  3     IEX            EXCHANGE      +282.1% ← HOLD
+  4     TATAELXSI      IT            +266.4% ← HOLD
+  5     SAIL           METALS        +253.7% ← HOLD
+  6     NATIONALUM     METALS        +249.9% ← HOLD
+  7     PERSISTENT     IT            +249.0%
+  8     JSL            METALS        +242.0%
+  9     VEDL           METALS        +238.0%
+  10    TATASTEEL      METALS        +229.5%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAPOWER, IEX, TATAELXSI, SAIL, NATIONALUM
+    [2021-11-02] SELL FILLED: TATASTEEL × -287 @ ₹120.58
+    [2021-11-02] SELL FILLED: TATACHEM × -44 @ ₹859.58
+    [2021-11-02] SELL FILLED: MAXHEALTH × -118 @ ₹346.07
+    [2021-11-02] SELL FILLED: JSL × -226 @ ₹195.19
+    [2021-11-02] BUY  FILLED: TATAELXSI × 4 @ ₹5,800.36
+    [2021-11-02] SELL FILLED: ADANIENT × -4 @ ₹1,452.41
+    [2021-11-02] BUY  FILLED: NATIONALUM × 363 @ ₹81.00
+    [2021-11-02] BUY  FILLED: SAIL × 407 @ ₹110.22
+    [2021-11-02] BUY  FILLED: IEX × 134 @ ₹230.57
+    [2021-11-02] BUY  FILLED: TATAPOWER × 113 @ ₹221.76
+    [2021-11-03] MR SELL NESTLEIND | Reason: Time Exit | Bars: 15 | Entry: ₹922.83 → Exit: ₹895.85
+    [2021-11-04] SELL FILLED: NESTLEIND × -110 @ ₹903.63
+    [2021-11-04] MR BUY  NESTLEIND | RSI: 44.4 | Size: 112 @ ₹903.12
+    [2021-11-08] BUY  FILLED: NESTLEIND × 112 @ ₹905.98
+    [2021-11-08] MR BUY  BRITANNIA | RSI: 43.5 | Size: 29 @ ₹3,501.01
+    [2021-11-09] BUY  FILLED: BRITANNIA × 29 @ ₹3,380.75
+    [2021-11-15] MR SELL NESTLEIND | Reason: RSI>55 | Bars: 6 | Entry: ₹903.12 → Exit: ₹931.20
+    [2021-11-16] SELL FILLED: NESTLEIND × -112 @ ₹929.94
+    [2021-11-29] MR SELL BRITANNIA | Reason: Stop Loss | Bars: 14 | Entry: ₹3,501.01 → Exit: ₹3,322.93
+    [2021-11-30] SELL FILLED: BRITANNIA × -29 @ ₹3,309.18
+    [2021-12-01] MR BUY  MARUTI | RSI: 43.1 | Size: 14 @ ₹7,015.40
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-12-01 | NIFTY: 17,167 | SMA200: 16,112 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +380.7% ← HOLD
+  2     ADANIENT       INFRA         +314.2% ← HOLD
+  3     TATAPOWER      POWER         +287.4% ← HOLD
+  4     TATAELXSI      IT            +281.8% ← HOLD
+  5     PERSISTENT     IT            +267.6%
+  6     IEX            EXCHANGE      +258.3% ← HOLD
+  7     VEDL           METALS        +226.5% ← HOLD
+  8     IRCTC          INFRA         +198.4%
+  9     MAXHEALTH      HEALTHCARE    +197.7%
+  10    NATIONALUM     METALS        +167.2%
+
+  ↳ Momentum Portfolio: KPITTECH, ADANIENT, TATAPOWER, TATAELXSI, IEX, VEDL
+    [2021-12-02] BUY  FILLED: MARUTI × 14 @ ₹7,026.74
+    [2021-12-02] SELL FILLED: NATIONALUM × -363 @ ₹73.04
+    [2021-12-02] SELL FILLED: SAIL × -407 @ ₹92.96
+    [2021-12-02] SELL FILLED: TATAELXSI × -2 @ ₹5,716.26
+    [2021-12-02] BUY  FILLED: VEDL × 157 @ ₹179.81
+    [2021-12-02] BUY  FILLED: KPITTECH × 49 @ ₹496.75
+    [2021-12-02] SELL FILLED: ADANIENT × -2 @ ₹1,689.49
+    [2021-12-02] BUY  FILLED: IEX × 67 @ ₹224.62
+    [2021-12-02] BUY  FILLED: TATAPOWER × 52 @ ₹224.15
+    [2021-12-02] MR BUY  BRITANNIA | RSI: 43.1 | Size: 29 @ ₹3,369.92
+    [2021-12-03] BUY  FILLED: BRITANNIA × 29 @ ₹3,349.68
+    [2021-12-22] MR SELL MARUTI | Reason: Time Exit | Bars: 15 | Entry: ₹7,015.40 → Exit: ₹7,160.57
+    [2021-12-23] SELL FILLED: MARUTI × -14 @ ₹7,215.79
+    [2021-12-23] MR SELL BRITANNIA | Reason: Time Exit | Bars: 15 | Entry: ₹3,369.92 → Exit: ₹3,347.42
+    [2021-12-23] MR BUY  HINDUNILVR | RSI: 43.4 | Size: 46 @ ₹2,144.09
+    [2021-12-24] SELL FILLED: BRITANNIA × -29 @ ₹3,352.50
+    [2021-12-24] BUY  FILLED: HINDUNILVR × 46 @ ₹2,152.81
+    [2021-12-28] MR BUY  HDFCBANK | RSI: 40.4 | Size: 146 @ ₹694.81
+    [2021-12-29] BUY  FILLED: HDFCBANK × 146 @ ₹692.55
+    [2021-12-31] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 6 | Entry: ₹2,144.09 → Exit: ₹2,199.55
+    [2022-01-03] SELL FILLED: HINDUNILVR × -46 @ ₹2,216.18
+    [2022-01-03] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 4 | Entry: ₹694.81 → Exit: ₹722.80
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-01-03 | NIFTY: 17,626 | SMA200: 16,361 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +369.3% ← HOLD
+  2     IEX            EXCHANGE      +265.7% ← HOLD
+  3     ADANIENT       INFRA         +250.1% ← HOLD
+  4     PERSISTENT     IT            +234.1% ← HOLD
+  5     TATAELXSI      IT            +224.8%
+  6     MAXHEALTH      HEALTHCARE    +202.4% ← HOLD
+  7     IRCTC          INFRA         +198.6% ← HOLD
+  8     TATAPOWER      POWER         +193.0%
+  9     DEEPAKNTR      CHEMICALS     +178.6%
+  10    NATIONALUM     METALS        +159.5%
+
+  ↳ Momentum Portfolio: KPITTECH, IEX, ADANIENT, PERSISTENT, MAXHEALTH, IRCTC
+    [2022-01-04] SELL FILLED: HDFCBANK × -146 @ ₹722.97
+    [2022-01-04] SELL FILLED: TATAELXSI × -8 @ ₹5,752.03
+    [2022-01-04] SELL FILLED: VEDL × -157 @ ₹192.31
+    [2022-01-04] SELL FILLED: TATAPOWER × -165 @ ₹218.17
+    [2022-01-04] BUY  FILLED: PERSISTENT × 20 @ ₹2,357.68
+    [2022-01-04] BUY  FILLED: MAXHEALTH × 93 @ ₹432.63
+    [2022-01-04] BUY  FILLED: ADANIENT × 3 @ ₹1,722.68
+    [2022-01-04] SELL FILLED: IEX × -100 @ ₹243.22
+    [2022-01-04] BUY  FILLED: IRCTC × 55 @ ₹813.09
+    [2022-01-21] MR BUY  NESTLEIND | RSI: 40.7 | Size: 113 @ ₹907.18
+    [2022-01-21] MR BUY  HINDUNILVR | RSI: 45.8 | Size: 47 @ ₹2,167.16
+    [2022-01-24] BUY  FILLED: NESTLEIND × 113 @ ₹907.18
+    [2022-01-24] BUY  FILLED: HINDUNILVR × 47 @ ₹2,179.74
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-02-01 | NIFTY: 17,577 | SMA200: 16,669 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +368.1% ← HOLD
+  2     ADANIENT       INFRA         +240.1% ← HOLD
+  3     TATAPOWER      POWER         +219.2% ← HOLD
+  4     IEX            EXCHANGE      +206.5% ← HOLD
+  5     TATAELXSI      IT            +205.0% ← HOLD
+  6     IRCTC          INFRA         +200.8% ← HOLD
+  7     PERSISTENT     IT            +196.6%
+  8     NATIONALUM     METALS        +163.1%
+  9     JSL            METALS        +152.4%
+  10    DEEPAKNTR      CHEMICALS     +130.2%
+
+  ↳ Momentum Portfolio: KPITTECH, ADANIENT, TATAPOWER, IEX, TATAELXSI, IRCTC
+    [2022-02-02] SELL FILLED: PERSISTENT × -20 @ ₹2,195.31
+    [2022-02-02] SELL FILLED: MAXHEALTH × -93 @ ₹366.78
+    [2022-02-02] BUY  FILLED: TATAELXSI × 4 @ ₹7,327.79
+    [2022-02-02] SELL FILLED: KPITTECH × -10 @ ₹622.89
+    [2022-02-02] SELL FILLED: ADANIENT × -5 @ ₹1,751.87
+    [2022-02-02] BUY  FILLED: IEX × 125 @ ₹220.13
+    [2022-02-02] SELL FILLED: IRCTC × -5 @ ₹825.53
+    [2022-02-02] BUY  FILLED: TATAPOWER × 184 @ ₹245.01
+    [2022-02-11] MR SELL NESTLEIND | Reason: Stop Loss | Bars: 14 | Entry: ₹907.18 → Exit: ₹851.77
+    [2022-02-14] SELL FILLED: NESTLEIND × -113 @ ₹847.02
+    [2022-02-14] MR SELL HINDUNILVR | Reason: Time Exit | Bars: 15 | Entry: ₹2,167.16 → Exit: ₹2,076.90
+    [2022-02-15] SELL FILLED: HINDUNILVR × -47 @ ₹2,094.98
+    [2022-02-15] MR BUY  NESTLEIND | RSI: 41.7 | Size: 113 @ ₹869.55
+    [2022-02-15] MR BUY  BRITANNIA | RSI: 44.3 | Size: 30 @ ₹3,275.19
+    [2022-02-16] BUY  FILLED: NESTLEIND × 113 @ ₹868.59
+    [2022-02-16] BUY  FILLED: BRITANNIA × 30 @ ₹3,277.16
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-03-02 | NIFTY: 16,606 | SMA200: 16,923 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-03-03] SELL FILLED: TATAELXSI × -4 @ ₹6,519.99
+    [2022-03-03] SELL FILLED: KPITTECH × -39 @ ₹562.45
+    [2022-03-03] SELL FILLED: ADANIENT × -25 @ ₹1,667.03
+    [2022-03-03] SELL FILLED: IEX × -226 @ ₹206.40
+    [2022-03-03] SELL FILLED: IRCTC × -50 @ ₹788.22
+    [2022-03-03] SELL FILLED: TATAPOWER × -184 @ ₹222.74
+    [2022-03-07] MR SELL BRITANNIA | Reason: Stop Loss | Bars: 13 | Entry: ₹3,275.19 → Exit: ₹2,969.65
+    [2022-03-08] SELL FILLED: BRITANNIA × -30 @ ₹2,933.44
+    [2022-03-08] MR SELL NESTLEIND | Reason: Stop Loss | Bars: 14 | Entry: ₹869.55 → Exit: ₹825.38
+    [2022-03-09] SELL FILLED: NESTLEIND × -113 @ ₹830.96
+    [2022-03-30] MR BUY  BRITANNIA | RSI: 40.1 | Size: 32 @ ₹2,964.89
+    [2022-03-30] MR BUY  HINDUNILVR | RSI: 42.4 | Size: 51 @ ₹1,878.72
+    [2022-03-31] BUY  FILLED: BRITANNIA × 32 @ ₹2,965.74
+    [2022-03-31] BUY  FILLED: HINDUNILVR × 51 @ ₹1,881.98
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-04-01 | NIFTY: 17,670 | SMA200: 17,079 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +259.0% ← HOLD
+  2     TATAELXSI      IT            +246.8% ← HOLD
+  3     JSL            METALS        +206.8% ← HOLD
+  4     PERSISTENT     IT            +163.5%
+  5     TATAPOWER      POWER         +151.9% ← HOLD
+  6     SRF            CHEMICALS     +150.4% ← HOLD
+  7     NATIONALUM     METALS        +148.4% ← HOLD
+  8     INDHOTEL       CONSUMER      +141.7%
+  9     IRCTC          INFRA         +132.7%
+  10    IEX            EXCHANGE      +109.8%
+
+  ↳ Momentum Portfolio: KPITTECH, TATAELXSI, JSL, TATAPOWER, SRF, NATIONALUM
+    [2022-04-04] BUY  FILLED: TATAELXSI × 2 @ ₹8,688.94
+    [2022-04-04] BUY  FILLED: KPITTECH × 70 @ ₹605.56
+    [2022-04-04] BUY  FILLED: NATIONALUM × 329 @ ₹102.18
+    [2022-04-04] BUY  FILLED: SRF × 14 @ ₹2,618.00
+    [2022-04-04] BUY  FILLED: JSL × 176 @ ₹200.84
+    [2022-04-04] BUY  FILLED: TATAPOWER × 214 @ ₹240.39
+    [2022-04-04] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 3 | Entry: ₹1,878.72 → Exit: ₹1,983.61
+    [2022-04-05] SELL FILLED: HINDUNILVR × -51 @ ₹1,998.57
+    [2022-04-08] MR SELL BRITANNIA | Reason: RSI>55 | Bars: 7 | Entry: ₹2,964.89 → Exit: ₹3,152.76
+    [2022-04-11] SELL FILLED: BRITANNIA × -32 @ ₹3,152.76
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-05-02 | NIFTY: 17,069 | SMA200: 17,233 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-05-04] SELL FILLED: TATAELXSI × -2 @ ₹7,490.20
+    [2022-05-04] SELL FILLED: KPITTECH × -70 @ ₹531.04
+    [2022-05-04] SELL FILLED: NATIONALUM × -329 @ ₹87.85
+    [2022-05-04] SELL FILLED: SRF × -14 @ ₹2,474.80
+    [2022-05-04] SELL FILLED: JSL × -176 @ ₹184.27
+    [2022-05-04] SELL FILLED: TATAPOWER × -214 @ ₹243.02
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-06-01 | NIFTY: 16,523 | SMA200: 17,266 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-07-01 | NIFTY: 15,752 | SMA200: 17,160 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-08-01 | NIFTY: 17,340 | SMA200: 17,022 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +231.6% ← HOLD
+  2     ADANIGREEN     ENERGY        +140.4% ← HOLD
+  3     TATAELXSI      IT            +109.8% ← HOLD
+  4     TATAPOWER      POWER          +92.9% ← HOLD
+  5     KPITTECH       IT             +91.7% ← HOLD
+  6     INDHOTEL       CONSUMER       +91.0% ← HOLD
+  7     HAL            DEFENCE        +90.8%
+  8     ADANIENT       INFRA          +90.1%
+  9     M&M            AUTO           +71.6%
+  10    COALINDIA      METALS         +65.3%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIGREEN, TATAELXSI, TATAPOWER, KPITTECH, INDHOTEL
+    [2022-08-02] BUY  FILLED: TATAELXSI × 5 @ ₹8,455.31
+    [2022-08-02] BUY  FILLED: KPITTECH × 71 @ ₹531.73
+    [2022-08-02] BUY  FILLED: ADANIPOWER × 455 @ ₹64.20
+    [2022-08-02] BUY  FILLED: INDHOTEL × 192 @ ₹268.09
+    [2022-08-02] BUY  FILLED: TATAPOWER × 184 @ ₹225.50
+    [2022-08-02] BUY  FILLED: ADANIGREEN × 7 @ ₹2,285.10
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-09-01 | NIFTY: 17,543 | SMA200: 16,972 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +379.7% ← HOLD
+  2     ADANIGREEN     ENERGY        +128.7% ← HOLD
+  3     INDHOTEL       CONSUMER      +121.2% ← HOLD
+  4     ADANIENT       INFRA         +119.2% ← HOLD
+  5     TVSMOTOR       AUTO          +100.6% ← HOLD
+  6     ABB            CAPGOODS       +96.5% ← HOLD
+  7     COALINDIA      METALS         +90.4%
+  8     TATAPOWER      POWER          +90.3%
+  9     TATAELXSI      IT             +86.5%
+  10    BANKBARODA     BANKING        +85.5%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIGREEN, INDHOTEL, ADANIENT, TVSMOTOR, ABB
+    [2022-09-02] SELL FILLED: TATAELXSI × -5 @ ₹8,841.05
+    [2022-09-02] SELL FILLED: KPITTECH × -71 @ ₹563.65
+    [2022-09-02] SELL FILLED: TATAPOWER × -184 @ ₹233.78
+    [2022-09-02] BUY  FILLED: ADANIENT × 12 @ ₹3,256.53
+    [2022-09-02] BUY  FILLED: TVSMOTOR × 51 @ ₹1,008.79
+    [2022-09-02] BUY  FILLED: ABB × 11 @ ₹3,336.83
+    [2022-09-02] SELL FILLED: ADANIPOWER × -196 @ ₹82.67
+    [2022-09-02] SELL FILLED: INDHOTEL × -27 @ ₹293.38
+    [2022-09-02] BUY  FILLED: ADANIGREEN × 4 @ ₹2,424.85
+    [2022-09-07] MR BUY  BRITANNIA | RSI: 47.4 | Size: 28 @ ₹3,513.69
+    [2022-09-08] BUY  FILLED: BRITANNIA × 28 @ ₹3,528.16
+    [2022-09-13] MR SELL BRITANNIA | Reason: RSI>55 | Bars: 4 | Entry: ₹3,513.69 → Exit: ₹3,599.71
+    [2022-09-14] SELL FILLED: BRITANNIA × -28 @ ₹3,552.10
+    [2022-09-19] MR BUY  NESTLEIND | RSI: 42.0 | Size: 109 @ ₹901.62
+    [2022-09-19] MR BUY  HINDUNILVR | RSI: 49.8 | Size: 40 @ ₹2,424.96
+    [2022-09-20] BUY  FILLED: NESTLEIND × 109 @ ₹903.77
+    [2022-09-20] BUY  FILLED: HINDUNILVR × 40 @ ₹2,443.15
+    [2022-09-21] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 2 | Entry: ₹2,424.96 → Exit: ₹2,466.66
+    [2022-09-22] SELL FILLED: HINDUNILVR × -40 @ ₹2,466.19
+    [2022-09-30] MR BUY  HDFCBANK | RSI: 41.6 | Size: 144 @ ₹683.91
+    [2022-10-03] BUY  FILLED: HDFCBANK × 144 @ ₹678.42
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-10-03 | NIFTY: 16,887 | SMA200: 16,980 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-10-04] SELL FILLED: ADANIENT × -12 @ ₹3,225.58
+    [2022-10-04] SELL FILLED: TVSMOTOR × -51 @ ₹1,003.46
+    [2022-10-04] SELL FILLED: ABB × -11 @ ₹3,011.47
+    [2022-10-04] SELL FILLED: ADANIPOWER × -259 @ ₹72.00
+    [2022-10-04] SELL FILLED: INDHOTEL × -165 @ ₹340.52
+    [2022-10-04] SELL FILLED: ADANIGREEN × -11 @ ₹2,154.00
+    [2022-10-04] MR SELL NESTLEIND | Reason: RSI>55 | Bars: 11 | Entry: ₹901.62 → Exit: ₹925.00
+    [2022-10-06] SELL FILLED: NESTLEIND × -109 @ ₹929.34
+    [2022-10-07] MR BUY  POWERGRID | RSI: 41.4 | Size: 741 @ ₹132.71
+    [2022-10-10] BUY  FILLED: POWERGRID × 741 @ ₹131.79
+    [2022-10-24] MR SELL HDFCBANK | Reason: Time Exit | Bars: 15 | Entry: ₹683.91 → Exit: ₹703.01
+    [2022-10-24] MR SELL POWERGRID | Reason: RSI>55 | Bars: 11 | Entry: ₹132.71 → Exit: ₹138.70
+    [2022-10-25] SELL FILLED: HDFCBANK × -144 @ ₹703.03
+    [2022-10-25] SELL FILLED: POWERGRID × -741 @ ₹138.70
+    [2022-10-27] MR BUY  HINDUNILVR | RSI: 40.8 | Size: 41 @ ₹2,368.31
+    [2022-10-28] BUY  FILLED: HINDUNILVR × 41 @ ₹2,374.99
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-11-01 | NIFTY: 18,145 | SMA200: 16,995 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +211.0% ← HOLD
+  2     ADANIENT       INFRA         +131.7% ← HOLD
+  3     KPITTECH       IT            +122.9% ← HOLD
+  4     HAL            DEFENCE        +97.7% ← HOLD
+  5     TVSMOTOR       AUTO           +82.9% ← HOLD
+  6     ADANIGREEN     ENERGY         +79.8% ← HOLD
+  7     ABB            CAPGOODS       +71.2%
+  8     INDHOTEL       CONSUMER       +70.0%
+  9     BEL            DEFENCE        +61.1%
+  10    CUMMINSIND     CAPGOODS       +56.6%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIENT, KPITTECH, HAL, TVSMOTOR, ADANIGREEN
+    [2022-11-02] BUY  FILLED: ADANIENT × 9 @ ₹3,575.10
+    [2022-11-02] BUY  FILLED: KPITTECH × 52 @ ₹705.82
+    [2022-11-02] BUY  FILLED: TVSMOTOR × 36 @ ₹1,125.71
+    [2022-11-02] BUY  FILLED: HAL × 38 @ ₹1,206.57
+    [2022-11-02] BUY  FILLED: ADANIPOWER × 523 @ ₹70.00
+    [2022-11-02] BUY  FILLED: ADANIGREEN × 16 @ ₹2,129.00
+    [2022-11-18] MR SELL HINDUNILVR | Reason: Time Exit | Bars: 15 | Entry: ₹2,368.31 → Exit: ₹2,350.79
+    [2022-11-21] SELL FILLED: HINDUNILVR × -41 @ ₹2,350.79
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-12-01 | NIFTY: 18,812 | SMA200: 17,067 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +226.3% ← HOLD
+  2     ADANIENT       INFRA         +134.6% ← HOLD
+  3     HAL            DEFENCE       +121.0% ← HOLD
+  4     BANKBARODA     BANKING        +99.1% ← HOLD
+  5     UNIONBANK      BANKING        +96.9% ← HOLD
+  6     INDIANB        BANKING        +94.8%
+  7     INDHOTEL       CONSUMER       +78.3% ← HOLD
+  8     COALINDIA      METALS         +71.0%
+  9     CUMMINSIND     CAPGOODS       +67.1%
+  10    CANBK          BANKING        +63.8%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIENT, HAL, BANKBARODA, UNIONBANK, INDHOTEL
+    [2022-12-02] SELL FILLED: ADANIGREEN × -16 @ ₹2,113.00
+    [2022-12-02] SELL FILLED: KPITTECH × -52 @ ₹700.51
+    [2022-12-02] SELL FILLED: TVSMOTOR × -36 @ ₹1,036.43
+    [2022-12-02] BUY  FILLED: UNIONBANK × 352 @ ₹74.12
+    [2022-12-02] BUY  FILLED: ADANIENT × 2 @ ₹3,899.65
+    [2022-12-02] BUY  FILLED: BANKBARODA × 208 @ ₹156.89
+    [2022-12-02] BUY  FILLED: INDHOTEL × 129 @ ₹321.73
+    [2022-12-02] SELL FILLED: HAL × -6 @ ₹1,322.49
+    [2022-12-02] BUY  FILLED: ADANIPOWER × 122 @ ₹65.80
+    [2022-12-28] MR BUY  MARUTI | RSI: 41.5 | Size: 12 @ ₹8,175.99
+    [2022-12-29] BUY  FILLED: MARUTI × 12 @ ₹8,126.43
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-01-02 | NIFTY: 18,197 | SMA200: 17,237 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +195.2% ← HOLD
+  2     BANKBARODA     BANKING       +137.2% ← HOLD
+  3     ADANIENT       INFRA         +119.5% ← HOLD
+  4     INDIANB        BANKING       +118.6% ← HOLD
+  5     HAL            DEFENCE       +111.8% ← HOLD
+  6     UNIONBANK      BANKING        +94.6%
+  7     KALYANKJIL     CONSUMER       +84.9% ← HOLD
+  8     TVSMOTOR       AUTO           +76.8%
+  9     CANBK          BANKING        +75.7%
+  10    INDHOTEL       CONSUMER       +73.8%
+
+  ↳ Momentum Portfolio: ADANIPOWER, BANKBARODA, ADANIENT, INDIANB, HAL, KALYANKJIL
+    [2023-01-03] SELL FILLED: UNIONBANK × -352 @ ₹74.48
+    [2023-01-03] SELL FILLED: INDHOTEL × -129 @ ₹314.49
+    [2023-01-03] BUY  FILLED: KALYANKJIL × 162 @ ₹124.59
+    [2023-01-03] BUY  FILLED: BANKBARODA × 33 @ ₹170.31
+    [2023-01-03] BUY  FILLED: HAL × 18 @ ₹1,222.36
+    [2023-01-03] BUY  FILLED: INDIANB × 103 @ ₹275.44
+    [2023-01-03] SELL FILLED: ADANIPOWER × -81 @ ₹59.63
+    [2023-01-05] MR BUY  HINDUNILVR | RSI: 46.3 | Size: 40 @ ₹2,445.44
+    [2023-01-06] BUY  FILLED: HINDUNILVR × 40 @ ₹2,441.94
+    [2023-01-10] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 3 | Entry: ₹2,445.44 → Exit: ₹2,502.37
+    [2023-01-11] SELL FILLED: HINDUNILVR × -40 @ ₹2,502.51
+    [2023-01-11] MR BUY  HDFCBANK | RSI: 44.7 | Size: 127 @ ₹765.49
+    [2023-01-12] BUY  FILLED: HDFCBANK × 127 @ ₹764.00
+    [2023-01-18] MR SELL MARUTI | Reason: Time Exit | Bars: 15 | Entry: ₹8,175.99 → Exit: ₹8,246.87
+    [2023-01-18] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 5 | Entry: ₹765.49 → Exit: ₹787.82
+    [2023-01-19] SELL FILLED: MARUTI × -12 @ ₹8,232.25
+    [2023-01-19] SELL FILLED: HDFCBANK × -127 @ ₹787.67
+    [2023-01-23] MR BUY  NESTLEIND | RSI: 40.8 | Size: 104 @ ₹936.08
+    [2023-01-24] BUY  FILLED: NESTLEIND × 104 @ ₹937.67
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-02-01 | NIFTY: 17,616 | SMA200: 17,291 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     INDIANB        BANKING       +109.2% ← HOLD
+  2     ADANIPOWER     POWER         +101.3% ← HOLD
+  3     HAL            DEFENCE        +71.4% ← HOLD
+  4     KALYANKJIL     CONSUMER       +71.2% ← HOLD
+  5     UNIONBANK      BANKING        +68.0% ← HOLD
+  6     JINDALSTEL     METALS         +63.1% ← HOLD
+  7     INDHOTEL       CONSUMER       +63.1%
+  8     TVSMOTOR       AUTO           +62.7%
+  9     CUMMINSIND     CAPGOODS       +60.0%
+  10    M&M            AUTO           +59.2%
+
+  ↳ Momentum Portfolio: INDIANB, ADANIPOWER, HAL, KALYANKJIL, UNIONBANK, JINDALSTEL
+    [2023-02-02] SELL FILLED: BANKBARODA × -241 @ ₹137.89
+    [2023-02-02] SELL FILLED: ADANIENT × -11 @ ₹2,345.63
+    [2023-02-02] BUY  FILLED: UNIONBANK × 495 @ ₹67.10
+    [2023-02-02] BUY  FILLED: JINDALSTEL × 79 @ ₹602.66
+    [2023-02-02] BUY  FILLED: KALYANKJIL × 37 @ ₹111.10
+    [2023-02-02] SELL FILLED: HAL × -16 @ ₹1,105.14
+    [2023-02-02] BUY  FILLED: INDIANB × 46 @ ₹270.95
+    [2023-02-02] BUY  FILLED: ADANIPOWER × 217 @ ₹40.41
+    [2023-02-14] MR SELL NESTLEIND | Reason: Time Exit | Bars: 15 | Entry: ₹936.08 → Exit: ₹922.34
+    [2023-02-15] SELL FILLED: NESTLEIND × -104 @ ₹921.96
+    [2023-03-01] MR BUY  NESTLEIND | RSI: 41.7 | Size: 101 @ ₹907.65
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-03-01 | NIFTY: 17,451 | SMA200: 17,392 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     HAL            DEFENCE       +112.8% ← HOLD
+  2     KALYANKJIL     CONSUMER      +106.3% ← HOLD
+  3     INDIANB        BANKING       +103.2% ← HOLD
+  4     UNIONBANK      BANKING        +84.5% ← HOLD
+  5     CUMMINSIND     CAPGOODS       +75.5% ← HOLD
+  6     TVSMOTOR       AUTO           +73.6% ← HOLD
+  7     BANKBARODA     BANKING        +68.5%
+  8     BHEL           ENGINEERING    +65.2%
+  9     INDHOTEL       CONSUMER       +62.4%
+  10    ABB            CAPGOODS       +62.3%
+
+  ↳ Momentum Portfolio: HAL, KALYANKJIL, INDIANB, UNIONBANK, CUMMINSIND, TVSMOTOR
+    [2023-03-02] BUY  FILLED: NESTLEIND × 101 @ ₹908.67
+    [2023-03-02] SELL FILLED: JINDALSTEL × -79 @ ₹562.95
+    [2023-03-02] SELL FILLED: ADANIPOWER × -781 @ ₹32.25
+    [2023-03-02] BUY  FILLED: UNIONBANK × 387 @ ₹61.54
+    [2023-03-02] BUY  FILLED: TVSMOTOR × 37 @ ₹1,051.66
+    [2023-03-02] SELL FILLED: KALYANKJIL × -4 @ ₹114.47
+    [2023-03-02] BUY  FILLED: CUMMINSIND × 22 @ ₹1,548.33
+    [2023-03-02] SELL FILLED: HAL × -11 @ ₹1,302.60
+    [2023-03-02] SELL FILLED: INDIANB × -21 @ ₹247.19
+    [2023-03-03] MR BUY  HDFCBANK | RSI: 47.8 | Size: 119 @ ₹777.52
+    [2023-03-06] BUY  FILLED: HDFCBANK × 119 @ ₹779.49
+    [2023-03-20] MR SELL NESTLEIND | Reason: RSI>55 | Bars: 12 | Entry: ₹907.65 → Exit: ₹915.33
+    [2023-03-21] SELL FILLED: NESTLEIND × -101 @ ₹917.85
+    [2023-03-27] MR SELL HDFCBANK | Reason: Time Exit | Bars: 15 | Entry: ₹777.52 → Exit: ₹754.21
+    [2023-03-28] SELL FILLED: HDFCBANK × -119 @ ₹753.36
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-04-03 | NIFTY: 17,398 | SMA200: 17,491 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2023-04-05] SELL FILLED: UNIONBANK × -882 @ ₹61.81
+    [2023-04-05] SELL FILLED: TVSMOTOR × -37 @ ₹1,081.72
+    [2023-04-05] SELL FILLED: KALYANKJIL × -195 @ ₹105.15
+    [2023-04-05] SELL FILLED: CUMMINSIND × -22 @ ₹1,540.25
+    [2023-04-05] SELL FILLED: HAL × -23 @ ₹1,319.71
+    [2023-04-05] SELL FILLED: INDIANB × -128 @ ₹270.26
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-05-02 | NIFTY: 18,148 | SMA200: 17,666 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     INDIANB        BANKING       +115.1% ← HOLD
+  2     UNIONBANK      BANKING       +102.4% ← HOLD
+  3     HAL            DEFENCE        +84.0% ← HOLD
+  4     KPITTECH       IT             +79.3% ← HOLD
+  5     TVSMOTOR       AUTO           +79.2% ← HOLD
+  6     BANKBARODA     BANKING        +74.3%
+  7     KALYANKJIL     CONSUMER       +70.5% ← HOLD
+  8     ABB            CAPGOODS       +64.6%
+  9     CUMMINSIND     CAPGOODS       +62.8%
+  10    IDFCFIRSTB     BANKING        +62.5%
+
+  ↳ Momentum Portfolio: INDIANB, UNIONBANK, HAL, KPITTECH, TVSMOTOR, KALYANKJIL
+    [2023-05-03] BUY  FILLED: UNIONBANK × 426 @ ₹69.69
+    [2023-05-03] BUY  FILLED: KPITTECH × 19 @ ₹921.89
+    [2023-05-03] BUY  FILLED: TVSMOTOR × 32 @ ₹1,150.66
+    [2023-05-03] BUY  FILLED: KALYANKJIL × 418 @ ₹105.00
+    [2023-05-03] BUY  FILLED: HAL × 41 @ ₹1,419.92
+    [2023-05-03] BUY  FILLED: INDIANB × 85 @ ₹301.33
+    [2023-05-03] MR BUY  HINDUNILVR | RSI: 46.8 | Size: 39 @ ₹2,352.97
+    [2023-05-04] BUY  FILLED: HINDUNILVR × 39 @ ₹2,353.87
+    [2023-05-11] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 6 | Entry: ₹2,352.97 → Exit: ₹2,453.68
+    [2023-05-12] SELL FILLED: HINDUNILVR × -39 @ ₹2,455.19
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-06-01 | NIFTY: 18,488 | SMA200: 17,846 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +150.5% ← HOLD
+  2     KPITTECH       IT            +140.3% ← HOLD
+  3     UNIONBANK      BANKING       +114.4% ← HOLD
+  4     IDFCFIRSTB     BANKING       +111.7% ← HOLD
+  5     BANKBARODA     BANKING        +93.6%
+  6     KALYANKJIL     CONSUMER       +84.9% ← HOLD
+  7     PFC            POWER          +83.1% ← HOLD
+  8     TVSMOTOR       AUTO           +80.5%
+  9     ABB            CAPGOODS       +80.3%
+  10    INDHOTEL       CONSUMER       +79.9%
+
+  ↳ Momentum Portfolio: JSL, KPITTECH, UNIONBANK, IDFCFIRSTB, KALYANKJIL, PFC
+    [2023-06-02] SELL FILLED: INDIANB × -85 @ ₹256.16
+    [2023-06-02] SELL FILLED: TVSMOTOR × -32 @ ₹1,276.54
+    [2023-06-02] SELL FILLED: HAL × -41 @ ₹1,497.32
+    [2023-06-02] BUY  FILLED: UNIONBANK × 201 @ ₹66.46
+    [2023-06-02] BUY  FILLED: KPITTECH × 5 @ ₹1,092.42
+    [2023-06-02] BUY  FILLED: IDFCFIRSTB × 690 @ ₹72.91
+    [2023-06-02] BUY  FILLED: JSL × 78 @ ₹290.97
+    [2023-06-02] BUY  FILLED: PFC × 237 @ ₹130.18
+    [2023-06-16] MR BUY  HDFCBANK | RSI: 45.2 | Size: 122 @ ₹780.04
+    [2023-06-19] BUY  FILLED: HDFCBANK × 122 @ ₹784.05
+    [2023-06-21] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 3 | Entry: ₹780.04 → Exit: ₹796.02
+    [2023-06-22] SELL FILLED: HDFCBANK × -122 @ ₹798.16
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-07-03 | NIFTY: 19,323 | SMA200: 17,962 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +245.5% ← HOLD
+  2     IDFCFIRSTB     BANKING       +164.4% ← HOLD
+  3     KALYANKJIL     CONSUMER      +157.8% ← HOLD
+  4     SUZLON         POWER         +154.1% ← HOLD
+  5     PFC            POWER         +134.5% ← HOLD
+  6     KPITTECH       IT            +118.0% ← HOLD
+  7     HAL            DEFENCE       +113.9%
+  8     UNIONBANK      BANKING       +111.9%
+  9     BANKBARODA     BANKING       +105.1%
+  10    INDIANB        BANKING       +101.1%
+
+  ↳ Momentum Portfolio: JSL, IDFCFIRSTB, KALYANKJIL, SUZLON, PFC, KPITTECH
+    [2023-07-04] SELL FILLED: UNIONBANK × -627 @ ₹68.65
+    [2023-07-04] BUY  FILLED: KPITTECH × 20 @ ₹1,061.79
+    [2023-07-04] BUY  FILLED: SUZLON × 972 @ ₹17.45
+    [2023-07-04] SELL FILLED: KALYANKJIL × -263 @ ₹148.79
+    [2023-07-04] SELL FILLED: IDFCFIRSTB × -165 @ ₹81.23
+    [2023-07-04] BUY  FILLED: JSL × 64 @ ₹337.84
+    [2023-07-04] BUY  FILLED: PFC × 78 @ ₹159.11
+    [2023-07-26] MR BUY  BRITANNIA | RSI: 49.0 | Size: 20 @ ₹4,855.93
+    [2023-07-27] BUY  FILLED: BRITANNIA × 20 @ ₹4,837.81
+    [2023-07-28] MR BUY  HINDUNILVR | RSI: 40.2 | Size: 40 @ ₹2,466.27
+    [2023-07-31] BUY  FILLED: HINDUNILVR × 40 @ ₹2,457.16
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-08-01 | NIFTY: 19,734 | SMA200: 18,194 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +230.2% ← HOLD
+  2     SUZLON         POWER         +228.4% ← HOLD
+  3     KALYANKJIL     CONSUMER      +165.3% ← HOLD
+  4     PFC            POWER         +150.3% ← HOLD
+  5     IDFCFIRSTB     BANKING       +146.2% ← HOLD
+  6     UNIONBANK      BANKING       +144.5% ← HOLD
+  7     GLENMARK       PHARMA        +112.1%
+  8     POLYCAB        CAPGOODS      +109.5%
+  9     IRFC           INFRA         +108.9%
+  10    HAL            DEFENCE       +107.0%
+
+  ↳ Momentum Portfolio: JSL, SUZLON, KALYANKJIL, PFC, IDFCFIRSTB, UNIONBANK
+    [2023-08-02] SELL FILLED: KPITTECH × -44 @ ₹1,075.93
+    [2023-08-02] BUY  FILLED: UNIONBANK × 605 @ ₹84.15
+    [2023-08-02] BUY  FILLED: SUZLON × 363 @ ₹19.35
+    [2023-08-02] BUY  FILLED: KALYANKJIL × 20 @ ₹171.16
+    [2023-08-02] SELL FILLED: IDFCFIRSTB × -5 @ ₹88.01
+    [2023-08-02] SELL FILLED: JSL × -55 @ ₹394.39
+    [2023-08-02] SELL FILLED: PFC × -64 @ ₹186.72
+    [2023-08-07] MR SELL BRITANNIA | Reason: Stop Loss | Bars: 8 | Entry: ₹4,855.93 → Exit: ₹4,540.38
+    [2023-08-08] SELL FILLED: BRITANNIA × -20 @ ₹4,514.07
+    [2023-08-16] MR BUY  MARUTI | RSI: 44.6 | Size: 11 @ ₹9,231.50
+    [2023-08-17] BUY  FILLED: MARUTI × 11 @ ₹9,226.94
+    [2023-08-21] MR SELL HINDUNILVR | Reason: Time Exit | Bars: 15 | Entry: ₹2,466.27 → Exit: ₹2,445.42
+    [2023-08-22] SELL FILLED: HINDUNILVR × -40 @ ₹2,455.78
+    [2023-08-23] MR SELL MARUTI | Reason: RSI>55 | Bars: 5 | Entry: ₹9,231.50 → Exit: ₹9,409.27
+    [2023-08-24] SELL FILLED: MARUTI × -11 @ ₹9,468.76
+    [2023-08-29] MR BUY  HDFCBANK | RSI: 40.7 | Size: 134 @ ₹773.98
+    [2023-08-30] BUY  FILLED: HDFCBANK × 134 @ ₹780.62
+    [2023-08-30] MR BUY  HINDUNILVR | RSI: 40.8 | Size: 43 @ ₹2,416.03
+    [2023-08-31] BUY  FILLED: HINDUNILVR × 43 @ ₹2,416.13
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-09-01 | NIFTY: 19,435 | SMA200: 18,374 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +260.8% ← HOLD
+  2     SUZLON         POWER         +232.0% ← HOLD
+  3     KALYANKJIL     CONSUMER      +209.7% ← HOLD
+  4     IRFC           INFRA         +178.0% ← HOLD
+  5     BHEL           ENGINEERING   +137.8% ← HOLD
+  6     PFC            POWER         +133.7% ← HOLD
+  7     POLYCAB        CAPGOODS      +117.5%
+  8     KPITTECH       IT            +112.8%
+  9     UNIONBANK      BANKING       +109.2%
+  10    GLENMARK       PHARMA        +101.8%
+
+  ↳ Momentum Portfolio: JSL, SUZLON, KALYANKJIL, IRFC, BHEL, PFC
+    [2023-09-04] SELL FILLED: IDFCFIRSTB × -520 @ ₹94.69
+    [2023-09-04] SELL FILLED: UNIONBANK × -605 @ ₹81.89
+    [2023-09-04] BUY  FILLED: IRFC × 538 @ ₹54.67
+    [2023-09-04] BUY  FILLED: SUZLON × 104 @ ₹25.45
+    [2023-09-04] SELL FILLED: KALYANKJIL × -56 @ ₹246.23
+    [2023-09-04] BUY  FILLED: BHEL × 201 @ ₹136.85
+    [2023-09-04] BUY  FILLED: JSL × 29 @ ₹463.07
+    [2023-09-04] BUY  FILLED: PFC × 109 @ ₹187.40
+    [2023-09-08] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 8 | Entry: ₹773.98 → Exit: ₹790.09
+    [2023-09-11] SELL FILLED: HDFCBANK × -134 @ ₹792.76
+    [2023-09-21] MR SELL HINDUNILVR | Reason: Time Exit | Bars: 15 | Entry: ₹2,416.03 → Exit: ₹2,360.12
+    [2023-09-22] SELL FILLED: HINDUNILVR × -43 @ ₹2,355.01
+    [2023-09-22] MR BUY  HINDUNILVR | RSI: 41.1 | Size: 44 @ ₹2,368.80
+    [2023-09-25] BUY  FILLED: HINDUNILVR × 44 @ ₹2,368.80
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-10-03 | NIFTY: 19,529 | SMA200: 18,503 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +284.1% ← HOLD
+  2     IRFC           INFRA         +281.0% ← HOLD
+  3     SUZLON         POWER         +243.3% ← HOLD
+  4     PFC            POWER         +216.2% ← HOLD
+  5     UNIONBANK      BANKING       +173.6% ← HOLD
+  6     KALYANKJIL     CONSUMER      +158.1% ← HOLD
+  7     INDIANB        BANKING       +144.4%
+  8     BHEL           ENGINEERING   +137.9%
+  9     PNB            BANKING       +134.1%
+  10    GLENMARK       PHARMA        +129.6%
+
+  ↳ Momentum Portfolio: JSL, IRFC, SUZLON, PFC, UNIONBANK, KALYANKJIL
+    [2023-10-04] SELL FILLED: BHEL × -201 @ ₹130.42
+    [2023-10-04] SELL FILLED: IRFC × -204 @ ₹73.06
+    [2023-10-04] BUY  FILLED: UNIONBANK × 503 @ ₹105.63
+    [2023-10-04] BUY  FILLED: SUZLON × 370 @ ₹27.35
+    [2023-10-04] BUY  FILLED: KALYANKJIL × 66 @ ₹224.29
+    [2023-10-04] SELL FILLED: JSL × -19 @ ₹490.84
+    [2023-10-04] SELL FILLED: PFC × -208 @ ₹227.02
+    [2023-10-11] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 12 | Entry: ₹2,368.80 → Exit: ₹2,439.36
+    [2023-10-11] MR BUY  HDFCBANK | RSI: 43.9 | Size: 145 @ ₹749.30
+    [2023-10-12] SELL FILLED: HINDUNILVR × -44 @ ₹2,438.03
+    [2023-10-12] BUY  FILLED: HDFCBANK × 145 @ ₹747.60
+    [2023-10-27] MR BUY  HINDUNILVR | RSI: 41.3 | Size: 46 @ ₹2,368.42
+    [2023-10-30] BUY  FILLED: HINDUNILVR × 46 @ ₹2,357.87
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-11-01 | NIFTY: 18,989 | SMA200: 18,629 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     SUZLON         POWER         +272.6% ← HOLD
+  2     IRFC           INFRA         +245.5% ← HOLD
+  3     JSL            METALS        +224.6% ← HOLD
+  4     PFC            POWER         +206.0% ← HOLD
+  5     KALYANKJIL     CONSUMER      +197.9% ← HOLD
+  6     BSOFT          IT            +111.8% ← HOLD
+  7     UNIONBANK      BANKING       +106.6%
+  8     INDIANB        BANKING        +90.5%
+  9     GLENMARK       PHARMA         +86.3%
+  10    POLYCAB        CAPGOODS       +78.2%
+
+  ↳ Momentum Portfolio: SUZLON, IRFC, JSL, PFC, KALYANKJIL, BSOFT
+    [2023-11-02] SELL FILLED: UNIONBANK × -503 @ ₹98.76
+    [2023-11-02] BUY  FILLED: IRFC × 200 @ ₹70.72
+    [2023-11-02] SELL FILLED: SUZLON × -835 @ ₹31.90
+    [2023-11-02] SELL FILLED: KALYANKJIL × -74 @ ₹301.19
+    [2023-11-02] BUY  FILLED: BSOFT × 89 @ ₹560.66
+    [2023-11-02] BUY  FILLED: JSL × 26 @ ₹449.29
+    [2023-11-02] BUY  FILLED: PFC × 69 @ ₹221.77
+    [2023-11-02] MR SELL HDFCBANK | Reason: Time Exit | Bars: 15 | Entry: ₹749.30 → Exit: ₹718.71
+    [2023-11-03] SELL FILLED: HDFCBANK × -145 @ ₹724.19
+    [2023-11-03] MR SELL HINDUNILVR | Reason: RSI>55 | Bars: 5 | Entry: ₹2,368.42 → Exit: ₹2,411.93
+    [2023-11-06] SELL FILLED: HINDUNILVR × -46 @ ₹2,417.46
+    [2023-11-06] MR BUY  HDFCBANK | RSI: 43.5 | Size: 153 @ ₹727.35
+    [2023-11-07] BUY  FILLED: HDFCBANK × 153 @ ₹727.11
+    [2023-11-21] MR SELL HDFCBANK | Reason: RSI>55 | Bars: 10 | Entry: ₹727.35 → Exit: ₹738.76
+    [2023-11-22] SELL FILLED: HDFCBANK × -153 @ ₹739.76
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-12-01 | NIFTY: 20,268 | SMA200: 18,808 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     SUZLON         POWER         +398.7% ← HOLD
+  2     PFC            POWER         +275.7% ← HOLD
+  3     KALYANKJIL     CONSUMER      +239.4% ← HOLD
+  4     JSL            METALS        +200.9% ← HOLD
+  5     IRFC           INFRA         +148.8% ← HOLD
+  6     BHEL           ENGINEERING   +128.9% ← HOLD
+  7     AUROPHARMA     PHARMA        +128.7%
+  8     BSOFT          IT            +119.9%
+  9     POLYCAB        CAPGOODS      +108.9%
+  10    KPITTECH       IT            +107.3%
+
+  ↳ Momentum Portfolio: SUZLON, PFC, KALYANKJIL, JSL, IRFC, BHEL
+    [2023-12-04] SELL FILLED: BSOFT × -89 @ ₹628.60
+    [2023-12-04] BUY  FILLED: IRFC × 471 @ ₹75.35
+    [2023-12-04] SELL FILLED: SUZLON × -136 @ ₹41.00
+    [2023-12-04] BUY  FILLED: KALYANKJIL × 9 @ ₹338.25
+    [2023-12-04] BUY  FILLED: BHEL × 270 @ ₹174.59
+    [2023-12-04] SELL FILLED: JSL × -51 @ ₹519.71
+    [2023-12-04] SELL FILLED: PFC × -94 @ ₹350.49
+    [2023-12-13] MR BUY  MARUTI | RSI: 42.4 | Size: 11 @ ₹10,172.82
+    [2023-12-14] BUY  FILLED: MARUTI × 11 @ ₹10,231.57
+
+
+  Running MOMENTUM-ONLY baseline for comparison...
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-01-01 | NIFTY: 12,182 | SMA200: 11,569 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +295.8% ← HOLD
+  2     NAM-INDIA      FINANCIAL     +119.3% ← HOLD
+  3     HDFCAMC        FINANCIAL     +106.2% ← HOLD
+  4     MANAPPURAM     FINANCIAL     +103.7%
+  5     PIIND          CHEMICALS      +72.9% ← HOLD
+  6     SBILIFE        FINANCIAL      +72.8%
+  7     BAJFINANCE     FINANCIAL      +70.5%
+  8     IGL            ENERGY         +69.1% ← HOLD
+  9     WHIRLPOOL      CONSUMER       +67.3% ← HOLD
+  10    MCX            EXCHANGE       +66.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAM-INDIA, HDFCAMC, PIIND, IGL, WHIRLPOOL
+    [2020-01-02] BUY  FILLED: WHIRLPOOL × 8 @ ₹2,294.69
+    [2020-01-02] BUY  FILLED: NAM-INDIA × 81 @ ₹296.69
+    [2020-01-02] BUY  FILLED: PIIND × 28 @ ₹1,427.14
+    [2020-01-02] BUY  FILLED: HDFCAMC × 13 @ ₹1,426.99
+    [2020-01-02] BUY  FILLED: IGL × 193 @ ₹190.09
+    [2020-01-02] BUY  FILLED: ADANIGREEN × 102 @ ₹179.15
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-02-03 | NIFTY: 11,708 | SMA200: 11,655 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +406.2% ← HOLD
+  2     NAM-INDIA      FINANCIAL     +136.4% ← HOLD
+  3     HDFCAMC        FINANCIAL     +110.0% ← HOLD
+  4     MANAPPURAM     FINANCIAL      +92.3%
+  5     JKCEMENT       CEMENT         +86.5% ← HOLD
+  6     SRF            CHEMICALS      +83.9% ← HOLD
+  7     IGL            ENERGY         +83.0% ← HOLD
+  8     CANFINHOME     FINANCIAL      +82.4%
+  9     PIIND          CHEMICALS      +81.3%
+  10    NAVINFLUOR     CHEMICALS      +78.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAM-INDIA, HDFCAMC, JKCEMENT, SRF, IGL
+    [2020-02-04] SELL FILLED: PIIND × -28 @ ₹1,520.95
+    [2020-02-04] SELL FILLED: WHIRLPOOL × -8 @ ₹2,392.97
+    [2020-02-04] BUY  FILLED: SRF × 75 @ ₹753.25
+    [2020-02-04] SELL FILLED: NAM-INDIA × -15 @ ₹290.83
+    [2020-02-04] BUY  FILLED: HDFCAMC × 7 @ ₹1,390.70
+    [2020-02-04] BUY  FILLED: JKCEMENT × 17 @ ₹1,337.03
+    [2020-02-04] SELL FILLED: IGL × -84 @ ₹227.26
+    [2020-02-04] SELL FILLED: ADANIGREEN × -53 @ ₹201.90
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-03-02 | NIFTY: 11,133 | SMA200: 11,683 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2020-03-03] SELL FILLED: SRF × -75 @ ₹772.97
+    [2020-03-03] SELL FILLED: NAM-INDIA × -66 @ ₹337.06
+    [2020-03-03] SELL FILLED: HDFCAMC × -20 @ ₹1,375.13
+    [2020-03-03] SELL FILLED: JKCEMENT × -17 @ ₹1,375.92
+    [2020-03-03] SELL FILLED: IGL × -109 @ ₹194.42
+    [2020-03-03] SELL FILLED: ADANIGREEN × -49 @ ₹162.90
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-04-01 | NIFTY: 8,254 | SMA200: 11,430 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-05-04 | NIFTY: 9,294 | SMA200: 11,187 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-06-01 | NIFTY: 9,826 | SMA200: 10,976 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-07-01 | NIFTY: 10,430 | SMA200: 10,886 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-08-03 | NIFTY: 10,892 | SMA200: 10,855 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +626.1% ← HOLD
+  2     NAVINFLUOR     CHEMICALS     +200.6% ← HOLD
+  3     LAURUSLABS     PHARMA        +194.8% ← HOLD
+  4     TATACOMM       TELECOM       +173.0% ← HOLD
+  5     DEEPAKNTR      CHEMICALS     +123.9% ← HOLD
+  6     ESCORTS        AUTO          +123.3% ← HOLD
+  7     MUTHOOTFIN     FINANCIAL     +113.0%
+  8     COROMANDEL     CHEMICALS     +108.8%
+  9     IPCALAB        PHARMA        +107.5%
+  10    APLLTD         CHEMICALS      +94.8%
+
+  ↳ Momentum Portfolio: ADANIGREEN, NAVINFLUOR, LAURUSLABS, TATACOMM, DEEPAKNTR, ESCORTS
+    [2020-08-04] BUY  FILLED: LAURUSLABS × 92 @ ₹198.19
+    [2020-08-04] BUY  FILLED: DEEPAKNTR × 42 @ ₹640.49
+    [2020-08-04] BUY  FILLED: ESCORTS × 24 @ ₹1,068.34
+    [2020-08-04] BUY  FILLED: TATACOMM × 29 @ ₹761.14
+    [2020-08-04] BUY  FILLED: ADANIGREEN × 73 @ ₹339.15
+    [2020-08-04] BUY  FILLED: NAVINFLUOR × 25 @ ₹1,739.63
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-09-01 | NIFTY: 11,470 | SMA200: 10,816 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY       +1037.1% ← HOLD
+  2     LAURUSLABS     PHARMA        +242.0% ← HOLD
+  3     TATACOMM       TELECOM       +232.1% ← HOLD
+  4     BSOFT          IT            +190.8% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +185.5% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +172.5% ← HOLD
+  7     ESCORTS        AUTO          +157.5%
+  8     JINDALSTEL     METALS        +124.9%
+  9     ADANIENT       INFRA         +123.1%
+  10    TATACONSUM     FMCG          +113.6%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, TATACOMM, BSOFT, NAVINFLUOR, DEEPAKNTR
+    [2020-09-02] SELL FILLED: ESCORTS × -24 @ ₹1,082.16
+    [2020-09-02] BUY  FILLED: LAURUSLABS × 42 @ ₹222.44
+    [2020-09-02] BUY  FILLED: BSOFT × 141 @ ₹158.81
+    [2020-09-02] SELL FILLED: DEEPAKNTR × -10 @ ₹694.60
+    [2020-09-02] BUY  FILLED: TATACOMM × 14 @ ₹811.18
+    [2020-09-02] SELL FILLED: ADANIGREEN × -14 @ ₹508.95
+    [2020-09-02] SELL FILLED: NAVINFLUOR × -10 @ ₹1,945.78
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-10-01 | NIFTY: 11,417 | SMA200: 10,745 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY       +1321.7% ← HOLD
+  2     LAURUSLABS     PHARMA        +297.5% ← HOLD
+  3     BSOFT          IT            +182.7% ← HOLD
+  4     DEEPAKNTR      CHEMICALS     +177.8% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +173.3% ← HOLD
+  6     IPCALAB        PHARMA        +143.1% ← HOLD
+  7     PERSISTENT     IT            +132.8%
+  8     TATACOMM       TELECOM       +125.9%
+  9     STAR           HEALTHCARE    +119.5%
+  10    ESCORTS        AUTO          +118.9%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, DEEPAKNTR, NAVINFLUOR, IPCALAB
+    [2020-10-05] SELL FILLED: TATACOMM × -43 @ ₹800.88
+    [2020-10-05] BUY  FILLED: IPCALAB × 34 @ ₹1,103.71
+    [2020-10-05] SELL FILLED: LAURUSLABS × -36 @ ₹271.51
+    [2020-10-05] SELL FILLED: BSOFT × -17 @ ₹183.94
+    [2020-10-05] BUY  FILLED: DEEPAKNTR × 2 @ ₹811.93
+    [2020-10-05] SELL FILLED: ADANIGREEN × -23 @ ₹769.60
+    [2020-10-05] BUY  FILLED: NAVINFLUOR × 1 @ ₹2,112.95
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-11-02 | NIFTY: 11,669 | SMA200: 10,703 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +855.7% ← HOLD
+  2     LAURUSLABS     PHARMA        +314.1% ← HOLD
+  3     TATACOMM       TELECOM       +170.3% ← HOLD
+  4     BSOFT          IT            +166.1% ← HOLD
+  5     NAVINFLUOR     CHEMICALS     +146.8% ← HOLD
+  6     IPCALAB        PHARMA        +137.1% ← HOLD
+  7     IDEA           TELECOM       +130.3%
+  8     DEEPAKNTR      CHEMICALS     +112.6%
+  9     PERSISTENT     IT             +90.9%
+  10    TATAELXSI      IT             +85.1%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, TATACOMM, BSOFT, NAVINFLUOR, IPCALAB
+    [2020-11-03] SELL FILLED: DEEPAKNTR × -34 @ ₹712.69
+    [2020-11-03] SELL FILLED: IPCALAB × -8 @ ₹1,125.41
+    [2020-11-03] SELL FILLED: LAURUSLABS × -12 @ ₹298.96
+    [2020-11-03] BUY  FILLED: BSOFT × 88 @ ₹166.28
+    [2020-11-03] BUY  FILLED: TATACOMM × 30 @ ₹903.44
+    [2020-11-03] SELL FILLED: ADANIGREEN × -6 @ ₹881.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2020-12-01 | NIFTY: 13,109 | SMA200: 10,755 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +801.3% ← HOLD
+  2     LAURUSLABS     PHARMA        +361.2% ← HOLD
+  3     NAVINFLUOR     CHEMICALS     +203.5% ← HOLD
+  4     BSOFT          IT            +185.0% ← HOLD
+  5     DEEPAKNTR      CHEMICALS     +153.7% ← HOLD
+  6     TATACOMM       TELECOM       +153.1% ← HOLD
+  7     ESCORTS        AUTO          +112.5%
+  8     TATAELXSI      IT            +107.7%
+  9     IPCALAB        PHARMA        +105.3%
+  10    LTIM           IT            +104.5%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, NAVINFLUOR, BSOFT, DEEPAKNTR, TATACOMM
+    [2020-12-02] SELL FILLED: IPCALAB × -26 @ ₹1,119.58
+    [2020-12-02] SELL FILLED: LAURUSLABS × -14 @ ₹318.94
+    [2020-12-02] SELL FILLED: BSOFT × -23 @ ₹183.19
+    [2020-12-02] BUY  FILLED: DEEPAKNTR × 44 @ ₹852.18
+    [2020-12-02] BUY  FILLED: TATACOMM × 6 @ ₹975.23
+    [2020-12-02] SELL FILLED: ADANIGREEN × -7 @ ₹1,140.00
+    [2020-12-02] SELL FILLED: NAVINFLUOR × -5 @ ₹2,657.84
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-01-01 | NIFTY: 14,018 | SMA200: 10,993 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +572.3% ← HOLD
+  2     LAURUSLABS     PHARMA        +396.4% ← HOLD
+  3     BSOFT          IT            +262.6% ← HOLD
+  4     SUZLON         POWER         +252.6% ← HOLD
+  5     TATACOMM       TELECOM       +185.0% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +166.1% ← HOLD
+  7     NAVINFLUOR     CHEMICALS     +158.0%
+  8     STAR           HEALTHCARE    +141.9%
+  9     ADANIENT       INFRA         +137.1%
+  10    TATAELXSI      IT            +128.3%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, SUZLON, TATACOMM, DEEPAKNTR
+    [2021-01-04] SELL FILLED: NAVINFLUOR × -11 @ ₹2,595.01
+    [2021-01-04] BUY  FILLED: LAURUSLABS × 25 @ ₹349.71
+    [2021-01-04] BUY  FILLED: SUZLON × 5741 @ ₹6.43
+    [2021-01-04] SELL FILLED: BSOFT × -122 @ ₹235.79
+    [2021-01-04] SELL FILLED: DEEPAKNTR × -13 @ ₹987.15
+    [2021-01-04] SELL FILLED: TATACOMM × -5 @ ₹1,031.36
+    [2021-01-04] BUY  FILLED: ADANIGREEN × 18 @ ₹1,088.40
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-02-01 | NIFTY: 14,281 | SMA200: 11,566 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +437.0% ← HOLD
+  2     LAURUSLABS     PHARMA        +317.1% ← HOLD
+  3     BSOFT          IT            +252.2% ← HOLD
+  4     TATAELXSI      IT            +218.6% ← HOLD
+  5     SUZLON         POWER         +175.0% ← HOLD
+  6     DEEPAKNTR      CHEMICALS     +150.1% ← HOLD
+  7     ADANIENT       INFRA         +134.7%
+  8     TATACOMM       TELECOM       +121.5%
+  9     PERSISTENT     IT            +118.2%
+  10    NAVINFLUOR     CHEMICALS     +113.0%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, BSOFT, TATAELXSI, SUZLON, DEEPAKNTR
+    [2021-02-02] SELL FILLED: TATACOMM × -31 @ ₹927.63
+    [2021-02-02] BUY  FILLED: TATAELXSI × 6 @ ₹2,844.22
+    [2021-02-02] BUY  FILLED: LAURUSLABS × 12 @ ₹348.04
+    [2021-02-02] SELL FILLED: SUZLON × -2404 @ ₹6.34
+    [2021-02-02] BUY  FILLED: BSOFT × 81 @ ₹238.14
+    [2021-02-02] BUY  FILLED: DEEPAKNTR × 20 @ ₹964.69
+    [2021-02-02] SELL FILLED: ADANIGREEN × -13 @ ₹1,033.50
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-03-01 | NIFTY: 14,762 | SMA200: 12,136 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIGREEN     ENERGY        +532.0% ← HOLD
+  2     LAURUSLABS     PHARMA        +326.5% ← HOLD
+  3     ADANIENT       INFRA         +248.0% ← HOLD
+  4     DEEPAKNTR      CHEMICALS     +211.8% ← HOLD
+  5     TATACOMM       TELECOM       +190.6% ← HOLD
+  6     IDEA           TELECOM       +179.7% ← HOLD
+  7     TATAELXSI      IT            +169.9%
+  8     PERSISTENT     IT            +139.5%
+  9     TATACHEM       CHEMICALS     +133.1%
+  10    BSOFT          IT            +128.3%
+
+  ↳ Momentum Portfolio: ADANIGREEN, LAURUSLABS, ADANIENT, DEEPAKNTR, TATACOMM, IDEA
+    [2021-03-02] SELL FILLED: TATAELXSI × -6 @ ₹2,525.20
+    [2021-03-02] SELL FILLED: BSOFT × -148 @ ₹214.19
+    [2021-03-02] SELL FILLED: SUZLON × -3337 @ ₹5.42
+    [2021-03-02] BUY  FILLED: LAURUSLABS × 18 @ ₹359.77
+    [2021-03-02] BUY  FILLED: ADANIENT × 36 @ ₹855.32
+    [2021-03-02] SELL FILLED: DEEPAKNTR × -38 @ ₹1,558.09
+    [2021-03-02] BUY  FILLED: IDEA × 2435 @ ₹11.10
+    [2021-03-02] BUY  FILLED: TATACOMM × 31 @ ₹1,044.97
+    [2021-03-02] BUY  FILLED: ADANIGREEN × 7 @ ₹1,155.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-04-01 | NIFTY: 14,867 | SMA200: 12,683 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +689.4% ← HOLD
+  2     ADANIGREEN     ENERGY        +662.7% ← HOLD
+  3     LAURUSLABS     PHARMA        +437.5% ← HOLD
+  4     KPITTECH       IT            +404.2% ← HOLD
+  5     TATACOMM       TELECOM       +373.4% ← HOLD
+  6     TATAELXSI      IT            +354.8% ← HOLD
+  7     BSOFT          IT            +337.3%
+  8     DEEPAKNTR      CHEMICALS     +324.2%
+  9     JINDALSTEL     METALS        +317.4%
+  10    SAIL           METALS        +290.8%
+
+  ↳ Momentum Portfolio: ADANIENT, ADANIGREEN, LAURUSLABS, KPITTECH, TATACOMM, TATAELXSI
+    [2021-04-05] SELL FILLED: IDEA × -2435 @ ₹9.95
+    [2021-04-05] SELL FILLED: DEEPAKNTR × -13 @ ₹1,619.82
+    [2021-04-05] BUY  FILLED: TATAELXSI × 18 @ ₹2,653.33
+    [2021-04-05] SELL FILLED: LAURUSLABS × -16 @ ₹362.23
+    [2021-04-05] SELL FILLED: ADANIENT × -13 @ ₹1,124.27
+    [2021-04-05] BUY  FILLED: KPITTECH × 168 @ ₹170.88
+    [2021-04-05] SELL FILLED: TATACOMM × -4 @ ₹1,043.29
+    [2021-04-05] SELL FILLED: ADANIGREEN × -10 @ ₹1,165.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-05-03 | NIFTY: 14,634 | SMA200: 13,076 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +801.3% ← HOLD
+  2     JINDALSTEL     METALS        +430.8% ← HOLD
+  3     ADANIGREEN     ENERGY        +409.0% ← HOLD
+  4     SAIL           METALS        +373.7% ← HOLD
+  5     JSWSTEEL       METALS        +358.5%
+  6     PERSISTENT     IT            +357.7% ← HOLD
+  7     LAURUSLABS     PHARMA        +356.2% ← HOLD
+  8     TATAELXSI      IT            +341.4%
+  9     TATASTEEL      METALS        +299.3%
+  10    KPITTECH       IT            +298.1%
+
+  ↳ Momentum Portfolio: ADANIENT, JINDALSTEL, ADANIGREEN, SAIL, PERSISTENT, LAURUSLABS
+    [2021-05-04] SELL FILLED: TATAELXSI × -18 @ ₹3,413.73
+    [2021-05-04] SELL FILLED: TATACOMM × -27 @ ₹1,029.31
+    [2021-05-04] SELL FILLED: KPITTECH × -168 @ ₹199.99
+    [2021-05-04] BUY  FILLED: PERSISTENT × 46 @ ₹1,060.59
+    [2021-05-04] BUY  FILLED: JINDALSTEL × 76 @ ₹443.73
+    [2021-05-04] SELL FILLED: ADANIENT × -4 @ ₹1,281.89
+    [2021-05-04] SELL FILLED: LAURUSLABS × -26 @ ₹474.44
+    [2021-05-04] BUY  FILLED: SAIL × 199 @ ₹111.86
+    [2021-05-04] BUY  FILLED: ADANIGREEN × 15 @ ₹1,050.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-06-01 | NIFTY: 15,575 | SMA200: 13,473 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +892.8% ← HOLD
+  2     LAURUSLABS     PHARMA        +484.2% ← HOLD
+  3     ADANIGREEN     ENERGY        +416.7% ← HOLD
+  4     KPITTECH       IT            +401.1% ← HOLD
+  5     TATAELXSI      IT            +386.2% ← HOLD
+  6     PERSISTENT     IT            +369.4%
+  7     BSOFT          IT            +321.3%
+  8     SAIL           METALS        +307.7% ← HOLD
+  9     CHOLAFIN       FINANCIAL     +305.0%
+  10    TATASTEEL      METALS        +282.2%
+
+  ↳ Momentum Portfolio: ADANIENT, LAURUSLABS, ADANIGREEN, KPITTECH, TATAELXSI, SAIL
+    [2021-06-02] SELL FILLED: PERSISTENT × -46 @ ₹1,209.77
+    [2021-06-02] SELL FILLED: JINDALSTEL × -76 @ ₹390.88
+    [2021-06-02] BUY  FILLED: TATAELXSI × 10 @ ₹3,450.29
+    [2021-06-02] BUY  FILLED: LAURUSLABS × 14 @ ₹524.51
+    [2021-06-02] BUY  FILLED: ADANIENT × 5 @ ₹1,422.10
+    [2021-06-02] BUY  FILLED: KPITTECH × 143 @ ₹229.73
+    [2021-06-02] BUY  FILLED: SAIL × 45 @ ₹104.75
+    [2021-06-02] SELL FILLED: ADANIGREEN × -14 @ ₹1,275.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-07-01 | NIFTY: 15,680 | SMA200: 13,950 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +833.5% ← HOLD
+  2     LAURUSLABS     PHARMA        +549.0% ← HOLD
+  3     TATAELXSI      IT            +387.1% ← HOLD
+  4     PERSISTENT     IT            +372.2% ← HOLD
+  5     BSOFT          IT            +343.8%
+  6     SAIL           METALS        +336.5% ← HOLD
+  7     KPITTECH       IT            +322.4%
+  8     DEEPAKNTR      CHEMICALS     +281.7% ← HOLD
+  9     TATASTEEL      METALS        +280.4%
+  10    JSWSTEEL       METALS        +260.6%
+
+  ↳ Momentum Portfolio: ADANIENT, LAURUSLABS, TATAELXSI, PERSISTENT, SAIL, DEEPAKNTR
+    [2021-07-02] SELL FILLED: KPITTECH × -143 @ ₹257.04
+    [2021-07-02] SELL FILLED: ADANIGREEN × -26 @ ₹1,015.30
+    [2021-07-02] SELL FILLED: TATAELXSI × -2 @ ₹4,118.26
+    [2021-07-02] BUY  FILLED: PERSISTENT × 37 @ ₹1,427.94
+    [2021-07-02] SELL FILLED: LAURUSLABS × -47 @ ₹660.18
+    [2021-07-02] SELL FILLED: ADANIENT × -10 @ ₹1,487.60
+    [2021-07-02] BUY  FILLED: DEEPAKNTR × 25 @ ₹1,865.78
+    [2021-07-02] BUY  FILLED: SAIL × 36 @ ₹110.14
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-08-02 | NIFTY: 15,885 | SMA200: 14,410 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +729.2% ← HOLD
+  2     TATAELXSI      IT            +363.4% ← HOLD
+  3     KPITTECH       IT            +344.8% ← HOLD
+  4     JSL            METALS        +333.8% ← HOLD
+  5     LAURUSLABS     PHARMA        +333.1% ← HOLD
+  6     TATASTEEL      METALS        +312.5% ← HOLD
+  7     SAIL           METALS        +298.7%
+  8     PERSISTENT     IT            +257.4%
+  9     JSWSTEEL       METALS        +250.9%
+  10    BSOFT          IT            +243.9%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, KPITTECH, JSL, LAURUSLABS, TATASTEEL
+    [2021-08-03] SELL FILLED: PERSISTENT × -37 @ ₹1,528.63
+    [2021-08-03] SELL FILLED: DEEPAKNTR × -25 @ ₹2,050.45
+    [2021-08-03] SELL FILLED: SAIL × -280 @ ₹120.44
+    [2021-08-03] BUY  FILLED: TATAELXSI × 3 @ ₹4,079.64
+    [2021-08-03] BUY  FILLED: TATASTEEL × 253 @ ₹124.45
+    [2021-08-03] BUY  FILLED: LAURUSLABS × 7 @ ₹648.35
+    [2021-08-03] BUY  FILLED: ADANIENT × 27 @ ₹1,464.39
+    [2021-08-03] BUY  FILLED: KPITTECH × 120 @ ₹288.20
+    [2021-08-03] BUY  FILLED: JSL × 99 @ ₹156.49
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-09-01 | NIFTY: 17,076 | SMA200: 14,897 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +448.5% ← HOLD
+  2     TATAELXSI      IT            +346.3% ← HOLD
+  3     KPITTECH       IT            +261.4% ← HOLD
+  4     TATASTEEL      METALS        +239.5% ← HOLD
+  5     PERSISTENT     IT            +219.9%
+  6     DEEPAKNTR      CHEMICALS     +211.3% ← HOLD
+  7     APOLLOHOSP     HEALTHCARE    +205.9% ← HOLD
+  8     MAXHEALTH      HEALTHCARE    +203.2%
+  9     IEX            EXCHANGE      +197.4%
+  10    SAIL           METALS        +194.3%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, KPITTECH, TATASTEEL, DEEPAKNTR, APOLLOHOSP
+    [2021-09-02] SELL FILLED: JSL × -99 @ ₹145.04
+    [2021-09-02] SELL FILLED: LAURUSLABS × -59 @ ₹650.52
+    [2021-09-02] SELL FILLED: ADANIENT × -17 @ ₹1,568.20
+    [2021-09-02] SELL FILLED: KPITTECH × -29 @ ₹322.69
+    [2021-09-02] BUY  FILLED: DEEPAKNTR × 21 @ ₹2,271.26
+    [2021-09-02] BUY  FILLED: APOLLOHOSP × 5 @ ₹4,977.05
+    [2021-09-02] BUY  FILLED: TATASTEEL × 13 @ ₹124.19
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-10-01 | NIFTY: 17,532 | SMA200: 15,371 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +439.7% ← HOLD
+  2     TATAELXSI      IT            +393.0% ← HOLD
+  3     JSL            METALS        +314.1% ← HOLD
+  4     TATASTEEL      METALS        +285.8% ← HOLD
+  5     SAIL           METALS        +260.7%
+  6     NATIONALUM     METALS        +237.6%
+  7     TATACHEM       CHEMICALS     +231.1% ← HOLD
+  8     MAXHEALTH      HEALTHCARE    +229.8% ← HOLD
+  9     IEX            EXCHANGE      +229.8%
+  10    TATAPOWER      POWER         +228.6%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAELXSI, JSL, TATASTEEL, TATACHEM, MAXHEALTH
+    [2021-10-04] SELL FILLED: DEEPAKNTR × -21 @ ₹2,354.96
+    [2021-10-04] SELL FILLED: KPITTECH × -91 @ ₹333.25
+    [2021-10-04] SELL FILLED: APOLLOHOSP × -5 @ ₹4,405.02
+    [2021-10-04] SELL FILLED: TATAELXSI × -5 @ ₹5,624.42
+    [2021-10-04] BUY  FILLED: TATASTEEL × 17 @ ₹114.23
+    [2021-10-04] BUY  FILLED: TATACHEM × 44 @ ₹866.52
+    [2021-10-04] BUY  FILLED: ADANIENT × 8 @ ₹1,468.38
+    [2021-10-04] BUY  FILLED: MAXHEALTH × 116 @ ₹358.27
+    [2021-10-04] BUY  FILLED: JSL × 223 @ ₹167.16
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-11-01 | NIFTY: 17,930 | SMA200: 15,791 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIENT       INFRA         +358.5% ← HOLD
+  2     TATAPOWER      POWER         +308.6% ← HOLD
+  3     IEX            EXCHANGE      +282.1% ← HOLD
+  4     TATAELXSI      IT            +266.4% ← HOLD
+  5     SAIL           METALS        +253.7% ← HOLD
+  6     NATIONALUM     METALS        +249.9% ← HOLD
+  7     PERSISTENT     IT            +249.0%
+  8     JSL            METALS        +242.0%
+  9     VEDL           METALS        +238.0%
+  10    TATASTEEL      METALS        +229.5%
+
+  ↳ Momentum Portfolio: ADANIENT, TATAPOWER, IEX, TATAELXSI, SAIL, NATIONALUM
+    [2021-11-02] SELL FILLED: TATASTEEL × -283 @ ₹120.58
+    [2021-11-02] SELL FILLED: TATACHEM × -44 @ ₹859.58
+    [2021-11-02] SELL FILLED: MAXHEALTH × -116 @ ₹346.07
+    [2021-11-02] SELL FILLED: JSL × -223 @ ₹195.19
+    [2021-11-02] BUY  FILLED: TATAELXSI × 4 @ ₹5,800.36
+    [2021-11-02] SELL FILLED: ADANIENT × -3 @ ₹1,452.41
+    [2021-11-02] BUY  FILLED: NATIONALUM × 362 @ ₹81.00
+    [2021-11-02] BUY  FILLED: SAIL × 406 @ ₹110.22
+    [2021-11-02] BUY  FILLED: IEX × 134 @ ₹230.57
+    [2021-11-02] BUY  FILLED: TATAPOWER × 113 @ ₹221.76
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2021-12-01 | NIFTY: 17,167 | SMA200: 16,112 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +380.7% ← HOLD
+  2     ADANIENT       INFRA         +314.2% ← HOLD
+  3     TATAPOWER      POWER         +287.4% ← HOLD
+  4     TATAELXSI      IT            +281.8% ← HOLD
+  5     PERSISTENT     IT            +267.6%
+  6     IEX            EXCHANGE      +258.3% ← HOLD
+  7     VEDL           METALS        +226.5% ← HOLD
+  8     IRCTC          INFRA         +198.4%
+  9     MAXHEALTH      HEALTHCARE    +197.7%
+  10    NATIONALUM     METALS        +167.2%
+
+  ↳ Momentum Portfolio: KPITTECH, ADANIENT, TATAPOWER, TATAELXSI, IEX, VEDL
+    [2021-12-02] SELL FILLED: NATIONALUM × -362 @ ₹73.04
+    [2021-12-02] SELL FILLED: SAIL × -406 @ ₹92.96
+    [2021-12-02] SELL FILLED: TATAELXSI × -2 @ ₹5,716.26
+    [2021-12-02] BUY  FILLED: VEDL × 157 @ ₹179.81
+    [2021-12-02] BUY  FILLED: KPITTECH × 49 @ ₹496.75
+    [2021-12-02] SELL FILLED: ADANIENT × -2 @ ₹1,689.49
+    [2021-12-02] BUY  FILLED: IEX × 67 @ ₹224.62
+    [2021-12-02] BUY  FILLED: TATAPOWER × 52 @ ₹224.15
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-01-03 | NIFTY: 17,626 | SMA200: 16,361 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +369.3% ← HOLD
+  2     IEX            EXCHANGE      +265.7% ← HOLD
+  3     ADANIENT       INFRA         +250.1% ← HOLD
+  4     PERSISTENT     IT            +234.1% ← HOLD
+  5     TATAELXSI      IT            +224.8%
+  6     MAXHEALTH      HEALTHCARE    +202.4% ← HOLD
+  7     IRCTC          INFRA         +198.6% ← HOLD
+  8     TATAPOWER      POWER         +193.0%
+  9     DEEPAKNTR      CHEMICALS     +178.6%
+  10    NATIONALUM     METALS        +159.5%
+
+  ↳ Momentum Portfolio: KPITTECH, IEX, ADANIENT, PERSISTENT, MAXHEALTH, IRCTC
+    [2022-01-04] SELL FILLED: TATAELXSI × -8 @ ₹5,752.03
+    [2022-01-04] SELL FILLED: VEDL × -157 @ ₹192.31
+    [2022-01-04] SELL FILLED: TATAPOWER × -165 @ ₹218.17
+    [2022-01-04] BUY  FILLED: PERSISTENT × 19 @ ₹2,357.68
+    [2022-01-04] SELL FILLED: KPITTECH × -1 @ ₹596.88
+    [2022-01-04] BUY  FILLED: MAXHEALTH × 91 @ ₹432.63
+    [2022-01-04] BUY  FILLED: ADANIENT × 3 @ ₹1,722.68
+    [2022-01-04] SELL FILLED: IEX × -101 @ ₹243.22
+    [2022-01-04] BUY  FILLED: IRCTC × 54 @ ₹813.09
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-02-01 | NIFTY: 17,577 | SMA200: 16,669 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +368.1% ← HOLD
+  2     ADANIENT       INFRA         +240.1% ← HOLD
+  3     TATAPOWER      POWER         +219.2% ← HOLD
+  4     IEX            EXCHANGE      +206.5% ← HOLD
+  5     TATAELXSI      IT            +205.0% ← HOLD
+  6     IRCTC          INFRA         +200.8% ← HOLD
+  7     PERSISTENT     IT            +196.6%
+  8     NATIONALUM     METALS        +163.1%
+  9     JSL            METALS        +152.4%
+  10    DEEPAKNTR      CHEMICALS     +130.2%
+
+  ↳ Momentum Portfolio: KPITTECH, ADANIENT, TATAPOWER, IEX, TATAELXSI, IRCTC
+    [2022-02-02] SELL FILLED: PERSISTENT × -19 @ ₹2,195.31
+    [2022-02-02] SELL FILLED: MAXHEALTH × -91 @ ₹366.78
+    [2022-02-02] BUY  FILLED: TATAELXSI × 4 @ ₹7,327.79
+    [2022-02-02] SELL FILLED: KPITTECH × -9 @ ₹622.89
+    [2022-02-02] SELL FILLED: ADANIENT × -5 @ ₹1,751.87
+    [2022-02-02] BUY  FILLED: IEX × 124 @ ₹220.13
+    [2022-02-02] SELL FILLED: IRCTC × -5 @ ₹825.53
+    [2022-02-02] BUY  FILLED: TATAPOWER × 182 @ ₹245.01
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-03-02 | NIFTY: 16,606 | SMA200: 16,923 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-03-03] SELL FILLED: TATAELXSI × -4 @ ₹6,519.99
+    [2022-03-03] SELL FILLED: KPITTECH × -39 @ ₹562.45
+    [2022-03-03] SELL FILLED: ADANIENT × -25 @ ₹1,667.03
+    [2022-03-03] SELL FILLED: IEX × -224 @ ₹206.40
+    [2022-03-03] SELL FILLED: IRCTC × -49 @ ₹788.22
+    [2022-03-03] SELL FILLED: TATAPOWER × -182 @ ₹222.74
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-04-01 | NIFTY: 17,670 | SMA200: 17,079 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     KPITTECH       IT            +259.0% ← HOLD
+  2     TATAELXSI      IT            +246.8% ← HOLD
+  3     JSL            METALS        +206.8% ← HOLD
+  4     PERSISTENT     IT            +163.5%
+  5     TATAPOWER      POWER         +151.9% ← HOLD
+  6     SRF            CHEMICALS     +150.4% ← HOLD
+  7     NATIONALUM     METALS        +148.4% ← HOLD
+  8     INDHOTEL       CONSUMER      +141.7%
+  9     IRCTC          INFRA         +132.7%
+  10    IEX            EXCHANGE      +109.8%
+
+  ↳ Momentum Portfolio: KPITTECH, TATAELXSI, JSL, TATAPOWER, SRF, NATIONALUM
+    [2022-04-04] BUY  FILLED: TATAELXSI × 3 @ ₹8,688.94
+    [2022-04-04] BUY  FILLED: KPITTECH × 71 @ ₹605.56
+    [2022-04-04] BUY  FILLED: NATIONALUM × 334 @ ₹102.18
+    [2022-04-04] BUY  FILLED: SRF × 14 @ ₹2,618.00
+    [2022-04-04] BUY  FILLED: JSL × 178 @ ₹200.84
+    [2022-04-04] BUY  FILLED: TATAPOWER × 217 @ ₹240.39
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-05-02 | NIFTY: 17,069 | SMA200: 17,233 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-05-04] SELL FILLED: TATAELXSI × -3 @ ₹7,490.20
+    [2022-05-04] SELL FILLED: KPITTECH × -71 @ ₹531.04
+    [2022-05-04] SELL FILLED: NATIONALUM × -334 @ ₹87.85
+    [2022-05-04] SELL FILLED: SRF × -14 @ ₹2,474.80
+    [2022-05-04] SELL FILLED: JSL × -178 @ ₹184.27
+    [2022-05-04] SELL FILLED: TATAPOWER × -217 @ ₹243.02
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-06-01 | NIFTY: 16,523 | SMA200: 17,266 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-07-01 | NIFTY: 15,752 | SMA200: 17,160 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-08-01 | NIFTY: 17,340 | SMA200: 17,022 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +231.6% ← HOLD
+  2     ADANIGREEN     ENERGY        +140.4% ← HOLD
+  3     TATAELXSI      IT            +109.8% ← HOLD
+  4     TATAPOWER      POWER          +92.9% ← HOLD
+  5     KPITTECH       IT             +91.7% ← HOLD
+  6     INDHOTEL       CONSUMER       +91.0% ← HOLD
+  7     HAL            DEFENCE        +90.8%
+  8     ADANIENT       INFRA          +90.1%
+  9     M&M            AUTO           +71.6%
+  10    COALINDIA      METALS         +65.3%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIGREEN, TATAELXSI, TATAPOWER, KPITTECH, INDHOTEL
+    [2022-08-02] BUY  FILLED: TATAELXSI × 5 @ ₹8,455.31
+    [2022-08-02] BUY  FILLED: KPITTECH × 71 @ ₹531.73
+    [2022-08-02] BUY  FILLED: ADANIPOWER × 456 @ ₹64.20
+    [2022-08-02] BUY  FILLED: INDHOTEL × 193 @ ₹268.09
+    [2022-08-02] BUY  FILLED: TATAPOWER × 185 @ ₹225.50
+    [2022-08-02] BUY  FILLED: ADANIGREEN × 7 @ ₹2,285.10
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-09-01 | NIFTY: 17,543 | SMA200: 16,972 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +379.7% ← HOLD
+  2     ADANIGREEN     ENERGY        +128.7% ← HOLD
+  3     INDHOTEL       CONSUMER      +121.2% ← HOLD
+  4     ADANIENT       INFRA         +119.2% ← HOLD
+  5     TVSMOTOR       AUTO          +100.6% ← HOLD
+  6     ABB            CAPGOODS       +96.5% ← HOLD
+  7     COALINDIA      METALS         +90.4%
+  8     TATAPOWER      POWER          +90.3%
+  9     TATAELXSI      IT             +86.5%
+  10    BANKBARODA     BANKING        +85.5%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIGREEN, INDHOTEL, ADANIENT, TVSMOTOR, ABB
+    [2022-09-02] SELL FILLED: TATAELXSI × -5 @ ₹8,841.05
+    [2022-09-02] SELL FILLED: KPITTECH × -71 @ ₹563.65
+    [2022-09-02] SELL FILLED: TATAPOWER × -185 @ ₹233.78
+    [2022-09-02] BUY  FILLED: ADANIENT × 12 @ ₹3,256.53
+    [2022-09-02] BUY  FILLED: TVSMOTOR × 51 @ ₹1,008.79
+    [2022-09-02] BUY  FILLED: ABB × 11 @ ₹3,336.83
+    [2022-09-02] SELL FILLED: ADANIPOWER × -196 @ ₹82.67
+    [2022-09-02] SELL FILLED: INDHOTEL × -27 @ ₹293.38
+    [2022-09-02] BUY  FILLED: ADANIGREEN × 4 @ ₹2,424.85
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-10-03 | NIFTY: 16,887 | SMA200: 16,980 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2022-10-04] SELL FILLED: ADANIENT × -12 @ ₹3,225.58
+    [2022-10-04] SELL FILLED: TVSMOTOR × -51 @ ₹1,003.46
+    [2022-10-04] SELL FILLED: ABB × -11 @ ₹3,011.47
+    [2022-10-04] SELL FILLED: ADANIPOWER × -260 @ ₹72.00
+    [2022-10-04] SELL FILLED: INDHOTEL × -166 @ ₹340.52
+    [2022-10-04] SELL FILLED: ADANIGREEN × -11 @ ₹2,154.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-11-01 | NIFTY: 18,145 | SMA200: 16,995 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +211.0% ← HOLD
+  2     ADANIENT       INFRA         +131.7% ← HOLD
+  3     KPITTECH       IT            +122.9% ← HOLD
+  4     HAL            DEFENCE        +97.7% ← HOLD
+  5     TVSMOTOR       AUTO           +82.9% ← HOLD
+  6     ADANIGREEN     ENERGY         +79.8% ← HOLD
+  7     ABB            CAPGOODS       +71.2%
+  8     INDHOTEL       CONSUMER       +70.0%
+  9     BEL            DEFENCE        +61.1%
+  10    CUMMINSIND     CAPGOODS       +56.6%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIENT, KPITTECH, HAL, TVSMOTOR, ADANIGREEN
+    [2022-11-02] BUY  FILLED: ADANIENT × 9 @ ₹3,575.10
+    [2022-11-02] BUY  FILLED: KPITTECH × 51 @ ₹705.82
+    [2022-11-02] BUY  FILLED: TVSMOTOR × 36 @ ₹1,125.71
+    [2022-11-02] BUY  FILLED: HAL × 38 @ ₹1,206.57
+    [2022-11-02] BUY  FILLED: ADANIPOWER × 515 @ ₹70.00
+    [2022-11-02] BUY  FILLED: ADANIGREEN × 16 @ ₹2,129.00
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2022-12-01 | NIFTY: 18,812 | SMA200: 17,067 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +226.3% ← HOLD
+  2     ADANIENT       INFRA         +134.6% ← HOLD
+  3     HAL            DEFENCE       +121.0% ← HOLD
+  4     BANKBARODA     BANKING        +99.1% ← HOLD
+  5     UNIONBANK      BANKING        +96.9% ← HOLD
+  6     INDIANB        BANKING        +94.8%
+  7     INDHOTEL       CONSUMER       +78.3% ← HOLD
+  8     COALINDIA      METALS         +71.0%
+  9     CUMMINSIND     CAPGOODS       +67.1%
+  10    CANBK          BANKING        +63.8%
+
+  ↳ Momentum Portfolio: ADANIPOWER, ADANIENT, HAL, BANKBARODA, UNIONBANK, INDHOTEL
+    [2022-12-02] SELL FILLED: ADANIGREEN × -16 @ ₹2,113.00
+    [2022-12-02] SELL FILLED: KPITTECH × -51 @ ₹700.51
+    [2022-12-02] SELL FILLED: TVSMOTOR × -36 @ ₹1,036.43
+    [2022-12-02] BUY  FILLED: UNIONBANK × 348 @ ₹74.12
+    [2022-12-02] BUY  FILLED: ADANIENT × 2 @ ₹3,899.65
+    [2022-12-02] BUY  FILLED: BANKBARODA × 206 @ ₹156.89
+    [2022-12-02] BUY  FILLED: INDHOTEL × 127 @ ₹321.73
+    [2022-12-02] SELL FILLED: HAL × -6 @ ₹1,322.49
+    [2022-12-02] BUY  FILLED: ADANIPOWER × 122 @ ₹65.80
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-01-02 | NIFTY: 18,197 | SMA200: 17,237 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     ADANIPOWER     POWER         +195.2% ← HOLD
+  2     BANKBARODA     BANKING       +137.2% ← HOLD
+  3     ADANIENT       INFRA         +119.5% ← HOLD
+  4     INDIANB        BANKING       +118.6% ← HOLD
+  5     HAL            DEFENCE       +111.8% ← HOLD
+  6     UNIONBANK      BANKING        +94.6%
+  7     KALYANKJIL     CONSUMER       +84.9% ← HOLD
+  8     TVSMOTOR       AUTO           +76.8%
+  9     CANBK          BANKING        +75.7%
+  10    INDHOTEL       CONSUMER       +73.8%
+
+  ↳ Momentum Portfolio: ADANIPOWER, BANKBARODA, ADANIENT, INDIANB, HAL, KALYANKJIL
+    [2023-01-03] SELL FILLED: UNIONBANK × -348 @ ₹74.48
+    [2023-01-03] SELL FILLED: INDHOTEL × -127 @ ₹314.49
+    [2023-01-03] BUY  FILLED: KALYANKJIL × 160 @ ₹124.59
+    [2023-01-03] BUY  FILLED: BANKBARODA × 32 @ ₹170.31
+    [2023-01-03] BUY  FILLED: HAL × 17 @ ₹1,222.36
+    [2023-01-03] BUY  FILLED: INDIANB × 101 @ ₹275.44
+    [2023-01-03] SELL FILLED: ADANIPOWER × -80 @ ₹59.63
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-02-01 | NIFTY: 17,616 | SMA200: 17,291 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     INDIANB        BANKING       +109.2% ← HOLD
+  2     ADANIPOWER     POWER         +101.3% ← HOLD
+  3     HAL            DEFENCE        +71.4% ← HOLD
+  4     KALYANKJIL     CONSUMER       +71.2% ← HOLD
+  5     UNIONBANK      BANKING        +68.0% ← HOLD
+  6     JINDALSTEL     METALS         +63.1% ← HOLD
+  7     INDHOTEL       CONSUMER       +63.1%
+  8     TVSMOTOR       AUTO           +62.7%
+  9     CUMMINSIND     CAPGOODS       +60.0%
+  10    M&M            AUTO           +59.2%
+
+  ↳ Momentum Portfolio: INDIANB, ADANIPOWER, HAL, KALYANKJIL, UNIONBANK, JINDALSTEL
+    [2023-02-02] SELL FILLED: BANKBARODA × -238 @ ₹137.89
+    [2023-02-02] SELL FILLED: ADANIENT × -11 @ ₹2,345.63
+    [2023-02-02] BUY  FILLED: UNIONBANK × 485 @ ₹67.10
+    [2023-02-02] BUY  FILLED: JINDALSTEL × 78 @ ₹602.66
+    [2023-02-02] BUY  FILLED: KALYANKJIL × 35 @ ₹111.10
+    [2023-02-02] SELL FILLED: HAL × -16 @ ₹1,105.14
+    [2023-02-02] BUY  FILLED: INDIANB × 45 @ ₹270.95
+    [2023-02-02] BUY  FILLED: ADANIPOWER × 209 @ ₹40.41
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-03-01 | NIFTY: 17,451 | SMA200: 17,392 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     HAL            DEFENCE       +112.8% ← HOLD
+  2     KALYANKJIL     CONSUMER      +106.3% ← HOLD
+  3     INDIANB        BANKING       +103.2% ← HOLD
+  4     UNIONBANK      BANKING        +84.5% ← HOLD
+  5     CUMMINSIND     CAPGOODS       +75.5% ← HOLD
+  6     TVSMOTOR       AUTO           +73.6% ← HOLD
+  7     BANKBARODA     BANKING        +68.5%
+  8     BHEL           ENGINEERING    +65.2%
+  9     INDHOTEL       CONSUMER       +62.4%
+  10    ABB            CAPGOODS       +62.3%
+
+  ↳ Momentum Portfolio: HAL, KALYANKJIL, INDIANB, UNIONBANK, CUMMINSIND, TVSMOTOR
+    [2023-03-02] SELL FILLED: JINDALSTEL × -78 @ ₹562.95
+    [2023-03-02] SELL FILLED: ADANIPOWER × -766 @ ₹32.25
+    [2023-03-02] BUY  FILLED: UNIONBANK × 381 @ ₹61.54
+    [2023-03-02] BUY  FILLED: TVSMOTOR × 36 @ ₹1,051.66
+    [2023-03-02] SELL FILLED: KALYANKJIL × -4 @ ₹114.47
+    [2023-03-02] BUY  FILLED: CUMMINSIND × 22 @ ₹1,548.33
+    [2023-03-02] SELL FILLED: HAL × -11 @ ₹1,302.60
+    [2023-03-02] SELL FILLED: INDIANB × -20 @ ₹247.19
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-04-03 | NIFTY: 17,398 | SMA200: 17,491 | BEAR 🔴
+  ⚠️  BEAR REGIME → Momentum positions to CASH
+    [2023-04-05] SELL FILLED: UNIONBANK × -866 @ ₹61.81
+    [2023-04-05] SELL FILLED: TVSMOTOR × -36 @ ₹1,081.72
+    [2023-04-05] SELL FILLED: KALYANKJIL × -191 @ ₹105.15
+    [2023-04-05] SELL FILLED: CUMMINSIND × -22 @ ₹1,540.25
+    [2023-04-05] SELL FILLED: HAL × -22 @ ₹1,319.71
+    [2023-04-05] SELL FILLED: INDIANB × -126 @ ₹270.26
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-05-02 | NIFTY: 18,148 | SMA200: 17,666 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     INDIANB        BANKING       +115.1% ← HOLD
+  2     UNIONBANK      BANKING       +102.4% ← HOLD
+  3     HAL            DEFENCE        +84.0% ← HOLD
+  4     KPITTECH       IT             +79.3% ← HOLD
+  5     TVSMOTOR       AUTO           +79.2% ← HOLD
+  6     BANKBARODA     BANKING        +74.3%
+  7     KALYANKJIL     CONSUMER       +70.5% ← HOLD
+  8     ABB            CAPGOODS       +64.6%
+  9     CUMMINSIND     CAPGOODS       +62.8%
+  10    IDFCFIRSTB     BANKING        +62.5%
+
+  ↳ Momentum Portfolio: INDIANB, UNIONBANK, HAL, KPITTECH, TVSMOTOR, KALYANKJIL
+    [2023-05-03] BUY  FILLED: UNIONBANK × 420 @ ₹69.69
+    [2023-05-03] BUY  FILLED: KPITTECH × 19 @ ₹921.89
+    [2023-05-03] BUY  FILLED: TVSMOTOR × 31 @ ₹1,150.66
+    [2023-05-03] BUY  FILLED: KALYANKJIL × 412 @ ₹105.00
+    [2023-05-03] BUY  FILLED: HAL × 40 @ ₹1,419.92
+    [2023-05-03] BUY  FILLED: INDIANB × 84 @ ₹301.33
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-06-01 | NIFTY: 18,488 | SMA200: 17,846 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +150.5% ← HOLD
+  2     KPITTECH       IT            +140.3% ← HOLD
+  3     UNIONBANK      BANKING       +114.4% ← HOLD
+  4     IDFCFIRSTB     BANKING       +111.7% ← HOLD
+  5     BANKBARODA     BANKING        +93.6%
+  6     KALYANKJIL     CONSUMER       +84.9% ← HOLD
+  7     PFC            POWER          +83.1% ← HOLD
+  8     TVSMOTOR       AUTO           +80.5%
+  9     ABB            CAPGOODS       +80.3%
+  10    INDHOTEL       CONSUMER       +79.9%
+
+  ↳ Momentum Portfolio: JSL, KPITTECH, UNIONBANK, IDFCFIRSTB, KALYANKJIL, PFC
+    [2023-06-02] SELL FILLED: INDIANB × -84 @ ₹256.16
+    [2023-06-02] SELL FILLED: TVSMOTOR × -31 @ ₹1,276.54
+    [2023-06-02] SELL FILLED: HAL × -40 @ ₹1,497.32
+    [2023-06-02] BUY  FILLED: UNIONBANK × 194 @ ₹66.46
+    [2023-06-02] BUY  FILLED: KPITTECH × 4 @ ₹1,092.42
+    [2023-06-02] SELL FILLED: KALYANKJIL × -3 @ ₹108.12
+    [2023-06-02] BUY  FILLED: IDFCFIRSTB × 676 @ ₹72.91
+    [2023-06-02] BUY  FILLED: JSL × 76 @ ₹290.97
+    [2023-06-02] BUY  FILLED: PFC × 232 @ ₹130.18
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-07-03 | NIFTY: 19,323 | SMA200: 17,962 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +245.5% ← HOLD
+  2     IDFCFIRSTB     BANKING       +164.4% ← HOLD
+  3     KALYANKJIL     CONSUMER      +157.8% ← HOLD
+  4     SUZLON         POWER         +154.1% ← HOLD
+  5     PFC            POWER         +134.5% ← HOLD
+  6     KPITTECH       IT            +118.0% ← HOLD
+  7     HAL            DEFENCE       +113.9%
+  8     UNIONBANK      BANKING       +111.9%
+  9     BANKBARODA     BANKING       +105.1%
+  10    INDIANB        BANKING       +101.1%
+
+  ↳ Momentum Portfolio: JSL, IDFCFIRSTB, KALYANKJIL, SUZLON, PFC, KPITTECH
+    [2023-07-04] SELL FILLED: UNIONBANK × -614 @ ₹68.65
+    [2023-07-04] BUY  FILLED: KPITTECH × 20 @ ₹1,061.79
+    [2023-07-04] BUY  FILLED: SUZLON × 950 @ ₹17.45
+    [2023-07-04] SELL FILLED: KALYANKJIL × -257 @ ₹148.79
+    [2023-07-04] SELL FILLED: IDFCFIRSTB × -163 @ ₹81.23
+    [2023-07-04] BUY  FILLED: JSL × 63 @ ₹337.84
+    [2023-07-04] BUY  FILLED: PFC × 76 @ ₹159.11
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-08-01 | NIFTY: 19,734 | SMA200: 18,194 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +230.2% ← HOLD
+  2     SUZLON         POWER         +228.4% ← HOLD
+  3     KALYANKJIL     CONSUMER      +165.3% ← HOLD
+  4     PFC            POWER         +150.3% ← HOLD
+  5     IDFCFIRSTB     BANKING       +146.2% ← HOLD
+  6     UNIONBANK      BANKING       +144.5% ← HOLD
+  7     GLENMARK       PHARMA        +112.1%
+  8     POLYCAB        CAPGOODS      +109.5%
+  9     IRFC           INFRA         +108.9%
+  10    HAL            DEFENCE       +107.0%
+
+  ↳ Momentum Portfolio: JSL, SUZLON, KALYANKJIL, PFC, IDFCFIRSTB, UNIONBANK
+    [2023-08-02] SELL FILLED: KPITTECH × -43 @ ₹1,075.93
+    [2023-08-02] BUY  FILLED: UNIONBANK × 595 @ ₹84.15
+    [2023-08-02] BUY  FILLED: SUZLON × 362 @ ₹19.35
+    [2023-08-02] BUY  FILLED: KALYANKJIL × 20 @ ₹171.16
+    [2023-08-02] SELL FILLED: IDFCFIRSTB × -2 @ ₹88.01
+    [2023-08-02] SELL FILLED: JSL × -54 @ ₹394.39
+    [2023-08-02] SELL FILLED: PFC × -62 @ ₹186.72
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-09-01 | NIFTY: 19,435 | SMA200: 18,374 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +260.8% ← HOLD
+  2     SUZLON         POWER         +232.0% ← HOLD
+  3     KALYANKJIL     CONSUMER      +209.7% ← HOLD
+  4     IRFC           INFRA         +178.0% ← HOLD
+  5     BHEL           ENGINEERING   +137.8% ← HOLD
+  6     PFC            POWER         +133.7% ← HOLD
+  7     POLYCAB        CAPGOODS      +117.5%
+  8     KPITTECH       IT            +112.8%
+  9     UNIONBANK      BANKING       +109.2%
+  10    GLENMARK       PHARMA        +101.8%
+
+  ↳ Momentum Portfolio: JSL, SUZLON, KALYANKJIL, IRFC, BHEL, PFC
+    [2023-09-04] SELL FILLED: IDFCFIRSTB × -511 @ ₹94.69
+    [2023-09-04] SELL FILLED: UNIONBANK × -595 @ ₹81.89
+    [2023-09-04] BUY  FILLED: IRFC × 531 @ ₹54.67
+    [2023-09-04] BUY  FILLED: SUZLON × 109 @ ₹25.45
+    [2023-09-04] SELL FILLED: KALYANKJIL × -54 @ ₹246.23
+    [2023-09-04] BUY  FILLED: BHEL × 199 @ ₹136.85
+    [2023-09-04] BUY  FILLED: JSL × 30 @ ₹463.07
+    [2023-09-04] BUY  FILLED: PFC × 110 @ ₹187.40
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-10-03 | NIFTY: 19,529 | SMA200: 18,503 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     JSL            METALS        +284.1% ← HOLD
+  2     IRFC           INFRA         +281.0% ← HOLD
+  3     SUZLON         POWER         +243.3% ← HOLD
+  4     PFC            POWER         +216.2% ← HOLD
+  5     UNIONBANK      BANKING       +173.6% ← HOLD
+  6     KALYANKJIL     CONSUMER      +158.1% ← HOLD
+  7     INDIANB        BANKING       +144.4%
+  8     BHEL           ENGINEERING   +137.9%
+  9     PNB            BANKING       +134.1%
+  10    GLENMARK       PHARMA        +129.6%
+
+  ↳ Momentum Portfolio: JSL, IRFC, SUZLON, PFC, UNIONBANK, KALYANKJIL
+    [2023-10-04] SELL FILLED: BHEL × -199 @ ₹130.42
+    [2023-10-04] SELL FILLED: IRFC × -202 @ ₹73.06
+    [2023-10-04] BUY  FILLED: UNIONBANK × 496 @ ₹105.63
+    [2023-10-04] BUY  FILLED: SUZLON × 363 @ ₹27.35
+    [2023-10-04] BUY  FILLED: KALYANKJIL × 65 @ ₹224.29
+    [2023-10-04] SELL FILLED: JSL × -19 @ ₹490.84
+    [2023-10-04] SELL FILLED: PFC × -206 @ ₹227.02
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-11-01 | NIFTY: 18,989 | SMA200: 18,629 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     SUZLON         POWER         +272.6% ← HOLD
+  2     IRFC           INFRA         +245.5% ← HOLD
+  3     JSL            METALS        +224.6% ← HOLD
+  4     PFC            POWER         +206.0% ← HOLD
+  5     KALYANKJIL     CONSUMER      +197.9% ← HOLD
+  6     BSOFT          IT            +111.8% ← HOLD
+  7     UNIONBANK      BANKING       +106.6%
+  8     INDIANB        BANKING        +90.5%
+  9     GLENMARK       PHARMA         +86.3%
+  10    POLYCAB        CAPGOODS       +78.2%
+
+  ↳ Momentum Portfolio: SUZLON, IRFC, JSL, PFC, KALYANKJIL, BSOFT
+    [2023-11-02] SELL FILLED: UNIONBANK × -496 @ ₹98.76
+    [2023-11-02] BUY  FILLED: IRFC × 198 @ ₹70.72
+    [2023-11-02] SELL FILLED: SUZLON × -822 @ ₹31.90
+    [2023-11-02] SELL FILLED: KALYANKJIL × -73 @ ₹301.19
+    [2023-11-02] BUY  FILLED: BSOFT × 88 @ ₹560.66
+    [2023-11-02] BUY  FILLED: JSL × 25 @ ₹449.29
+    [2023-11-02] BUY  FILLED: PFC × 68 @ ₹221.77
+
+  ────────────────────────────────────────────────────────────
+  MOMENTUM REBALANCE | 2023-12-01 | NIFTY: 20,268 | SMA200: 18,808 | BULL 🟢
+  Rank  Stock          Sector        12M Ret
+  ─────────────────────────────────────────────
+  1     SUZLON         POWER         +398.7% ← HOLD
+  2     PFC            POWER         +275.7% ← HOLD
+  3     KALYANKJIL     CONSUMER      +239.4% ← HOLD
+  4     JSL            METALS        +200.9% ← HOLD
+  5     IRFC           INFRA         +148.8% ← HOLD
+  6     BHEL           ENGINEERING   +128.9% ← HOLD
+  7     AUROPHARMA     PHARMA        +128.7%
+  8     BSOFT          IT            +119.9%
+  9     POLYCAB        CAPGOODS      +108.9%
+  10    KPITTECH       IT            +107.3%
+
+  ↳ Momentum Portfolio: SUZLON, PFC, KALYANKJIL, JSL, IRFC, BHEL
+    [2023-12-04] SELL FILLED: BSOFT × -88 @ ₹628.60
+    [2023-12-04] BUY  FILLED: IRFC × 460 @ ₹75.35
+    [2023-12-04] SELL FILLED: SUZLON × -139 @ ₹41.00
+    [2023-12-04] BUY  FILLED: KALYANKJIL × 7 @ ₹338.25
+    [2023-12-04] BUY  FILLED: BHEL × 265 @ ₹174.59
+    [2023-12-04] SELL FILLED: JSL × -50 @ ₹519.71
+    [2023-12-04] SELL FILLED: PFC × -93 @ ₹350.49
+
+
+================================================================================
+  FINAL RESULTS: COMBINED vs MOMENTUM-ONLY vs NIFTY B&H
+================================================================================
+
+  Metric                    |     Combined |     Mom-Only |    NIFTY B&H
+  ----------------------------------------------------------------------
+  Total Return              |      +79.43% |      +76.41% |      +78.38%
+  Sharpe Ratio              |         0.32 |         0.30 |            —
+  Max Drawdown              |       13.13% |       13.51% |            —
+  Total Trades              |          162 |           91 |            —
+  Win Rate                  |        53.1% |            — |            —
+  Final Value               | ₹8,97,139.77 | ₹8,82,062.27 |            —
+
+  ──────────────────────────────────────────────────────────────────────
+  Sharpe Improvement: +0.02 → Winner: COMBINED ✅
+
+  MEAN REVERSION LEG CONTRIBUTION:
+    MR Trades: 71
+      RSI>55: 38
+      Stop Loss: 14
+      Time Exit: 19
+
+  TOP 5 MOMENTUM STOCKS (by months held):
+    ADANIGREEN: 16 months
+    ADANIENT: 16 months
+    LAURUSLABS: 13 months
+    KPITTECH: 13 months
+    TATAELXSI: 12 months
+
+  Beats NIFTY? ✅ YES (Combined +79.43% vs NIFTY +78.38%)
+
+================================================================================

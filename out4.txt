@@ -1,0 +1,7 @@
+﻿Thr: 0.40 | Sigs: 8083 | WR:  58.3% | AvgRet:  1.51% | TotEV: 12209.8
+Thr: 0.45 | Sigs: 8021 | WR:  58.3% | AvgRet:  1.51% | TotEV: 12147.2
+Thr: 0.50 | Sigs: 2755 | WR:  56.6% | AvgRet:  1.37% | TotEV: 3786.7
+Thr: 0.52 | Sigs: 1629 | WR:  57.2% | AvgRet:  1.25% | TotEV: 2043.7
+Thr: 0.55 | Sigs:  476 | WR:  59.7% | AvgRet:  1.40% | TotEV:  665.6
+Thr: 0.60 | Sigs:   55 | WR:  92.7% | AvgRet:  3.66% | TotEV:  201.1
+Thr: 0.65 | Sigs:    9 | WR: 100.0% | AvgRet:  4.97% | TotEV:   44.7

@@ -1,0 +1,36 @@
+=== MULTI-STOCK MEAN REVERSION INDICATOR ANALYSIS ===
+Period: 2018-01-01 to 2024-01-01
+Filter: Sideways Markets Only (NIFTY > 200 SMA & -3% to +3% Return)
+Universe: 10 Large Cap Range-Bound Stocks
+
+TABLE 1 — Per Stock Best Indicator:
+---------------------------------------------------------------------------
+        Stock    Best Indicator  Success Rate (%)  Signals  Avg Return (%)
+  HDFCBANK.NS   Bollinger Bands             75.00        8            2.86
+ ICICIBANK.NS          RSI < 35            100.00        2            2.58
+  AXISBANK.NS    Z-Score < -1.5             80.00       25            0.91
+ KOTAKBANK.NS ATR Overextension            100.00        3            0.14
+HINDUNILVR.NS          RSI < 35             83.33       12            1.19
+ASIANPAINT.NS    Z-Score < -1.5             66.67       18            1.08
+ NESTLEIND.NS          RSI < 35             90.91       11            1.81
+     TITAN.NS   Bollinger Bands            100.00        7            3.79
+ BRITANNIA.NS          RSI < 35             75.00       12            1.05
+PIDILITIND.NS          RSI < 35             83.33       12            1.09
+---------------------------------------------------------------------------
+
+TABLE 2 — Aggregated Results (All 10 Stocks):
+---------------------------------------------------------------------------
+        Indicator  Total Signals  Overall Success Rate (%)  Avg Return (%)
+         RSI < 35             93                     72.04            1.23
+   Z-Score < -1.5            214                     71.96            0.88
+ATR Overextension             54                     70.37            0.73
+  Bollinger Bands            100                     70.00            1.57
+---------------------------------------------------------------------------
+
+RECOMMENDATION:
+The best performing mean reversion indicator across all 10 stocks is RSI < 35.
+- It generated 93 statistically significant signals.
+- It achieved the highest overall success rate of 72.04%.
+- The average return per signal was 1.23%.
+
+Conclusion: Use this indicator logic for `mean_reversion_v1.py`.

@@ -1,0 +1,18 @@
+
+Format: {'tickers': 'NSE:RELIANCE'}
+Results count: 20
+First result company: Goa Carbon Ltd
+Ticker in response: GOACARBON
+
+Format: {'ticker': 'RELIANCE'}
+Results count: 20
+First result company: Reliance Industries Ltd
+Ticker in response: RELIANCE
+
+Format: {'ticker': 'NSE:RELIANCE'}
+Results count: 20
+First result company: Reliance Industries Ltd
+Ticker in response: RELIANCE
+
+All response keys: ['status', 'data', 'meta']
+First item keys: ['id', 'type', 'source_link', 'company_page_url', 'ai_insights', 'published_date', 'company_id', 'company_name', 'exchange_tickers', 'ticker', 'year']

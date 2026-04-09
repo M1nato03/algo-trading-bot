@@ -1,0 +1,39 @@
+=== MEAN REVERSION v1 BACKTEST RESULTS (OOS ONLY) ===
+OOS Period: 2022-03-15 to 2024-01-01
+Universe: 10 Large Cap Stocks
+Total Return: 8.91% (Bench NIFTY: 30.42%)
+Sharpe Ratio: 0.702
+Max Drawdown: 5.62%
+Win Rate: 83.33% (10W / 2L)
+Total Trades: 12
+Final Capital: ₹108,909.00
+------------------------------------------------------------
+EXIT REASONS BREAKDOWN:
+- Take Profit (RSI>55): 10
+- Stop Loss (5%): 1
+- Time Exit (15 days): 1
+------------------------------------------------------------
+PER STOCK PNL CONTRIBUTION (₹):
+- AXISBANK.NS     : ₹6,612.67
+- TITAN.NS        : ₹4,466.56
+- ICICIBANK.NS    : ₹3,079.38
+- NESTLEIND.NS    : ₹1,525.55
+- PIDILITIND.NS   : ₹424.36
+- BRITANNIA.NS    : ₹323.79
+- ASIANPAINT.NS   : ₹-5,185.59
+------------------------------------------------------------
+TRADE LOG (OUT-OF-SAMPLE):
+Entry Date   | Stock           | EnPrice  | EnRSI | ExPrice  | PnL%   | Days | Reason
+------------------------------------------------------------------------------------------
+2022-08-29   | BRITANNIA.NS    |  3560.73 |  53.3 |  3573.18 |   0.35 |    1 | Take Profit (RSI>55)
+2022-09-07   | NESTLEIND.NS    |   922.56 |  36.7 |   909.79 |  -1.38 |   15 | Time Exit (15 days)
+2022-10-06   | AXISBANK.NS     |   751.81 |  40.3 |   801.38 |   6.59 |    6 | Take Profit (RSI>55)
+2022-11-22   | AXISBANK.NS     |   871.59 |  49.0 |   875.68 |   0.47 |    1 | Take Profit (RSI>55)
+2022-11-29   | NESTLEIND.NS    |   972.53 |  45.3 |   978.75 |   0.64 |    8 | Take Profit (RSI>55)
+2022-12-28   | ASIANPAINT.NS   |  3007.95 |  36.4 |  2850.81 |  -5.22 |   10 | Stop Loss (5%)
+2023-05-24   | NESTLEIND.NS    |  1044.37 |  36.3 |  1068.61 |   2.32 |    7 | Take Profit (RSI>55)
+2023-06-16   | ICICIBANK.NS    |   910.95 |  40.0 |   931.64 |   2.27 |   12 | Take Profit (RSI>55)
+2023-07-06   | PIDILITIND.NS   |  1306.30 |  44.3 |  1311.96 |   0.43 |    8 | Take Profit (RSI>55)
+2023-07-28   | TITAN.NS        |  2931.56 |  40.5 |  3001.47 |   2.38 |   10 | Take Profit (RSI>55)
+2023-08-14   | ICICIBANK.NS    |   939.06 |  35.2 |   947.42 |   0.89 |    7 | Take Profit (RSI>55)
+2023-11-02   | TITAN.NS        |  3185.11 |  39.0 |  3254.77 |   2.19 |    7 | Take Profit (RSI>55)

@@ -1,0 +1,556 @@
+{
+  "last_updated": "2026-03-27 15:45:09",
+  "latest": {
+    "timestamp": "2026-03-27 15:45:09",
+    "date": "2026-03-27",
+    "regime": {
+      "regime": "BEAR",
+      "nifty": 22819.6,
+      "ema50": 24817.55,
+      "gap_pct": -8.05
+    },
+    "anomalies": [
+      {
+        "stock": "BEL",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 1.08,
+        "vol_ratio": 1.05,
+        "today_return_pct": -2.1
+      },
+      {
+        "stock": "OFSS",
+        "date": "2026-03-27",
+        "severity": "CRITICAL",
+        "reasons": "Z-Score Breakout (2.6x) | Vol Spike (5.1x) | Isolation Forest Flag",
+        "z_score": 2.58,
+        "vol_ratio": 5.09,
+        "today_return_pct": 5.27
+      },
+      {
+        "stock": "DEEPAKNTR",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+        "z_score": 0.7,
+        "vol_ratio": 4.41,
+        "today_return_pct": -1.73
+      },
+      {
+        "stock": "NTPC",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 0.63,
+        "vol_ratio": 1.43,
+        "today_return_pct": -0.73
+      },
+      {
+        "stock": "RELIANCE",
+        "date": "2026-03-27",
+        "severity": "HIGH",
+        "reasons": "Z-Score Breakout (3.1x)",
+        "z_score": 3.11,
+        "vol_ratio": 1.15,
+        "today_return_pct": -4.6
+      },
+      {
+        "stock": "PIDILITIND",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 2.14,
+        "vol_ratio": 1.82,
+        "today_return_pct": -3.51
+      },
+      {
+        "stock": "APLLTD",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (6.2x) | Isolation Forest Flag",
+        "z_score": 1.7,
+        "vol_ratio": 6.21,
+        "today_return_pct": -2.97
+      },
+      {
+        "stock": "IGL",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (3.3x) | Isolation Forest Flag",
+        "z_score": 0.03,
+        "vol_ratio": 3.29,
+        "today_return_pct": -0.45
+      },
+      {
+        "stock": "IOC",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 0.9,
+        "vol_ratio": 1.17,
+        "today_return_pct": -1.96
+      },
+      {
+        "stock": "CANBK",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 2.14,
+        "vol_ratio": 1.74,
+        "today_return_pct": -4.45
+      },
+      {
+        "stock": "PNB",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 2.17,
+        "vol_ratio": 1.79,
+        "today_return_pct": -4.49
+      },
+      {
+        "stock": "ICICIGI",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (6.1x) | Isolation Forest Flag",
+        "z_score": 0.94,
+        "vol_ratio": 6.13,
+        "today_return_pct": -1.32
+      },
+      {
+        "stock": "LICI",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+        "z_score": 1.01,
+        "vol_ratio": 4.43,
+        "today_return_pct": -1.98
+      },
+      {
+        "stock": "METROPOLIS",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.0x) | Isolation Forest Flag",
+        "z_score": 0.86,
+        "vol_ratio": 3.95,
+        "today_return_pct": -1.82
+      },
+      {
+        "stock": "SAIL",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 1.4,
+        "vol_ratio": 1.33,
+        "today_return_pct": -3.45
+      },
+      {
+        "stock": "HDFCAMC",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.2x) | Isolation Forest Flag",
+        "z_score": 1.43,
+        "vol_ratio": 4.24,
+        "today_return_pct": -3.03
+      },
+      {
+        "stock": "UNIONBANK",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+        "z_score": 1.23,
+        "vol_ratio": 4.39,
+        "today_return_pct": -2.68
+      },
+      {
+        "stock": "TORNTPOWER",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 1.29,
+        "vol_ratio": 2.14,
+        "today_return_pct": -2.85
+      },
+      {
+        "stock": "NAUKRI",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.8x) | Isolation Forest Flag",
+        "z_score": 0.09,
+        "vol_ratio": 4.77,
+        "today_return_pct": -0.66
+      },
+      {
+        "stock": "BANKBARODA",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 2.16,
+        "vol_ratio": 1.88,
+        "today_return_pct": -4.55
+      },
+      {
+        "stock": "HONAUT",
+        "date": "2026-03-27",
+        "severity": "HIGH",
+        "reasons": "Z-Score Breakout (2.5x)",
+        "z_score": 2.51,
+        "vol_ratio": 1.04,
+        "today_return_pct": -4.17
+      },
+      {
+        "stock": "LAURUSLABS",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (3.4x) | Isolation Forest Flag",
+        "z_score": 0.61,
+        "vol_ratio": 3.38,
+        "today_return_pct": -1.44
+      },
+      {
+        "stock": "ESCORTS",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Isolation Forest Flag",
+        "z_score": 1.54,
+        "vol_ratio": 1.07,
+        "today_return_pct": -4.21
+      },
+      {
+        "stock": "MUTHOOTFIN",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (3.5x)",
+        "z_score": 0.45,
+        "vol_ratio": 3.45,
+        "today_return_pct": -1.49
+      },
+      {
+        "stock": "HAVELLS",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (5.0x) | Isolation Forest Flag",
+        "z_score": 1.5,
+        "vol_ratio": 5.02,
+        "today_return_pct": -2.9
+      },
+      {
+        "stock": "CUMMINSIND",
+        "date": "2026-03-27",
+        "severity": "MEDIUM",
+        "reasons": "Vol Spike (4.3x) | Isolation Forest Flag",
+        "z_score": 1.16,
+        "vol_ratio": 4.32,
+        "today_return_pct": -2.26
+      }
+    ],
+    "portfolio": {
+      "cash": 493735.98,
+      "holdings_value": 0,
+      "total_value": 493735.98,
+      "overall_pnl": -6264.02,
+      "overall_pnl_pct": -1.25,
+      "num_positions": 0,
+      "last_rebalance": "2026-03-25"
+    },
+    "holdings": []
+  },
+  "history": [
+    {
+      "timestamp": "2026-03-25 16:06:21",
+      "date": "2026-03-25",
+      "regime": {
+        "regime": "BEAR",
+        "nifty": 23306.45,
+        "sma200": 25256.3,
+        "gap_pct": -7.72
+      },
+      "portfolio": {
+        "cash": 493735.98,
+        "holdings_value": 0,
+        "total_value": 493735.98,
+        "overall_pnl": -6264.02,
+        "overall_pnl_pct": -1.25,
+        "num_positions": 0,
+        "last_rebalance": "2026-03-25"
+      },
+      "holdings": []
+    },
+    {
+      "timestamp": "2026-03-26 18:44:18",
+      "date": "2026-03-26",
+      "regime": {
+        "regime": "UNKNOWN",
+        "nifty": 0,
+        "ema50": 0
+      },
+      "portfolio": {
+        "cash": 493735.98,
+        "holdings_value": 0,
+        "total_value": 493735.98,
+        "overall_pnl": -6264.02,
+        "overall_pnl_pct": -1.25,
+        "num_positions": 0,
+        "last_rebalance": "2026-03-25"
+      },
+      "holdings": []
+    },
+    {
+      "timestamp": "2026-03-27 15:45:09",
+      "date": "2026-03-27",
+      "regime": {
+        "regime": "BEAR",
+        "nifty": 22819.6,
+        "ema50": 24817.55,
+        "gap_pct": -8.05
+      },
+      "anomalies": [
+        {
+          "stock": "BEL",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 1.08,
+          "vol_ratio": 1.05,
+          "today_return_pct": -2.1
+        },
+        {
+          "stock": "OFSS",
+          "date": "2026-03-27",
+          "severity": "CRITICAL",
+          "reasons": "Z-Score Breakout (2.6x) | Vol Spike (5.1x) | Isolation Forest Flag",
+          "z_score": 2.58,
+          "vol_ratio": 5.09,
+          "today_return_pct": 5.27
+        },
+        {
+          "stock": "DEEPAKNTR",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+          "z_score": 0.7,
+          "vol_ratio": 4.41,
+          "today_return_pct": -1.73
+        },
+        {
+          "stock": "NTPC",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 0.63,
+          "vol_ratio": 1.43,
+          "today_return_pct": -0.73
+        },
+        {
+          "stock": "RELIANCE",
+          "date": "2026-03-27",
+          "severity": "HIGH",
+          "reasons": "Z-Score Breakout (3.1x)",
+          "z_score": 3.11,
+          "vol_ratio": 1.15,
+          "today_return_pct": -4.6
+        },
+        {
+          "stock": "PIDILITIND",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 2.14,
+          "vol_ratio": 1.82,
+          "today_return_pct": -3.51
+        },
+        {
+          "stock": "APLLTD",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (6.2x) | Isolation Forest Flag",
+          "z_score": 1.7,
+          "vol_ratio": 6.21,
+          "today_return_pct": -2.97
+        },
+        {
+          "stock": "IGL",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (3.3x) | Isolation Forest Flag",
+          "z_score": 0.03,
+          "vol_ratio": 3.29,
+          "today_return_pct": -0.45
+        },
+        {
+          "stock": "IOC",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 0.9,
+          "vol_ratio": 1.17,
+          "today_return_pct": -1.96
+        },
+        {
+          "stock": "CANBK",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 2.14,
+          "vol_ratio": 1.74,
+          "today_return_pct": -4.45
+        },
+        {
+          "stock": "PNB",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 2.17,
+          "vol_ratio": 1.79,
+          "today_return_pct": -4.49
+        },
+        {
+          "stock": "ICICIGI",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (6.1x) | Isolation Forest Flag",
+          "z_score": 0.94,
+          "vol_ratio": 6.13,
+          "today_return_pct": -1.32
+        },
+        {
+          "stock": "LICI",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+          "z_score": 1.01,
+          "vol_ratio": 4.43,
+          "today_return_pct": -1.98
+        },
+        {
+          "stock": "METROPOLIS",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.0x) | Isolation Forest Flag",
+          "z_score": 0.86,
+          "vol_ratio": 3.95,
+          "today_return_pct": -1.82
+        },
+        {
+          "stock": "SAIL",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 1.4,
+          "vol_ratio": 1.33,
+          "today_return_pct": -3.45
+        },
+        {
+          "stock": "HDFCAMC",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.2x) | Isolation Forest Flag",
+          "z_score": 1.43,
+          "vol_ratio": 4.24,
+          "today_return_pct": -3.03
+        },
+        {
+          "stock": "UNIONBANK",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.4x) | Isolation Forest Flag",
+          "z_score": 1.23,
+          "vol_ratio": 4.39,
+          "today_return_pct": -2.68
+        },
+        {
+          "stock": "TORNTPOWER",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 1.29,
+          "vol_ratio": 2.14,
+          "today_return_pct": -2.85
+        },
+        {
+          "stock": "NAUKRI",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.8x) | Isolation Forest Flag",
+          "z_score": 0.09,
+          "vol_ratio": 4.77,
+          "today_return_pct": -0.66
+        },
+        {
+          "stock": "BANKBARODA",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 2.16,
+          "vol_ratio": 1.88,
+          "today_return_pct": -4.55
+        },
+        {
+          "stock": "HONAUT",
+          "date": "2026-03-27",
+          "severity": "HIGH",
+          "reasons": "Z-Score Breakout (2.5x)",
+          "z_score": 2.51,
+          "vol_ratio": 1.04,
+          "today_return_pct": -4.17
+        },
+        {
+          "stock": "LAURUSLABS",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (3.4x) | Isolation Forest Flag",
+          "z_score": 0.61,
+          "vol_ratio": 3.38,
+          "today_return_pct": -1.44
+        },
+        {
+          "stock": "ESCORTS",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Isolation Forest Flag",
+          "z_score": 1.54,
+          "vol_ratio": 1.07,
+          "today_return_pct": -4.21
+        },
+        {
+          "stock": "MUTHOOTFIN",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (3.5x)",
+          "z_score": 0.45,
+          "vol_ratio": 3.45,
+          "today_return_pct": -1.49
+        },
+        {
+          "stock": "HAVELLS",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (5.0x) | Isolation Forest Flag",
+          "z_score": 1.5,
+          "vol_ratio": 5.02,
+          "today_return_pct": -2.9
+        },
+        {
+          "stock": "CUMMINSIND",
+          "date": "2026-03-27",
+          "severity": "MEDIUM",
+          "reasons": "Vol Spike (4.3x) | Isolation Forest Flag",
+          "z_score": 1.16,
+          "vol_ratio": 4.32,
+          "today_return_pct": -2.26
+        }
+      ],
+      "portfolio": {
+        "cash": 493735.98,
+        "holdings_value": 0,
+        "total_value": 493735.98,
+        "overall_pnl": -6264.02,
+        "overall_pnl_pct": -1.25,
+        "num_positions": 0,
+        "last_rebalance": "2026-03-25"
+      },
+      "holdings": []
+    }
+  ]
+}

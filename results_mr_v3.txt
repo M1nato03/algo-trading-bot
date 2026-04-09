@@ -1,0 +1,42 @@
+=== MEAN REVERSION v3 BACKTEST RESULTS (OOS ONLY) ===
+OOS Period: 2022-03-15 to 2024-01-01
+Universe: 15 Mean-Reverting Stocks
+Total Return: 1.49% (Bench NIFTY: 30.42%)
+Sharpe Ratio: 0.629
+Max Drawdown: 2.47%
+Win Rate: 62.50% (5W / 3L)
+Total Trades: 8
+Final Capital: ₹101,494.99
+------------------------------------------------------------
+EXIT REASONS BREAKDOWN:
+- Take Profit (RSI>55): 5
+- Stop Loss (5%): 1
+- Time Exit (15 days): 2
+------------------------------------------------------------
+PER STOCK PNL CONTRIBUTION (₹):
+- TECHM.NS        : ₹1,740.25
+- ICICIBANK.NS    : ₹1,535.63
+- HINDUNILVR.NS   : ₹787.48
+- HCLTECH.NS      : ₹723.11
+- TCS.NS          : ₹-2,773.17
+------------------------------------------------------------
+TRADE LOG (OUT-OF-SAMPLE):
+Entry Date   | Stock           | EnPrice  | EnRSI | ExPrice  | PnL%   | Days | Reason
+------------------------------------------------------------------------------------------
+2022-09-30   | ICICIBANK.NS    |   838.93 |  45.3 |   878.31 |   4.69 |   11 | Take Profit (RSI>55)
+2022-12-14   | HCLTECH.NS      |   929.12 |  43.4 |   920.50 |  -0.93 |   15 | Time Exit (15 days)
+2023-01-05   | HINDUNILVR.NS   |  2441.94 |  46.3 |  2502.51 |   2.48 |    3 | Take Profit (RSI>55)
+2023-03-01   | HCLTECH.NS      |   972.07 |  48.7 |   991.42 |   1.99 |    3 | Take Profit (RSI>55)
+2023-03-01   | TCS.NS          |  3091.01 |  46.8 |  2897.42 |  -6.26 |   10 | Stop Loss (5%)
+2023-07-14   | HCLTECH.NS      |  1044.59 |  51.9 |  1056.42 |   1.13 |    2 | Take Profit (RSI>55)
+2023-07-31   | TECHM.NS        |  1047.90 |  45.8 |  1104.03 |   5.36 |    4 | Take Profit (RSI>55)
+2023-10-20   | TCS.NS          |  3234.48 |  45.9 |  3150.76 |  -2.59 |   15 | Time Exit (15 days)
+
+=== V1 vs V2 vs V3 COMPARISON ===
+Metric          | v1 (10 stks) | v2 (39 stks) | v3 (15 stks)
+------------------------------------------------------------
+Total Trades    | 12           | 17           | 8
+Win Rate        | 83.33%       | 64.71%       | 62.50%
+Time Exits      | 1            | 7            | 2
+Total Return    | 8.91%        | 6.40%        | 1.49%
+Sharpe          | 0.702        | 0.707        | 0.629

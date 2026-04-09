@@ -1,0 +1,24 @@
+
+=== 2022 MEAN REVERSION DIAGNOSTIC ===
+Event: RSI(14) crosses below 40
+Period: 2022-01-01 to 2022-12-31
+Stock           | Signals(RSI<40) | Avg 15D Return  | NIFTY Regime (At Signal)
+---------------------------------------------------------------------------
+POWERGRID.NS    |               4 |          4.37% | 2 Above / 2 Below
+KOTAKBANK.NS    |               7 |          0.82% | 3 Above / 4 Below
+HEROMOTOCO.NS   |               9 |          2.69% | 6 Above / 3 Below
+MARUTI.NS       |               6 |          2.54% | 1 Above / 5 Below
+NESTLEIND.NS    |              12 |          1.45% | 9 Above / 3 Below
+HINDUNILVR.NS   |              11 |          2.46% | 8 Above / 3 Below
+ICICIBANK.NS    |              11 |         -0.42% | 6 Above / 5 Below
+ONGC.NS         |               8 |         -2.96% | 1 Above / 7 Below
+HDFCBANK.NS     |              11 |          3.66% | 4 Above / 7 Below
+TECHM.NS        |              11 |         -1.69% | 4 Above / 7 Below
+HCLTECH.NS      |              20 |          0.38% | 8 Above / 12 Below
+INFY.NS         |              12 |          0.05% | 9 Above / 3 Below
+TCS.NS          |              13 |          0.37% | 7 Above / 6 Below
+ASIANPAINT.NS   |              12 |         -2.19% | 8 Above / 4 Below
+ULTRACEMCO.NS   |              10 |         -5.76% | 5 Above / 5 Below
+---------------------------------------------------------------------------
+TOTAL SIGNALS : 157
+AVG FWD RETURN: 0.38% (Average across all signal events)

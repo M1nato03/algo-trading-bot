@@ -1,0 +1,1462 @@
+=================================================================
+  MOMENTUM ROTATION v3  |  15-Stock NIFTY Large-Cap Universe
+  NEW: 1-Month Reversal Exclusion + 15% Trailing Stop
+  Period    : 2020-01-01 → 2024-01-01  (Full, no train/test split)
+  Holdings  : Top 4 by momentum, inverse-vol weighted
+  Filters   : Sector cap (2/sector) + reversal skip (>15% 1M)
+  Stop      : 15% trailing stop per position (daily check)
+  Regime    : NIFTY > 200-SMA → invest | NIFTY < 200-SMA → cash
+  Commission: 0.1% per trade (Zerodha)
+=================================================================
+
+Downloading 16 data feeds (15 stocks + NIFTY) …
+  RELIANCE     → RELIANCE.NS
+  TCS          → TCS.NS
+  HDFCBANK     → HDFCBANK.NS
+  INFY         → INFY.NS
+  ICICIBANK    → ICICIBANK.NS
+  HINDUNILVR   → HINDUNILVR.NS
+  BAJFIN       → BAJFINANCE.NS
+  AXISBANK     → AXISBANK.NS
+  KOTAK        → KOTAKBANK.NS
+  LTIM         → LTIM.NS
+  MARUTI       → MARUTI.NS
+  BAJAJFINSV   → BAJAJFINSV.NS
+  ADANIENT     → ADANIENT.NS
+  SUNPHARMA    → SUNPHARMA.NS
+  WIPRO        → WIPRO.NS
+
+  NIFTY 50 B&H (benchmark) : 78.38%
+  Starting Capital          : ₹5,00,000.00
+
+  ── MONTHLY REBALANCE LOG ────────────────────────────────
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-10-31 | NIFTY: 11,877 | SMA200: 11,314 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-11-01 | NIFTY: 11,891 | SMA200: 11,319 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2019-12-02 | NIFTY: 12,048 | SMA200: 11,436 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-01-01 | NIFTY: 12,182 | SMA200: 11,569 | BULL 🟢
+  ⚠️  Insufficient history — skipping
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-02-03 | NIFTY: 11,708 | SMA200: 11,655 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     BAJFIN         NBFC         +71.7%    +4.0% ← HOLD
+  2     ADANIENT       INFRA        +51.0%    +6.0% ← HOLD
+  3     BAJAJFINSV     NBFC         +45.4%    -2.8% ← HOLD
+  4     ICICIBANK      BANKING      +38.9%    -4.3% ← HOLD
+  5     KOTAK          BANKING      +35.2%    +1.2%
+  6     HINDUNILVR     FMCG         +26.5%   +13.0%
+  7     RELIANCE       RELIANCE     +17.7%    -9.9%
+  8     TCS            IT           +14.5%    -4.2%
+  9     HDFCBANK       BANKING      +12.9%    -6.0%
+  10    LTIM           IT           +10.1%    +7.9%
+  11    INFY           IT            +8.4%    +2.9%
+  12    SUNPHARMA      PHARMA        +7.6%    -6.1%
+  13    AXISBANK       BANKING       +6.8%    -4.6%
+  14    MARUTI         AUTO          -3.4%    -3.3%
+  15    WIPRO          IT            -7.9%    -5.1%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=20.8%    weight=26.8%
+    BAJFIN         vol=21.5%    weight=25.9%
+    BAJAJFINSV     vol=25.4%    weight=21.9%
+    ADANIENT       vol=27.1%    weight=20.5%
+
+  ↳ Portfolio: BAJFIN, ADANIENT, BAJAJFINSV, ICICIBANK
+    [2020-02-04] BUY  FILLED: BAJAJFINSV × 120 @ ₹915.43
+    [2020-02-04] BUY  FILLED: ADANIENT × 468 @ ₹220.55
+    [2020-02-04] BUY  FILLED: ICICIBANK × 268 @ ₹502.94
+    [2020-02-04] BUY  FILLED: BAJFIN × 303 @ ₹428.84
+    🛑 TRAIL STOP ADANIENT — dropped 15.5% from peak 256.21, selling at 216.58
+    [2020-03-02] SELL FILLED: ADANIENT × -468 @ ₹220.89
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-03-02 | NIFTY: 11,133 | SMA200: 11,683 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL ICICIBANK
+     SELL BAJFIN
+     SELL BAJAJFINSV
+    [2020-03-03] SELL FILLED: ICICIBANK × -268 @ ₹493.12
+    [2020-03-03] SELL FILLED: BAJFIN × -303 @ ₹431.01
+    [2020-03-03] SELL FILLED: BAJAJFINSV × -120 @ ₹897.98
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-04-01 | NIFTY: 8,254 | SMA200: 11,430 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-05-04 | NIFTY: 9,294 | SMA200: 11,187 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-06-01 | NIFTY: 9,826 | SMA200: 10,976 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-07-01 | NIFTY: 10,430 | SMA200: 10,886 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-08-03 | NIFTY: 10,892 | SMA200: 10,855 | BULL 🟢
+    SKIPPED LTIM — 1M return +26.9% (overextended)
+    SKIPPED INFY — 1M return +25.5% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     LTIM           IT           +71.0%   +26.9% ⚠️ SKIP
+  2     RELIANCE       RELIANCE     +60.0%   +12.4% ← HOLD
+  3     HINDUNILVR     FMCG         +33.3%    +1.9% ← HOLD
+  4     ADANIENT       INFRA        +32.2%    +7.7% ← HOLD
+  5     INFY           IT           +25.2%   +25.5% ⚠️ SKIP
+  6     SUNPHARMA      PHARMA       +22.4%    +8.9% ← HOLD
+  7     TCS            IT           +10.9%    +2.7%
+  8     WIPRO          IT            +6.8%   +25.2%
+  9     MARUTI         AUTO          +5.7%    +3.9%
+  10    BAJFIN         NBFC          -2.0%    +8.3%
+  11    KOTAK          BANKING      -10.0%    -3.3%
+  12    HDFCBANK       BANKING      -12.6%    -6.7%
+  13    BAJAJFINSV     NBFC         -14.7%    -0.8%
+  14    ICICIBANK      BANKING      -16.6%    -4.9%
+  15    AXISBANK       BANKING      -42.6%    -2.6%
+
+  Inverse-Vol Weights:
+    HINDUNILVR     vol=21.7%    weight=34.6%
+    SUNPHARMA      vol=31.9%    weight=23.5%
+    RELIANCE       vol=38.6%    weight=19.4%
+    ADANIENT       vol=42.9%    weight=17.5%
+
+  ↳ Portfolio: RELIANCE, HINDUNILVR, ADANIENT, SUNPHARMA
+    [2020-08-04] BUY  FILLED: RELIANCE × 105 @ ₹916.20
+    [2020-08-04] BUY  FILLED: SUNPHARMA × 237 @ ₹491.60
+    [2020-08-04] BUY  FILLED: ADANIENT × 503 @ ₹173.58
+    [2020-08-04] BUY  FILLED: HINDUNILVR × 84 @ ₹2,019.17
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-09-01 | NIFTY: 11,470 | SMA200: 10,816 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +63.2% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +123.1%   +63.2% ⚠️ SKIP
+  2     RELIANCE       RELIANCE     +69.7%    +3.9% ← HOLD
+  3     LTIM           IT           +57.1%    -0.8% ← HOLD
+  4     SUNPHARMA      PHARMA       +26.9%    +0.6% ← HOLD
+  5     INFY           IT           +17.9%    -4.5% ← HOLD
+  6     HINDUNILVR     FMCG         +17.4%    -1.9%
+  7     BAJFIN         NBFC         +17.3%   +14.8%
+  8     MARUTI         AUTO         +12.2%   +13.0%
+  9     WIPRO          IT            +8.2%    -3.5%
+  10    TCS            IT            +5.2%    -0.3%
+  11    HDFCBANK       BANKING       +3.7%   +12.5%
+  12    ICICIBANK      BANKING       -2.0%   +13.9%
+  13    KOTAK          BANKING       -3.2%    +9.3%
+  14    BAJAJFINSV     NBFC          -6.0%    +4.2%
+  15    AXISBANK       BANKING      -26.5%   +16.4%
+
+  Inverse-Vol Weights:
+    INFY           vol=17.2%    weight=30.5%
+    RELIANCE       vol=17.2%    weight=30.4%
+    LTIM           vol=26.9%    weight=19.4%
+    SUNPHARMA      vol=35.6%    weight=14.7%
+
+  ↳ Portfolio: RELIANCE, LTIM, SUNPHARMA, INFY
+    [2020-09-02] ⚠️  Rejected: INFY
+    [2020-09-02] SELL FILLED: HINDUNILVR × -84 @ ₹1,983.62
+    [2020-09-02] SELL FILLED: ADANIENT × -503 @ ₹282.31
+    [2020-09-02] BUY  FILLED: RELIANCE × 71 @ ₹948.58
+    [2020-09-02] BUY  FILLED: LTIM × 45 @ ₹2,344.11
+    [2020-09-02] SELL FILLED: SUNPHARMA × -74 @ ₹493.95
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-10-01 | NIFTY: 11,417 | SMA200: 10,745 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +110.3%    +5.2% ← HOLD
+  2     RELIANCE       RELIANCE     +76.3%    +4.6% ← HOLD
+  3     LTIM           IT           +71.7%    +1.9% ← HOLD
+  4     INFY           IT           +31.8%   +10.1% ← HOLD
+  5     WIPRO          IT           +31.6%   +14.4%
+  6     SUNPHARMA      PHARMA       +25.8%    -1.5%
+  7     TCS            IT           +25.4%   +11.4%
+  8     HINDUNILVR     FMCG          +3.8%    -2.2%
+  9     MARUTI         AUTO          +3.3%    -1.8%
+  10    HDFCBANK       BANKING      -10.7%    -2.4%
+  11    BAJFIN         NBFC         -12.2%    -6.2%
+  12    ICICIBANK      BANKING      -15.0%    -5.9%
+  13    KOTAK          BANKING      -18.5%    -8.3%
+  14    BAJAJFINSV     NBFC         -26.6%    -4.9%
+  15    AXISBANK       BANKING      -36.2%    -8.4%
+
+  Inverse-Vol Weights:
+    INFY           vol=28.0%    weight=29.9%
+    RELIANCE       vol=31.8%    weight=26.2%
+    LTIM           vol=40.0%    weight=20.9%
+    ADANIENT       vol=46.3%    weight=18.0%
+
+  ↳ Portfolio: ADANIENT, RELIANCE, LTIM, INFY
+    [2020-10-05] SELL FILLED: SUNPHARMA × -163 @ ₹478.38
+    [2020-10-05] SELL FILLED: RELIANCE × -31 @ ₹1,017.50
+    [2020-10-05] BUY  FILLED: LTIM × 4 @ ₹2,394.27
+    [2020-10-05] BUY  FILLED: INFY × 188 @ ₹886.68
+    [2020-10-05] BUY  FILLED: ADANIENT × 327 @ ₹310.75
+    🛑 TRAIL STOP RELIANCE — dropped 19.2% from peak 1054.02, selling at 851.29
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-11-02 | NIFTY: 11,669 | SMA200: 10,703 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA        +75.5%   +10.7% ← HOLD
+  2     LTIM           IT           +70.3%   +13.5% ← HOLD
+  3     INFY           IT           +66.3%    +6.5% ← HOLD
+  4     WIPRO          IT           +32.0%    +6.9%
+  5     RELIANCE       RELIANCE     +28.7%   -15.6% ← HOLD
+  6     TCS            IT           +17.8%    +3.7%
+  7     SUNPHARMA      PHARMA       +10.3%    -7.4%
+  8     KOTAK          BANKING       +0.1%   +21.1%
+  9     HDFCBANK       BANKING       -2.7%    +9.8%
+  10    HINDUNILVR     FMCG          -2.8%    -0.5%
+  11    MARUTI         AUTO          -8.3%    +1.1%
+  12    ICICIBANK      BANKING      -11.4%   +13.1%
+  13    BAJFIN         NBFC         -14.1%    -0.7%
+  14    BAJAJFINSV     NBFC         -29.4%    -5.8%
+  15    AXISBANK       BANKING      -30.1%   +17.8%
+
+  Inverse-Vol Weights:
+    INFY           vol=24.7%    weight=34.2%
+    ADANIENT       vol=33.0%    weight=25.6%
+    RELIANCE       vol=39.2%    weight=21.6%
+    LTIM           vol=62.7%    weight=13.5%
+
+  ↳ Portfolio: ADANIENT, LTIM, INFY, RELIANCE
+    [2020-11-03] SELL FILLED: RELIANCE × -145 @ ₹856.99
+    [2020-11-03] SELL FILLED: LTIM × -21 @ ₹2,714.83
+    [2020-11-03] BUY  FILLED: INFY × 19 @ ₹943.70
+    [2020-11-03] BUY  FILLED: ADANIENT × 104 @ ₹343.17
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2020-12-01 | NIFTY: 13,109 | SMA200: 10,755 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +28.3% (overextended)
+    SKIPPED SUNPHARMA — 1M return +18.2% (overextended)
+    SKIPPED BAJFIN — 1M return +43.8% (overextended)
+    SKIPPED KOTAK — 1M return +19.4% (overextended)
+    SKIPPED HDFCBANK — 1M return +20.7% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     LTIM           IT          +104.5%   +14.3% ← HOLD
+  2     ADANIENT       INFRA        +99.0%   +28.3% ⚠️ SKIP
+  3     INFY           IT           +67.5%    +5.9% ← HOLD
+  4     WIPRO          IT           +47.6%    +4.6%
+  5     TCS            IT           +35.3%    +3.6%
+  6     RELIANCE       RELIANCE     +26.2%    -3.6% ← HOLD
+  7     SUNPHARMA      PHARMA       +18.6%   +18.2% ⚠️ SKIP
+  8     BAJFIN         NBFC         +18.3%   +43.8% ⚠️ SKIP
+  9     KOTAK          BANKING      +15.9%   +19.4% ⚠️ SKIP
+  10    HDFCBANK       BANKING      +12.1%   +20.7% ⚠️ SKIP
+  11    HINDUNILVR     FMCG          +3.7%    +0.5% ← HOLD
+  12    MARUTI         AUTO          -1.8%    -0.2%
+  13    ICICIBANK      BANKING       -4.0%   +21.3%
+  14    BAJAJFINSV     NBFC          -5.2%   +55.5%
+  15    AXISBANK       BANKING      -19.8%   +22.2%
+
+  Inverse-Vol Weights:
+    HINDUNILVR     vol=18.2%    weight=41.2%
+    INFY           vol=30.6%    weight=24.5%
+    RELIANCE       vol=46.3%    weight=16.2%
+    LTIM           vol=57.8%    weight=13.0%
+
+  ↳ Portfolio: LTIM, INFY, RELIANCE, HINDUNILVR
+    [2020-12-02] SELL FILLED: ADANIENT × -431 @ ₹419.53
+    [2020-12-02] BUY  FILLED: RELIANCE × 115 @ ₹888.05
+    [2020-12-02] SELL FILLED: LTIM × -2 @ ₹3,154.07
+    [2020-12-02] SELL FILLED: INFY × -53 @ ₹998.28
+    [2020-12-02] BUY  FILLED: HINDUNILVR × 133 @ ₹1,972.55
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-01-01 | NIFTY: 14,018 | SMA200: 10,993 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +137.1%    +8.2% ← HOLD
+  2     LTIM           IT          +110.9%    +9.0% ← HOLD
+  3     INFY           IT           +76.2%   +10.5% ← HOLD
+  4     WIPRO          IT           +56.5%    +8.1%
+  5     SUNPHARMA      PHARMA       +39.9%    +9.5% ← HOLD
+  6     TCS            IT           +36.7%    +6.5%
+  7     RELIANCE       RELIANCE     +30.5%    +1.5%
+  8     HINDUNILVR     FMCG         +25.4%   +11.6%
+  9     BAJFIN         NBFC         +24.7%    +9.5%
+  10    KOTAK          BANKING      +18.0%    +9.9%
+  11    HDFCBANK       BANKING      +11.1%    +1.3%
+  12    MARUTI         AUTO          +4.6%    +6.7%
+  13    ICICIBANK      BANKING       -3.0%    +9.8%
+  14    BAJAJFINSV     NBFC          -6.0%    +0.8%
+  15    AXISBANK       BANKING      -17.3%    +2.6%
+
+  Inverse-Vol Weights:
+    INFY           vol=20.9%    weight=30.2%
+    LTIM           vol=23.4%    weight=26.9%
+    SUNPHARMA      vol=29.0%    weight=21.7%
+    ADANIENT       vol=39.1%    weight=16.1%
+
+  ↳ Portfolio: ADANIENT, LTIM, INFY, SUNPHARMA
+    [2021-01-04] SELL FILLED: RELIANCE × -115 @ ₹904.64
+    [2021-01-04] SELL FILLED: HINDUNILVR × -133 @ ₹2,211.65
+    [2021-01-04] BUY  FILLED: LTIM × 27 @ ₹3,514.61
+    [2021-01-04] BUY  FILLED: INFY × 33 @ ₹1,117.13
+    [2021-01-04] BUY  FILLED: ADANIENT × 226 @ ₹490.81
+    [2021-01-04] BUY  FILLED: SUNPHARMA × 265 @ ₹566.13
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-02-01 | NIFTY: 14,281 | SMA200: 11,566 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +134.7%   +12.0% ← HOLD
+  2     LTIM           IT          +104.7%    +7.6% ← HOLD
+  3     WIPRO          IT           +72.2%    +9.4% ← HOLD
+  4     INFY           IT           +66.0%    +0.4%
+  5     TCS            IT           +47.4%    +9.9%
+  6     SUNPHARMA      PHARMA       +32.8%    -0.4% ← HOLD
+  7     RELIANCE       RELIANCE     +27.5%    -4.5%
+  8     BAJFIN         NBFC         +21.8%    -4.5%
+  9     HDFCBANK       BANKING      +21.7%    +2.8%
+  10    ICICIBANK      BANKING      +12.4%   +12.8%
+  11    KOTAK          BANKING      +11.3%    -9.7%
+  12    HINDUNILVR     FMCG         +11.0%    -6.1%
+  13    MARUTI         AUTO          +4.4%    -3.3%
+  14    BAJAJFINSV     NBFC          +1.8%    +9.2%
+  15    AXISBANK       BANKING       -4.2%   +14.3%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=31.0%    weight=30.2%
+    WIPRO          vol=39.2%    weight=23.9%
+    ADANIENT       vol=40.5%    weight=23.2%
+    LTIM           vol=53.2%    weight=17.6%
+
+  ↳ Portfolio: ADANIENT, LTIM, WIPRO, SUNPHARMA
+    [2021-02-02] SELL FILLED: INFY × -187 @ ₹1,126.81
+    [2021-02-02] SELL FILLED: LTIM × -20 @ ₹3,747.99
+    [2021-02-02] BUY  FILLED: ADANIENT × 80 @ ₹540.74
+    [2021-02-02] BUY  FILLED: SUNPHARMA × 119 @ ₹563.25
+    [2021-02-02] BUY  FILLED: WIPRO × 870 @ ₹197.71
+    🛑 TRAIL STOP LTIM — dropped 15.5% from peak 4148.68, selling at 3504.39
+    [2021-02-25] SELL FILLED: LTIM × -33 @ ₹3,514.99
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-03-01 | NIFTY: 14,762 | SMA200: 12,136 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +68.1% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +248.0%   +68.1% ⚠️ SKIP
+  2     LTIM           IT           +82.9%    -9.0% ← HOLD
+  3     WIPRO          IT           +70.1%    -0.8% ← HOLD
+  4     INFY           IT           +62.6%    +2.3%
+  5     SUNPHARMA      PHARMA       +57.1%    +4.0% ← HOLD
+  6     RELIANCE       RELIANCE     +50.4%   +14.1% ← HOLD
+  7     TCS            IT           +38.2%    -6.0%
+  8     HDFCBANK       BANKING      +29.9%   +12.1%
+  9     ICICIBANK      BANKING      +14.6%   +13.3%
+  10    MARUTI         AUTO         +10.3%    -2.7%
+  11    KOTAK          BANKING      +10.1%    +7.7%
+  12    BAJFIN         NBFC          +9.4%   +11.2%
+  13    BAJAJFINSV     NBFC          +2.7%   +12.1%
+  14    AXISBANK       BANKING       -0.0%    +9.9%
+  15    HINDUNILVR     FMCG          -2.3%    -5.3%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=22.0%    weight=29.5%
+    SUNPHARMA      vol=27.6%    weight=23.4%
+    RELIANCE       vol=28.6%    weight=22.6%
+    LTIM           vol=33.3%    weight=19.5%
+
+  ↳ Portfolio: LTIM, WIPRO, SUNPHARMA, RELIANCE
+    [2021-03-02] SELL FILLED: ADANIENT × -306 @ ₹855.32
+    [2021-03-02] BUY  FILLED: RELIANCE × 190 @ ₹962.18
+    [2021-03-02] BUY  FILLED: LTIM × 45 @ ₹3,430.69
+    [2021-03-02] SELL FILLED: SUNPHARMA × -58 @ ₹579.65
+    [2021-03-02] BUY  FILLED: WIPRO × 362 @ ₹193.88
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-04-01 | NIFTY: 14,867 | SMA200: 12,683 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +30.0% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +689.4%   +30.0% ⚠️ SKIP
+  2     LTIM           IT          +191.6%   +14.0% ← HOLD
+  3     WIPRO          IT          +128.6%    +0.5% ← HOLD
+  4     INFY           IT          +120.7%    +9.3%
+  5     AXISBANK       BANKING     +108.8%    -2.1% ← HOLD
+  6     RELIANCE       RELIANCE     +92.2%    -3.8% ← HOLD
+  7     BAJAJFINSV     NBFC         +90.2%    +0.2%
+  8     BAJFIN         NBFC         +88.7%    +0.1%
+  9     SUNPHARMA      PHARMA       +82.5%    +1.0%
+  10    ICICIBANK      BANKING      +80.0%    -2.3%
+  11    TCS            IT           +78.7%    +8.2%
+  12    HDFCBANK       BANKING      +65.0%    -4.6%
+  13    MARUTI         AUTO         +43.2%    -1.3%
+  14    KOTAK          BANKING      +31.4%    -2.2%
+  15    HINDUNILVR     FMCG         +11.2%   +11.9%
+
+  Inverse-Vol Weights:
+    AXISBANK       vol=27.1%    weight=26.8%
+    WIPRO          vol=27.9%    weight=26.0%
+    RELIANCE       vol=30.3%    weight=24.0%
+    LTIM           vol=39.9%    weight=18.2%
+
+  ↳ Portfolio: LTIM, WIPRO, AXISBANK, RELIANCE
+    [2021-04-05] SELL FILLED: SUNPHARMA × -326 @ ₹582.22
+    [2021-04-05] BUY  FILLED: RELIANCE × 23 @ ₹918.18
+    [2021-04-05] SELL FILLED: LTIM × -7 @ ₹3,877.80
+    [2021-04-05] SELL FILLED: WIPRO × -127 @ ₹192.38
+    [2021-04-05] BUY  FILLED: AXISBANK × 308 @ ₹704.26
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-05-03 | NIFTY: 14,634 | SMA200: 13,076 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +21.7% (overextended)
+    SKIPPED WIPRO — 1M return +16.6% (overextended)
+    SKIPPED BAJAJFINSV — 1M return +16.2% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +801.3%   +21.7% ⚠️ SKIP
+  2     WIPRO          IT          +171.8%   +16.6% ⚠️ SKIP
+  3     LTIM           IT          +171.1%    -5.8% ← HOLD
+  4     BAJFIN         NBFC        +149.1%    +6.9% ← HOLD
+  5     BAJAJFINSV     NBFC        +127.1%   +16.2% ⚠️ SKIP
+  6     INFY           IT          +109.7%    -2.4% ← HOLD
+  7     ICICIBANK      BANKING      +65.8%    +0.9% ← HOLD
+  8     TCS            IT           +65.2%    -3.8%
+  9     AXISBANK       BANKING      +54.3%    +1.1%
+  10    HDFCBANK       BANKING      +51.9%    -9.0%
+  11    SUNPHARMA      PHARMA       +40.6%   +10.3%
+  12    RELIANCE       RELIANCE     +39.0%    -3.5%
+  13    MARUTI         AUTO         +31.8%    -3.7%
+  14    KOTAK          BANKING      +30.1%    -3.1%
+  15    HINDUNILVR     FMCG          +7.0%    +0.4%
+
+  Inverse-Vol Weights:
+    INFY           vol=17.5%    weight=40.1%
+    LTIM           vol=26.9%    weight=26.1%
+    ICICIBANK      vol=42.4%    weight=16.6%
+    BAJFIN         vol=57.9%    weight=12.1%
+
+  ↳ Portfolio: LTIM, BAJFIN, INFY, ICICIBANK
+    [2021-05-04] SELL FILLED: RELIANCE × -213 @ ₹884.19
+    [2021-05-04] SELL FILLED: AXISBANK × -308 @ ₹701.07
+    [2021-05-04] SELL FILLED: WIPRO × -1105 @ ₹225.11
+    [2021-05-04] BUY  FILLED: LTIM × 21 @ ₹3,713.82
+    [2021-05-04] BUY  FILLED: INFY × 282 @ ₹1,191.95
+    [2021-05-04] BUY  FILLED: ICICIBANK × 240 @ ₹577.07
+    [2021-05-04] BUY  FILLED: BAJFIN × 187 @ ₹549.54
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-06-01 | NIFTY: 15,575 | SMA200: 13,473 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +22.2% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +892.8%   +22.2% ⚠️ SKIP
+  2     BAJFIN         NBFC        +197.0%    +6.1% ← HOLD
+  3     BAJAJFINSV     NBFC        +176.0%    +7.1% ← HOLD
+  4     WIPRO          IT          +172.9%   +10.2% ← HOLD
+  5     LTIM           IT          +119.7%    +0.0% ← HOLD
+  6     INFY           IT          +103.1%    +3.5%
+  7     ICICIBANK      BANKING      +98.9%    +8.3%
+  8     AXISBANK       BANKING      +90.6%    +4.2%
+  9     HDFCBANK       BANKING      +59.9%    +7.0%
+  10    TCS            IT           +59.9%    +4.4%
+  11    RELIANCE       RELIANCE     +47.9%    +8.7%
+  12    SUNPHARMA      PHARMA       +47.7%    +2.5%
+  13    KOTAK          BANKING      +46.2%    +2.8%
+  14    MARUTI         AUTO         +30.8%    +9.8%
+  15    HINDUNILVR     FMCG         +19.4%    +0.2%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=25.0%    weight=25.2%
+    BAJAJFINSV     vol=25.4%    weight=24.8%
+    BAJFIN         vol=26.8%    weight=23.5%
+    LTIM           vol=29.3%    weight=21.5%
+
+  ↳ Portfolio: BAJFIN, BAJAJFINSV, WIPRO, LTIM
+    [2021-06-02] SELL FILLED: INFY × -282 @ ₹1,228.62
+    [2021-06-02] SELL FILLED: ICICIBANK × -240 @ ₹627.22
+    [2021-06-02] SELL FILLED: LTIM × -9 @ ₹3,626.14
+    [2021-06-02] BUY  FILLED: BAJAJFINSV × 181 @ ₹1,168.27
+    [2021-06-02] BUY  FILLED: BAJFIN × 170 @ ₹563.89
+    [2021-06-02] BUY  FILLED: WIPRO × 865 @ ₹250.35
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-07-01 | NIFTY: 15,680 | SMA200: 13,950 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +833.5%    -3.6% ← HOLD
+  2     WIPRO          IT          +146.0%    -0.7% ← HOLD
+  3     INFY           IT          +117.9%   +13.2% ← HOLD
+  4     LTIM           IT          +111.4%    +5.3%
+  5     BAJFIN         NBFC        +108.8%    +2.7% ← HOLD
+  6     BAJAJFINSV     NBFC        +100.6%    -0.1%
+  7     AXISBANK       BANKING      +84.4%    +1.3%
+  8     ICICIBANK      BANKING      +83.9%    -2.7%
+  9     TCS            IT           +61.1%    +6.8%
+  10    SUNPHARMA      PHARMA       +43.5%    +1.0%
+  11    HDFCBANK       BANKING      +38.8%    -0.7%
+  12    MARUTI         AUTO         +34.8%    +5.6%
+  13    KOTAK          BANKING      +26.6%    -3.8%
+  14    RELIANCE       RELIANCE     +22.7%    -4.4%
+  15    HINDUNILVR     FMCG         +15.6%    +5.8%
+
+  Inverse-Vol Weights:
+    INFY           vol=16.6%    weight=37.4%
+    WIPRO          vol=21.6%    weight=28.9%
+    BAJFIN         vol=33.2%    weight=18.7%
+    ADANIENT       vol=61.9%    weight=10.1%
+
+  ↳ Portfolio: ADANIENT, WIPRO, INFY, BAJFIN
+    [2021-07-02] SELL FILLED: LTIM × -50 @ ₹3,830.55
+    [2021-07-02] SELL FILLED: BAJAJFINSV × -181 @ ₹1,194.21
+    [2021-07-02] BUY  FILLED: INFY × 234 @ ₹1,387.18
+    [2021-07-02] BUY  FILLED: ADANIENT × 58 @ ₹1,487.60
+    [2021-07-02] BUY  FILLED: WIPRO × 146 @ ₹249.50
+    [2021-07-02] SELL FILLED: BAJFIN × -78 @ ₹587.74
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-08-02 | NIFTY: 15,885 | SMA200: 14,410 | BULL 🟢
+    SKIPPED BAJAJFINSV — 1M return +19.6% (overextended)
+    SKIPPED LTIM — 1M return +17.3% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +729.2%    -3.5% ← HOLD
+  2     BAJAJFINSV     NBFC        +122.7%   +19.6% ⚠️ SKIP
+  3     WIPRO          IT          +115.5%    +9.8% ← HOLD
+  4     LTIM           IT           +97.3%   +17.3% ⚠️ SKIP
+  5     ICICIBANK      BANKING      +94.1%    +8.3% ← HOLD
+  6     BAJFIN         NBFC         +91.7%    +4.1% ← HOLD
+  7     INFY           IT           +73.1%    +4.6%
+  8     AXISBANK       BANKING      +65.0%    -3.4%
+  9     SUNPHARMA      PHARMA       +62.3%   +13.3%
+  10    TCS            IT           +41.2%    -3.4%
+  11    HDFCBANK       BANKING      +31.5%    -4.3%
+  12    KOTAK          BANKING      +20.3%    -3.0%
+  13    MARUTI         AUTO         +13.7%    -6.7%
+  14    HINDUNILVR     FMCG          +5.9%    -5.9%
+  15    RELIANCE       RELIANCE      -4.5%    -1.2%
+
+  Inverse-Vol Weights:
+    ADANIENT       vol=20.1%    weight=27.8%
+    ICICIBANK      vol=21.9%    weight=25.5%
+    BAJFIN         vol=24.0%    weight=23.3%
+    WIPRO          vol=30.2%    weight=18.5%
+
+  ↳ Portfolio: ADANIENT, WIPRO, ICICIBANK, BAJFIN
+    [2021-08-03] ⚠️  Rejected: ICICIBANK
+    [2021-08-03] SELL FILLED: INFY × -234 @ ₹1,465.53
+    [2021-08-03] BUY  FILLED: ADANIENT × 120 @ ₹1,464.39
+    [2021-08-03] SELL FILLED: WIPRO × -390 @ ₹279.02
+    [2021-08-03] BUY  FILLED: BAJFIN × 72 @ ₹609.78
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-09-01 | NIFTY: 17,076 | SMA200: 14,897 | BULL 🟢
+    SKIPPED BAJAJFINSV — 1M return +18.8% (overextended)
+    SKIPPED BAJFIN — 1M return +21.3% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +448.5%    +8.8% ← HOLD
+  2     BAJAJFINSV     NBFC        +155.8%   +18.8% ⚠️ SKIP
+  3     WIPRO          IT          +136.5%    +8.4% ← HOLD
+  4     LTIM           IT          +116.5%   +12.3% ← HOLD
+  5     BAJFIN         NBFC        +106.6%   +21.3% ⚠️ SKIP
+  6     ICICIBANK      BANKING      +85.4%    +5.7% ← HOLD
+  7     INFY           IT           +80.3%    +2.8%
+  8     AXISBANK       BANKING      +72.4%   +10.8%
+  9     TCS            IT           +67.0%   +15.4%
+  10    SUNPHARMA      PHARMA       +51.9%    +2.0%
+  11    HDFCBANK       BANKING      +41.8%   +11.0%
+  12    HINDUNILVR     FMCG         +26.9%   +17.2%
+  13    KOTAK          BANKING      +21.6%    +4.9%
+  14    RELIANCE       RELIANCE      +6.4%    +9.4%
+  15    MARUTI         AUTO          -2.6%    -3.5%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=17.5%    weight=31.3%
+    ICICIBANK      vol=20.4%    weight=26.9%
+    LTIM           vol=23.7%    weight=23.1%
+    ADANIENT       vol=40.1%    weight=13.7%
+
+  ↳ Portfolio: ADANIENT, WIPRO, LTIM, ICICIBANK
+    [2021-09-02] SELL FILLED: BAJFIN × -351 @ ₹735.86
+    [2021-09-02] BUY  FILLED: LTIM × 46 @ ₹5,019.10
+    [2021-09-02] SELL FILLED: ADANIENT × -91 @ ₹1,568.20
+    [2021-09-02] BUY  FILLED: ICICIBANK × 385 @ ₹700.65
+    [2021-09-02] BUY  FILLED: WIPRO × 439 @ ₹297.96
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-10-01 | NIFTY: 17,532 | SMA200: 15,371 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +439.7%    -6.8% ← HOLD
+  2     BAJAJFINSV     NBFC        +216.7%    +2.3% ← HOLD
+  3     BAJFIN         NBFC        +148.8%    +0.0% ← HOLD
+  4     LTIM           IT          +141.4%    +8.9% ← HOLD
+  5     WIPRO          IT          +109.3%    -0.9%
+  6     ICICIBANK      BANKING     +106.8%    -3.8%
+  7     AXISBANK       BANKING      +90.9%    -3.8%
+  8     INFY           IT           +74.4%    -0.8%
+  9     SUNPHARMA      PHARMA       +72.1%    +4.8%
+  10    TCS            IT           +62.1%    +0.4%
+  11    KOTAK          BANKING      +60.1%   +14.1%
+  12    HDFCBANK       BANKING      +54.3%    +0.2%
+  13    HINDUNILVR     FMCG         +33.0%    -1.1%
+  14    RELIANCE       RELIANCE     +16.1%   +11.3%
+  15    MARUTI         AUTO         +14.5%    +5.6%
+
+  Inverse-Vol Weights:
+    BAJFIN         vol=25.0%    weight=27.8%
+    ADANIENT       vol=29.7%    weight=23.5%
+    BAJAJFINSV     vol=31.0%    weight=22.4%
+    LTIM           vol=32.7%    weight=21.3%
+
+  ↳ Portfolio: ADANIENT, BAJAJFINSV, BAJFIN, LTIM
+    [2021-10-04] SELL FILLED: ICICIBANK × -385 @ ₹676.15
+    [2021-10-04] SELL FILLED: WIPRO × -1060 @ ₹295.60
+    [2021-10-04] SELL FILLED: LTIM × -8 @ ₹5,511.22
+    [2021-10-04] BUY  FILLED: BAJAJFINSV × 130 @ ₹1,732.52
+    [2021-10-04] BUY  FILLED: ADANIENT × 73 @ ₹1,468.38
+    [2021-10-04] BUY  FILLED: BAJFIN × 376 @ ₹744.49
+    🛑 TRAIL STOP ADANIENT — dropped 15.1% from peak 1643.42, selling at 1396.06
+    [2021-10-29] SELL FILLED: ADANIENT × -160 @ ₹1,397.51
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-11-01 | NIFTY: 17,930 | SMA200: 15,791 | BULL 🟢
+    SKIPPED LTIM — 1M return +18.3% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +358.5%    -1.6% ← HOLD
+  2     BAJAJFINSV     NBFC        +201.3%    -1.2% ← HOLD
+  3     LTIM           IT          +125.7%   +18.3% ⚠️ SKIP
+  4     BAJFIN         NBFC        +123.9%    -3.3% ← HOLD
+  5     ICICIBANK      BANKING      +93.4%   +14.7% ← HOLD
+  6     WIPRO          IT           +91.9%    +3.4%
+  7     SUNPHARMA      PHARMA       +69.5%    -0.8%
+  8     INFY           IT           +54.4%    +2.4%
+  9     KOTAK          BANKING      +50.2%    +3.5%
+  10    AXISBANK       BANKING      +48.3%    -1.9%
+  11    TCS            IT           +30.8%    -7.7%
+  12    HDFCBANK       BANKING      +30.5%    +0.6%
+  13    RELIANCE       RELIANCE     +20.5%    +0.7%
+  14    HINDUNILVR     FMCG         +14.5%   -10.4%
+  15    MARUTI         AUTO          +7.9%    +3.8%
+
+  Inverse-Vol Weights:
+    BAJFIN         vol=24.2%    weight=33.0%
+    BAJAJFINSV     vol=27.5%    weight=29.0%
+    ICICIBANK      vol=43.1%    weight=18.5%
+    ADANIENT       vol=55.1%    weight=14.5%
+
+  ↳ Portfolio: ADANIENT, BAJAJFINSV, BAJFIN, ICICIBANK
+    [2021-11-02] SELL FILLED: LTIM × -38 @ ₹6,499.24
+    [2021-11-02] BUY  FILLED: BAJAJFINSV × 39 @ ₹1,761.47
+    [2021-11-02] BUY  FILLED: ADANIENT × 103 @ ₹1,452.41
+    [2021-11-02] BUY  FILLED: ICICIBANK × 243 @ ₹784.75
+    [2021-11-02] BUY  FILLED: BAJFIN × 88 @ ₹732.59
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2021-12-01 | NIFTY: 17,167 | SMA200: 16,112 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +18.9% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +314.2%   +18.9% ⚠️ SKIP
+  2     LTIM           IT          +114.0%    +3.4% ← HOLD
+  3     BAJAJFINSV     NBFC         +98.2%    -2.5% ← HOLD
+  4     WIPRO          IT           +78.8%    -1.8% ← HOLD
+  5     ICICIBANK      BANKING      +55.9%    -9.3% ← HOLD
+  6     INFY           IT           +53.4%    +2.8%
+  7     SUNPHARMA      PHARMA       +47.0%    -6.2%
+  8     BAJFIN         NBFC         +46.5%    -4.9%
+  9     TCS            IT           +32.8%    +5.3%
+  10    RELIANCE       RELIANCE     +26.9%    -2.7%
+  11    AXISBANK       BANKING      +14.1%    -8.4%
+  12    HINDUNILVR     FMCG         +11.6%    -2.0%
+  13    HDFCBANK       BANKING       +8.4%    -4.9%
+  14    MARUTI         AUTO          +4.7%    -2.8%
+  15    KOTAK          BANKING       +3.0%    -3.8%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=18.5%    weight=30.9%
+    ICICIBANK      vol=19.3%    weight=29.6%
+    BAJAJFINSV     vol=33.1%    weight=17.3%
+    LTIM           vol=33.2%    weight=17.2%
+
+  ↳ Portfolio: LTIM, BAJAJFINSV, WIPRO, ICICIBANK
+    [2021-12-02] SELL FILLED: BAJFIN × -464 @ ₹695.63
+    [2021-12-02] SELL FILLED: ADANIENT × -103 @ ₹1,689.49
+    [2021-12-02] BUY  FILLED: LTIM × 26 @ ₹6,590.67
+    [2021-12-02] SELL FILLED: BAJAJFINSV × -69 @ ₹1,736.52
+    [2021-12-02] BUY  FILLED: ICICIBANK × 180 @ ₹702.88
+    [2021-12-02] BUY  FILLED: WIPRO × 1064 @ ₹294.22
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-01-03 | NIFTY: 17,626 | SMA200: 16,361 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +250.1%    +0.5% ← HOLD
+  2     LTIM           IT          +109.1%   +10.0% ← HOLD
+  3     BAJAJFINSV     NBFC         +88.8%    -2.9% ← HOLD
+  4     WIPRO          IT           +88.1%   +12.2% ← HOLD
+  5     INFY           IT           +56.1%    +9.4%
+  6     ICICIBANK      BANKING      +47.5%    +6.8%
+  7     SUNPHARMA      PHARMA       +46.3%   +12.9%
+  8     BAJFIN         NBFC         +39.0%    +2.1%
+  9     TCS            IT           +31.8%    +4.9%
+  10    RELIANCE       RELIANCE     +20.4%    -0.2%
+  11    AXISBANK       BANKING      +12.7%    +3.5%
+  12    HDFCBANK       BANKING       +8.0%    +0.4%
+  13    MARUTI         AUTO          +1.2%    +4.4%
+  14    HINDUNILVR     FMCG          +0.2%    +0.8%
+  15    KOTAK          BANKING       -8.2%    -4.7%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=21.8%    weight=28.2%
+    LTIM           vol=26.8%    weight=22.9%
+    ADANIENT       vol=27.9%    weight=22.1%
+    BAJAJFINSV     vol=28.2%    weight=21.8%
+
+  ↳ Portfolio: ADANIENT, LTIM, BAJAJFINSV, WIPRO
+    [2022-01-04] SELL FILLED: ICICIBANK × -423 @ ₹744.93
+    [2022-01-04] BUY  FILLED: LTIM × 8 @ ₹7,190.69
+    [2022-01-04] BUY  FILLED: BAJAJFINSV × 38 @ ₹1,706.48
+    [2022-01-04] BUY  FILLED: ADANIENT × 138 @ ₹1,722.68
+    [2022-01-04] SELL FILLED: WIPRO × -149 @ ₹333.87
+    🛑 TRAIL STOP LTIM — dropped 15.4% from peak 7201.88, selling at 6089.52
+    🛑 TRAIL STOP WIPRO — dropped 16.0% from peak 333.30, selling at 279.96
+    [2022-01-24] SELL FILLED: LTIM × -34 @ ₹6,103.04
+    [2022-01-24] SELL FILLED: WIPRO × -915 @ ₹280.17
+    🛑 TRAIL STOP BAJAJFINSV — dropped 15.5% from peak 1833.38, selling at 1549.78
+    [2022-01-27] SELL FILLED: BAJAJFINSV × -138 @ ₹1,535.52
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-02-01 | NIFTY: 17,577 | SMA200: 16,669 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +240.1%    +2.2% ← HOLD
+  2     BAJAJFINSV     NBFC         +72.9%    -3.1% ← HOLD
+  3     LTIM           IT           +63.4%   -14.1% ← HOLD
+  4     SUNPHARMA      PHARMA       +53.8%    +5.4% ← HOLD
+  5     ICICIBANK      BANKING      +51.0%    +9.5%
+  6     BAJFIN         NBFC         +43.1%    +0.5%
+  7     INFY           IT           +36.4%    -6.1%
+  8     WIPRO          IT           +32.1%   -19.3%
+  9     RELIANCE       RELIANCE     +23.0%    +0.4%
+  10    AXISBANK       BANKING      +18.8%   +15.2%
+  11    TCS            IT           +16.7%    +1.8%
+  12    MARUTI         AUTO          +7.9%   +15.3%
+  13    KOTAK          BANKING       +5.0%    +4.8%
+  14    HDFCBANK       BANKING       +2.8%    +1.2%
+  15    HINDUNILVR     FMCG          -2.6%    -2.3%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=31.2%    weight=28.4%
+    ADANIENT       vol=37.6%    weight=23.6%
+    BAJAJFINSV     vol=38.6%    weight=23.0%
+    LTIM           vol=44.2%    weight=20.0%
+
+  ↳ Portfolio: ADANIENT, BAJAJFINSV, LTIM, SUNPHARMA
+    [2022-02-02] BUY  FILLED: LTIM × 32 @ ₹6,028.75
+    [2022-02-02] BUY  FILLED: BAJAJFINSV × 141 @ ₹1,599.80
+    [2022-02-02] SELL FILLED: ADANIENT × -7 @ ₹1,751.87
+    [2022-02-02] BUY  FILLED: SUNPHARMA × 325 @ ₹849.33
+    🛑 TRAIL STOP ADANIENT — dropped 17.8% from peak 1874.46, selling at 1541.20
+    [2022-02-25] SELL FILLED: ADANIENT × -131 @ ₹1,591.16
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-03-02 | NIFTY: 16,606 | SMA200: 16,923 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL LTIM
+     SELL BAJAJFINSV
+     SELL SUNPHARMA
+    [2022-03-03] SELL FILLED: LTIM × -32 @ ₹5,682.08
+    [2022-03-03] SELL FILLED: BAJAJFINSV × -141 @ ₹1,626.74
+    [2022-03-03] SELL FILLED: SUNPHARMA × -325 @ ₹801.02
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-04-01 | NIFTY: 17,670 | SMA200: 17,079 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +24.5% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +108.3%   +24.5% ⚠️ SKIP
+  2     BAJAJFINSV     NBFC         +89.3%    +6.8% ← HOLD
+  3     LTIM           IT           +62.6%    +5.3% ← HOLD
+  4     SUNPHARMA      PHARMA       +59.5%   +10.7% ← HOLD
+  5     WIPRO          IT           +50.8%    +8.4% ← HOLD
+  6     INFY           IT           +45.5%   +11.8%
+  7     BAJFIN         NBFC         +44.9%    +8.4%
+  8     RELIANCE       RELIANCE     +33.8%   +10.7%
+  9     ICICIBANK      BANKING      +29.2%    +3.0%
+  10    TCS            IT           +24.0%    +6.0%
+  11    MARUTI         AUTO         +14.2%    -1.5%
+  12    AXISBANK       BANKING      +11.5%    +3.2%
+  13    HDFCBANK       BANKING       +3.4%    +9.6%
+  14    KOTAK          BANKING       +0.8%    -1.6%
+  15    HINDUNILVR     FMCG          -5.9%    -3.3%
+
+  Inverse-Vol Weights:
+    WIPRO          vol=19.2%    weight=32.4%
+    SUNPHARMA      vol=23.5%    weight=26.5%
+    LTIM           vol=33.0%    weight=18.9%
+    BAJAJFINSV     vol=36.2%    weight=17.2%
+
+  ↳ Portfolio: BAJAJFINSV, LTIM, SUNPHARMA, WIPRO
+    [2022-04-04] BUY  FILLED: LTIM × 29 @ ₹5,915.42
+    [2022-04-04] BUY  FILLED: BAJAJFINSV × 93 @ ₹1,716.46
+    [2022-04-04] BUY  FILLED: SUNPHARMA × 282 @ ₹873.35
+    [2022-04-04] BUY  FILLED: WIPRO × 1082 @ ₹279.93
+    🛑 TRAIL STOP LTIM — dropped 18.4% from peak 6035.99, selling at 4924.24
+    [2022-04-21] SELL FILLED: LTIM × -29 @ ₹5,000.06
+    🛑 TRAIL STOP WIPRO — dropped 15.3% from peak 280.21, selling at 237.38
+    [2022-05-02] SELL FILLED: WIPRO × -1082 @ ₹240.51
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-05-02 | NIFTY: 17,069 | SMA200: 17,233 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL BAJAJFINSV
+     SELL SUNPHARMA
+    [2022-05-04] SELL FILLED: BAJAJFINSV × -93 @ ₹1,492.74
+    [2022-05-04] SELL FILLED: SUNPHARMA × -282 @ ₹884.99
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-06-01 | NIFTY: 16,523 | SMA200: 17,266 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-07-01 | NIFTY: 15,752 | SMA200: 17,160 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-08-01 | NIFTY: 17,340 | SMA200: 17,022 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +19.2% (overextended)
+    SKIPPED ICICIBANK — 1M return +17.0% (overextended)
+    SKIPPED BAJFIN — 1M return +29.3% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA        +90.1%   +19.2% ⚠️ SKIP
+  2     SUNPHARMA      PHARMA       +35.0%   +10.8% ← HOLD
+  3     MARUTI         AUTO         +26.5%    +7.2% ← HOLD
+  4     RELIANCE       RELIANCE     +26.4%    +6.9% ← HOLD
+  5     ICICIBANK      BANKING      +20.5%   +17.0% ⚠️ SKIP
+  6     BAJFIN         NBFC         +16.4%   +29.3% ⚠️ SKIP
+  7     KOTAK          BANKING      +12.3%   +11.3% ← HOLD
+  8     HINDUNILVR     FMCG         +11.5%   +13.6%
+  9     LTIM           IT           +10.8%   +19.2%
+  10    BAJAJFINSV     NBFC          +7.9%   +33.1%
+  11    TCS            IT            +4.5%    -0.2%
+  12    HDFCBANK       BANKING       +3.2%    +6.8%
+  13    AXISBANK       BANKING       +1.2%   +13.7%
+  14    INFY           IT            -1.5%    +4.8%
+  15    WIPRO          IT           -26.8%    +1.7%
+
+  Inverse-Vol Weights:
+    RELIANCE       vol=23.0%    weight=25.6%
+    MARUTI         vol=23.1%    weight=25.5%
+    SUNPHARMA      vol=26.0%    weight=22.6%
+    KOTAK          vol=27.8%    weight=21.2%
+
+  ↳ Portfolio: SUNPHARMA, MARUTI, RELIANCE, KOTAK
+    [2022-08-02] BUY  FILLED: RELIANCE × 184 @ ₹1,170.52
+    [2022-08-02] BUY  FILLED: KOTAK × 483 @ ₹368.98
+    [2022-08-02] BUY  FILLED: MARUTI × 24 @ ₹8,666.47
+    [2022-08-02] BUY  FILLED: SUNPHARMA × 215 @ ₹883.64
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-09-01 | NIFTY: 17,543 | SMA200: 16,972 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +25.8% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +119.2%   +25.8% ⚠️ SKIP
+  2     MARUTI         AUTO         +37.5%    +3.5% ← HOLD
+  3     ICICIBANK      BANKING      +25.9%    +7.5% ← HOLD
+  4     SUNPHARMA      PHARMA       +15.9%    -7.3% ← HOLD
+  5     RELIANCE       RELIANCE     +15.2%    +2.4% ← HOLD
+  6     KOTAK          BANKING      +12.2%    +5.2%
+  7     BAJAJFINSV     NBFC          +9.1%   +15.7%
+  8     BAJFIN         NBFC          +4.0%    -0.4%
+  9     AXISBANK       BANKING       -0.1%    +2.7%
+  10    HINDUNILVR     FMCG          -0.8%    -1.2%
+  11    HDFCBANK       BANKING       -4.2%    +2.6%
+  12    LTIM           IT           -10.9%    -4.2%
+  13    TCS            IT           -13.6%    -5.2%
+  14    INFY           IT           -13.6%    -5.5%
+  15    WIPRO          IT           -34.1%    -3.1%
+
+  Inverse-Vol Weights:
+    RELIANCE       vol=19.4%    weight=26.1%
+    SUNPHARMA      vol=19.8%    weight=25.5%
+    ICICIBANK      vol=23.0%    weight=22.0%
+    MARUTI         vol=23.5%    weight=21.5%
+
+  ↳ Portfolio: MARUTI, ICICIBANK, SUNPHARMA, RELIANCE
+    [2022-09-02] SELL FILLED: KOTAK × -483 @ ₹382.21
+    [2022-09-02] BUY  FILLED: RELIANCE × 3 @ ₹1,168.81
+    [2022-09-02] SELL FILLED: MARUTI × -4 @ ₹8,763.82
+    [2022-09-02] BUY  FILLED: ICICIBANK × 216 @ ₹852.98
+    [2022-09-02] BUY  FILLED: SUNPHARMA × 39 @ ₹842.35
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-10-03 | NIFTY: 16,887 | SMA200: 16,980 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL RELIANCE
+     SELL ICICIBANK
+     SELL MARUTI
+     SELL SUNPHARMA
+    [2022-10-04] SELL FILLED: RELIANCE × -187 @ ₹1,094.59
+    [2022-10-04] SELL FILLED: ICICIBANK × -216 @ ₹844.10
+    [2022-10-04] SELL FILLED: MARUTI × -20 @ ₹8,445.85
+    [2022-10-04] SELL FILLED: SUNPHARMA × -254 @ ₹922.25
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-11-01 | NIFTY: 18,145 | SMA200: 16,995 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +131.7%    +3.0% ← HOLD
+  2     MARUTI         AUTO         +30.4%    +9.6% ← HOLD
+  3     SUNPHARMA      PHARMA       +28.9%   +11.4% ← HOLD
+  4     ICICIBANK      BANKING      +10.2%    +7.7% ← HOLD
+  5     HINDUNILVR     FMCG          +6.4%    -4.9%
+  6     AXISBANK       BANKING       +3.7%   +21.2%
+  7     RELIANCE       RELIANCE      -4.6%    +8.8%
+  8     TCS            IT            -5.1%    +9.0%
+  9     INFY           IT            -5.7%   +13.7%
+  10    BAJAJFINSV     NBFC          -6.8%    +4.5%
+  11    HDFCBANK       BANKING       -7.4%    +9.5%
+  12    BAJFIN         NBFC          -7.9%    +1.5%
+  13    KOTAK          BANKING      -13.6%    +8.2%
+  14    LTIM           IT           -25.0%    +9.1%
+  15    WIPRO          IT           -40.7%    -0.1%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=17.5%    weight=33.3%
+    ICICIBANK      vol=21.8%    weight=26.7%
+    MARUTI         vol=26.5%    weight=22.0%
+    ADANIENT       vol=44.8%    weight=13.0%
+
+  ↳ Portfolio: ADANIENT, MARUTI, SUNPHARMA, ICICIBANK
+    [2022-11-02] BUY  FILLED: MARUTI × 20 @ ₹9,170.14
+    [2022-11-02] BUY  FILLED: ICICIBANK × 252 @ ₹898.36
+    [2022-11-02] BUY  FILLED: ADANIENT × 30 @ ₹3,575.10
+    [2022-11-02] BUY  FILLED: SUNPHARMA × 278 @ ₹1,002.44
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2022-12-01 | NIFTY: 18,812 | SMA200: 17,067 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +134.6%    +9.5% ← HOLD
+  2     SUNPHARMA      PHARMA       +37.9%    +1.0% ← HOLD
+  3     AXISBANK       BANKING      +36.8%    +3.7% ← HOLD
+  4     ICICIBANK      BANKING      +31.0%    +3.5% ← HOLD
+  5     MARUTI         AUTO         +25.8%    -5.3%
+  6     HINDUNILVR     FMCG         +15.8%    +4.4%
+  7     RELIANCE       RELIANCE     +13.2%    +7.6%
+  8     HDFCBANK       BANKING      +10.0%    +7.0%
+  9     TCS            IT            +2.2%    +6.6%
+  10    INFY           IT            +0.1%    +5.3%
+  11    BAJFIN         NBFC          -0.5%    -6.4%
+  12    KOTAK          BANKING       -1.5%    +1.3%
+  13    BAJAJFINSV     NBFC          -1.7%    -4.1%
+  14    LTIM           IT           -26.7%    -0.1%
+  15    WIPRO          IT           -32.8%    +5.4%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=12.3%    weight=30.7%
+    ICICIBANK      vol=13.7%    weight=27.6%
+    AXISBANK       vol=15.4%    weight=24.6%
+    ADANIENT       vol=31.3%    weight=12.1%
+
+  ↳ Portfolio: ADANIENT, SUNPHARMA, AXISBANK, ICICIBANK
+    [2022-12-02] SELL FILLED: MARUTI × -20 @ ₹8,563.33
+    [2022-12-02] BUY  FILLED: ICICIBANK × 2 @ ₹905.82
+    [2022-12-02] SELL FILLED: ADANIENT × -4 @ ₹3,899.65
+    [2022-12-02] SELL FILLED: SUNPHARMA × -22 @ ₹1,011.61
+    [2022-12-02] BUY  FILLED: AXISBANK × 230 @ ₹895.93
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-01-02 | NIFTY: 18,197 | SMA200: 17,237 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA       +119.5%    -2.1% ← HOLD
+  2     AXISBANK       BANKING      +39.6%    +4.0% ← HOLD
+  3     SUNPHARMA      PHARMA       +23.7%    -4.1% ← HOLD
+  4     ICICIBANK      BANKING      +23.4%    -3.0% ← HOLD
+  5     MARUTI         AUTO         +15.9%    -4.7%
+  6     HDFCBANK       BANKING      +12.8%    +1.3%
+  7     HINDUNILVR     FMCG         +12.5%    -2.2%
+  8     RELIANCE       RELIANCE      +7.8%    -5.4%
+  9     KOTAK          BANKING       +2.9%    -5.5%
+  10    BAJAJFINSV     NBFC          -3.5%    -5.5%
+  11    BAJFIN         NBFC          -4.8%    -1.8%
+  12    TCS            IT           -10.8%    -5.2%
+  13    INFY           IT           -17.5%    -7.0%
+  14    LTIM           IT           -40.1%   -10.7%
+  15    WIPRO          IT           -43.7%    -4.7%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=17.0%    weight=28.8%
+    SUNPHARMA      vol=17.9%    weight=27.3%
+    AXISBANK       vol=18.7%    weight=26.1%
+    ADANIENT       vol=38.2%    weight=12.8%
+
+  ↳ Portfolio: ADANIENT, AXISBANK, SUNPHARMA, ICICIBANK
+    [2023-01-03] BUY  FILLED: ICICIBANK × 16 @ ₹876.79
+    [2023-01-03] BUY  FILLED: ADANIENT × 1 @ ₹3,836.64
+    [2023-01-03] SELL FILLED: SUNPHARMA × -22 @ ₹958.24
+    🛑 TRAIL STOP ADANIENT — dropped 28.4% from peak 3850.02, selling at 2757.67
+    [2023-01-30] SELL FILLED: ADANIENT × -27 @ ₹2,846.10
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-02-01 | NIFTY: 17,616 | SMA200: 17,291 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ADANIENT       INFRA        +26.7%   -44.4% ← HOLD
+  2     SUNPHARMA      PHARMA       +26.4%    +1.8% ← HOLD
+  3     HINDUNILVR     FMCG         +13.9%    +0.6% ← HOLD
+  4     HDFCBANK       BANKING      +11.6%    -0.1% ← HOLD
+  5     AXISBANK       BANKING      +10.9%    -9.0%
+  6     ICICIBANK      BANKING       +7.3%    -6.0%
+  7     RELIANCE       RELIANCE      +0.4%    -9.2%
+  8     MARUTI         AUTO          +0.1%    +4.4%
+  9     TCS            IT            -3.3%    +6.9%
+  10    INFY           IT            -5.6%    +1.8%
+  11    KOTAK          BANKING       -7.6%    -4.4%
+  12    BAJFIN         NBFC         -14.6%   -11.2%
+  13    BAJAJFINSV     NBFC         -17.4%   -18.3%
+  14    LTIM           IT           -22.7%    +2.0%
+  15    WIPRO          IT           -25.3%    +2.6%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=15.7%    weight=38.1%
+    HDFCBANK       vol=21.2%    weight=28.3%
+    HINDUNILVR     vol=24.7%    weight=24.3%
+    ADANIENT       vol=138.1%   weight=4.3%
+
+  ↳ Portfolio: ADANIENT, SUNPHARMA, HINDUNILVR, HDFCBANK
+    [2023-02-02] SELL FILLED: ICICIBANK × -270 @ ₹808.39
+    [2023-02-02] SELL FILLED: AXISBANK × -230 @ ₹848.70
+    [2023-02-02] BUY  FILLED: HINDUNILVR × 76 @ ₹2,432.00
+    [2023-02-02] BUY  FILLED: HDFCBANK × 278 @ ₹773.77
+    [2023-02-02] BUY  FILLED: ADANIENT × 15 @ ₹2,345.63
+    [2023-02-02] BUY  FILLED: SUNPHARMA × 65 @ ₹974.60
+    🛑 TRAIL STOP ADANIENT — dropped 26.7% from peak 2132.43, selling at 1563.11
+    [2023-02-03] SELL FILLED: ADANIENT × -15 @ ₹1,487.96
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-03-01 | NIFTY: 17,451 | SMA200: 17,392 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     ICICIBANK      BANKING      +21.8%    +2.9% ← HOLD
+  2     AXISBANK       BANKING      +18.6%    -0.7% ← HOLD
+  3     SUNPHARMA      PHARMA       +18.5%    -6.6% ← HOLD
+  4     HINDUNILVR     FMCG         +15.4%    -4.3% ← HOLD
+  5     HDFCBANK       BANKING      +13.9%    -0.3%
+  6     MARUTI         AUTO          +7.5%    -1.5%
+  7     RELIANCE       RELIANCE      +4.2%    -0.4%
+  8     TCS            IT            +3.0%    +0.8%
+  9     ADANIENT       INFRA         +1.4%   -47.4%
+  10    KOTAK          BANKING       -2.7%    +0.8%
+  11    BAJFIN         NBFC          -6.8%    +4.6%
+  12    INFY           IT            -8.9%    -2.5%
+  13    BAJAJFINSV     NBFC         -11.8%    +0.1%
+  14    LTIM           IT           -14.3%    +8.6%
+  15    WIPRO          IT           -26.4%    -2.0%
+
+  Inverse-Vol Weights:
+    HINDUNILVR     vol=12.3%    weight=28.1%
+    SUNPHARMA      vol=14.5%    weight=23.9%
+    ICICIBANK      vol=15.1%    weight=22.9%
+    AXISBANK       vol=17.2%    weight=20.1%
+
+  ↳ Portfolio: ICICIBANK, AXISBANK, SUNPHARMA, HINDUNILVR
+    [2023-03-02] SELL FILLED: HDFCBANK × -278 @ ₹766.98
+    [2023-03-02] BUY  FILLED: HINDUNILVR × 11 @ ₹2,334.28
+    [2023-03-02] BUY  FILLED: ICICIBANK × 199 @ ₹832.39
+    [2023-03-02] SELL FILLED: SUNPHARMA × -113 @ ₹933.35
+    [2023-03-02] BUY  FILLED: AXISBANK × 169 @ ₹863.71
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-04-03 | NIFTY: 17,398 | SMA200: 17,491 | BEAR 🔴
+  ⚠️  BEAR REGIME → All positions to CASH
+     SELL ICICIBANK
+     SELL HINDUNILVR
+     SELL AXISBANK
+     SELL SUNPHARMA
+    [2023-04-05] SELL FILLED: ICICIBANK × -199 @ ₹865.18
+    [2023-04-05] SELL FILLED: HINDUNILVR × -87 @ ₹2,378.05
+    [2023-04-05] SELL FILLED: AXISBANK × -169 @ ₹868.70
+    [2023-04-05] SELL FILLED: SUNPHARMA × -186 @ ₹957.66
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-05-02 | NIFTY: 18,148 | SMA200: 17,666 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     HDFCBANK       BANKING      +25.0%    +7.6% ← HOLD
+  2     ICICIBANK      BANKING      +23.3%    +8.6% ← HOLD
+  3     HINDUNILVR     FMCG         +18.5%    -1.9% ← HOLD
+  4     AXISBANK       BANKING      +11.7%    +4.5%
+  5     MARUTI         AUTO         +11.7%    +6.0% ← HOLD
+  6     KOTAK          BANKING      +11.2%   +12.7%
+  7     SUNPHARMA      PHARMA        +9.3%    -1.1%
+  8     LTIM           IT            -5.2%    -0.2%
+  9     TCS            IT            -6.1%    +3.1%
+  10    RELIANCE       RELIANCE      -9.1%    +9.1%
+  11    BAJFIN         NBFC         -10.5%   +11.7%
+  12    BAJAJFINSV     NBFC         -11.6%    +8.9%
+  13    ADANIENT       INFRA        -15.9%   +11.4%
+  14    INFY           IT           -16.4%    -8.0%
+  15    WIPRO          IT           -26.5%    +7.5%
+
+  Inverse-Vol Weights:
+    HDFCBANK       vol=14.5%    weight=25.8%
+    HINDUNILVR     vol=16.0%    weight=23.4%
+    MARUTI         vol=16.2%    weight=23.2%
+    ICICIBANK      vol=16.5%    weight=22.7%
+
+  ↳ Portfolio: HDFCBANK, ICICIBANK, HINDUNILVR, MARUTI
+    [2023-05-03] BUY  FILLED: HDFCBANK × 235 @ ₹810.74
+    [2023-05-03] BUY  FILLED: MARUTI × 20 @ ₹8,514.78
+    [2023-05-03] BUY  FILLED: ICICIBANK × 186 @ ₹897.33
+    [2023-05-03] BUY  FILLED: HINDUNILVR × 74 @ ₹2,325.47
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-06-01 | NIFTY: 18,488 | SMA200: 17,846 | BULL 🟢
+    SKIPPED ADANIENT — 1M return +35.5% (overextended)
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     AXISBANK       BANKING      +34.8%    +7.0% ← HOLD
+  2     LTIM           IT           +29.8%   +10.5% ← HOLD
+  3     ICICIBANK      BANKING      +29.3%    +1.4% ← HOLD
+  4     ADANIENT       INFRA        +21.8%   +35.5% ⚠️ SKIP
+  5     BAJFIN         NBFC         +21.5%   +13.9% ← HOLD
+  6     MARUTI         AUTO         +20.3%    +6.0%
+  7     HINDUNILVR     FMCG         +20.2%    +8.5%
+  8     HDFCBANK       BANKING      +18.7%    -4.2%
+  9     BAJAJFINSV     NBFC         +16.3%    +7.7%
+  10    SUNPHARMA      PHARMA       +10.9%    +2.5%
+  11    TCS            IT            +5.9%    +4.5%
+  12    KOTAK          BANKING       +1.2%    -0.0%
+  13    RELIANCE       RELIANCE      -4.5%    +1.8%
+  14    INFY           IT            -5.3%    +4.0%
+  15    WIPRO          IT           -10.0%    +5.7%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=11.2%    weight=32.4%
+    AXISBANK       vol=13.8%    weight=26.1%
+    BAJFIN         vol=18.0%    weight=20.0%
+    LTIM           vol=21.9%    weight=16.5%
+
+  ↳ Portfolio: AXISBANK, LTIM, ICICIBANK, BAJFIN
+    [2023-06-02] SELL FILLED: HDFCBANK × -235 @ ₹784.76
+    [2023-06-02] SELL FILLED: HINDUNILVR × -74 @ ₹2,564.98
+    [2023-06-02] SELL FILLED: MARUTI × -20 @ ₹9,115.77
+    [2023-06-02] BUY  FILLED: LTIM × 26 @ ₹4,838.20
+    [2023-06-02] BUY  FILLED: ICICIBANK × 85 @ ₹920.22
+    [2023-06-02] BUY  FILLED: BAJFIN × 221 @ ₹696.76
+    [2023-06-02] BUY  FILLED: AXISBANK × 217 @ ₹920.21
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-07-03 | NIFTY: 19,323 | SMA200: 17,962 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     AXISBANK       BANKING      +55.1%    +6.8% ← HOLD
+  2     BAJAJFINSV     NBFC         +33.1%    +6.3% ← HOLD
+  3     ICICIBANK      BANKING      +32.9%    +0.7% ← HOLD
+  4     BAJFIN         NBFC         +32.3%    +4.6% ← HOLD
+  5     LTIM           IT           +30.7%    +4.9%
+  6     HDFCBANK       BANKING      +28.5%    +7.2%
+  7     SUNPHARMA      PHARMA       +26.6%    +4.6%
+  8     HINDUNILVR     FMCG         +19.0%    +0.9%
+  9     MARUTI         AUTO         +16.4%    +3.7%
+  10    ADANIENT       INFRA        +10.4%    -4.3%
+  11    KOTAK          BANKING       +8.6%    -4.5%
+  12    RELIANCE       RELIANCE      +5.0%    +6.2%
+  13    TCS            IT            +2.9%    -0.8%
+  14    INFY           IT            -5.2%    +2.4%
+  15    WIPRO          IT            -6.3%    -3.8%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=10.4%    weight=34.2%
+    BAJAJFINSV     vol=15.3%    weight=23.2%
+    AXISBANK       vol=17.8%    weight=20.0%
+    BAJFIN         vol=20.2%    weight=17.6%
+
+  ↳ Portfolio: AXISBANK, BAJAJFINSV, ICICIBANK, BAJFIN
+    [2023-07-04] ⚠️  Rejected: BAJAJFINSV
+    [2023-07-04] ⚠️  Rejected: ICICIBANK
+    [2023-07-04] ⚠️  Rejected: BAJFIN
+    [2023-07-04] SELL FILLED: LTIM × -26 @ ₹5,021.22
+    [2023-07-04] SELL FILLED: AXISBANK × -56 @ ₹979.51
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-08-01 | NIFTY: 19,734 | SMA200: 18,194 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     SUNPHARMA      PHARMA       +33.6%   +11.1% ← HOLD
+  2     AXISBANK       BANKING      +32.1%    -2.2% ← HOLD
+  3     ICICIBANK      BANKING      +24.9%    +5.5% ← HOLD
+  4     BAJAJFINSV     NBFC         +24.7%    +2.1% ← HOLD
+  5     HDFCBANK       BANKING      +20.4%    -3.3%
+  6     BAJFIN         NBFC         +17.2%    -0.9%
+  7     MARUTI         AUTO         +13.4%    +0.5%
+  8     TCS            IT           +12.9%    +5.8%
+  9     RELIANCE       RELIANCE     +12.9%    +4.1%
+  10    LTIM           IT           +12.0%    -3.7%
+  11    KOTAK          BANKING       +3.1%    +0.3%
+  12    HINDUNILVR     FMCG          -1.3%    -5.6%
+  13    WIPRO          IT            -1.7%    +3.9%
+  14    ADANIENT       INFRA         -2.7%    +4.1%
+  15    INFY           IT            -7.0%    +2.4%
+
+  Inverse-Vol Weights:
+    ICICIBANK      vol=12.6%    weight=27.4%
+    SUNPHARMA      vol=15.1%    weight=22.9%
+    AXISBANK       vol=15.3%    weight=22.6%
+    BAJAJFINSV     vol=15.7%    weight=22.0%
+
+  ↳ Portfolio: SUNPHARMA, AXISBANK, ICICIBANK, BAJAJFINSV
+    [2023-08-02] SELL FILLED: BAJFIN × -221 @ ₹720.91
+    [2023-08-02] BUY  FILLED: BAJAJFINSV × 112 @ ₹1,570.24
+    [2023-08-02] SELL FILLED: ICICIBANK × -46 @ ₹961.45
+    [2023-08-02] BUY  FILLED: SUNPHARMA × 164 @ ₹1,116.13
+    [2023-08-02] BUY  FILLED: AXISBANK × 28 @ ₹949.95
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-09-01 | NIFTY: 19,435 | SMA200: 18,374 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     AXISBANK       BANKING      +33.2%    +4.9% ← HOLD
+  2     SUNPHARMA      PHARMA       +27.4%    -2.3% ← HOLD
+  3     MARUTI         AUTO         +19.6%    +8.0% ← HOLD
+  4     LTIM           IT           +15.2%    +9.0% ← HOLD
+  5     ICICIBANK      BANKING      +12.2%    -1.0%
+  6     HDFCBANK       BANKING       +8.7%    -4.0%
+  7     TCS            IT            +8.6%    -1.8%
+  8     BAJFIN         NBFC          +4.1%    +1.6%
+  9     RELIANCE       RELIANCE      +0.2%    -2.6%
+  10    WIPRO          IT            +0.0%    +3.4%
+  11    HINDUNILVR     FMCG          -1.1%    -2.5%
+  12    INFY           IT            -2.8%    +6.4%
+  13    KOTAK          BANKING       -6.8%    -2.8%
+  14    BAJAJFINSV     NBFC          -7.0%    -0.8%
+  15    ADANIENT       INFRA        -21.9%    -1.0%
+
+  Inverse-Vol Weights:
+    SUNPHARMA      vol=13.0%    weight=27.4%
+    AXISBANK       vol=15.0%    weight=23.8%
+    LTIM           vol=15.5%    weight=23.1%
+    MARUTI         vol=17.3%    weight=20.6%
+
+  ↳ Portfolio: AXISBANK, SUNPHARMA, MARUTI, LTIM
+    [2023-09-04] SELL FILLED: ICICIBANK × -225 @ ₹953.08
+    [2023-09-04] SELL FILLED: BAJAJFINSV × -112 @ ₹1,519.30
+    [2023-09-04] BUY  FILLED: LTIM × 35 @ ₹5,162.95
+    [2023-09-04] BUY  FILLED: MARUTI × 16 @ ₹10,193.35
+    [2023-09-04] BUY  FILLED: SUNPHARMA × 36 @ ₹1,086.91
+    [2023-09-04] BUY  FILLED: AXISBANK × 1 @ ₹992.14
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-10-03 | NIFTY: 19,529 | SMA200: 18,503 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     AXISBANK       BANKING      +40.3%    +6.9% ← HOLD
+  2     SUNPHARMA      PHARMA       +28.1%    +2.7% ← HOLD
+  3     TCS            IT           +21.5%    +4.7% ← HOLD
+  4     LTIM           IT           +19.6%    +0.4% ← HOLD
+  5     MARUTI         AUTO         +18.2%    +3.4%
+  6     BAJFIN         NBFC         +10.2%   +11.2%
+  7     ICICIBANK      BANKING      +10.1%    -1.9%
+  8     HDFCBANK       BANKING       +6.9%    -4.0%
+  9     INFY           IT            +6.4%    -0.1%
+  10    RELIANCE       RELIANCE      +6.0%    -3.7%
+  11    WIPRO          IT            +3.0%    -0.7%
+  12    KOTAK          BANKING       -5.5%    -1.8%
+  13    HINDUNILVR     FMCG          -5.8%    -1.4%
+  14    BAJAJFINSV     NBFC          -6.9%    +4.8%
+  15    ADANIENT       INFRA        -33.4%    -1.3%
+
+  Inverse-Vol Weights:
+    AXISBANK       vol=14.1%    weight=25.9%
+    TCS            vol=14.4%    weight=25.4%
+    SUNPHARMA      vol=15.9%    weight=23.1%
+    LTIM           vol=17.7%    weight=20.6%
+
+  ↳ Portfolio: AXISBANK, SUNPHARMA, TCS, LTIM
+    [2023-10-04] SELL FILLED: MARUTI × -16 @ ₹10,078.59
+    [2023-10-04] BUY  FILLED: TCS × 62 @ ₹3,238.49
+    [2023-10-04] SELL FILLED: SUNPHARMA × -34 @ ₹1,110.42
+    [2023-10-04] SELL FILLED: LTIM × -3 @ ₹5,032.73
+    [2023-10-04] BUY  FILLED: AXISBANK × 9 @ ₹1,033.67
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-11-01 | NIFTY: 18,989 | SMA200: 18,629 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     MARUTI         AUTO         +14.6%    -3.6% ← HOLD
+  2     SUNPHARMA      PHARMA       +13.8%    -3.7% ← HOLD
+  3     TCS            IT            +9.1%    -5.4% ← HOLD
+  4     AXISBANK       BANKING       +7.7%    -6.3% ← HOLD
+  5     BAJFIN         NBFC          +5.6%    -4.3%
+  6     LTIM           IT            +5.6%    -3.7%
+  7     HDFCBANK       BANKING       +2.8%    -3.4%
+  8     RELIANCE       RELIANCE      +2.3%    -2.0%
+  9     HINDUNILVR     FMCG          +0.2%    +0.3%
+  10    ICICIBANK      BANKING       -0.4%    -4.0%
+  11    WIPRO          IT            -0.7%    -6.2%
+  12    BAJAJFINSV     NBFC          -5.1%    +2.1%
+  13    KOTAK          BANKING       -6.5%    -0.7%
+  14    INFY           IT            -7.9%    -4.4%
+  15    ADANIENT       INFRA        -32.8%    -8.1%
+
+  Inverse-Vol Weights:
+    TCS            vol=17.0%    weight=27.2%
+    MARUTI         vol=18.1%    weight=25.6%
+    SUNPHARMA      vol=18.9%    weight=24.5%
+    AXISBANK       vol=26.2%    weight=17.7%
+
+  ↳ Portfolio: MARUTI, SUNPHARMA, TCS, AXISBANK
+    [2023-11-02] ⚠️  Rejected: MARUTI
+    [2023-11-02] ⚠️  Rejected: SUNPHARMA
+    [2023-11-02] SELL FILLED: LTIM × -32 @ ₹4,939.84
+    [2023-11-02] BUY  FILLED: TCS × 5 @ ₹3,113.60
+    [2023-11-02] SELL FILLED: AXISBANK × -60 @ ₹976.41
+
+  ────────────────────────────────────────────────────────────
+  REBALANCE | 2023-12-01 | NIFTY: 20,268 | SMA200: 18,808 | BULL 🟢
+  Rank  Stock          Sector      12M Ret   1M Ret
+  ──────────────────────────────────────────────────
+  1     AXISBANK       BANKING      +25.9%   +12.5% ← HOLD
+  2     SUNPHARMA      PHARMA       +20.3%   +13.1% ← HOLD
+  3     MARUTI         AUTO         +19.2%    +1.9% ← HOLD
+  4     LTIM           IT           +14.6%   +10.2% ← HOLD
+  5     BAJFIN         NBFC          +7.7%    -3.1%
+  6     TCS            IT            +7.6%    +4.2%
+  7     BAJAJFINSV     NBFC          +3.2%    +7.4%
+  8     WIPRO          IT            +2.6%    +6.8%
+  9     HINDUNILVR     FMCG          +2.1%    +4.0%
+  10    ICICIBANK      BANKING       +1.7%    +3.4%
+  11    RELIANCE       RELIANCE      +0.9%    +4.7%
+  12    HDFCBANK       BANKING       -3.2%    +5.3%
+  13    INFY           IT            -8.5%    +6.1%
+  14    KOTAK          BANKING       -9.9%    +0.6%
+  15    ADANIENT       INFRA        -39.7%    +3.0%
+
+  Inverse-Vol Weights:
+    MARUTI         vol=5.9%     weight=44.9%
+    SUNPHARMA      vol=11.3%    weight=23.2%
+    LTIM           vol=16.8%    weight=15.7%
+    AXISBANK       vol=23.3%    weight=11.3%
+
+  ↳ Portfolio: AXISBANK, SUNPHARMA, MARUTI, LTIM
+    [2023-12-04] ⚠️  Rejected: MARUTI
+    [2023-12-04] ⚠️  Rejected: SUNPHARMA
+    [2023-12-04] SELL FILLED: TCS × -67 @ ₹3,301.21
+    [2023-12-04] BUY  FILLED: LTIM × 23 @ ₹5,470.62
+    [2023-12-04] SELL FILLED: AXISBANK × -56 @ ₹1,118.68
+
+
+  ── REBALANCE HISTORY (47 months) ──────────────────────────
+  Date          Regime   Portfolio                                Weights
+  ──────────────────────────────────────────────────────────────────────────────────────────
+  2020-02-03    BULL     BAJFIN, ADANIENT, BAJAJFINSV, ICICIBANK  ICICIBANK=27%, BAJFIN=26%, BAJAJFINSV=22%, ADANIENT=20%
+  2020-03-02    BEAR     CASH                                     
+  2020-04-01    BEAR     CASH                                     
+  2020-05-04    BEAR     CASH                                     
+  2020-06-01    BEAR     CASH                                     
+  2020-07-01    BEAR     CASH                                     
+  2020-08-03    BULL     RELIANCE, HINDUNILVR, ADANIENT, SUNPHARMA HINDUNILVR=35%, SUNPHARMA=23%, RELIANCE=19%, ADANIENT=17%
+  2020-09-01    BULL     RELIANCE, LTIM, SUNPHARMA, INFY          INFY=30%, RELIANCE=30%, LTIM=19%, SUNPHARMA=15%
+  2020-10-01    BULL     ADANIENT, RELIANCE, LTIM, INFY           INFY=30%, RELIANCE=26%, LTIM=21%, ADANIENT=18%
+  2020-11-02    BULL     ADANIENT, LTIM, INFY, RELIANCE           INFY=34%, ADANIENT=26%, RELIANCE=22%, LTIM=14%
+  2020-12-01    BULL     LTIM, INFY, RELIANCE, HINDUNILVR         HINDUNILVR=41%, INFY=25%, RELIANCE=16%, LTIM=13%
+  2021-01-01    BULL     ADANIENT, LTIM, INFY, SUNPHARMA          INFY=30%, LTIM=27%, SUNPHARMA=22%, ADANIENT=16%
+  2021-02-01    BULL     ADANIENT, LTIM, WIPRO, SUNPHARMA         SUNPHARMA=30%, WIPRO=24%, ADANIENT=23%, LTIM=18%
+  2021-03-01    BULL     LTIM, WIPRO, SUNPHARMA, RELIANCE         WIPRO=29%, SUNPHARMA=23%, RELIANCE=23%, LTIM=19%
+  2021-04-01    BULL     LTIM, WIPRO, AXISBANK, RELIANCE          AXISBANK=27%, WIPRO=26%, RELIANCE=24%, LTIM=18%
+  2021-05-03    BULL     LTIM, BAJFIN, INFY, ICICIBANK            INFY=40%, LTIM=26%, ICICIBANK=17%, BAJFIN=12%
+  2021-06-01    BULL     BAJFIN, BAJAJFINSV, WIPRO, LTIM          WIPRO=25%, BAJAJFINSV=25%, BAJFIN=23%, LTIM=22%
+  2021-07-01    BULL     ADANIENT, WIPRO, INFY, BAJFIN            INFY=37%, WIPRO=29%, BAJFIN=19%, ADANIENT=10%
+  2021-08-02    BULL     ADANIENT, WIPRO, ICICIBANK, BAJFIN       ADANIENT=28%, ICICIBANK=25%, BAJFIN=23%, WIPRO=18%
+  2021-09-01    BULL     ADANIENT, WIPRO, LTIM, ICICIBANK         WIPRO=31%, ICICIBANK=27%, LTIM=23%, ADANIENT=14%
+  2021-10-01    BULL     ADANIENT, BAJAJFINSV, BAJFIN, LTIM       BAJFIN=28%, ADANIENT=23%, BAJAJFINSV=22%, LTIM=21%
+  2021-11-01    BULL     ADANIENT, BAJAJFINSV, BAJFIN, ICICIBANK  BAJFIN=33%, BAJAJFINSV=29%, ICICIBANK=19%, ADANIENT=15%
+  2021-12-01    BULL     LTIM, BAJAJFINSV, WIPRO, ICICIBANK       WIPRO=31%, ICICIBANK=30%, BAJAJFINSV=17%, LTIM=17%
+  2022-01-03    BULL     ADANIENT, LTIM, BAJAJFINSV, WIPRO        WIPRO=28%, LTIM=23%, ADANIENT=22%, BAJAJFINSV=22%
+  2022-02-01    BULL     ADANIENT, BAJAJFINSV, LTIM, SUNPHARMA    SUNPHARMA=28%, ADANIENT=24%, BAJAJFINSV=23%, LTIM=20%
+  2022-03-02    BEAR     CASH                                     
+  2022-04-01    BULL     BAJAJFINSV, LTIM, SUNPHARMA, WIPRO       WIPRO=32%, SUNPHARMA=27%, LTIM=19%, BAJAJFINSV=17%
+  2022-05-02    BEAR     CASH                                     
+  2022-06-01    BEAR     CASH                                     
+  2022-07-01    BEAR     CASH                                     
+  2022-08-01    BULL     SUNPHARMA, MARUTI, RELIANCE, KOTAK       RELIANCE=26%, MARUTI=26%, SUNPHARMA=23%, KOTAK=21%
+  2022-09-01    BULL     MARUTI, ICICIBANK, SUNPHARMA, RELIANCE   RELIANCE=26%, SUNPHARMA=25%, ICICIBANK=22%, MARUTI=21%
+  2022-10-03    BEAR     CASH                                     
+  2022-11-01    BULL     ADANIENT, MARUTI, SUNPHARMA, ICICIBANK   SUNPHARMA=33%, ICICIBANK=27%, MARUTI=22%, ADANIENT=13%
+  2022-12-01    BULL     ADANIENT, SUNPHARMA, AXISBANK, ICICIBANK SUNPHARMA=31%, ICICIBANK=28%, AXISBANK=25%, ADANIENT=12%
+  2023-01-02    BULL     ADANIENT, AXISBANK, SUNPHARMA, ICICIBANK ICICIBANK=29%, SUNPHARMA=27%, AXISBANK=26%, ADANIENT=13%
+  2023-02-01    BULL     ADANIENT, SUNPHARMA, HINDUNILVR, HDFCBANK SUNPHARMA=38%, HDFCBANK=28%, HINDUNILVR=24%, ADANIENT=4%
+  2023-03-01    BULL     ICICIBANK, AXISBANK, SUNPHARMA, HINDUNILVR HINDUNILVR=28%, SUNPHARMA=24%, ICICIBANK=23%, AXISBANK=20%
+  2023-04-03    BEAR     CASH                                     
+  2023-05-02    BULL     HDFCBANK, ICICIBANK, HINDUNILVR, MARUTI  HDFCBANK=26%, HINDUNILVR=23%, MARUTI=23%, ICICIBANK=23%
+  2023-06-01    BULL     AXISBANK, LTIM, ICICIBANK, BAJFIN        ICICIBANK=32%, AXISBANK=26%, BAJFIN=20%, LTIM=16%
+  2023-07-03    BULL     AXISBANK, BAJAJFINSV, ICICIBANK, BAJFIN  ICICIBANK=34%, BAJAJFINSV=23%, AXISBANK=20%, BAJFIN=18%
+  2023-08-01    BULL     SUNPHARMA, AXISBANK, ICICIBANK, BAJAJFINSV ICICIBANK=27%, SUNPHARMA=23%, AXISBANK=23%, BAJAJFINSV=22%
+  2023-09-01    BULL     AXISBANK, SUNPHARMA, MARUTI, LTIM        SUNPHARMA=27%, AXISBANK=24%, LTIM=23%, MARUTI=21%
+  2023-10-03    BULL     AXISBANK, SUNPHARMA, TCS, LTIM           AXISBANK=26%, TCS=25%, SUNPHARMA=23%, LTIM=21%
+  2023-11-01    BULL     MARUTI, SUNPHARMA, TCS, AXISBANK         TCS=27%, MARUTI=26%, SUNPHARMA=25%, AXISBANK=18%
+  2023-12-01    BULL     AXISBANK, SUNPHARMA, MARUTI, LTIM        MARUTI=45%, SUNPHARMA=23%, LTIM=16%, AXISBANK=11%
+
+=================================================================
+  PERFORMANCE SUMMARY — v3 (Reversal Exclusion + Trail Stop)
+=================================================================
+  Final Portfolio Value  : ₹8,40,650.09
+  Total Return %         : 68.13%
+  Sharpe Ratio           : 0.26
+  Max Drawdown %         : 34.81%
+  Total Rebalances       : 47
+  Reversal Skips         : 26
+  Trailing Stop Exits    : 12
+  ─────────────────────────────────────────────────────────
+  Benchmark (NIFTY B&H)  : 78.38%  ❌ UNDERPERFORMS
+
+  ─────────────────────────────────────────────────────────
+  v2 vs v3 COMPARISON
+  ─────────────────────────────────────────────────────────
+  Metric                 v2 (Vol+Cap)     v3 (+Rev+Trail)    Change
+  ─────────────────────────────────────────────────────────
+  Total Return           121.33           68.13             -53.20%
+  Sharpe Ratio           0.44             0.26               -0.18
+  Max Drawdown           26.33            34.81              +8.48%
+  Reversal Skips         0                26              
+  Trail Stop Exits       0                12              
+
+  TARGETS:
+    Drawdown < 22%  : ❌ MISSED (34.81%)
+    Sharpe   > 0.50 : ❌ MISSED (0.26)
+
+  Drawdown: ❌ INCREASED (26.33% → 34.81%)
+=================================================================
+
+  WHAT CHANGED IN v3
+  ──────────────────
+  1. Reversal exclusion: stocks with >15% 1-month return are skipped
+     because extreme short-term rallies often reverse. We replace them
+     with the next best momentum stock.
+  2. Trailing stop (15%): each position is monitored daily. If price
+     drops 15% from its peak since entry, it is sold immediately —
+     this caps individual stock drawdowns between rebalance dates.
+
+  NEXT IMPROVEMENTS FOR v4
+  ────────────────────────
+  1. Expand universe to full NIFTY 50 (deeper stock pool)
+  2. Add risk-parity position sizing across the portfolio
+  3. Walk-forward optimisation to validate parameter stability
+

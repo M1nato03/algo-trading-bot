@@ -1,0 +1,282 @@
+{
+  "532714.BO": {
+    "ROE": 10.67,
+    "DebtEquity": null,
+    "OCF_NetProfit": 0.7343,
+    "EPS_5yr_CAGR": 19.05,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "HYUNDAI.NS": {
+    "ROE": 34.61,
+    "DebtEquity": 4.892,
+    "OCF_NetProfit": 0.7703,
+    "EPS_5yr_CAGR": 24.8,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "IRCTC.NS": {
+    "ROE": 35.89,
+    "DebtEquity": 1.836,
+    "OCF_NetProfit": 0.6338,
+    "EPS_5yr_CAGR": 25.89,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "COALINDIA.NS": {
+    "ROE": 35.68,
+    "DebtEquity": 0.1298,
+    "OCF_NetProfit": 0.8258,
+    "EPS_5yr_CAGR": 26.76,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "BSE.NS": {
+    "ROE": 29.97,
+    "DebtEquity": 0.0,
+    "OCF_NetProfit": 0.3124,
+    "EPS_5yr_CAGR": 73.43,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "NATIONALUM.NS": {
+    "ROE": 29.59,
+    "DebtEquity": 0.282,
+    "OCF_NetProfit": 1.1022,
+    "EPS_5yr_CAGR": 21.3,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "MAZDOCK.NS": {
+    "ROE": 30.4,
+    "DebtEquity": 0.021,
+    "OCF_NetProfit": 0.861,
+    "EPS_5yr_CAGR": 58.09,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "MCX.NS": {
+    "ROE": 29.72,
+    "DebtEquity": 0.024,
+    "OCF_NetProfit": 1.6965,
+    "EPS_5yr_CAGR": 57.37,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "PREMIERENE.NS": {
+    "ROE": 33.21,
+    "DebtEquity": 0.4696,
+    "OCF_NetProfit": 1.4385,
+    "EPS_5yr_CAGR": 312.34,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "DIXON.NS": {
+    "ROE": 36.39,
+    "DebtEquity": 0.2966,
+    "OCF_NetProfit": 1.0495,
+    "EPS_5yr_CAGR": 77.91,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "WAAREEENER.NS": {
+    "ROE": 19.7,
+    "DebtEquity": 0.2513,
+    "OCF_NetProfit": 1.6912,
+    "EPS_5yr_CAGR": 195.53,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "APARINDS.NS": {
+    "ROE": 18.24,
+    "DebtEquity": 0.145,
+    "OCF_NetProfit": 1.5714,
+    "EPS_5yr_CAGR": 44.99,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "SUZLON.NS": {
+    "ROE": 33.93,
+    "DebtEquity": 0.0505,
+    "OCF_NetProfit": 0.5271,
+    "EPS_5yr_CAGR": -24.37,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "AIIL.NS": {
+    "ROE": 28.87,
+    "DebtEquity": 0.2029,
+    "OCF_NetProfit": 0.0768,
+    "EPS_5yr_CAGR": 84.32,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "TRENT.NS": {
+    "ROE": 28.32,
+    "DebtEquity": 0.3779,
+    "OCF_NetProfit": 1.0738,
+    "EPS_5yr_CAGR": 144.41,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "HEROMOTOCO.NS": {
+    "ROE": 22.72,
+    "DebtEquity": 3.395,
+    "OCF_NetProfit": 0.9815,
+    "EPS_5yr_CAGR": 23.56,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "HEXATRADEX.NS": {
+    "ROE": -0.56,
+    "DebtEquity": 0.412,
+    "OCF_NetProfit": -0.9013,
+    "EPS_5yr_CAGR": null,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "FORCEMOT.NS": {
+    "ROE": 26.4,
+    "DebtEquity": null,
+    "OCF_NetProfit": 1.2132,
+    "EPS_5yr_CAGR": 144.77,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "EICHERMOT.NS": {
+    "ROE": 22.23,
+    "DebtEquity": 2.018,
+    "OCF_NetProfit": 0.8406,
+    "EPS_5yr_CAGR": 41.18,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "POLYCAB.NS": {
+    "ROE": 20.56,
+    "DebtEquity": 2.089,
+    "OCF_NetProfit": 0.8953,
+    "EPS_5yr_CAGR": 30.22,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "GODFRYPHLP.NS": {
+    "ROE": 20.44,
+    "DebtEquity": 3.005,
+    "OCF_NetProfit": 0.1,
+    "EPS_5yr_CAGR": 34.9,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "BLUESTARCO.NS": {
+    "ROE": 19.29,
+    "DebtEquity": 0.3308,
+    "OCF_NetProfit": 1.1638,
+    "EPS_5yr_CAGR": 48.93,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "ICICIGI.NS": {
+    "ROE": 17.32,
+    "DebtEquity": null,
+    "OCF_NetProfit": null,
+    "EPS_5yr_CAGR": 24.85,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "PIIND.NS": {
+    "ROE": 16.35,
+    "DebtEquity": 2.237,
+    "OCF_NetProfit": 0.8511,
+    "EPS_5yr_CAGR": 25.29,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "CIPLA.NS": {
+    "ROE": 16.9,
+    "DebtEquity": 1.415,
+    "OCF_NetProfit": 0.9493,
+    "EPS_5yr_CAGR": 27.92,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "DRREDDY.NS": {
+    "ROE": 16.96,
+    "DebtEquity": 0.1803,
+    "OCF_NetProfit": 0.8211,
+    "EPS_5yr_CAGR": 33.74,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "MARUTI.NS": {
+    "ROE": 15.07,
+    "DebtEquity": 0.1,
+    "OCF_NetProfit": 1.1128,
+    "EPS_5yr_CAGR": 53.13,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "LUPIN.NS": {
+    "ROE": 19.08,
+    "DebtEquity": 0.3151,
+    "OCF_NetProfit": 0.9142,
+    "EPS_5yr_CAGR": 176.02,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "ZFCVINDIA.NS": {
+    "ROE": 14.33,
+    "DebtEquity": null,
+    "OCF_NetProfit": 0.6209,
+    "EPS_5yr_CAGR": 48.02,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "MEDANTA.NS": {
+    "ROE": 14.22,
+    "DebtEquity": 0.2547,
+    "OCF_NetProfit": 1.2956,
+    "EPS_5yr_CAGR": 32.32,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "AIAENG.NS": {
+    "ROE": 15.31,
+    "DebtEquity": 0.1385,
+    "OCF_NetProfit": 1.0958,
+    "EPS_5yr_CAGR": 19.86,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "UNOMINDA.NS": {
+    "ROE": 16.46,
+    "DebtEquity": 0.4314,
+    "OCF_NetProfit": 1.1363,
+    "EPS_5yr_CAGR": 37.48,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "OBEROIRLTY.NS": {
+    "ROE": 14.17,
+    "DebtEquity": 0.1808,
+    "OCF_NetProfit": 0.9717,
+    "EPS_5yr_CAGR": 28.57,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "INDHOTEL.NS": {
+    "ROE": 17.09,
+    "DebtEquity": 0.2501,
+    "OCF_NetProfit": 1.1503,
+    "EPS_5yr_CAGR": 37.77,
+    "fetch_status": "OK",
+    "notes": []
+  },
+  "LODHA.NS": {
+    "ROE": 13.7,
+    "DebtEquity": 0.4511,
+    "OCF_NetProfit": 0.5664,
+    "EPS_5yr_CAGR": 28.22,
+    "fetch_status": "OK",
+    "notes": []
+  }
+}

@@ -1,0 +1,46 @@
+name: Daily Paper Trading Bot
+
+on:
+  schedule:
+    # 9:50 AM UTC is exactly 3:20 PM IST
+    - cron: '50 9 * * 1-5' # Runs Monday through Friday
+  workflow_dispatch: # Adds a manual "Run" button on GitHub
+
+permissions:
+  contents: write # Allows the bot to save files back to your repo
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Grab your code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up the Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 3. Install your libraries
+      - name: Install dependencies
+        run: |
+          pip install yfinance google-generativeai python-dotenv pandas streamlit
+
+      # 4. Run your exact script
+      - name: Run Pool B Scanner
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python pool_b_scanner.py
+
+      # 5. Save the JSON results and push them back to your repo
+      - name: Commit and push updated JSONs
+        run: |
+          git config --global user.name 'GitHub Action Bot'
+          git config --global user.email 'action@github.com'
+          git add *.json
+          # If there are no changes, it safely exits without crashing
+          git commit -m "Automated paper trading update" || exit 0
+          git push

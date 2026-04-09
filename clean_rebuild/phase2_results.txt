@@ -1,0 +1,17 @@
+=== PHASE 2: STOCK SELECTION (2015-2019 STRICT) ===
+
+Rank | Stock           | Hurst  | AutoCorr | Signals  | Success% | Score 
+---------------------------------------------------------------------------
+1    | JSWSTEEL.NS     | 0.4321 |  -0.0629 |        6 |  100.00% |  53.39
+2    | POWERGRID.NS    | 0.4346 |  -0.0488 |        8 |  100.00% |  53.27
+3    | INFY.NS         | 0.4457 |  -0.0234 |        3 |  100.00% |  52.72
+4    | HCLTECH.NS      | 0.4576 |  -0.0347 |        5 |  100.00% |  52.12
+5    | CIPLA.NS        | 0.4627 |  -0.0573 |        4 |  100.00% |  51.86
+6    | TATASTEEL.NS    | 0.4638 |  -0.0140 |        6 |  100.00% |  51.81
+7    | ASIANPAINT.NS   | 0.4754 |  -0.0373 |        5 |  100.00% |  51.23
+8    | BAJAJ-AUTO.NS   | 0.4790 |  -0.0071 |        7 |  100.00% |  51.05
+9    | BAJFINANCE.NS   | 0.4861 |  -0.0016 |        6 |  100.00% |  50.69
+10   | WIPRO.NS        | 0.4957 |  -0.0466 |        5 |  100.00% |  50.22
+---------------------------------------------------------------------------
+
+SELECTED UNIVERSE: ['JSWSTEEL.NS', 'POWERGRID.NS', 'INFY.NS', 'HCLTECH.NS', 'CIPLA.NS', 'TATASTEEL.NS', 'ASIANPAINT.NS', 'BAJAJ-AUTO.NS', 'BAJFINANCE.NS', 'WIPRO.NS']

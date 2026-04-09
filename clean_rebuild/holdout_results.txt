@@ -1,0 +1,109 @@
+=== FINAL HOLDOUT RESULTS (2023-2024) ===
+UNIVERSE: 10 Statistically Mean-Reverting Stocks
+Parameters: RSI(14) cross 40 | SL: 5% | Time: 15 | Sizing: 33% | Capital: ₹5L
+------------------------------------------------------------
+Total Return: -0.54% (Bench NIFTY: 29.94%)
+Sharpe Ratio: -1.068
+Max Drawdown: 14.73%
+Win Rate: 64.06% (41W / 23L)
+Total Trades: 64
+Avg Holding : 9.3 days
+Final Capital: ₹497,318.07
+------------------------------------------------------------
+EXIT REASONS BREAKDOWN:
+- Take Profit (RSI>55): 34
+- Stop Loss (5%): 16
+- Time Exit (15 days): 15
+------------------------------------------------------------
+PER STOCK PNL CONTRIBUTION (₹):
+- JSWSTEEL.NS     : ₹38,344.67
+- POWERGRID.NS    : ₹-1,317.92
+- INFY.NS         : ₹5,617.69
+- HCLTECH.NS      : ₹-6,241.48
+- CIPLA.NS        : ₹-12,410.49
+- TATASTEEL.NS    : ₹-3,314.52
+- ASIANPAINT.NS   : ₹-6,617.73
+- BAJAJ-AUTO.NS   : ₹-198.25
+- BAJFINANCE.NS   : ₹-19,157.58
+- WIPRO.NS        : ₹5,718.46
+------------------------------------------------------------
+TRADE LOG (2023-2024 HOLDOUT):
+Entry Date   | Stock           | EnPrice  | EnRSI | ExPrice  | PnL%   | Days | Reason
+------------------------------------------------------------------------------------------
+2023-01-09   | WIPRO.NS        |   182.89 |  50.0 |   186.64 |   2.05 |    5 | Take Profit (RSI>55)
+2023-01-09   | INFY.NS         |  1359.18 |  41.4 |  1416.73 |   4.23 |    6 | Take Profit (RSI>55)
+2023-01-05   | CIPLA.NS        |  1059.20 |  46.5 |  1028.69 |  -2.88 |   15 | Time Exit (15 days)
+2023-01-30   | BAJFINANCE.NS   |   595.75 |  44.7 |   568.18 |  -4.63 |    3 | Stop Loss (5%)
+2023-02-03   | BAJFINANCE.NS   |   590.83 |  48.4 |   627.75 |   6.25 |    3 | Take Profit (RSI>55)
+2023-02-06   | CIPLA.NS        |  1002.22 |  40.2 |   943.83 |  -5.83 |   10 | Stop Loss (5%)
+2023-01-31   | JSWSTEEL.NS     |   711.47 |  41.3 |   709.60 |  -0.26 |   15 | Time Exit (15 days)
+2023-02-09   | ASIANPAINT.NS   |  2745.08 |  45.2 |  2751.92 |   0.25 |   15 | Time Exit (15 days)
+2023-03-06   | INFY.NS         |  1367.02 |  43.0 |  1311.49 |  -4.06 |    7 | Stop Loss (5%)
+2023-03-01   | WIPRO.NS        |   181.80 |  40.8 |   172.58 |  -5.07 |   12 | Stop Loss (5%)
+2023-03-01   | BAJAJ-AUTO.NS   |  3502.35 |  45.2 |  3681.36 |   5.11 |   13 | Take Profit (RSI>55)
+2023-04-10   | WIPRO.NS        |   174.69 |  48.2 |   176.89 |   1.26 |    9 | Take Profit (RSI>55)
+2023-04-18   | HCLTECH.NS      |   957.50 |  44.9 |   971.19 |   1.43 |   13 | Take Profit (RSI>55)
+2023-05-16   | INFY.NS         |  1156.13 |  41.4 |  1197.77 |   3.60 |    7 | Take Profit (RSI>55)
+2023-05-22   | TATASTEEL.NS    |    97.49 |  40.2 |   101.07 |   3.66 |    5 | Take Profit (RSI>55)
+2023-05-22   | JSWSTEEL.NS     |   699.64 |  47.0 |   704.82 |   0.74 |   11 | Take Profit (RSI>55)
+2023-06-21   | WIPRO.NS        |   180.53 |  43.0 |   184.32 |   2.10 |    8 | Take Profit (RSI>55)
+2023-07-14   | HCLTECH.NS      |  1044.59 |  51.9 |  1056.42 |   1.13 |    2 | Take Profit (RSI>55)
+2023-08-04   | BAJFINANCE.NS   |   708.25 |  40.8 |   716.95 |   1.23 |   15 | Time Exit (15 days)
+2023-08-29   | JSWSTEEL.NS     |   776.51 |  45.0 |   803.48 |   3.47 |    3 | Take Profit (RSI>55)
+2023-08-17   | BAJAJ-AUTO.NS   |  4498.07 |  43.2 |  4563.51 |   1.45 |   15 | Time Exit (15 days)
+2023-08-24   | ASIANPAINT.NS   |  3148.96 |  42.3 |  3158.82 |   0.31 |   15 | Time Exit (15 days)
+2023-09-18   | ASIANPAINT.NS   |  3130.80 |  41.5 |  3244.75 |   3.64 |    4 | Take Profit (RSI>55)
+2023-09-27   | WIPRO.NS        |   194.80 |  43.2 |   197.25 |   1.26 |    9 | Take Profit (RSI>55)
+2023-09-25   | JSWSTEEL.NS     |   771.76 |  40.3 |   784.82 |   1.69 |   15 | Time Exit (15 days)
+2023-09-29   | CIPLA.NS        |  1161.64 |  43.8 |  1187.64 |   2.24 |   12 | Take Profit (RSI>55)
+2023-11-03   | JSWSTEEL.NS     |   740.29 |  43.5 |   762.46 |   2.99 |    7 | Take Profit (RSI>55)
+2023-11-06   | TATASTEEL.NS    |   114.28 |  41.6 |   118.78 |   3.94 |    6 | Take Profit (RSI>55)
+2023-11-03   | INFY.NS         |  1312.34 |  45.3 |  1356.73 |   3.38 |    8 | Take Profit (RSI>55)
+2023-11-16   | BAJFINANCE.NS   |   706.13 |  41.4 |   724.37 |   2.58 |   15 | Time Exit (15 days)
+2023-11-24   | CIPLA.NS        |  1177.33 |  46.0 |  1196.42 |   1.62 |   15 | Time Exit (15 days)
+2024-01-19   | BAJFINANCE.NS   |   727.13 |  42.8 |   674.43 |  -7.25 |    5 | Stop Loss (5%)
+2024-01-19   | JSWSTEEL.NS     |   799.81 |  44.3 |   832.67 |   4.11 |   11 | Take Profit (RSI>55)
+2024-02-15   | ASIANPAINT.NS   |  2968.71 |  44.8 |  2792.64 |  -5.93 |    7 | Stop Loss (5%)
+2024-02-19   | BAJFINANCE.NS   |   663.74 |  41.6 |   626.22 |  -5.65 |   11 | Stop Loss (5%)
+2024-03-13   | BAJFINANCE.NS   |   638.45 |  40.1 |   663.06 |   3.85 |    6 | Take Profit (RSI>55)
+2024-03-06   | INFY.NS         |  1522.00 |  41.7 |  1404.70 |  -7.71 |   11 | Stop Loss (5%)
+2024-03-11   | ASIANPAINT.NS   |  2817.09 |  41.0 |  2807.31 |  -0.35 |   15 | Time Exit (15 days)
+2024-04-01   | WIPRO.NS        |   225.89 |  41.5 |   212.09 |  -6.11 |   10 | Stop Loss (5%)
+2024-04-25   | HCLTECH.NS      |  1411.42 |  43.1 |  1280.73 |  -9.26 |    2 | Stop Loss (5%)
+2024-04-22   | ASIANPAINT.NS   |  2789.70 |  46.4 |  2917.89 |   4.60 |    7 | Take Profit (RSI>55)
+2024-04-24   | CIPLA.NS        |  1380.42 |  45.6 |  1390.33 |   0.72 |   15 | Time Exit (15 days)
+2024-05-07   | INFY.NS         |  1351.27 |  42.4 |  1382.34 |   2.30 |   11 | Take Profit (RSI>55)
+2024-05-07   | WIPRO.NS        |   217.95 |  44.8 |   210.45 |  -3.44 |   15 | Time Exit (15 days)
+2024-05-31   | BAJFINANCE.NS   |   687.17 |  43.6 |   653.07 |  -4.96 |    2 | Stop Loss (5%)
+2024-05-23   | HCLTECH.NS      |  1282.46 |  41.0 |  1326.78 |   3.46 |   10 | Take Profit (RSI>55)
+2024-06-05   | WIPRO.NS        |   213.24 |  46.9 |   228.91 |   7.35 |    2 | Take Profit (RSI>55)
+2024-07-23   | JSWSTEEL.NS     |   892.60 |  41.4 |   935.03 |   4.75 |    6 | Take Profit (RSI>55)
+2024-07-26   | TATASTEEL.NS    |   160.95 |  42.0 |   147.76 |  -8.19 |    6 | Stop Loss (5%)
+2024-07-26   | BAJFINANCE.NS   |   678.20 |  42.4 |   644.27 |  -5.00 |   12 | Stop Loss (5%)
+2024-08-07   | WIPRO.NS        |   231.54 |  42.9 |   243.68 |   5.24 |    7 | Take Profit (RSI>55)
+2024-08-06   | JSWSTEEL.NS     |   896.59 |  44.2 |   924.56 |   3.12 |   10 | Take Profit (RSI>55)
+2024-08-19   | TATASTEEL.NS    |   152.15 |  44.4 |   147.07 |  -3.34 |   15 | Time Exit (15 days)
+2024-09-12   | TATASTEEL.NS    |   149.30 |  45.9 |   157.82 |   5.71 |    8 | Take Profit (RSI>55)
+2024-10-18   | TATASTEEL.NS    |   152.54 |  44.6 |   142.67 |  -6.47 |    5 | Stop Loss (5%)
+2024-10-09   | POWERGRID.NS    |   311.58 |  40.5 |   302.33 |  -2.97 |   15 | Time Exit (15 days)
+2024-10-21   | ASIANPAINT.NS   |  3016.20 |  40.3 |  2854.72 |  -5.35 |   11 | Stop Loss (5%)
+2024-10-28   | JSWSTEEL.NS     |   969.84 |  46.3 |   997.31 |   2.83 |    6 | Take Profit (RSI>55)
+2024-11-06   | INFY.NS         |  1760.84 |  47.3 |  1807.61 |   2.66 |    4 | Take Profit (RSI>55)
+2024-11-06   | BAJAJ-AUTO.NS   |  9821.68 |  40.1 |  9177.41 |  -6.56 |    5 | Stop Loss (5%)
+2024-10-31   | POWERGRID.NS    |   304.27 |  41.2 |   311.84 |   2.49 |   13 | Take Profit (RSI>55)
+2024-11-22   | TATASTEEL.NS    |   141.64 |  41.8 |   146.77 |   3.62 |   11 | Take Profit (RSI>55)
+2024-11-29   | BAJFINANCE.NS   |   655.46 |  41.6 |   684.26 |   4.39 |    6 | Take Profit (RSI>55)
+2024-11-22   | CIPLA.NS        |  1480.09 |  41.7 |  1432.70 |  -3.20 |   15 | Time Exit (15 days)
+
+=======================================================
+HOLDOUT TEST COMPLETE — NO FURTHER PARAMETER CHANGES
+=======================================================
+
+=== VALIDATION VS HOLDOUT COMPARISON ===
+Metric               | Validation (2020-22)   | Holdout (2023-24)
+-----------------------------------------------------------------
+Total Return         | 25.47%                 | -0.54%
+Sharpe Ratio         | -0.530                 | -1.068
+Max Drawdown         | 11.78%                 | 14.73%
+Win Rate             | 65.79%                 | 64.06%
+Total Trades         | 76                     | 64

@@ -1,0 +1,33 @@
+﻿Loading Features...
+
+--- Data Windows ---
+Train: 2022-01-12 to 2025-05-06 (32447 samples)
+Test:  2025-05-06 to 2026-02-23 (8112 samples)
+
+Scaling Features...
+Training RandomForestClassifier...
+
+--- Feature Importances ---
+Dist_SMA_200   : 0.2409
+HV_20          : 0.2377
+MACD           : 0.1645
+MACD_Signal    : 0.1414
+MACD_Hist      : 0.1108
+RSI_14         : 0.1047
+
+--- Baseline Model Evaluation (Threshold: 0.6) ---
+Total Test Samples: 8112
+Actual Class 1 instances: 4729
+Predicted Class 1 (Buy) signals: 50
+Overall Accuracy: 0.4230
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.42      1.00      0.59      3383
+           1       0.98      0.01      0.02      4729
+
+    accuracy                           0.42      8112
+   macro avg       0.70      0.51      0.31      8112
+weighted avg       0.75      0.42      0.26      8112
+

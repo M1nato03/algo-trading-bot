@@ -1,0 +1,938 @@
+[
+    {
+        "Ticker": "MUTHOOTFIN",
+        "Entry Price": 1189.3701924135673,
+        "Exit Price": 1074.4454448976455,
+        "Return %": -9.6626557693284,
+        "Days Held": 29,
+        "Entry Date": "2020-08-04",
+        "Exit Date": "2020-09-02"
+    },
+    {
+        "Ticker": "DIVISLAB",
+        "Entry Price": 2594.849225438463,
+        "Exit Price": 3150.001824848436,
+        "Return %": 21.394406810521605,
+        "Days Held": 29,
+        "Entry Date": "2020-08-04",
+        "Exit Date": "2020-09-02"
+    },
+    {
+        "Ticker": "DIVISLAB",
+        "Entry Price": 2594.849225438463,
+        "Exit Price": 2987.71412071068,
+        "Return %": 15.14018199673368,
+        "Days Held": 62,
+        "Entry Date": "2020-08-04",
+        "Exit Date": "2020-10-05"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 2067.961048392133,
+        "Exit Price": 2058.090326881427,
+        "Return %": -0.4773166070212387,
+        "Days Held": 29,
+        "Entry Date": "2020-10-05",
+        "Exit Date": "2020-11-03"
+    },
+    {
+        "Ticker": "DRREDDY",
+        "Entry Price": 1002.0052114404687,
+        "Exit Price": 940.1793026484154,
+        "Return %": -6.170218286906238,
+        "Days Held": 29,
+        "Entry Date": "2020-10-05",
+        "Exit Date": "2020-11-03"
+    },
+    {
+        "Ticker": "MUTHOOTFIN",
+        "Entry Price": 1042.255398573056,
+        "Exit Price": 1127.9418110075453,
+        "Return %": 8.221249086529259,
+        "Days Held": 33,
+        "Entry Date": "2020-12-02",
+        "Exit Date": "2021-01-04"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 2442.760649935612,
+        "Exit Price": 2386.8913932955957,
+        "Return %": -2.287135935380691,
+        "Days Held": 33,
+        "Entry Date": "2020-12-02",
+        "Exit Date": "2021-01-04"
+    },
+    {
+        "Ticker": "JSWSTEEL",
+        "Entry Price": 371.0752693984403,
+        "Exit Price": 364.1176072189149,
+        "Return %": -1.8750002366917817,
+        "Days Held": 29,
+        "Entry Date": "2021-01-04",
+        "Exit Date": "2021-02-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 45.66498278102164,
+        "Exit Price": 39.585584993207306,
+        "Return %": -13.31304079751221,
+        "Days Held": 34,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-04-05"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 62.882795686875724,
+        "Exit Price": 74.20764343713728,
+        "Return %": 18.00945334341293,
+        "Days Held": 34,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-04-05"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 3065.4194023588157,
+        "Exit Price": 2884.287558269288,
+        "Return %": -5.908876415088516,
+        "Days Held": 34,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-04-05"
+    },
+    {
+        "Ticker": "ADANIPORTS",
+        "Entry Price": 677.1724633974779,
+        "Exit Price": 710.322421430136,
+        "Return %": 4.8953493865269815,
+        "Days Held": 34,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-04-05"
+    },
+    {
+        "Ticker": "HINDALCO",
+        "Entry Price": 332.2249336436035,
+        "Exit Price": 337.67756559101247,
+        "Return %": 1.641247057410311,
+        "Days Held": 34,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-04-05"
+    },
+    {
+        "Ticker": "HINDALCO",
+        "Entry Price": 332.2249336436035,
+        "Exit Price": 359.00559307975277,
+        "Return %": 8.06100226808335,
+        "Days Held": 63,
+        "Entry Date": "2021-03-02",
+        "Exit Date": "2021-05-04"
+    },
+    {
+        "Ticker": "JSWSTEEL",
+        "Entry Price": 486.0896772743999,
+        "Exit Price": 689.0924172474108,
+        "Return %": 41.76240505893627,
+        "Days Held": 29,
+        "Entry Date": "2021-04-05",
+        "Exit Date": "2021-05-04"
+    },
+    {
+        "Ticker": "ADANIPORTS",
+        "Entry Price": 757.0139532920792,
+        "Exit Price": 779.4375001727957,
+        "Return %": 2.962104830855705,
+        "Days Held": 29,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-06-02"
+    },
+    {
+        "Ticker": "GRASIM",
+        "Entry Price": 1374.3495774467485,
+        "Exit Price": 1402.5164684981387,
+        "Return %": 2.049470637864803,
+        "Days Held": 29,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-06-02"
+    },
+    {
+        "Ticker": "JSWSTEEL",
+        "Entry Price": 486.0896772743999,
+        "Exit Price": 659.7945454858232,
+        "Return %": 35.73514853996089,
+        "Days Held": 58,
+        "Entry Date": "2021-04-05",
+        "Exit Date": "2021-06-02"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 92.49697776740778,
+        "Exit Price": 95.12696661976108,
+        "Return %": 2.8433240910493707,
+        "Days Held": 29,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-06-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 54.27268167849876,
+        "Exit Price": 70.15977693879397,
+        "Return %": 29.272729426578525,
+        "Days Held": 29,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-06-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 54.27268167849876,
+        "Exit Price": 63.647056090591555,
+        "Return %": 17.272731182927046,
+        "Days Held": 59,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-07-02"
+    },
+    {
+        "Ticker": "SBIN",
+        "Entry Price": 397.50632156829977,
+        "Exit Price": 391.3982678910897,
+        "Return %": -1.5365928403633156,
+        "Days Held": 30,
+        "Entry Date": "2021-06-02",
+        "Exit Date": "2021-07-02"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 18.975743238534502,
+        "Exit Price": 20.489999771118164,
+        "Return %": 7.979959011611326,
+        "Days Held": 88,
+        "Entry Date": "2021-04-05",
+        "Exit Date": "2021-07-02"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 18.975743238534502,
+        "Exit Price": 18.899999618530273,
+        "Return %": -0.39916022815071894,
+        "Days Held": 120,
+        "Entry Date": "2021-04-05",
+        "Exit Date": "2021-08-03"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 93.28206627635647,
+        "Exit Price": 124.45214340426475,
+        "Return %": 33.414865656560536,
+        "Days Held": 91,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-08-03"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 3708.17251585486,
+        "Exit Price": 4977.048896216419,
+        "Return %": 34.21837508735861,
+        "Days Held": 62,
+        "Entry Date": "2021-07-02",
+        "Exit Date": "2021-09-02"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 3708.17251585486,
+        "Exit Price": 4405.025052662595,
+        "Return %": 18.792344040851262,
+        "Days Held": 94,
+        "Entry Date": "2021-07-02",
+        "Exit Date": "2021-10-04"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 97.69721744457838,
+        "Exit Price": 114.22930165763549,
+        "Return %": 16.92175544552783,
+        "Days Held": 153,
+        "Entry Date": "2021-05-04",
+        "Exit Date": "2021-10-04"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 21.709999084472656,
+        "Exit Price": 19.56999969482422,
+        "Return %": -9.857206263905372,
+        "Days Held": 32,
+        "Entry Date": "2021-09-02",
+        "Exit Date": "2021-10-04"
+    },
+    {
+        "Ticker": "GRASIM",
+        "Entry Price": 1614.2106726385375,
+        "Exit Price": 1751.0080891953492,
+        "Return %": 8.474570195549935,
+        "Days Held": 29,
+        "Entry Date": "2021-10-04",
+        "Exit Date": "2021-11-02"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 21.627619326895502,
+        "Exit Price": 20.15999984741211,
+        "Return %": -6.785857737279022,
+        "Days Held": 91,
+        "Entry Date": "2021-09-02",
+        "Exit Date": "2021-12-02"
+    },
+    {
+        "Ticker": "HINDALCO",
+        "Entry Price": 466.43771706881915,
+        "Exit Price": 415.9069519691747,
+        "Return %": -10.83333599546561,
+        "Days Held": 30,
+        "Entry Date": "2021-11-02",
+        "Exit Date": "2021-12-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 70.85052717243452,
+        "Exit Price": 58.71317259397968,
+        "Return %": -17.13093051363642,
+        "Days Held": 30,
+        "Entry Date": "2021-11-02",
+        "Exit Date": "2021-12-02"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 120.57952469568089,
+        "Exit Price": 95.31944409687407,
+        "Return %": -20.94889713867949,
+        "Days Held": 30,
+        "Entry Date": "2021-11-02",
+        "Exit Date": "2021-12-02"
+    },
+    {
+        "Ticker": "ONGC",
+        "Entry Price": 114.44357679390647,
+        "Exit Price": 108.30561921331618,
+        "Return %": -5.36330456679427,
+        "Days Held": 30,
+        "Entry Date": "2021-11-02",
+        "Exit Date": "2021-12-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 64.08403914202466,
+        "Exit Price": 66.72149816338751,
+        "Return %": 4.115625445389992,
+        "Days Held": 33,
+        "Entry Date": "2021-12-02",
+        "Exit Date": "2022-01-04"
+    },
+    {
+        "Ticker": "FORTIS",
+        "Entry Price": 285.25288559307205,
+        "Exit Price": 310.04669525472474,
+        "Return %": 8.691869885944769,
+        "Days Held": 33,
+        "Entry Date": "2021-12-02",
+        "Exit Date": "2022-01-04"
+    },
+    {
+        "Ticker": "APOLLOHOSP",
+        "Entry Price": 5556.530511716846,
+        "Exit Price": 4953.294913371536,
+        "Return %": -10.856335568990227,
+        "Days Held": 33,
+        "Entry Date": "2021-12-02",
+        "Exit Date": "2022-01-04"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 21.799999237060547,
+        "Exit Price": 25.049999237060547,
+        "Return %": 14.908257402481539,
+        "Days Held": 29,
+        "Entry Date": "2022-02-02",
+        "Exit Date": "2022-03-03"
+    },
+    {
+        "Ticker": "TATASTEEL",
+        "Entry Price": 103.84801240047096,
+        "Exit Price": 114.94661898742088,
+        "Return %": 10.687355810095012,
+        "Days Held": 29,
+        "Entry Date": "2022-02-02",
+        "Exit Date": "2022-03-03"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 41.400001525878906,
+        "Exit Price": 57.599998474121094,
+        "Return %": 39.13042596898375,
+        "Days Held": 30,
+        "Entry Date": "2022-04-04",
+        "Exit Date": "2022-05-04"
+    },
+    {
+        "Ticker": "HINDALCO",
+        "Entry Price": 555.8382783410905,
+        "Exit Price": 469.3529368368425,
+        "Return %": -15.55944325431582,
+        "Days Held": 30,
+        "Entry Date": "2022-04-04",
+        "Exit Date": "2022-05-04"
+    },
+    {
+        "Ticker": "ONGC",
+        "Entry Price": 130.05033103704446,
+        "Exit Price": 123.85747458718042,
+        "Return %": -4.761892107833255,
+        "Days Held": 30,
+        "Entry Date": "2022-04-04",
+        "Exit Date": "2022-05-04"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 64.19999694824219,
+        "Exit Price": 82.66999816894531,
+        "Return %": 28.769473673952927,
+        "Days Held": 31,
+        "Entry Date": "2022-08-02",
+        "Exit Date": "2022-09-02"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 157.33464215109157,
+        "Exit Price": 172.99109467003782,
+        "Return %": 9.951052295216112,
+        "Days Held": 31,
+        "Entry Date": "2022-08-02",
+        "Exit Date": "2022-09-02"
+    },
+    {
+        "Ticker": "NTPC",
+        "Entry Price": 138.52432479250987,
+        "Exit Price": 146.48360128162508,
+        "Return %": 5.74576089869927,
+        "Days Held": 31,
+        "Entry Date": "2022-08-02",
+        "Exit Date": "2022-09-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 91.97525032681197,
+        "Exit Price": 96.36250229704204,
+        "Return %": 4.770035367820169,
+        "Days Held": 63,
+        "Entry Date": "2022-08-02",
+        "Exit Date": "2022-10-04"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 104.29259654514512,
+        "Exit Price": 100.49576059840655,
+        "Return %": -3.6405613365806166,
+        "Days Held": 30,
+        "Entry Date": "2022-11-02",
+        "Exit Date": "2022-12-02"
+    },
+    {
+        "Ticker": "M&M",
+        "Entry Price": 1319.6649577908702,
+        "Exit Price": 1253.7815627737298,
+        "Return %": -4.992433467918234,
+        "Days Held": 30,
+        "Entry Date": "2022-11-02",
+        "Exit Date": "2022-12-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 84.56002099532813,
+        "Exit Price": 80.09119833327445,
+        "Return %": -5.284793699732626,
+        "Days Held": 32,
+        "Entry Date": "2022-12-02",
+        "Exit Date": "2023-01-03"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 51.647680375526235,
+        "Exit Price": 32.25,
+        "Return %": -37.557699076681125,
+        "Days Held": 58,
+        "Entry Date": "2023-01-03",
+        "Exit Date": "2023-03-02"
+    },
+    {
+        "Ticker": "NTPC",
+        "Entry Price": 152.77430851352693,
+        "Exit Price": 158.7949931428543,
+        "Return %": 3.9409012470145166,
+        "Days Held": 28,
+        "Entry Date": "2023-02-02",
+        "Exit Date": "2023-03-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 94.01962793055979,
+        "Exit Price": 92.5428496625964,
+        "Return %": -1.570712733573143,
+        "Days Held": 34,
+        "Entry Date": "2023-03-02",
+        "Exit Date": "2023-04-05"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 178.6693633617073,
+        "Exit Price": 179.93536844293513,
+        "Return %": 0.7085742386985894,
+        "Days Held": 34,
+        "Entry Date": "2023-03-02",
+        "Exit Date": "2023-04-05"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 105.18403789118399,
+        "Exit Price": 109.5009080900735,
+        "Return %": 4.104111503454,
+        "Days Held": 34,
+        "Entry Date": "2023-03-02",
+        "Exit Date": "2023-04-05"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 192.7995847405643,
+        "Exit Price": 186.63291694262233,
+        "Return %": -3.1984860373221236,
+        "Days Held": 30,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-06-02"
+    },
+    {
+        "Ticker": "HAL",
+        "Entry Price": 1419.9151988724666,
+        "Exit Price": 1497.3222399670528,
+        "Return %": 5.451525637309462,
+        "Days Held": 30,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-06-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 80.93529939780868,
+        "Exit Price": 81.87872406630134,
+        "Return %": 1.1656529048661435,
+        "Days Held": 30,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-06-02"
+    },
+    {
+        "Ticker": "M&M",
+        "Entry Price": 1291.2064088307743,
+        "Exit Price": 1449.2387599366298,
+        "Return %": 12.239123816691588,
+        "Days Held": 32,
+        "Entry Date": "2023-06-02",
+        "Exit Date": "2023-07-04"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 110.4088461017362,
+        "Exit Price": 120.72924257773387,
+        "Return %": 9.34743622489085,
+        "Days Held": 32,
+        "Entry Date": "2023-06-02",
+        "Exit Date": "2023-07-04"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 80.93529939780868,
+        "Exit Price": 87.8868099008644,
+        "Return %": 8.588972370248559,
+        "Days Held": 62,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-07-04"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 123.55867979491653,
+        "Exit Price": 157.85489530533047,
+        "Return %": 27.7570265135068,
+        "Days Held": 62,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-07-04"
+    },
+    {
+        "Ticker": "LT",
+        "Entry Price": 2389.304450396226,
+        "Exit Price": 2593.2393620081925,
+        "Return %": 8.535325482616818,
+        "Days Held": 29,
+        "Entry Date": "2023-07-04",
+        "Exit Date": "2023-08-02"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 123.55867979491653,
+        "Exit Price": 185.24703353617872,
+        "Return %": 49.926361987399744,
+        "Days Held": 91,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-08-02"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 123.55867979491653,
+        "Exit Price": 185.92915605654238,
+        "Return %": 50.47842560728939,
+        "Days Held": 124,
+        "Entry Date": "2023-05-03",
+        "Exit Date": "2023-09-04"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 103.72628115085685,
+        "Exit Price": 136.84725135597023,
+        "Return %": 31.931126651444373,
+        "Days Held": 33,
+        "Entry Date": "2023-08-02",
+        "Exit Date": "2023-09-04"
+    },
+    {
+        "Ticker": "ONGC",
+        "Entry Price": 152.15806735530535,
+        "Exit Price": 158.49250447205978,
+        "Return %": 4.163063600146044,
+        "Days Held": 33,
+        "Entry Date": "2023-08-02",
+        "Exit Date": "2023-09-04"
+    },
+    {
+        "Ticker": "NTPC",
+        "Entry Price": 209.61434268522376,
+        "Exit Price": 225.3489392821523,
+        "Return %": 7.506450367548112,
+        "Days Held": 63,
+        "Entry Date": "2023-08-02",
+        "Exit Date": "2023-10-04"
+    },
+    {
+        "Ticker": "ONGC",
+        "Entry Price": 152.15806735530535,
+        "Exit Price": 159.00974496749322,
+        "Return %": 4.50299989430627,
+        "Days Held": 63,
+        "Entry Date": "2023-08-02",
+        "Exit Date": "2023-10-04"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 225.2313050531202,
+        "Exit Price": 220.02571103661708,
+        "Return %": -2.311221353210824,
+        "Days Held": 29,
+        "Entry Date": "2023-10-04",
+        "Exit Date": "2023-11-02"
+    },
+    {
+        "Ticker": "LT",
+        "Entry Price": 3012.1095429008956,
+        "Exit Price": 2885.200065458901,
+        "Return %": -4.213308833375661,
+        "Days Held": 29,
+        "Entry Date": "2023-10-04",
+        "Exit Date": "2023-11-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 112.10823147005382,
+        "Exit Price": 122.19037987113121,
+        "Return %": 8.993227588083496,
+        "Days Held": 92,
+        "Entry Date": "2023-08-02",
+        "Exit Date": "2023-11-02"
+    },
+    {
+        "Ticker": "SHRIRAMFIN",
+        "Entry Price": 367.0743283843965,
+        "Exit Price": 392.3609923600055,
+        "Return %": 6.8887040090499285,
+        "Days Held": 32,
+        "Entry Date": "2023-11-02",
+        "Exit Date": "2023-12-04"
+    },
+    {
+        "Ticker": "ONGC",
+        "Entry Price": 161.20801892811022,
+        "Exit Price": 174.46823411671852,
+        "Return %": 8.225530762537069,
+        "Days Held": 32,
+        "Entry Date": "2023-11-02",
+        "Exit Date": "2023-12-04"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 305.1769272629607,
+        "Exit Price": 336.72892480749624,
+        "Return %": 10.338919730110607,
+        "Days Held": 29,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-01-02"
+    },
+    {
+        "Ticker": "NTPC",
+        "Entry Price": 260.5680969579481,
+        "Exit Price": 293.4223241114112,
+        "Return %": 12.608691369751735,
+        "Days Held": 29,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-01-02"
+    },
+    {
+        "Ticker": "HAL",
+        "Entry Price": 2461.7877937822727,
+        "Exit Price": 2749.2553204827504,
+        "Return %": 11.677185475796614,
+        "Days Held": 29,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-01-02"
+    },
+    {
+        "Ticker": "BAJAJ-AUTO",
+        "Entry Price": 5892.119812681347,
+        "Exit Price": 6492.355480745746,
+        "Return %": 10.187092033881218,
+        "Days Held": 29,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-01-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 181.92520805650685,
+        "Exit Price": 180.94710870754423,
+        "Return %": -0.5376381642827721,
+        "Days Held": 31,
+        "Entry Date": "2024-01-02",
+        "Exit Date": "2024-02-02"
+    },
+    {
+        "Ticker": "HAL",
+        "Entry Price": 2461.7877937822727,
+        "Exit Price": 2926.1663244709252,
+        "Return %": 18.8634671055536,
+        "Days Held": 60,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-02-02"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 350.9564613465047,
+        "Exit Price": 407.8989959575277,
+        "Return %": 16.224956905638145,
+        "Days Held": 60,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-02-02"
+    },
+    {
+        "Ticker": "BAJAJ-AUTO",
+        "Entry Price": 5892.119812681347,
+        "Exit Price": 7424.948224785797,
+        "Return %": 26.01488871297919,
+        "Days Held": 60,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-02-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 178.1526089644162,
+        "Exit Price": 229.02594739276154,
+        "Return %": 28.55604457552832,
+        "Days Held": 60,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-02-02"
+    },
+    {
+        "Ticker": "BAJAJ-AUTO",
+        "Entry Price": 5892.119812681347,
+        "Exit Price": 7805.86991330305,
+        "Return %": 32.47982324634378,
+        "Days Held": 91,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-03-04"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 178.1526089644162,
+        "Exit Price": 236.4042502843812,
+        "Return %": 32.69760777491619,
+        "Days Held": 91,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-03-04"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 113.11478440657906,
+        "Exit Price": 115.0,
+        "Return %": 1.666639425881522,
+        "Days Held": 60,
+        "Entry Date": "2024-02-02",
+        "Exit Date": "2024-04-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 210.61116317818068,
+        "Exit Price": 233.61826896537914,
+        "Return %": 10.92397261380398,
+        "Days Held": 31,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-05-03"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 355.29592228359,
+        "Exit Price": 435.63263557153465,
+        "Return %": 22.611211739103922,
+        "Days Held": 151,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-05-03"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 355.29592228359,
+        "Exit Price": 503.98353367769795,
+        "Return %": 41.848949585024656,
+        "Days Held": 183,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-06-04"
+    },
+    {
+        "Ticker": "HAL",
+        "Entry Price": 3366.4787080158058,
+        "Exit Price": 5035.038804687618,
+        "Return %": 49.563958111449246,
+        "Days Held": 63,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-06-04"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 266.3272738502282,
+        "Exit Price": 310.1372185433488,
+        "Return %": 16.449665128085055,
+        "Days Held": 63,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-06-04"
+    },
+    {
+        "Ticker": "HAL",
+        "Entry Price": 3366.4787080158058,
+        "Exit Price": 5284.588876318525,
+        "Return %": 56.97675032774079,
+        "Days Held": 91,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-07-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 307.418398140643,
+        "Exit Price": 304.4624192632612,
+        "Return %": -0.9615491119791097,
+        "Days Held": 28,
+        "Entry Date": "2024-06-04",
+        "Exit Date": "2024-07-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 266.3272738502282,
+        "Exit Price": 302.80881259261247,
+        "Return %": 13.698010802641281,
+        "Days Held": 91,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-07-02"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 367.218077238852,
+        "Exit Price": 497.19429683682944,
+        "Return %": 35.39483147869002,
+        "Days Held": 242,
+        "Entry Date": "2023-12-04",
+        "Exit Date": "2024-08-02"
+    },
+    {
+        "Ticker": "BEL",
+        "Entry Price": 307.418398140643,
+        "Exit Price": 300.81674863443914,
+        "Return %": -2.1474477604894737,
+        "Days Held": 59,
+        "Entry Date": "2024-06-04",
+        "Exit Date": "2024-08-02"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 266.3272738502282,
+        "Exit Price": 302.509665644798,
+        "Return %": 13.585687741060015,
+        "Days Held": 122,
+        "Entry Date": "2024-04-02",
+        "Exit Date": "2024-08-02"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 420.2647916775617,
+        "Exit Price": 469.50082772748596,
+        "Return %": 11.715479627353487,
+        "Days Held": 31,
+        "Entry Date": "2024-07-02",
+        "Exit Date": "2024-08-02"
+    },
+    {
+        "Ticker": "ADANIPOWER",
+        "Entry Price": 158.58715844687563,
+        "Exit Price": 134.0399932861328,
+        "Return %": -15.47865880260776,
+        "Days Held": 91,
+        "Entry Date": "2024-06-04",
+        "Exit Date": "2024-09-03"
+    },
+    {
+        "Ticker": "COALINDIA",
+        "Entry Price": 420.2647916775617,
+        "Exit Price": 462.654463413322,
+        "Return %": 10.086419936953185,
+        "Days Held": 63,
+        "Entry Date": "2024-07-02",
+        "Exit Date": "2024-09-03"
+    },
+    {
+        "Ticker": "BAJAJ-AUTO",
+        "Entry Price": 10831.4386187858,
+        "Exit Price": 11442.014052335833,
+        "Return %": 5.63706682961822,
+        "Days Held": 30,
+        "Entry Date": "2024-09-03",
+        "Exit Date": "2024-10-03"
+    },
+    {
+        "Ticker": "M&M",
+        "Entry Price": 3060.4123892558628,
+        "Exit Price": 2782.148109413808,
+        "Return %": -9.092378557182435,
+        "Days Held": 32,
+        "Entry Date": "2024-10-03",
+        "Exit Date": "2024-11-04"
+    },
+    {
+        "Ticker": "PFC",
+        "Entry Price": 432.81917869316146,
+        "Exit Price": 467.8419068267642,
+        "Return %": 8.09176900139894,
+        "Days Held": 29,
+        "Entry Date": "2024-11-04",
+        "Exit Date": "2024-12-03"
+    },
+    {
+        "Ticker": "BHEL",
+        "Entry Price": 242.44055546201946,
+        "Exit Price": 249.92483672677835,
+        "Return %": 3.0870582896067367,
+        "Days Held": 29,
+        "Entry Date": "2024-11-04",
+        "Exit Date": "2024-12-03"
+    }
+]

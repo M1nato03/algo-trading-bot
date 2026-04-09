@@ -1,0 +1,6 @@
+
+=== 2022 MEAN REVERSION DIAGNOSTIC ===
+Event: RSI(14) crosses below 40
+Period: 2022-01-01 to 2022-12-31
+Stock           | Signals(RSI<40) | Avg 15D Return  | NIFTY Regime (At Signal)
+---------------------------------------------------------------------------

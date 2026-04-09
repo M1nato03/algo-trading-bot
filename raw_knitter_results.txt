@@ -1,0 +1,13 @@
+
+============================================================
+ 🏆 QUALITY+VALUE STRICT FRICTION RESULTS (TOP 10) 🏆
+============================================================
+Metric               | Quarterly (63d)
+------------------------------------------------------------
+Total Return         |          71.15%
+Post-Tax Sharpe      |           2.32 
+Terminal Capital     |        855,764 
+Max Drawdown         |          15.53%
+Scalped Trades       |            104 
+============================================================
+Execution completed in 43.7s

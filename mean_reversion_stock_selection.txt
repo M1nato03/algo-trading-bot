@@ -1,0 +1,66 @@
+=== RANGE-BOUND vs TRENDING STOCK ANALYSIS ===
+Period: 2018-01-01 to 2024-01-01
+Metrics:
+1. Hurst Exponent (H < 0.5 = Mean Reverting, H > 0.5 = Trending)
+2. Autocorrelation lag-1 (Negative = Mean Reverting)
+--------------------------------------------------------------------------------
+        Stock  Hurst  Autocorrelation        Classification
+ POWERGRID.NS 0.4418          -0.0358 Strong Mean Reverting
+ KOTAKBANK.NS 0.4638          -0.0424 Strong Mean Reverting
+HEROMOTOCO.NS 0.4644          -0.0243 Strong Mean Reverting
+    MARUTI.NS 0.4693          -0.0097 Strong Mean Reverting
+ NESTLEIND.NS 0.4717          -0.0579 Strong Mean Reverting
+HINDUNILVR.NS 0.4806          -0.0617        Mean Reverting
+ ICICIBANK.NS 0.4814          -0.0361        Mean Reverting
+      ONGC.NS 0.4828          -0.0565        Mean Reverting
+  HDFCBANK.NS 0.4830           0.0343        Mean Reverting
+     TECHM.NS 0.4852          -0.0271        Mean Reverting
+   HCLTECH.NS 0.4856          -0.0376        Mean Reverting
+      INFY.NS 0.4859          -0.0183        Mean Reverting
+       TCS.NS 0.4863          -0.0368        Mean Reverting
+ASIANPAINT.NS 0.4883          -0.0352        Mean Reverting
+ULTRACEMCO.NS 0.4907          -0.0357        Mean Reverting
+INDUSINDBK.NS 0.4931           0.0686        Mean Reverting
+BAJAJ-AUTO.NS 0.4944          -0.0383        Mean Reverting
+      LTIM.NS 0.4947           0.0285        Mean Reverting
+ SUNPHARMA.NS 0.4950          -0.0287        Mean Reverting
+  AXISBANK.NS 0.4957          -0.0138        Mean Reverting
+  DIVISLAB.NS 0.4958          -0.0010        Mean Reverting
+ BRITANNIA.NS 0.4970          -0.0238        Mean Reverting
+PIDILITIND.NS 0.4984          -0.0587        Mean Reverting
+  RELIANCE.NS 0.4990          -0.0211        Mean Reverting
+ TATASTEEL.NS 0.4997          -0.0367        Mean Reverting
+ EICHERMOT.NS 0.5005          -0.0121              Trending
+     TITAN.NS 0.5027          -0.0273              Trending
+  JSWSTEEL.NS 0.5028          -0.0856              Trending
+ COALINDIA.NS 0.5113           0.0143              Trending
+BAJFINANCE.NS 0.5131           0.0031              Trending
+        LT.NS 0.5138           0.0553              Trending
+   DRREDDY.NS 0.5242           0.0223              Trending
+      NTPC.NS 0.5258          -0.0111              Trending
+     WIPRO.NS 0.5275           0.0081              Trending
+BAJAJFINSV.NS 0.5284          -0.0005              Trending
+       M&M.NS 0.5304           0.0126              Trending
+      SBIN.NS 0.5336          -0.0187              Trending
+     CIPLA.NS 0.5413          -0.0451              Trending
+--------------------------------------------------------------------------------
+
+RECOMMENDATION:
+The TOP 15 most mean-reverting stocks based on Hurst Exponent and Autocorrelation are:
+ 1. POWERGRID.NS    (Hurst: 0.4418, AutoCorr: -0.0358)
+ 2. KOTAKBANK.NS    (Hurst: 0.4638, AutoCorr: -0.0424)
+ 3. HEROMOTOCO.NS   (Hurst: 0.4644, AutoCorr: -0.0243)
+ 4. MARUTI.NS       (Hurst: 0.4693, AutoCorr: -0.0097)
+ 5. NESTLEIND.NS    (Hurst: 0.4717, AutoCorr: -0.0579)
+ 6. HINDUNILVR.NS   (Hurst: 0.4806, AutoCorr: -0.0617)
+ 7. ICICIBANK.NS    (Hurst: 0.4814, AutoCorr: -0.0361)
+ 8. ONGC.NS         (Hurst: 0.4828, AutoCorr: -0.0565)
+ 9. HDFCBANK.NS     (Hurst: 0.4830, AutoCorr: 0.0343)
+10. TECHM.NS        (Hurst: 0.4852, AutoCorr: -0.0271)
+11. HCLTECH.NS      (Hurst: 0.4856, AutoCorr: -0.0376)
+12. INFY.NS         (Hurst: 0.4859, AutoCorr: -0.0183)
+13. TCS.NS          (Hurst: 0.4863, AutoCorr: -0.0368)
+14. ASIANPAINT.NS   (Hurst: 0.4883, AutoCorr: -0.0352)
+15. ULTRACEMCO.NS   (Hurst: 0.4907, AutoCorr: -0.0357)
+
+We should build mean_reversion_v3.py using ONLY these 15 highly mean-reverting stocks.

@@ -1,0 +1,56 @@
+WALK-FORWARD SUMMARY — ALL 3 TESTS × ALL 3 PERIODS
+================================================================================
+
+  Mode   | Period               |   Return |    NIFTY |  Beat? |  Sharpe |  Max DD |  WinRt | Trades |  AvgHold | T1 / T2 / T3
+  -------------------------------------------------------------------------------------------------------------------
+  A      | Period 1 (2015–18)   |   +0.41% |  +29.39% |      ❌ | -45.191 |   4.90% |  54.8% |     31 |      24d |  31 /  15 /   4
+  A      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  A      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 1 (2015–18)   |   +3.59% |  +29.39% |      ❌ |  -4.786 |   5.40% |  62.1% |     29 |      25d |  30 /  24 /  15
+  B      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  B      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 1 (2015–18)   |   +2.33% |  +29.39% |      ❌ |  -7.629 |   4.90% |  59.1% |     22 |      31d |  22 /   9 /   2
+  C      | Period 2 (2019–21)   |   +0.00% |  +60.80% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+  C      | Period 3 (2022–24)   |   +0.00% |  +23.29% |      ❌ |   0.000 |   0.00% |   0.0% |      0 |       0d |   0 /   0 /   0
+
+
+  ================================================================================
+  AVERAGE METRICS PER TEST MODE
+  ================================================================================
+
+  Mode   | Label                                |  Avg Ret |  Sharpe | Worst DD |  Win Rt | NIFTY Wins
+  ------------------------------------------------------------------------------------------
+  A      | Test A — 200-SMA Distance Only       |   +0.14% | -15.064 |    4.90% |   18.3% | 0/3
+  B      | Test B — RSI Cascade Only            |   +1.20% |  -1.595 |    5.40% |   20.7% | 0/3
+  C      | Test C — Combined (RECOMMENDED)      |   +0.78% |  -2.543 |    4.90% |   19.7% | 0/3
+
+
+  ================================================================================
+  TRANCHE TRIGGER FREQUENCY (all periods, per test mode)
+  ================================================================================
+
+  Mode   | T1 Entries | T2 Entries | T3 Entries | Total
+  -------------------------------------------------------
+  A      |         31 |         15 |          4 | 50
+  B      |         30 |         24 |         15 | 69
+  C      |         22 |          9 |          2 | 33
+
+
+  ================================================================================
+  RECOMMENDATION FOR LIVE DEPLOYMENT
+  ================================================================================
+
+  Test C (Combined) — 3-Period Average:
+    Return  : +0.78%
+    Sharpe  : -2.543
+    NIFTY W : 0/3 periods
+
+  → If Sharpe ≥ 0.30 and beats NIFTY in ≥ 2/3 periods:
+    Activate Test C in paper_trader.py as the BEAR module.
+  → If results are negative: tighten RSI thresholds or
+    widen SMA thresholds (e.g. -10%/-20%/-30%).
+
+  ARCHITECTURE HANDOFF:
+    BEAR  regime  → BearDipBuyer.py (this engine)
+    BULL  regime  → momentum_rotation_v5_ml.py (ML Sniper)
+    Trigger       → NIFTY 200-SMA daily crossover
