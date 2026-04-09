@@ -2,9 +2,9 @@
   "regime": "BEAR",
   "is_bull": false,
   "is_bear": true,
-  "nifty": 23773.75,
-  "sma200": 25179.54,
+  "nifty": 23775.1,
+  "sma200": 25179.55,
   "gap_pct": -5.58,
-  "timestamp": "2026-04-09T15:19:35.270483+05:30",
+  "timestamp": "2026-04-09T16:59:43.167021+05:30",
   "source": "live"
 }
