@@ -22,9 +22,18 @@ WHAT IT DOES (every run):
 
   5. Export dip_buyer_status.json → Streamlit dashboard reads this.
 
-CAPITAL:   ₹5,00,000 (Pool B — separate from Pool A's ₹5,00,000)
-POSITIONS: Max 8 stocks × ₹62,500 each (= 8 × 12.5% of capital)
-TRANCHES:  Each position split into 3 tranches (33% / 33% / 34%)
+CAPITAL SPLIT (Emergency Vault Architecture):
+  ┌─────────────────────────────────────────────────────────┐
+  │  TOTAL CAPITAL       = ₹5,00,000                        │
+  │  EMERGENCY VAULT     = ₹  50,000  (T3 rescue only)      │
+  │  STANDARD CAPITAL    = ₹4,50,000  (T1 / T2 entries)     │
+  │  MAX POSITIONS       = 8 slots                          │
+  │  SLOT BUDGET         = ₹4,50,000 ÷ 8 = ₹56,250 / slot  │
+  └─────────────────────────────────────────────────────────┘
+TRANCHES:
+  T1 (−5%  dip): Deploy from SLOT_BUDGET  → new positions only
+  T2 (−10% dip): Average down using remaining SLOT_BUDGET only
+  T3 (−15% dip): Unlock EMERGENCY_VAULT → rescue existing pos
 COMMISSION: 0.1% per trade (Zerodha delivery estimate)
 
 State files:
@@ -96,25 +105,31 @@ LOG_FILE      = os.path.join(SCRIPT_DIR, "dip_buyer_log.txt")
 CACHE_DIR     = os.path.join(SCRIPT_DIR, "data_cache")
 
 # ─── Constants ────────────────────────────────────────────────────────────────
-POOL_B_CAPITAL  = 5_00_000.0   # ₹5,00,000 starting capital for Pool B
-MAX_POSITIONS   = 8            # max concurrent stocks
-ALLOC_PER_STOCK = 0.125        # 12.5% of capital per stock (8 × 12.5% = 100%)
+# ── Master Capital Split ──────────────────────────────────────────────────────
+POOL_B_CAPITAL   = 5_00_000.0  # ₹5,00,000 total capital (Pool B)
+EMERGENCY_VAULT  =   50_000.0  # ₹50,000 strictly reserved for T3 rescue ops
+STANDARD_CAPITAL = 4_50_000.0  # ₹4,50,000 for all T1 / T2 standard entries
+MAX_POSITIONS    = 8           # max concurrent stock slots
+# Each new T1 entry gets an equal share of STANDARD_CAPITAL
+SLOT_BUDGET      = STANDARD_CAPITAL / MAX_POSITIONS  # = ₹56,250 per slot
+
+# ── Trade mechanics ───────────────────────────────────────────────────────────
 COMMISSION      = 0.001        # 0.1% per trade (Zerodha delivery)
-STOP_LOSS_PCT   = 0.28         # 28% hard stop from avg entry price
+STOP_LOSS_PCT   = 0.28         # 28% hard stop from weighted avg entry price
 SMA_PERIOD      = 200          # 200-day SMA for both NIFTY and stocks
-EXIT_DAYS_ABOVE = 2            # consecutive days stock must close above SMA to exit
+EXIT_DAYS_ABOVE = 2            # consecutive closes above SMA to trigger exit
 
-# Tranche entry thresholds — SMA distance (Test A: price trigger only)
-SMA_T1 = 0.95   # T1 fires when price ≤ SMA200 × 0.95  (−5%)
-SMA_T2 = 0.90   # T2 fires when price ≤ SMA200 × 0.90  (−10%)
-SMA_T3 = 0.85   # T3 fires when price ≤ SMA200 × 0.85  (−15%)
+# ── Tranche entry thresholds (SMA distance) ───────────────────────────────────
+SMA_T1 = 0.95   # T1 fires when price ≤ SMA200 × 0.95  (−5%  dip)
+SMA_T2 = 0.90   # T2 fires when price ≤ SMA200 × 0.90  (−10% dip)
+SMA_T3 = 0.85   # T3 fires when price ≤ SMA200 × 0.85  (−15% crash)
 
-# RSI thresholds (T1 bypasses RSI entirely for more T1 triggers)
-RSI_T1 = 999    # T1: RSI bypass — price dip alone is enough
-RSI_T2 = 40     # T2: also needs RSI < 40
-RSI_T3 = 35     # T3: also needs RSI < 35
+# ── RSI gating per tranche ────────────────────────────────────────────────────
+RSI_T1 = 999    # T1: RSI bypass — price dip alone is sufficient
+RSI_T2 = 40     # T2: requires RSI < 40 (moderately oversold)
+RSI_T3 = 35     # T3: requires RSI < 35 (severely oversold crash)
 
-# Tranche capital fractions (must sum to 1.0)
+# ── Legacy tranche fractions (kept for backward-compat; vault logic overrides) ─
 T1_FRAC = 0.33
 T2_FRAC = 0.33
 T3_FRAC = 0.34
@@ -157,14 +172,17 @@ def log(msg, prefix=""):
 # 3. Portfolio State I/O  (dip_buyer_trades.json)
 # ─────────────────────────────────────────────────────────────────────────────
 def _fresh_portfolio():
-    """Return a clean Pool B portfolio dict with starting capital."""
+    """Return a clean Pool B portfolio dict with starting capital and vault state."""
     return {
-        "current_equity": POOL_B_CAPITAL,
-        "cash":           POOL_B_CAPITAL,
-        "positions":      {},      # {ticker: position_dict}
-        "trade_history":  [],
-        "last_scan":      None,
-        "scan_count":     0,
+        "current_equity":     POOL_B_CAPITAL,
+        # Cash is split logically: standard pool + vault both live inside `cash`.
+        # vault_balance tracks how much of the ₹50,000 vault is still available.
+        "cash":               POOL_B_CAPITAL,
+        "vault_balance":      EMERGENCY_VAULT,   # ₹50,000 — T3 rescue reserve
+        "positions":          {},                # {ticker: position_dict}
+        "trade_history":      [],
+        "last_scan":          None,
+        "scan_count":         0,
     }
 
 
@@ -366,19 +384,56 @@ def check_tranche_conditions(close, sma200, rsi):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 7. Position sizing helpers
+# 7. Position sizing helpers  (Emergency Vault Architecture)
 # ─────────────────────────────────────────────────────────────────────────────
-def _tranche_cash(portfolio, tranche_frac):
+def _slot_t1_cash():
     """
-    Cash to deploy for one tranche = capital × ALLOC_PER_STOCK × tranche_frac.
-    Uses total starting capital (not live equity) so each tranche is a
-    fixed ₹ amount regardless of open P&L — predictable position sizing.
+    Capital for a T1 (new entry) tranche.
+    Always exactly SLOT_BUDGET (₹56,250) — drawn from STANDARD_CAPITAL pool.
+    This is a fixed amount so every slot is treated identically.
     """
-    return POOL_B_CAPITAL * ALLOC_PER_STOCK * tranche_frac
+    return SLOT_BUDGET  # = STANDARD_CAPITAL / MAX_POSITIONS
+
+
+def _slot_t2_cash(portfolio, ticker):
+    """
+    Capital for a T2 (average-down) tranche.
+    Rule: T2 can only use the *remaining* unspent portion of the slot's
+    original SLOT_BUDGET.  It NEVER touches the Emergency Vault.
+
+    Calculation:
+        Leftover = SLOT_BUDGET − what T1 already spent on this ticker
+    If the leftover is <= 0 (T1 used more than budget), returns 0 → skip.
+    """
+    pos = portfolio["positions"].get(ticker, {})
+    # T1 cost = shares_t1 × avg_entry at time of T1 buy (approx via total_cost)
+    # We reconstruct T1 spend by inspecting trade_history for this ticker.
+    t1_spent = 0.0
+    for trade in portfolio.get("trade_history", []):
+        if trade.get("ticker") == ticker and trade.get("tranche") == 1 and trade.get("action") == "BUY":
+            t1_spent += trade.get("cost_incl_comm", 0.0)
+    leftover = SLOT_BUDGET - t1_spent
+    return max(leftover, 0.0)
+
+
+def _vault_t3_cash(portfolio):
+    """
+    Capital for a T3 (emergency crash rescue) tranche.
+    Rule: Drawn EXCLUSIVELY from the Emergency Vault (₹50,000 reserve).
+    Returns the lesser of the full vault balance or a single rescue tranche
+    capped at ₹25,000 (half the vault) so the vault can cover at least 2 crashes.
+    Returns 0 if the vault is exhausted.
+    """
+    vault_bal = portfolio.get("vault_balance", 0.0)
+    if vault_bal <= 0:
+        return 0.0
+    # Deploy up to ₹25,000 per T3 rescue (max 2 deployments from the ₹50k vault)
+    single_rescue = min(vault_bal, 25_000.0)
+    return single_rescue
 
 
 def _apply_commission(cash_amount):
-    """Deduct 0.1% commission from a cash outlay."""
+    """Add 0.1% commission to a cash outlay (cost-inclusive)."""
     return cash_amount * (1 + COMMISSION)
 
 
@@ -392,49 +447,96 @@ def _count_open_positions(portfolio):
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. Buy (add tranche) and Sell (exit) execution helpers
+#    ┌─── Capital Routing Rules (Emergency Vault Architecture) ──────────────┐
+#    │  T1 → STANDARD_CAPITAL  (SLOT_BUDGET = ₹56,250)  — new entries only  │
+#    │  T2 → Leftover SLOT_BUDGET after T1 spend         — NO vault touch    │
+#    │  T3 → EMERGENCY_VAULT (₹50,000 reserve)           — crash rescue ONLY │
+#    └───────────────────────────────────────────────────────────────────────┘
 # ─────────────────────────────────────────────────────────────────────────────
 def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today_str):
     """
     Paper-execute a tranche buy.  Updates portfolio in-place.
-    Returns True if the order went through, False if insufficient cash.
+    Capital routing:
+      T1 → draws from STANDARD_CAPITAL pool (SLOT_BUDGET per entry)
+      T2 → draws only from leftover SLOT_BUDGET for this ticker (no vault)
+      T3 → draws exclusively from EMERGENCY_VAULT (₹50,000 reserve)
+    Returns True if order executed, False if capital constraints prevent it.
     """
-    FRAC_MAP = {1: T1_FRAC, 2: T2_FRAC, 3: T3_FRAC}
-    alloc_cash = _tranche_cash(portfolio, FRAC_MAP[tranche_num])
-    total_cost  = _apply_commission(alloc_cash)  # commission included
+    dist = (close - sma200) / sma200 * 100
 
-    if portfolio["cash"] < total_cost:
-        log(f"⚠️  Insufficient cash for {name} T{tranche_num} "
-            f"(need {fmt_inr(total_cost)}, have {fmt_inr(portfolio['cash'])})")
+    # ── Determine alloc_cash and capital source based on tranche ─────────────
+    if tranche_num == 1:
+        # T1: Standard new entry — full SLOT_BUDGET from STANDARD_CAPITAL
+        alloc_cash    = _slot_t1_cash()
+        capital_label = f"STANDARD (Slot ₹{SLOT_BUDGET:,.0f})"
+
+    elif tranche_num == 2:
+        # T2: Average-down — only spends leftover from THIS slot's budget
+        # The vault must NOT be touched. If leftover is 0, abort.
+        alloc_cash = _slot_t2_cash(portfolio, ticker)
+        if alloc_cash <= 0:
+            log(f"⛔ T2 BLOCKED for {name}: Slot budget fully spent by T1. "
+                f"Vault is protected — no further standard capital available.")
+            return False
+        capital_label = f"SLOT LEFTOVER (₹{alloc_cash:,.0f} remaining from ₹{SLOT_BUDGET:,.0f} budget)"
+
+    elif tranche_num == 3:
+        # T3: Emergency crash — VAULT DEPLOYMENT ONLY
+        alloc_cash = _vault_t3_cash(portfolio)
+        if alloc_cash <= 0:
+            log(f"🔒 T3 BLOCKED for {name}: Emergency Vault is EXHAUSTED "
+                f"(₹0 remaining). Capital protected — no T3 rescue possible.")
+            return False
+        capital_label = f"EMERGENCY VAULT (₹{alloc_cash:,.0f} from ₹{portfolio.get('vault_balance', 0):,.0f} balance)"
+
+    else:
+        log(f"❌ Unknown tranche number {tranche_num} for {name} — skipping.")
         return False
 
-    # Margin-safe share count: size off close × 1.02 to absorb gap-up at open
+    # ── Cash availability check ───────────────────────────────────────────────
+    total_cost_with_comm = _apply_commission(alloc_cash)
+    if portfolio["cash"] < total_cost_with_comm:
+        log(f"⚠️  Insufficient cash for {name} T{tranche_num} "
+            f"(need {fmt_inr(total_cost_with_comm)}, have {fmt_inr(portfolio['cash'])})")
+        return False
+
+    # ── Margin-safe share calculation ─────────────────────────────────────────
+    # Size off close × 1.02 to absorb a small gap-up at next open
     margin_price = close * 1.02
     shares = int(alloc_cash / margin_price)
     if shares < 1:
-        log(f"⚠️  {name} T{tranche_num}: alloc {fmt_inr(alloc_cash)} too small for 1 share @ {fmt_inr(close)}")
+        log(f"⚠️  {name} T{tranche_num}: Alloc {fmt_inr(alloc_cash)} too small "
+            f"for even 1 share @ {fmt_inr(close)}")
         return False
 
     actual_cost = shares * close * (1 + COMMISSION)
-    portfolio["cash"] -= actual_cost
 
-    # Update or create position record
+    # ── Deduct from the correct capital pool ──────────────────────────────────
+    portfolio["cash"] -= actual_cost
+    if tranche_num == 3:
+        # Separately decrement the vault balance so it can be tracked/audited
+        portfolio["vault_balance"] = portfolio.get("vault_balance", EMERGENCY_VAULT) - actual_cost
+        # Safety floor: vault_balance should never go negative
+        portfolio["vault_balance"] = max(portfolio["vault_balance"], 0.0)
+
+    # ── Create or update position record ─────────────────────────────────────
     pos = portfolio["positions"].setdefault(ticker, {
-        "name":          name,
-        "ticker":        ticker,
-        "total_shares":  0,
-        "avg_entry":     0.0,
-        "total_cost":    0.0,
-        "t1":            False,
-        "t2":            False,
-        "t3":            False,
-        "shares_t1":     0,
-        "shares_t2":     0,
-        "shares_t3":     0,
-        "entry_date":    today_str,
+        "name":           name,
+        "ticker":         ticker,
+        "total_shares":   0,
+        "avg_entry":      0.0,
+        "total_cost":     0.0,
+        "t1":             False,
+        "t2":             False,
+        "t3":             False,
+        "shares_t1":      0,
+        "shares_t2":      0,
+        "shares_t3":      0,
+        "entry_date":     today_str,
         "days_above_sma": 0,
     })
 
-    # Update weighted average entry price
+    # Weighted average entry price update
     prev_cost    = pos["total_cost"]
     new_cost     = shares * close
     total_shares = pos["total_shares"] + shares
@@ -442,47 +544,73 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
     pos["total_shares"] = total_shares
     pos["total_cost"]   = prev_cost + new_cost
 
-    # Mark tranche as triggered
-    pos[f"t{tranche_num}"]       = True
+    # Mark tranche as filled
+    pos[f"t{tranche_num}"]        = True
     pos[f"shares_t{tranche_num}"] = pos.get(f"shares_t{tranche_num}", 0) + shares
 
-    # Record trade
+    # ── Record trade in history ───────────────────────────────────────────────
     portfolio["trade_history"].append({
-        "action":      "BUY",
-        "symbol":      name,
-        "ticker":      ticker,
-        "tranche":     tranche_num,
-        "shares":      shares,
-        "entry_price": round(close, 2),
-        "avg_entry":   round(pos["avg_entry"], 2),
-        "sma200":      round(sma200, 2),
-        "rsi":         round(rsi, 2),
-        "dist_sma_pct": round((close - sma200) / sma200 * 100, 2),
-        "cost_incl_comm": round(actual_cost, 2),
-        "date":        today_str,
-        "strategy":    "POOL_B_DIP",
+        "action":          "BUY",
+        "symbol":          name,
+        "ticker":          ticker,
+        "tranche":         tranche_num,
+        "shares":          shares,
+        "entry_price":     round(close, 2),
+        "avg_entry":       round(pos["avg_entry"], 2),
+        "sma200":          round(sma200, 2),
+        "rsi":             round(rsi, 2),
+        "dist_sma_pct":    round(dist, 2),
+        "cost_incl_comm":  round(actual_cost, 2),
+        "capital_source":  "VAULT" if tranche_num == 3 else "STANDARD",
+        "date":            today_str,
+        "strategy":        "POOL_B_DIP",
     })
 
-    dist = (close - sma200) / sma200 * 100
-    log(f"📥 BUY T{tranche_num} {name} × {shares} sh @ {fmt_inr(close)} | "
-        f"SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | RSI: {rsi:.1f} | "
-        f"Cost: {fmt_inr(actual_cost)}")
+    # ── Console / log output ──────────────────────────────────────────────────
+    if tranche_num == 3:
+        # Loud, unmissable emergency vault deployment log for GitHub Actions
+        vault_remaining = portfolio.get("vault_balance", 0.0)
+        log(f"")
+        log(f"🚨🚨🚨 EMERGENCY VAULT DEPLOYED for {name} 🚨🚨🚨")
+        log(f"   CRASH ALERT: {name} is {dist:+.1f}% below 200-SMA (T3 threshold)")
+        log(f"   RSI: {rsi:.1f} | Close: {fmt_inr(close)} | SMA200: {fmt_inr(sma200)}")
+        log(f"   Rescue Tranche: {shares} shares × {fmt_inr(close)} = {fmt_inr(actual_cost)}")
+        log(f"   Capital Source: {capital_label}")
+        log(f"   Vault Remaining After Deploy: {fmt_inr(vault_remaining)}")
+        log(f"   New Avg Entry: {fmt_inr(pos['avg_entry'])}")
+        log(f"")
+    elif tranche_num == 2:
+        log(f"📥 AVERAGE DOWN T2 {name} × {shares} sh @ {fmt_inr(close)} | "
+            f"SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | RSI: {rsi:.1f} | "
+            f"Cost: {fmt_inr(actual_cost)} | {capital_label}")
+    else:  # T1
+        log(f"📥 NEW ENTRY T1 {name} × {shares} sh @ {fmt_inr(close)} | "
+            f"SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | RSI: {rsi:.1f} | "
+            f"Cost: {fmt_inr(actual_cost)} | {capital_label}")
 
-    # Dummy broker + Telegram
+    # ── Dummy broker + Telegram (optional integrations) ───────────────────────
     if _ROUTER_OK:
         try:
             route_dummy_order(name, "BUY", shares)
         except Exception:
             pass
-            
+
     if _NOTIFIER_OK:
-        try:
-            send_telegram_alert(
+        telegram_msg = (
+            f"🚨 EMERGENCY VAULT T3: {name} @ {fmt_inr(close)} | "
+            f"Dist to SMA: {dist:+.1f}% | RSI: {rsi:.1f} | "
+            f"Vault remaining: {fmt_inr(portfolio.get('vault_balance', 0))}"
+            if tranche_num == 3
+            else (
                 f"📉 POOL B BUY T{tranche_num}: {name} @ {fmt_inr(close)} | "
                 f"Dist to SMA: {dist:+.1f}% | RSI: {rsi:.1f}"
             )
+        )
+        try:
+            send_telegram_alert(telegram_msg)
         except Exception:
             pass
+
     return True
 
 
@@ -661,39 +789,64 @@ def process_entries(portfolio, universe, today_str):
     except Exception as e:
         log(f"⚠️  Gemini Risk Filter failed: {e}. Executing without filter.")
 
-    # ── Execute Approved Trades ──────────────────────────────────────────────
+    # ── Execute Approved Trades (Emergency Vault Capital Routing) ────────────
     new_t1 = new_t2 = new_t3 = 0
     for p in prospective_buys:
-        ticker = p["ticker"]
-        name = p["name"]
-        close = p["close"]
-        sma200 = p["sma200"]
-        rsi = p["rsi"]
+        ticker   = p["ticker"]
+        name     = p["name"]
+        close    = p["close"]
+        sma200   = p["sma200"]
+        rsi      = p["rsi"]
         triggered = p["triggered"]
 
-        pos = portfolio["positions"].get(ticker)
+        pos    = portfolio["positions"].get(ticker)
         n_open = sum(1 for po in portfolio["positions"].values() if po.get("total_shares", 0) > 0)
 
-        # ── Tranche 1 ─────────────────────────────────────────────────────────
+        # ── Tranche 1: New Entry — requires a free slot + STANDARD_CAPITAL ────
+        # Gate: stock must NOT already have a T1, AND there must be a free slot
         if 1 in triggered and not (pos and pos.get("t1")):
             if n_open < MAX_POSITIONS:
-                if _buy_tranche(portfolio, ticker, name, 1, close, sma200, rsi, today_str):
-                    new_t1 += 1
-                    pos = portfolio["positions"].get(ticker)
-                    n_open = sum(1 for po in portfolio["positions"].values() if po.get("total_shares", 0) > 0)
+                # Verify the standard pool has enough cash for a full SLOT_BUDGET
+                required = _apply_commission(_slot_t1_cash())
+                if portfolio["cash"] - portfolio.get("vault_balance", 0.0) >= required:
+                    if _buy_tranche(portfolio, ticker, name, 1, close, sma200, rsi, today_str):
+                        new_t1 += 1
+                        pos    = portfolio["positions"].get(ticker)
+                        n_open = sum(
+                            1 for po in portfolio["positions"].values()
+                            if po.get("total_shares", 0) > 0
+                        )
+                else:
+                    log(f"  ⛔ T1 BLOCKED for {name}: No standard capital remaining. "
+                        f"Vault is ring-fenced and cannot be used for new entries.")
             else:
-                log(f"  ⛔ T1 signal on {name} skipped — max {MAX_POSITIONS} positions reached")
+                log(f"  ⛔ T1 BLOCKED for {name}: All {MAX_POSITIONS} slots occupied.")
 
-        # ── Tranche 2 ─────────────────────────────────────────────────────────
+        # ── Tranche 2: Average Down — only uses leftover slot budget (no vault) ─
+        # Gate: T1 must already be filled; T2 not yet filled; leftover budget > 0
         if 2 in triggered and pos and pos.get("t1") and not pos.get("t2"):
-            if _buy_tranche(portfolio, ticker, name, 2, close, sma200, rsi, today_str):
-                new_t2 += 1
-                pos = portfolio["positions"].get(ticker)
+            leftover = _slot_t2_cash(portfolio, ticker)
+            if leftover > 0:
+                if _buy_tranche(portfolio, ticker, name, 2, close, sma200, rsi, today_str):
+                    new_t2 += 1
+                    pos = portfolio["positions"].get(ticker)
+            else:
+                log(f"  ⛔ T2 BLOCKED for {name}: Slot budget fully consumed by T1. "
+                    f"Vault is protected — T2 skipped.")
 
-        # ── Tranche 3 ─────────────────────────────────────────────────────────
+        # ── Tranche 3: Emergency Rescue — VAULT CAPITAL ONLY ──────────────────
+        # Gate: T2 must already be filled; T3 not yet filled; vault must have balance
+        # This is deliberately the most guarded gate in the system.
         if 3 in triggered and pos and pos.get("t2") and not pos.get("t3"):
-            if _buy_tranche(portfolio, ticker, name, 3, close, sma200, rsi, today_str):
-                new_t3 += 1
+            vault_available = portfolio.get("vault_balance", 0.0)
+            if vault_available > 0:
+                log(f"  🔓 VAULT UNLOCK authorised for {name} "
+                    f"(T3 threshold hit | Vault: {fmt_inr(vault_available)} available)")
+                if _buy_tranche(portfolio, ticker, name, 3, close, sma200, rsi, today_str):
+                    new_t3 += 1
+            else:
+                log(f"  🔒 T3 BLOCKED for {name}: Emergency Vault is EXHAUSTED. "
+                    f"No rescue capital available — position held as-is.")
 
     return new_t1, new_t2, new_t3
 
@@ -796,11 +949,27 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
         if sells else 0.0
     )
 
+    # ── Vault health metrics for the dashboard ───────────────────────────────
+    vault_balance   = portfolio.get("vault_balance", EMERGENCY_VAULT)
+    vault_deployed  = EMERGENCY_VAULT - vault_balance
+    vault_pct_used  = round(vault_deployed / EMERGENCY_VAULT * 100, 1) if EMERGENCY_VAULT > 0 else 0.0
+
+    # Standard pool available = total cash minus the vault reserve
+    standard_cash   = max(portfolio["cash"] - vault_balance, 0.0)
+
     payload = {
         "current_equity":    round(current_equity, 2),
         "starting_capital":  POOL_B_CAPITAL,
         "total_return_pct":  round((current_equity - POOL_B_CAPITAL) / POOL_B_CAPITAL * 100, 2),
         "cash":              round(portfolio["cash"], 2),
+        "standard_cash":     round(standard_cash, 2),
+        # ── Emergency Vault metrics (new) ─────────────────────────────────────
+        "vault_total":       EMERGENCY_VAULT,
+        "vault_balance":     round(vault_balance, 2),
+        "vault_deployed":    round(vault_deployed, 2),
+        "vault_pct_used":    vault_pct_used,
+        "slot_budget":       SLOT_BUDGET,
+        # ── Scan / regime ─────────────────────────────────────────────────────
         "last_scan":         today_str,
         "scan_count":        portfolio.get("scan_count", 0),
         "regime":            "BEAR" if is_bear else "BULL",
@@ -842,12 +1011,20 @@ def run_scan():
 
     print("\n" + "=" * 70)
     print(f"🐻 POOL B SCANNER — {now_str} IST")
-    print(f"   Capital: {fmt_inr(POOL_B_CAPITAL)} | Max positions: {MAX_POSITIONS}")
+    print(f"   Total Capital:     {fmt_inr(POOL_B_CAPITAL)}")
+    print(f"   Standard Capital:  {fmt_inr(STANDARD_CAPITAL)}  ({MAX_POSITIONS} slots × {fmt_inr(SLOT_BUDGET)} each)")
+    print(f"   Emergency Vault:   {fmt_inr(EMERGENCY_VAULT)}  [T3 rescue reserve — strictly ring-fenced]")
+    print(f"   Max positions:     {MAX_POSITIONS}")
     print("=" * 70)
 
     # ── Step 1: Load portfolio state ─────────────────────────────────────────
     portfolio = load_portfolio()
+    # Backfill vault_balance if this is an older state file (pre-vault upgrade)
+    if "vault_balance" not in portfolio:
+        portfolio["vault_balance"] = EMERGENCY_VAULT
+        log("ℹ️  vault_balance field missing in state — initialised to ₹50,000 (first run after upgrade)")
     log(f"Portfolio loaded | Cash: {fmt_inr(portfolio['cash'])} | "
+        f"Vault: {fmt_inr(portfolio['vault_balance'])} | "
         f"Open positions: {_count_open_positions(portfolio)}")
 
     # ── Step 2: NIFTY regime check ───────────────────────────────────────────
@@ -928,14 +1105,24 @@ def run_scan():
     sells      = [t for t in portfolio["trade_history"] if t.get("action") == "SELL"]
     total_pnl  = sum(t.get("pnl", 0) for t in sells)
 
+    vault_balance  = portfolio.get("vault_balance", EMERGENCY_VAULT)
+    vault_deployed = EMERGENCY_VAULT - vault_balance
+    standard_cash  = max(portfolio["cash"] - vault_balance, 0.0)
+
     print("\n" + "=" * 70)
     print(f"📈 POOL B SUMMARY  [{today_str}]")
-    print(f"   Regime:        🔴 BEAR (NIFTY {nifty_gap:+.2f}% below 200-SMA)")
-    print(f"   Cash:          {fmt_inr(portfolio['cash'])}")
-    print(f"   Open positions:{open_count} / {MAX_POSITIONS}")
-    print(f"   Exits today:   {n_exited}")
-    print(f"   Entries today: {total_new}  (T1={new_t1}  T2={new_t2}  T3={new_t3})")
-    print(f"   Realised P&L:  {fmt_inr(total_pnl)}")
+    print(f"   Regime:            🔴 BEAR (NIFTY {nifty_gap:+.2f}% below 200-SMA)")
+    print(f"   Open positions:    {open_count} / {MAX_POSITIONS}")
+    print(f"   Exits today:       {n_exited}")
+    print(f"   Entries today:     {total_new}   (T1={new_t1}  T2={new_t2}  T3={new_t3})")
+    print(f"   Realised P&L:      {fmt_inr(total_pnl)}")
+    print(f"   ── Capital Breakdown ──────────────────────────────────────")
+    print(f"   Standard Cash:     {fmt_inr(standard_cash)}  (T1/T2 pool)")
+    print(f"   Emergency Vault:   {fmt_inr(vault_balance)} remaining / {fmt_inr(EMERGENCY_VAULT)} total")
+    if vault_deployed > 0:
+        print(f"   🚨 Vault Deployed: {fmt_inr(vault_deployed)} used on T3 rescue operations")
+    else:
+        print(f"   ✅ Vault Status:   Fully intact — no T3 deployments today")
     print("=" * 70)
 
     # Write summary to log

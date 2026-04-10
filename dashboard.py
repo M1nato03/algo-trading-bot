@@ -560,8 +560,23 @@ with tab_b:
         b_open = dip_buyer_data.get('open_positions', 0)
         b_max = dip_buyer_data.get('max_positions', 8)
     
-        # Overview Cards
-        pb1, pb2, pb3, pb4 = st.columns(4)
+        b_vault_bal  = dip_buyer_data.get('vault_balance', 50_000.0)
+        b_vault_tot  = dip_buyer_data.get('vault_total',   50_000.0)
+        b_vault_used = b_vault_tot - b_vault_bal
+        # Vault colour: green = intact, yellow = partial, red = exhausted
+        if b_vault_bal >= b_vault_tot:
+            vault_color     = "#3fb950"   # full — green
+            vault_bar_color = "#3fb950"
+        elif b_vault_bal <= 0:
+            vault_color     = "#f85149"   # exhausted — red
+            vault_bar_color = "#f85149"
+        else:
+            vault_color     = "#d29922"   # partial — yellow/amber
+            vault_bar_color = "#d29922"
+        vault_pct_remaining = (b_vault_bal / b_vault_tot * 100) if b_vault_tot > 0 else 0
+
+        # Overview Cards — expanded to 5 to include Emergency Vault
+        pb1, pb2, pb3, pb4, pb5 = st.columns(5)
         pb1.markdown(f'''
         <div style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px;text-align:center;">
             <div style="font-size:0.68rem;color:#8b949e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Total Capital</div>
@@ -581,6 +596,16 @@ with tab_b:
         <div style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px;text-align:center;">
             <div style="font-size:0.68rem;color:#8b949e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Open Positions</div>
             <div style="font-size:1.4rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:#d29922;">{b_open} / {b_max}</div>
+        </div>''', unsafe_allow_html=True)
+        pb5.markdown(f'''
+        <div style="background:#0d1117;border:1px solid {vault_color}33;border-radius:8px;padding:14px;text-align:center;">
+            <div style="font-size:0.68rem;color:#8b949e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">🔒 Emergency Vault</div>
+            <div style="font-size:1.2rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:{vault_color};">{fmt_inr(b_vault_bal)}</div>
+            <div style="font-size:0.65rem;color:#8b949e;margin-top:4px;">of {fmt_inr(b_vault_tot)} reserve</div>
+            <div style="background:#21262d;border-radius:4px;height:4px;margin-top:8px;overflow:hidden;">
+                <div style="background:{vault_bar_color};height:4px;width:{vault_pct_remaining:.0f}%;border-radius:4px;transition:width 0.3s;"></div>
+            </div>
+            <div style="font-size:0.62rem;color:#8b949e;margin-top:4px;">{vault_pct_remaining:.0f}% intact · T3 rescue only</div>
         </div>''', unsafe_allow_html=True)
     
         st.markdown('<div class="section-title">📋 Active Trades</div>', unsafe_allow_html=True)
