@@ -45,7 +45,7 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-04-09",
-      "days_above_sma": 0
+      "days_above_sma": 1
     },
     "BAJFINANCE.NS": {
       "name": "BAJFINANCE",
@@ -241,7 +241,7 @@
       "strategy": "POOL_B_DIP"
     }
   ],
-  "last_scan": "2026-04-20",
-  "scan_count": 9,
+  "last_scan": "2026-04-21",
+  "scan_count": 10,
   "vault_balance": 50000.0
 }
