@@ -545,6 +545,34 @@
         "product": "CNC",
         "validity": "DAY"
       }
+    },
+    {
+      "timestamp": "2026-04-21 20:00:18",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "GOLDBEES",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 2795,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
+    },
+    {
+      "timestamp": "2026-04-21 20:00:21",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "EBBETF0430",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 95,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
     }
   ]
 }

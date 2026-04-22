@@ -1,0 +1,1308 @@
+"""
+dashboard_v2.py — Quant Sniper Dynamic v8  ·  Bloomberg Terminal UI
+═══════════════════════════════════════════════════════════════════════
+Complete redesign: 5-section professional trading terminal dashboard.
+
+Run:
+    streamlit run dashboard_v2.py --server.port 8501
+
+Reads:  paper_trades.json, dip_buyer_status.json, dip_buyer_trades.json,
+        fear_greed.json, master_regime.json, sentiment_scores.json,
+        news_cache.json, manipulation_blacklist.json, market_notes.json,
+        portfolio_summary.json
+
+Author: Jenil (IITRAM) — Quant Sniper Algo Trading Portfolio
+"""
+
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta, date
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
+from plotly.subplots import make_subplots
+import streamlit as st
+import pytz
+
+# ─── Load .env (GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, etc.) ────────────────
+try:
+    from dotenv import load_dotenv
+    _env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    load_dotenv(dotenv_path=_env_path)
+except ImportError:
+    pass
+
+# ─── Paths ──────────────────────────────────────────────────────────────────
+BASE = os.path.dirname(os.path.abspath(__file__))
+IST = pytz.timezone("Asia/Kolkata")
+
+# ─── Page Config ─────────────────────────────────────────────────────────────
+st.set_page_config(
+    page_title="Quant Sniper Dynamic v8",
+    page_icon="🎯",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CSS — DARK TERMINAL THEME (Bloomberg + TradingView inspired)
+# ═══════════════════════════════════════════════════════════════════════════════
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/* ── Global ─────────────────────────────────────────────── */
+.stApp {
+    background: #0D1117 !important;
+    color: #C9D1D9 !important;
+    font-family: 'Inter', sans-serif;
+}
+section[data-testid="stSidebar"] {
+    background: #0D1117 !important;
+    border-right: 1px solid #21262D;
+}
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #8B949E !important;
+}
+header { visibility: hidden !important; }
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+.block-container { padding-top: 1rem !important; max-width: 100% !important; }
+
+/* ── Tabs ────────────────────────────────────────────── */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0px;
+    background: #161B22;
+    border-radius: 8px;
+    padding: 4px;
+    border: 1px solid #21262D;
+}
+.stTabs [data-baseweb="tab"] {
+    background: transparent;
+    color: #8B949E;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+.stTabs [aria-selected="true"] {
+    background: #21262D !important;
+    color: #58A6FF !important;
+    border: none;
+}
+
+/* ── Metric Cards ─────────────────────────────────────── */
+.card {
+    background: #161B22;
+    border: 1px solid #21262D;
+    border-radius: 12px;
+    padding: 20px 24px;
+}
+.card-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #484F58;
+    margin-bottom: 6px;
+}
+.card-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.card-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #8B949E;
+    margin-top: 6px;
+}
+.green  { color: #3FB950; }
+.red    { color: #F85149; }
+.blue   { color: #58A6FF; }
+.orange { color: #D29922; }
+.cyan   { color: #56D4DD; }
+.white  { color: #E6EDF3; }
+.muted  { color: #484F58; }
+
+/* ── Header Bar ───────────────────────────────────────── */
+.header-bar {
+    background: linear-gradient(135deg, #161B22 0%, #0D1117 100%);
+    border: 1px solid #21262D;
+    border-radius: 12px;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.header-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #58A6FF, #56D4DD);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.header-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+}
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+}
+.badge-bull { background: rgba(63,185,80,0.15); color: #3FB950; border: 1px solid rgba(63,185,80,0.3); }
+.badge-bear { background: rgba(248,81,73,0.15); color: #F85149; border: 1px solid rgba(248,81,73,0.3); }
+.badge-open { background: rgba(63,185,80,0.15); color: #3FB950; }
+.badge-closed { background: rgba(139,148,158,0.15); color: #8B949E; }
+
+/* ── Section Title ────────────────────────────────────── */
+.section-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #58A6FF;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 28px 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #21262D;
+}
+
+/* ── Data Tables ──────────────────────────────────────── */
+.styled-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+}
+.styled-table th {
+    background: #21262D;
+    color: #8B949E;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.7rem;
+    border-bottom: 1px solid #30363D;
+}
+.styled-table th:first-child { border-radius: 8px 0 0 0; }
+.styled-table th:last-child  { border-radius: 0 8px 0 0; }
+.styled-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #161B22;
+    color: #C9D1D9;
+}
+.styled-table tr:hover td {
+    background: rgba(88,166,255,0.04);
+}
+
+/* ── Gauge ────────────────────────────────────────────── */
+.gauge-container {
+    text-align: center;
+    padding: 20px;
+}
+
+/* ── Footer ───────────────────────────────────────────── */
+.footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    border-top: 1px solid #21262D;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #484F58;
+}
+
+/* ── Override Streamlit defaults ──────────────────────── */
+div[data-testid="stExpander"] { border: 1px solid #21262D !important; border-radius: 8px; }
+div[data-testid="stMetricValue"] > div { color: #E6EDF3 !important; font-family: 'JetBrains Mono', monospace !important; }
+div[data-testid="stMetricLabel"] > div > div > p { color: #8B949E !important; font-size: 0.75rem !important; }
+.stTextArea textarea { background: #0D1117 !important; color: #C9D1D9 !important; border-color: #30363D !important; font-family: 'JetBrains Mono', monospace !important; }
+.stButton > button { background: #21262D !important; color: #C9D1D9 !important; border: 1px solid #30363D !important; border-radius: 6px; font-family: 'JetBrains Mono', monospace; }
+.stButton > button:hover { background: #30363D !important; border-color: #58A6FF !important; color: #58A6FF !important; }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DATA LOADING HELPERS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def load_json(path):
+    """Safe JSON loader — returns empty dict on any failure."""
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_json(path, data):
+    """Atomic JSON writer."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def fmt_inr(val):
+    """Format number in Indian ₹ style: ₹12,34,567"""
+    try:
+        val = float(val)
+    except (TypeError, ValueError):
+        return "₹0"
+    sign = "-" if val < 0 else ""
+    val = abs(val)
+    s = f"{val:,.2f}"
+    parts = s.split(".")
+    int_part = parts[0].replace(",", "")
+    dec_part = parts[1] if len(parts) > 1 else "00"
+    # Indian grouping: last 3 digits, then groups of 2
+    if len(int_part) <= 3:
+        formatted = int_part
+    else:
+        last3 = int_part[-3:]
+        remaining = int_part[:-3]
+        groups = []
+        while remaining:
+            groups.insert(0, remaining[-2:])
+            remaining = remaining[:-2]
+        formatted = ",".join(groups) + "," + last3
+    return f"{sign}₹{formatted}.{dec_part}"
+
+
+def fmt_pct(val, sign=True):
+    """Format percentage."""
+    try:
+        val = float(val)
+    except (TypeError, ValueError):
+        return "0.00%"
+    prefix = "+" if val > 0 and sign else ""
+    return f"{prefix}{val:.2f}%"
+
+
+def get_file_age_str(filepath):
+    """Return human-readable age of a file."""
+    if not os.path.exists(filepath):
+        return "Not found", 999
+    mtime = os.path.getmtime(filepath)
+    age = datetime.now() - datetime.fromtimestamp(mtime)
+    days = age.days
+    hours = age.seconds // 3600
+    if days > 0:
+        return f"{days}d {hours}h ago", days
+    elif hours > 0:
+        return f"{hours}h ago", 0
+    else:
+        mins = age.seconds // 60
+        return f"{mins}m ago", 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# LOAD ALL DATA
+# ═══════════════════════════════════════════════════════════════════════════════
+
+paper_trades   = load_json(os.path.join(BASE, "paper_trades.json"))
+dip_status     = load_json(os.path.join(BASE, "dip_buyer_status.json"))
+dip_trades     = load_json(os.path.join(BASE, "dip_buyer_trades.json"))
+fear_greed     = load_json(os.path.join(BASE, "fear_greed.json"))
+master_regime  = load_json(os.path.join(BASE, "master_regime.json"))
+sentiment_data = load_json(os.path.join(BASE, "sentiment_scores.json"))
+news_cache     = load_json(os.path.join(BASE, "news_cache.json"))
+blacklist_data = load_json(os.path.join(BASE, "manipulation_blacklist.json"))
+market_notes   = load_json(os.path.join(BASE, "market_notes.json"))
+portfolio_sum  = load_json(os.path.join(BASE, "portfolio_summary.json"))
+
+# Derived values
+now_ist = datetime.now(IST)
+regime_str = master_regime.get("regime", "BULL")
+is_bull = regime_str == "BULL"
+nifty_val = master_regime.get("nifty", 0)
+sma_val = master_regime.get("sma200", 0)
+gap_pct = master_regime.get("gap_pct", 0)
+fg_score = fear_greed.get("score", 50)
+fg_label = fear_greed.get("label", "Neutral")
+
+# Market hours: 9:15 AM – 3:30 PM IST, Mon–Fri
+market_open = now_ist.weekday() < 5 and (
+    now_ist.replace(hour=9, minute=15) <= now_ist <= now_ist.replace(hour=15, minute=30)
+)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECTION 1 — HEADER BAR
+# ═══════════════════════════════════════════════════════════════════════════════
+
+regime_badge = (
+    '<span class="badge badge-bull">🟢 BULL</span>' if is_bull
+    else '<span class="badge badge-bear">🔴 BEAR</span>'
+)
+market_badge = (
+    '<span class="badge badge-open">● MARKET OPEN</span>' if market_open
+    else '<span class="badge badge-closed">○ MARKET CLOSED</span>'
+)
+nifty_color = "green" if gap_pct >= 0 else "red"
+fg_color = "red" if fg_score < 30 else "green" if fg_score > 60 else "orange"
+
+st.markdown(f"""
+<div class="header-bar">
+    <div>
+        <div class="header-title">🎯 Quant Sniper Dynamic v8</div>
+        <div style="font-size:0.7rem;color:#484F58;margin-top:2px;font-family:'JetBrains Mono',monospace;">
+            Dual-Pool Algorithmic Trading System
+        </div>
+    </div>
+    <div class="header-item">
+        <span style="color:#484F58;">🕐</span>
+        <span class="white" style="font-weight:600;">{now_ist.strftime("%d %b %Y  %H:%M IST")}</span>
+        {market_badge}
+    </div>
+    <div class="header-item">
+        <span style="color:#484F58;">NIFTY 50</span>
+        <span class="{nifty_color}" style="font-weight:700;font-size:1rem;">₹{nifty_val:,.0f}</span>
+        <span class="{nifty_color}" style="font-size:0.8rem;">({fmt_pct(gap_pct)} vs SMA)</span>
+    </div>
+    <div class="header-item">
+        <span style="color:#484F58;">F&G</span>
+        <span class="{fg_color}" style="font-weight:700;">{fg_score:.0f}/100</span>
+        <span style="color:#484F58;font-size:0.75rem;">{fg_label}</span>
+    </div>
+    <div class="header-item">{regime_badge}</div>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECTION 2 — PORTFOLIO OVERVIEW (3 cards)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+st.markdown('<div class="section-title">📊 Portfolio Overview</div>', unsafe_allow_html=True)
+
+# Compute Pool A value
+pool_a_cash = paper_trades.get("cash", 0)
+pool_a_positions = paper_trades.get("positions", {})
+pool_a_invested = sum(
+    pos.get("shares", 0) * pos.get("entry_price", 0)
+    for pos in pool_a_positions.values()
+)
+pool_a_start = 500000.0
+pool_a_equity = pool_a_cash + pool_a_invested
+
+# Pool B value
+pool_b_equity = dip_status.get("current_equity", 500000)
+pool_b_cash = dip_status.get("cash", 0)
+pool_b_start = dip_status.get("starting_capital", 500000)
+pool_b_pnl = dip_status.get("total_pnl", 0)
+pool_b_return = dip_status.get("total_return_pct", 0)
+pool_b_open = dip_status.get("open_positions", 0)
+pool_b_max = dip_status.get("max_positions", 8)
+
+# Total portfolio
+total_equity = pool_a_equity + pool_b_equity
+total_start = pool_a_start + pool_b_start
+total_pnl = total_equity - total_start
+total_pnl_pct = (total_pnl / total_start) * 100 if total_start else 0
+
+# Portfolio summary fallback from pre-computed file
+ps_return = portfolio_sum.get("total_return_pct", total_pnl_pct)
+
+pnl_class = "green" if total_pnl >= 0 else "red"
+pool_a_pnl = pool_a_equity - pool_a_start
+pool_a_pnl_class = "green" if pool_a_pnl >= 0 else "red"
+pool_b_pnl_class = "green" if pool_b_pnl >= 0 else "red"
+
+# Next quarterly rebalance countdown
+quarter_months = [1, 4, 7, 10]  # Jan, Apr, Jul, Oct
+current_month = now_ist.month
+next_q = min((m for m in quarter_months if m > current_month), default=quarter_months[0])
+next_q_year = now_ist.year if next_q > current_month else now_ist.year + 1
+try:
+    next_rebalance = datetime(next_q_year, next_q, 5, tzinfo=IST)
+    days_to_rebalance = (next_rebalance.date() - now_ist.date()).days
+except Exception:
+    days_to_rebalance = 0
+
+c1, c2, c3 = st.columns(3)
+
+with c1:
+    st.markdown(f"""
+    <div class="card">
+        <div class="card-label">Total Portfolio Value</div>
+        <div class="card-value white">{fmt_inr(total_equity)}</div>
+        <div class="card-sub">
+            All-time P&L: <span class="{pnl_class}">{fmt_inr(total_pnl)} ({fmt_pct(total_pnl_pct)})</span>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:20px;">
+            <div>
+                <div class="card-label" style="margin-bottom:2px;">Pool A</div>
+                <span class="{pool_a_pnl_class}" style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;">{fmt_inr(pool_a_equity)}</span>
+            </div>
+            <div>
+                <div class="card-label" style="margin-bottom:2px;">Pool B</div>
+                <span class="{pool_b_pnl_class}" style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;">{fmt_inr(pool_b_equity)}</span>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with c2:
+    # Pool A holdings display
+    holdings_list = list(pool_a_positions.keys())
+    if holdings_list:
+        holdings_str = ", ".join(holdings_list[:4])
+        if len(holdings_list) > 4:
+            holdings_str += f" +{len(holdings_list)-4}"
+    else:
+        holdings_str = "No positions"
+
+    # Determine if we're in defensive mode
+    is_defensive = any(
+        pos.get("strategy") == "BEAR_ETF" for pos in pool_a_positions.values()
+    )
+    mode_label = "🛡️ DEFENSIVE" if is_defensive else "🚀 MOMENTUM"
+    mode_color = "orange" if is_defensive else "green"
+
+    # Allocation breakdown
+    alloc_labels = list(pool_a_positions.keys()) if pool_a_positions else ["Cash"]
+    alloc_values = [
+        pos.get("shares", 0) * pos.get("entry_price", 0)
+        for pos in pool_a_positions.values()
+    ] if pool_a_positions else [pool_a_cash]
+    if pool_a_cash > 100:
+        alloc_labels.append("Cash")
+        alloc_values.append(pool_a_cash)
+
+    fig_alloc = go.Figure(go.Pie(
+        labels=alloc_labels,
+        values=alloc_values,
+        hole=0.65,
+        marker=dict(colors=["#58A6FF", "#3FB950", "#D29922", "#F85149", "#56D4DD", "#8B949E", "#484F58"]),
+        textinfo="label",
+        textfont=dict(size=10, family="JetBrains Mono", color="#C9D1D9"),
+        hovertemplate="%{label}: ₹%{value:,.0f}<extra></extra>",
+    ))
+    fig_alloc.update_layout(
+        showlegend=False,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=180,
+        margin=dict(l=10, r=10, t=10, b=10),
+        annotations=[dict(
+            text=f"<b>Pool A</b>",
+            x=0.5, y=0.5, font=dict(size=13, color="#8B949E", family="Inter"),
+            showarrow=False,
+        )],
+    )
+
+    st.markdown(f"""
+    <div class="card">
+        <div class="card-label">Pool A — Momentum</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+            <span class="card-value {mode_color}" style="font-size:1.1rem;">{mode_label}</span>
+        </div>
+        <div class="card-sub">{holdings_str}</div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.plotly_chart(fig_alloc, use_container_width=True, config={"displayModeBar": False})
+
+with c3:
+    vault_balance = dip_status.get("vault_balance", 50000)
+    vault_total = dip_status.get("vault_total", 50000)
+    vault_pct = (vault_balance / vault_total * 100) if vault_total > 0 else 100
+    vault_color = "green" if vault_pct > 50 else "orange" if vault_pct > 20 else "red"
+
+    st.markdown(f"""
+    <div class="card">
+        <div class="card-label">Pool B — Mean Reversion</div>
+        <div class="card-value {pool_b_pnl_class}" style="font-size:1.2rem;">{fmt_inr(pool_b_equity)}</div>
+        <div class="card-sub">
+            Return: <span class="{pool_b_pnl_class}">{fmt_pct(pool_b_return)}</span>
+            &nbsp;|&nbsp; Win Rate: {dip_status.get('win_rate_pct', 0):.0f}%
+        </div>
+        <div style="margin-top:14px;display:flex;gap:20px;">
+            <div>
+                <div class="card-label" style="margin-bottom:2px;">Open Positions</div>
+                <span class="blue" style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;">{pool_b_open}/{pool_b_max}</span>
+            </div>
+            <div>
+                <div class="card-label" style="margin-bottom:2px;">Emergency Vault</div>
+                <span class="{vault_color}" style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;">{fmt_inr(vault_balance)}</span>
+                <div class="card-sub">{vault_pct:.0f}% available</div>
+            </div>
+        </div>
+        <div style="margin-top:14px;">
+            <div class="card-label" style="margin-bottom:2px;">Next Rebalance</div>
+            <span class="cyan" style="font-family:'JetBrains Mono',monospace;font-size:0.9rem;font-weight:600;">
+                {days_to_rebalance} days
+            </span>
+            <span class="muted" style="font-size:0.75rem;"> (5th {['Jan','Apr','Jul','Oct'][quarter_months.index(next_q)]} {next_q_year})</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECTION 3 — TABBED CHARTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
+
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "📈 Performance", "💼 Holdings", "🐻 Pool B Dip Buyer",
+    "🧠 Sentiment", "⚙️ System Health"
+])
+
+# ─── Plotly defaults ─────────────────────────────────────────────────────────
+PLOTLY_LAYOUT = dict(
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="#0D1117",
+    font=dict(family="JetBrains Mono", size=11, color="#8B949E"),
+    xaxis=dict(gridcolor="#161B22", zerolinecolor="#21262D"),
+    yaxis=dict(gridcolor="#161B22", zerolinecolor="#21262D"),
+    margin=dict(l=50, r=20, t=40, b=40),
+    legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=10)),
+    hovermode="x unified",
+)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 1 — PORTFOLIO PERFORMANCE
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab1:
+    st.markdown("#### Portfolio Equity vs NIFTY 50 Benchmark")
+
+    # Build equity curve from Pool A trade history
+    pool_a_history = paper_trades.get("trade_history", [])
+    pool_b_history = dip_trades.get("trade_history", [])
+
+    # Aggregate P&L by date
+    pnl_by_date = {}
+    for t in pool_a_history:
+        d = t.get("date", "")
+        pnl = t.get("pnl", 0) or 0
+        if d and pnl:
+            pnl_by_date.setdefault(d, 0)
+            pnl_by_date[d] += pnl
+
+    for t in pool_b_history:
+        d = t.get("date", "")
+        pnl = t.get("pnl", 0) or 0
+        if d and pnl:
+            pnl_by_date.setdefault(d, 0)
+            pnl_by_date[d] += pnl
+
+    if pnl_by_date:
+        # Build dense daily timeline (forward-fill P&L on non-trade days)
+        dates_sorted = sorted(pnl_by_date.keys())
+        start_date = pd.to_datetime(dates_sorted[0])
+        end_date = pd.to_datetime(dates_sorted[-1])
+        all_dates = pd.date_range(start=start_date, end=end_date, freq="D")
+
+        # Create a series with cumulative P&L, forward-filled daily
+        sparse_cum = {}
+        running = 0
+        for d in dates_sorted:
+            running += pnl_by_date[d]
+            sparse_cum[pd.to_datetime(d)] = running
+        cum_series = pd.Series(sparse_cum).reindex(all_dates).ffill().fillna(0)
+        equity_series = cum_series + total_start
+        dd_series = ((equity_series - equity_series.cummax()) / equity_series.cummax() * 100)
+
+        fig_eq = make_subplots(
+            rows=2, cols=1, shared_xaxes=True,
+            row_heights=[0.7, 0.3],
+            vertical_spacing=0.08,
+            subplot_titles=["Portfolio Equity (₹)", "Drawdown (%)"]
+        )
+
+        # Invisible baseline FIRST (tonexty fills relative to previous trace)
+        fig_eq.add_trace(go.Scatter(
+            x=equity_series.index, y=[total_start]*len(equity_series),
+            mode="lines", line=dict(width=0), showlegend=False,
+            hoverinfo="skip",
+        ), row=1, col=1)
+
+        # Equity area chart — TradingView style (fills down to baseline)
+        fig_eq.add_trace(go.Scatter(
+            x=equity_series.index, y=equity_series.values,
+            mode="lines",
+            name="Portfolio",
+            line=dict(color="#58A6FF", width=2),
+            fill="tonexty",
+            fillcolor="rgba(88,166,255,0.12)",
+            hovertemplate="₹%{y:,.0f}<extra>Portfolio</extra>",
+        ), row=1, col=1)
+
+        # Starting capital reference line
+        fig_eq.add_hline(y=total_start, line_dash="dot", line_color="#484F58",
+                         annotation_text="Starting Capital", row=1, col=1)
+
+        # Drawdown area chart
+        fig_eq.add_trace(go.Scatter(
+            x=dd_series.index, y=dd_series.values,
+            mode="lines",
+            name="Drawdown %",
+            line=dict(color="#F85149", width=1.5),
+            fill="tozeroy",
+            fillcolor="rgba(248,81,73,0.12)",
+            hovertemplate="%{y:.2f}%<extra>Drawdown</extra>",
+        ), row=2, col=1)
+
+        # Tight Y-axis range so small gains are visible (not squashed at top)
+        eq_min = float(equity_series.min())
+        eq_max = float(equity_series.max())
+        eq_pad = max((eq_max - eq_min) * 0.3, 5000)  # at least ₹5K padding
+        fig_eq.update_layout(
+            **PLOTLY_LAYOUT, height=480,
+            hoverlabel=dict(bgcolor="#161B22", font_size=11, font_family="JetBrains Mono"),
+        )
+        fig_eq.update_xaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
+                            spikedash="dot", spikemode="across")
+        fig_eq.update_yaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
+                            spikedash="dot", title_text="₹",
+                            range=[eq_min - eq_pad, eq_max + eq_pad], row=1, col=1)
+        fig_eq.update_yaxes(title_text="%", row=2, col=1)
+        st.plotly_chart(fig_eq, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("📭 No realized P&L data yet — equity curve will appear after trades close.")
+
+    # Summary metrics row
+    mc1, mc2, mc3, mc4 = st.columns(4)
+    with mc1:
+        st.metric("Total Return", fmt_pct(total_pnl_pct), fmt_inr(total_pnl))
+    with mc2:
+        st.metric("Pool A Return", fmt_pct((pool_a_equity/pool_a_start - 1) * 100))
+    with mc3:
+        st.metric("Pool B Return", fmt_pct(pool_b_return))
+    with mc4:
+        st.metric("Win Rate (Pool B)", f"{dip_status.get('win_rate_pct', 0):.0f}%")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 2 — CURRENT HOLDINGS
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab2:
+    st.markdown("#### Current Portfolio Holdings")
+
+    # Pool A Holdings
+    st.markdown('<div class="section-title" style="margin-top:10px;">Pool A — Momentum / Defensive</div>',
+                unsafe_allow_html=True)
+
+    if pool_a_positions:
+        rows_a = []
+        for sym, pos in pool_a_positions.items():
+            entry = pos.get("entry_price", 0)
+            shares = pos.get("shares", 0)
+            strategy = pos.get("strategy", "MOMENTUM")
+            alloc = pos.get("allocation", 0)
+            rows_a.append({
+                "Symbol": sym,
+                "Strategy": strategy,
+                "Shares": shares,
+                "Entry ₹": f"₹{entry:,.2f}",
+                "Invested": fmt_inr(shares * entry),
+                "Allocation": f"{alloc:.0f}%",
+                "Entry Date": pos.get("entry_date", "N/A"),
+            })
+        df_a = pd.DataFrame(rows_a)
+        st.dataframe(
+            df_a, use_container_width=True, hide_index=True,
+            column_config={
+                "Symbol": st.column_config.TextColumn("Symbol", width="small"),
+                "Strategy": st.column_config.TextColumn("Strategy", width="small"),
+            }
+        )
+    else:
+        st.info("No Pool A positions currently open.")
+
+    # Pool B Holdings
+    st.markdown('<div class="section-title">Pool B — Dip Buyer Positions</div>',
+                unsafe_allow_html=True)
+
+    pool_b_positions = dip_status.get("positions", [])
+    if pool_b_positions:
+        rows_b = []
+        for pos in pool_b_positions:
+            entry = pos.get("avg_entry", 0)
+            current = pos.get("current_price", 0)
+            pnl_pct_val = ((current - entry) / entry * 100) if entry > 0 else 0
+            pnl_emoji = "🟢" if pnl_pct_val >= 0 else "🔴"
+
+            # Sentiment lookup
+            sentiment_scores = sentiment_data.get("scores", {})
+            sym_name = pos.get("symbol", "")
+            sent = sentiment_scores.get(sym_name, {})
+            sent_score = sent.get("weighted", 0) if sent else 0
+            sent_emoji = "😊" if sent_score > 0.1 else "😨" if sent_score < -0.1 else "😐"
+
+            # Tranche status
+            t_str = ""
+            if pos.get("t1"): t_str += "T1 "
+            if pos.get("t2"): t_str += "T2 "
+            if pos.get("t3"): t_str += "T3 "
+            if not t_str: t_str = "—"
+
+            rows_b.append({
+                "Symbol": pos.get("symbol", ""),
+                "Entry ₹": f"₹{entry:,.2f}",
+                "Current ₹": f"₹{current:,.2f}",
+                "P&L %": f"{pnl_emoji} {pnl_pct_val:+.2f}%",
+                "Dist SMA": f"{pos.get('dist_to_sma200_pct', 0):.1f}%",
+                "RSI": f"{pos.get('rsi', 0):.1f}",
+                "Tranches": t_str.strip(),
+                "Sentiment": f"{sent_emoji} {sent_score:+.3f}",
+            })
+
+        df_b = pd.DataFrame(rows_b)
+        st.dataframe(df_b, use_container_width=True, hide_index=True)
+    else:
+        st.info("No Pool B positions currently open.")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 3 — POOL B DIP BUYER
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab3:
+    st.markdown("#### Pool B — Dip Buyer Engine")
+
+    # Summary row
+    db1, db2, db3, db4 = st.columns(4)
+    with db1:
+        st.metric("Pool B Equity", fmt_inr(pool_b_equity))
+    with db2:
+        st.metric("Realized P&L", fmt_inr(pool_b_pnl),
+                   delta=fmt_pct(pool_b_return))
+    with db3:
+        st.metric("Open / Max Slots", f"{pool_b_open} / {pool_b_max}")
+    with db4:
+        vault_delta = fmt_inr(vault_total - vault_balance) if vault_total != vault_balance else "Fully charged"
+        st.metric("Vault Balance", fmt_inr(vault_balance), delta=f"{vault_pct:.0f}%")
+
+    # Slot status — visual
+    st.markdown('<div class="section-title" style="margin-top:20px;">Slot Grid</div>',
+                unsafe_allow_html=True)
+
+    slots = dip_status.get("slots", [])
+    if slots:
+        slot_cols = st.columns(min(len(slots), 4))
+        for i, slot in enumerate(slots):
+            sym = slot.get("Symbol", "—")
+            is_empty = sym in ["— empty —", "—", ""]
+            col_idx = i % len(slot_cols)
+            with slot_cols[col_idx]:
+                if is_empty:
+                    st.markdown(f"""
+                    <div class="card" style="text-align:center;height:110px;opacity:0.4;">
+                        <div class="card-label">Slot {slot.get('Slot', i+1)}</div>
+                        <div style="font-size:1.5rem;margin-top:16px;">—</div>
+                        <div class="card-sub">Available</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    entry = slot.get("Entry ₹", 0) or 0
+                    curr = slot.get("Current ₹", 0) or 0
+                    pnl_s = ((curr - entry)/entry*100) if entry > 0 else 0
+                    pc = "green" if pnl_s >= 0 else "red"
+                    t_badges = ""
+                    if slot.get("T1"): t_badges += '<span class="badge badge-bull" style="font-size:0.6rem;margin-right:3px;">T1</span>'
+                    if slot.get("T2"): t_badges += '<span class="badge" style="font-size:0.6rem;background:rgba(210,153,34,0.15);color:#D29922;margin-right:3px;">T2</span>'
+                    if slot.get("T3"): t_badges += '<span class="badge badge-bear" style="font-size:0.6rem;">T3</span>'
+                    st.markdown(f"""
+                    <div class="card" style="height:110px;">
+                        <div class="card-label">Slot {slot.get('Slot', i+1)} · {sym} {t_badges}</div>
+                        <div class="card-value {pc}" style="font-size:1rem;">{pnl_s:+.2f}%</div>
+                        <div class="card-sub">₹{entry:,.0f} → ₹{curr:,.0f}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+    # Pool B equity curve from trade history
+    st.markdown('<div class="section-title" style="margin-top:24px;">Pool B Equity Curve</div>',
+                unsafe_allow_html=True)
+
+    sells_b = [t for t in pool_b_history if t.get("action") == "SELL" and t.get("pnl")]
+    if sells_b:
+        # Build dense daily timeline for Pool B (same technique as Tab 1)
+        pnl_b_by_date = {}
+        for t in sells_b:
+            d = t["date"]
+            pnl_b_by_date.setdefault(d, 0)
+            pnl_b_by_date[d] += t["pnl"]
+
+        dates_b_sorted = sorted(pnl_b_by_date.keys())
+        start_b = pd.to_datetime(dates_b_sorted[0])
+        end_b = pd.to_datetime(dates_b_sorted[-1])
+        all_dates_b = pd.date_range(start=start_b, end=end_b, freq="D")
+
+        sparse_b = {}
+        run_b = 0
+        for d in dates_b_sorted:
+            run_b += pnl_b_by_date[d]
+            sparse_b[pd.to_datetime(d)] = run_b
+        cum_b_series = pd.Series(sparse_b).reindex(all_dates_b).ffill().fillna(0)
+        equity_b_series = cum_b_series + pool_b_start
+
+        fig_b = go.Figure()
+        # Invisible baseline FIRST for tonexty fill
+        fig_b.add_trace(go.Scatter(
+            x=equity_b_series.index, y=[pool_b_start]*len(equity_b_series),
+            mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip",
+        ))
+        fig_b.add_trace(go.Scatter(
+            x=equity_b_series.index, y=equity_b_series.values,
+            mode="lines",
+            line=dict(color="#3FB950", width=2.5),
+            fill="tonexty",
+            fillcolor="rgba(63,185,80,0.15)",
+            name="Pool B Equity",
+            hovertemplate="₹%{y:,.0f}<extra>Pool B</extra>",
+        ))
+        fig_b.add_hline(y=pool_b_start, line_dash="dot", line_color="#484F58",
+                        annotation_text="Starting Capital")
+        # Tight Y-axis range for Pool B too
+        eqb_min = float(equity_b_series.min())
+        eqb_max = float(equity_b_series.max())
+        eqb_pad = max((eqb_max - eqb_min) * 0.3, 3000)
+        fig_b.update_layout(
+            **PLOTLY_LAYOUT, height=320, title="Pool B Equity Curve",
+            hoverlabel=dict(bgcolor="#161B22", font_size=11, font_family="JetBrains Mono"),
+        )
+        fig_b.update_xaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
+                           spikedash="dot", spikemode="across")
+        fig_b.update_yaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
+                           spikedash="dot", range=[eqb_min - eqb_pad, eqb_max + eqb_pad])
+        st.plotly_chart(fig_b, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("No closed Pool B trades yet.")
+
+    # Trade history table
+    st.markdown('<div class="section-title" style="margin-top:20px;">Trade History</div>',
+                unsafe_allow_html=True)
+
+    if pool_b_history:
+        th_rows = []
+        for t in reversed(pool_b_history):
+            action = t.get("action", "")
+            pnl = t.get("pnl", "")
+            pnl_str = f"₹{pnl:+,.0f}" if pnl else "—"
+            pnl_pct_v = t.get("pnl_pct", "")
+            pnl_pct_str = f"{pnl_pct_v:+.1f}%" if pnl_pct_v else "—"
+            th_rows.append({
+                "Date": t.get("date", ""),
+                "Action": f"{'🟢' if action == 'BUY' else '🔴'} {action}",
+                "Symbol": t.get("symbol", ""),
+                "Shares": t.get("shares", ""),
+                "Price": f"₹{t.get('entry_price', t.get('exit_price', 0)):,.2f}",
+                "P&L": pnl_str,
+                "P&L %": pnl_pct_str,
+                "Tranche": f"T{t.get('tranche', '')}" if t.get("tranche") else "—",
+            })
+        df_th = pd.DataFrame(th_rows)
+        st.dataframe(df_th, use_container_width=True, hide_index=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 4 — SENTIMENT DASHBOARD
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab4:
+    st.markdown("#### Sentiment Intelligence")
+
+    # ── Fear & Greed: Gauge (left) + Components as horizontal bar chart (right) ──
+    gauge_col, comp_col = st.columns([1, 1])
+
+    with gauge_col:
+        fig_gauge = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=fg_score,
+            title={"text": "India Fear & Greed", "font": {"size": 13, "color": "#8B949E", "family": "Inter"}},
+            number={"font": {"size": 28, "color": "#E6EDF3", "family": "JetBrains Mono"}, "suffix": "/100"},
+            gauge={
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#30363D",
+                         "tickfont": {"color": "#484F58", "size": 9}},
+                "bar": {"color": "#58A6FF", "thickness": 0.25},
+                "bgcolor": "#161B22",
+                "borderwidth": 0,
+                "steps": [
+                    {"range": [0, 20], "color": "rgba(248,81,73,0.25)"},
+                    {"range": [20, 40], "color": "rgba(210,153,34,0.2)"},
+                    {"range": [40, 60], "color": "rgba(139,148,158,0.12)"},
+                    {"range": [60, 80], "color": "rgba(63,185,80,0.18)"},
+                    {"range": [80, 100], "color": "rgba(63,185,80,0.3)"},
+                ],
+                "threshold": {
+                    "line": {"color": "#E6EDF3", "width": 2},
+                    "thickness": 0.75,
+                    "value": fg_score,
+                },
+            },
+        ))
+        fig_gauge.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            height=220,
+            margin=dict(l=30, r=30, t=50, b=0),
+            font=dict(family="JetBrains Mono"),
+        )
+        st.plotly_chart(fig_gauge, use_container_width=True, config={"displayModeBar": False})
+        # Label below gauge
+        fg_lbl_color = "#F85149" if fg_score < 30 else "#3FB950" if fg_score > 60 else "#D29922"
+        st.markdown(f'<div style="text-align:center;font-family:JetBrains Mono;font-size:0.9rem;font-weight:700;color:{fg_lbl_color};margin-top:-10px;">{fg_label}</div>', unsafe_allow_html=True)
+
+    with comp_col:
+        # Component breakdown as a horizontal bar chart (no overlap possible)
+        components = fear_greed.get("components", {})
+        if components:
+            comp_names = [n.replace("_", " ").title() for n in components.keys()]
+            comp_vals = [v.get("normalized", 50) for v in components.values()]
+            comp_colors = ["#F85149" if v < 30 else "#3FB950" if v > 60 else "#D29922" for v in comp_vals]
+
+            fig_comp = go.Figure(go.Bar(
+                y=comp_names, x=comp_vals,
+                orientation="h",
+                marker=dict(color=comp_colors, line=dict(width=0)),
+                text=[f"{v:.0f}" for v in comp_vals],
+                textposition="outside",
+                textfont=dict(size=10, color="#C9D1D9", family="JetBrains Mono"),
+                hovertemplate="%{y}: %{x:.0f}/100<extra></extra>",
+            ))
+            fig_comp.update_layout(
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="#0D1117",
+                font=dict(family="JetBrains Mono", size=11, color="#8B949E"),
+                xaxis=dict(range=[0, 110], gridcolor="#161B22", title="Score /100"),
+                yaxis=dict(gridcolor="#161B22"),
+                margin=dict(l=10, r=40, t=30, b=30),
+                height=250,
+                title=dict(text="F&G Components", font=dict(size=12, color="#484F58")),
+            )
+            st.plotly_chart(fig_comp, use_container_width=True, config={"displayModeBar": False})
+
+    # ── Row 2: Per-stock sentiment chart (full width) ─────────────────────────
+    scores = sentiment_data.get("scores", {})
+    if scores:
+        st.markdown('<div class="section-title" style="margin-top:24px;">Per-Stock Sentiment Scores</div>',
+                    unsafe_allow_html=True)
+        sorted_scores = sorted(scores.items(), key=lambda x: x[1].get("weighted", 0))
+        names = [s[0] for s in sorted_scores]
+        weighted = [s[1].get("weighted", 0) for s in sorted_scores]
+        colors = ["#F85149" if w < -0.1 else "#3FB950" if w > 0.1 else "#8B949E" for w in weighted]
+
+        fig_sent = go.Figure(go.Bar(
+            x=weighted, y=names,
+            orientation="h",
+            marker=dict(color=colors),
+            text=[f"{w:+.3f}" for w in weighted],
+            textposition="outside",
+            textfont=dict(size=9, color="#8B949E", family="JetBrains Mono"),
+        ))
+        fig_sent.update_layout(
+            **PLOTLY_LAYOUT,
+            height=max(280, len(names) * 30),
+            xaxis_title="Weighted Sentiment Score",
+        )
+        st.plotly_chart(fig_sent, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("📭 No sentiment scores available. Run `python sentiment_engine.py --run` to generate.")
+
+    # ── Row 3: Recent headlines feed (full width) ─────────────────────────────
+    headlines = news_cache.get("headlines", [])
+    if headlines:
+        st.markdown('<div class="section-title" style="margin-top:24px;">📰 Recent Headlines</div>',
+                    unsafe_allow_html=True)
+
+        # Display in a 2-column grid for better use of space
+        h_left, h_right = st.columns(2)
+        for i, h in enumerate(headlines[:10]):
+            title = h.get("title", "")
+            source = h.get("source", "")
+            date_str = h.get("date", "")[:10]
+            col = h_left if i % 2 == 0 else h_right
+            with col:
+                st.markdown(f"""
+                <div style="padding:10px 14px;margin-bottom:8px;background:#161B22;border:1px solid #21262D;border-radius:8px;font-size:0.78rem;">
+                    <div style="color:#C9D1D9;line-height:1.4;">{title[:100]}</div>
+                    <div style="color:#484F58;font-size:0.68rem;margin-top:4px;font-family:'JetBrains Mono',monospace;">{source} · {date_str}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+    # ── Row 4: Manipulation blacklist ─────────────────────────────────────────
+    blacklist_stocks = blacklist_data.get("stocks", {})
+    if blacklist_stocks:
+        st.markdown('<div class="section-title" style="margin-top:20px;">🚨 Manipulation Blacklist</div>',
+                    unsafe_allow_html=True)
+        bl_rows = []
+        for sym, info in blacklist_stocks.items():
+            bl_rows.append({
+                "Symbol": sym,
+                "Flagged": info.get("flagged_date", "N/A"),
+                "Expires": info.get("expires", "N/A"),
+                "Reason": info.get("reason", "Pump & dump detection"),
+            })
+        st.dataframe(pd.DataFrame(bl_rows), use_container_width=True, hide_index=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 5 — SYSTEM HEALTH
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab5:
+    st.markdown("#### System Health Monitor")
+
+    # File freshness grid
+    st.markdown('<div class="section-title">Data Freshness</div>', unsafe_allow_html=True)
+
+    health_files = [
+        ("paper_trades.json", "Pool A State"),
+        ("dip_buyer_status.json", "Pool B Status"),
+        ("dip_buyer_trades.json", "Pool B Trades"),
+        ("master_regime.json", "Regime Engine"),
+        ("fear_greed.json", "Fear & Greed"),
+        ("sentiment_scores.json", "Sentiment Scores"),
+        ("news_cache.json", "News Cache"),
+        ("manipulation_blacklist.json", "Blacklist"),
+    ]
+
+    hcols = st.columns(4)
+    for i, (fname, label) in enumerate(health_files):
+        fpath = os.path.join(BASE, fname)
+        age_str, age_days = get_file_age_str(fpath)
+        exists = os.path.exists(fpath)
+
+        if not exists:
+            status = "🔴"
+            color = "red"
+        elif age_days > 3:
+            status = "🟡"
+            color = "orange"
+        else:
+            status = "🟢"
+            color = "green"
+
+        with hcols[i % 4]:
+            st.markdown(f"""
+            <div class="card" style="margin-bottom:10px;padding:14px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div class="card-label">{label}</div>
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#C9D1D9;">
+                            {fname}
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:1.2rem;">{status}</div>
+                        <div class="{color}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;">
+                            {age_str}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+    # Regime confirmation engine status
+    st.markdown('<div class="section-title" style="margin-top:20px;">Regime Confirmation Engine</div>',
+                unsafe_allow_html=True)
+
+    conf_count = master_regime.get("confirmation_count", 0)
+    pending = master_regime.get("pending_regime")
+    regime_warn = master_regime.get("warning")
+    regime_ts = master_regime.get("timestamp", "N/A")
+
+    rc1, rc2, rc3 = st.columns(3)
+    with rc1:
+        status_label = "Stable" if not pending else f"Pending → {pending}"
+        status_color = "green" if not pending else "orange"
+        st.metric("Confirmation Status", status_label, f"{conf_count}/2 days")
+    with rc2:
+        try:
+            ts_disp = datetime.fromisoformat(regime_ts).strftime("%d %b %Y %H:%M IST")
+        except Exception:
+            ts_disp = regime_ts
+        st.metric("Last Regime Update", ts_disp)
+    with rc3:
+        st.metric("Source", master_regime.get("source", "N/A"))
+
+    if regime_warn:
+        st.warning(f"🔄 Regime Engine: {regime_warn}")
+
+    # API Key status
+    st.markdown('<div class="section-title" style="margin-top:20px;">API & Dependency Status</div>',
+                unsafe_allow_html=True)
+
+    api1, api2, api3, api4 = st.columns(4)
+    with api1:
+        gemini_ok = bool(os.environ.get("GEMINI_API_KEY"))
+        st.metric("Gemini API", "🟢 Connected" if gemini_ok else "🔴 Missing Key")
+    with api2:
+        tg_ok = bool(os.environ.get("TELEGRAM_BOT_TOKEN"))
+        st.metric("Telegram Bot", "🟢 Active" if tg_ok else "🟡 Local Only")
+    with api3:
+        try:
+            import yfinance
+            st.metric("yfinance", f"🟢 v{yfinance.__version__}")
+        except Exception:
+            st.metric("yfinance", "🔴 Not Installed")
+    with api4:
+        try:
+            import transformers
+            st.metric("FinBERT", "🟢 Available")
+        except Exception:
+            st.metric("FinBERT", "🟡 Gemini Fallback")
+
+    # Error log (last 10 lines from error.log)
+    st.markdown('<div class="section-title" style="margin-top:20px;">Recent Errors</div>',
+                unsafe_allow_html=True)
+
+    error_log_path = os.path.join(BASE, "error.log")
+    if os.path.exists(error_log_path):
+        try:
+            with open(error_log_path, "r", encoding="utf-8") as f:
+                error_lines = f.readlines()[-10:]
+            if error_lines:
+                st.code("".join(error_lines), language="log")
+            else:
+                st.success("✅ No recent errors.")
+        except Exception:
+            st.success("✅ Error log clean or unreadable.")
+    else:
+        st.success("✅ No error log found — system running cleanly.")
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECTION 4 — SIDEBAR: MANUAL OVERRIDES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+with st.sidebar:
+    st.markdown("""
+    <div style="padding:12px 0 16px 0;">
+        <div style="font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:800;
+                    background:linear-gradient(90deg,#58A6FF,#56D4DD);
+                    -webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+            🎯 Control Panel
+        </div>
+        <div style="font-size:0.7rem;color:#484F58;font-family:'JetBrains Mono',monospace;">
+            Quant Sniper v8 · Manual Overrides
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # Market Notes
+    st.markdown("##### 📝 Market Notes")
+    existing_notes = market_notes.get("notes", "")
+    new_notes = st.text_area(
+        "Jenil's Market Notes",
+        value=existing_notes,
+        height=120,
+        placeholder="Write your market observations here...",
+        label_visibility="collapsed",
+    )
+    if st.button("💾 Save Notes", use_container_width=True):
+        notes_data = {
+            "notes": new_notes,
+            "updated_at": datetime.now(IST).isoformat(),
+            "updated_by": "Jenil (Manual)",
+        }
+        save_json(os.path.join(BASE, "market_notes.json"), notes_data)
+        st.success("Notes saved!")
+        st.rerun()
+
+    st.markdown("---")
+
+    # Manual Veto
+    st.markdown("##### 🚫 Manual Stock Veto")
+    veto_ticker = st.text_input(
+        "Blacklist a ticker",
+        placeholder="e.g. YESBANK",
+        label_visibility="collapsed",
+    )
+    if st.button("⛔ Add to Blacklist", use_container_width=True) and veto_ticker:
+        bl = load_json(os.path.join(BASE, "manipulation_blacklist.json"))
+        stocks = bl.get("stocks", {})
+        stocks[veto_ticker.upper()] = {
+            "flagged_date": datetime.now(IST).isoformat()[:10],
+            "expires": (datetime.now(IST) + timedelta(days=30)).isoformat()[:10],
+            "reason": "Manual veto by Jenil",
+        }
+        bl["stocks"] = stocks
+        bl["updated_at"] = datetime.now(IST).isoformat()
+        save_json(os.path.join(BASE, "manipulation_blacklist.json"), bl)
+        st.success(f"🚫 {veto_ticker.upper()} blacklisted for 30 days")
+        st.rerun()
+
+    st.markdown("---")
+
+    # Quick actions
+    st.markdown("##### ⚡ Quick Actions")
+    if st.button("🔄 Force Regime Refresh", use_container_width=True):
+        st.info("Run: `python regime_manager.py --force`")
+
+    if st.button("🧠 Run Sentiment Engine", use_container_width=True):
+        st.info("Run: `python sentiment_engine.py --run`")
+
+    st.markdown("---")
+
+    # System info
+    st.markdown(f"""
+    <div style="font-size:0.68rem;color:#484F58;font-family:'JetBrains Mono',monospace;line-height:1.8;">
+        <div>Python {sys.version.split()[0]}</div>
+        <div>Streamlit {st.__version__}</div>
+        <div>Last scan: {dip_status.get('last_scan', 'N/A')}</div>
+        <div>Scan count: {dip_status.get('scan_count', 0)}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECTION 5 — FOOTER
+# ═══════════════════════════════════════════════════════════════════════════════
+
+st.markdown(f"""
+<div class="footer">
+    <div style="margin-bottom:6px;">
+        <span style="color:#58A6FF;font-weight:600;">Quant Sniper Dynamic v8</span>
+        <span style="color:#484F58;"> · Built by Jenil (IITRAM, Ahmedabad)</span>
+    </div>
+    <div>
+        ⚠️ PAPER TRADING ONLY — This system uses simulated trades for research and education.
+        No real money is deployed. Past performance does not guarantee future results.
+    </div>
+    <div style="margin-top:4px;">
+        Last refreshed: {now_ist.strftime("%d %b %Y %H:%M:%S IST")}
+        &nbsp;·&nbsp; Auto-refresh: 5 min
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ─── Auto-refresh every 5 minutes ──────────────────────────────────────────
+st.markdown("""
+<script>
+    setTimeout(function() {
+        window.location.reload();
+    }, 300000);  // 5 minutes = 300,000 ms
+</script>
+""", unsafe_allow_html=True)

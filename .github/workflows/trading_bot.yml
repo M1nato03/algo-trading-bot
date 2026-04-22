@@ -24,18 +24,35 @@ jobs:
           python-version: '3.11'
 
       # 3. Install your libraries
+      #    Note: torch is intentionally excluded (Option B) — FinBERT runs
+      #    locally on your machine at 3:30 PM. CI falls back to Gemini API.
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas streamlit
+          pip install yfinance google-generativeai python-dotenv pandas streamlit feedparser requests beautifulsoup4 transformers
 
-      # 4. Run your exact script
+      # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
+      #    continue-on-error: sentiment failure must NEVER block pool_b_scanner
+      - name: Run Sentiment Engine
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python sentiment_engine.py --run
+        continue-on-error: true
+
+      # 5. Run pre-flight state validation
+      - name: Pre-flight State Validation
+        run: |
+          echo "Running pre-flight state validation..."
+          python -c "from state_validator import validate_state_before_trading; exit(0 if validate_state_before_trading('.') else 1)"
+
+      # 6. Run your exact script
       - name: Run Pool B Scanner
+        if: success()  # Only runs if previous step succeeded
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python pool_b_scanner.py
 
-      # 5. Save the JSON results and push them back to your repo
+      # 6. Save the JSON results and push them back to your repo
       - name: Commit and push updated JSONs
         run: |
           git config --global user.name 'GitHub Action Bot'

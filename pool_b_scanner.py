@@ -55,6 +55,8 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding='utf-8')
 
+from state_validator import validate_state_before_trading
+
 # ─── Optional integrations (fail-silently so scanner always runs) ───────────
 try:
     from execution_router import route_dummy_order
@@ -95,6 +97,24 @@ try:
 except ImportError:
     _NOTIFIER_OK = False
     def send_telegram_alert(msg): pass      # no-op if Telegram not configured
+
+try:
+    from sentiment_engine import should_veto_stock as _sentiment_veto
+    _SENTIMENT_OK = True
+except ImportError:
+    _SENTIMENT_OK = False
+    def _sentiment_veto(ticker): return (False, "")   # no-op if engine missing
+
+# ─── Pool B History & Analytics (fail-silently) ──────────────────────────────
+try:
+    from pool_b_history import on_buy as _hist_on_buy, on_sell as _hist_on_sell
+    from pool_b_history import run_analytics as _hist_run_analytics
+    _HISTORY_OK = True
+except ImportError:
+    _HISTORY_OK = False
+    def _hist_on_buy(*a, **kw): return ""   # no-op
+    def _hist_on_sell(*a, **kw): pass        # no-op
+    def _hist_run_analytics(): pass          # no-op
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR    = os.path.dirname(os.path.abspath(__file__))
@@ -547,6 +567,9 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
     # Mark tranche as filled
     pos[f"t{tranche_num}"]        = True
     pos[f"shares_t{tranche_num}"] = pos.get(f"shares_t{tranche_num}", 0) + shares
+    
+    if tranche_num == 3:
+        pos["vault_amount_used"] = pos.get("vault_amount_used", 0.0) + actual_cost
 
     # ── Record trade in history ───────────────────────────────────────────────
     portfolio["trade_history"].append({
@@ -565,6 +588,17 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
         "date":            today_str,
         "strategy":        "POOL_B_DIP",
     })
+
+    # ── Log to pool_b_history.json (rich record with trade_id) ───────────────
+    _hist_on_buy(
+        ticker         = ticker,
+        name           = name,
+        tranche        = tranche_num,
+        shares         = shares,
+        entry_price    = round(close, 2),
+        capital_deployed = round(actual_cost, 2),
+        entry_date     = today_str,
+    )
 
     # ── Console / log output ──────────────────────────────────────────────────
     if tranche_num == 3:
@@ -629,6 +663,17 @@ def _sell_position(portfolio, ticker, name, close, reason, today_str):
     pnl_pct    = pnl / pos["total_cost"] * 100 if pos["total_cost"] > 0 else 0.0
 
     portfolio["cash"] += proceeds
+    
+    # ── Emergency Vault Recharge Logic ──
+    vault_used = pos.get("vault_amount_used", 0.0)
+    if vault_used > 0:
+        if pnl >= 0:
+            portfolio["vault_balance"] = portfolio.get("vault_balance", EMERGENCY_VAULT) + vault_used
+            if portfolio["vault_balance"] > EMERGENCY_VAULT:
+                portfolio["vault_balance"] = EMERGENCY_VAULT
+            log(f"🔄 Vault Recharged: {fmt_inr(vault_used)} (Trade exited profitable/break-even)")
+        else:
+            log(f"💸 T3 Trade Exited at Loss: {fmt_inr(pnl)} (No vault recharge)")
 
     portfolio["trade_history"].append({
         "action":      "SELL",
@@ -643,6 +688,14 @@ def _sell_position(portfolio, ticker, name, close, reason, today_str):
         "date":        today_str,
         "strategy":    "POOL_B_DIP",
     })
+
+    # ── Update pool_b_history.json with exit info ─────────────────────────────
+    _hist_on_sell(
+        ticker      = ticker,
+        exit_price  = round(close, 2),
+        exit_reason = reason,
+        exit_date   = today_str,
+    )
 
     emoji = "💚" if pnl >= 0 else "🔴"
     log(f"📤 EXIT {name} × {shares} sh @ {fmt_inr(close)} | "
@@ -805,7 +858,11 @@ def process_entries(portfolio, universe, today_str):
         # ── Tranche 1: New Entry — requires a free slot + STANDARD_CAPITAL ────
         # Gate: stock must NOT already have a T1, AND there must be a free slot
         if 1 in triggered and not (pos and pos.get("t1")):
-            if n_open < MAX_POSITIONS:
+            # ── Sentiment Engine veto (ONLY for T1 new entries, not T2/T3 avg-downs) ──
+            vetoed, veto_reason = _sentiment_veto(name)
+            if vetoed:
+                log(f"  🚫 T1 SENTIMENT VETO for {name}: {veto_reason}")
+            elif n_open < MAX_POSITIONS:
                 # Verify the standard pool has enough cash for a full SLOT_BUDGET
                 required = _apply_commission(_slot_t1_cash())
                 if portfolio["cash"] - portfolio.get("vault_balance", 0.0) >= required:
@@ -1143,6 +1200,16 @@ def run_scan():
             )
         except Exception:
             pass
+
+    # ── Step 8: Pool B History Analytics ─────────────────────────────────────
+    # Sync existing trades into pool_b_history.json and generate analytics
+    print("\n📊 Generating Pool B analytics...")
+    try:
+        from pool_b_history import rebuild_from_scanner_data, run_analytics as _analytics
+        rebuild_from_scanner_data()   # back-fill any trades logged before this module
+        _analytics()                  # compute + save pool_b_analytics.json
+    except Exception as e:
+        log(f"⚠️  History analytics failed (non-fatal): {e}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

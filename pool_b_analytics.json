@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-04-22 13:46:04",
+  "total_trades": 8,
+  "open_trades": 6,
+  "closed_trades": 2,
+  "win_rate_pct": 100.0,
+  "winners": 2,
+  "losers": 0,
+  "total_realized_pnl": 5193.23,
+  "total_return_pct": 1.04,
+  "avg_pnl_per_trade": 2596.61,
+  "avg_pnl_pct": 13.09,
+  "avg_holding_days": 9.5,
+  "gross_profit": 5193.23,
+  "gross_loss": 0.0,
+  "profit_factor": 9999.0,
+  "total_capital_deployed": 155472.31,
+  "current_deployed": 115701.38,
+  "tranche_frequency": {
+    "T1": 8,
+    "T2": 0,
+    "T3": 0
+  },
+  "exit_reason_breakdown": {
+    "SMA200_MEAN_REVERSION": 2
+  },
+  "best_trade": {
+    "trade_id": "PB003",
+    "symbol": "ATGL",
+    "tranche": "T1",
+    "pnl": 2990.42,
+    "pnl_pct": 15.13,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-04-17",
+    "holding_days": 8
+  },
+  "worst_trade": {
+    "trade_id": "PB001",
+    "symbol": "360ONE",
+    "tranche": "T1",
+    "pnl": 2202.81,
+    "pnl_pct": 11.04,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-04-20",
+    "holding_days": 11
+  },
+  "open_positions_detail": [
+    {
+      "trade_id": "PB002",
+      "symbol": "ADANIENT",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 2040.9,
+      "shares": 9,
+      "capital_deployed": 18386.47
+    },
+    {
+      "trade_id": "PB004",
+      "symbol": "AMBUJACEM",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 434.2,
+      "shares": 46,
+      "capital_deployed": 19993.17
+    },
+    {
+      "trade_id": "PB005",
+      "symbol": "ASIANPAINT",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 2269.4,
+      "shares": 8,
+      "capital_deployed": 18173.35
+    },
+    {
+      "trade_id": "PB006",
+      "symbol": "BAJFINANCE",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 902.6,
+      "shares": 22,
+      "capital_deployed": 19877.06
+    },
+    {
+      "trade_id": "PB007",
+      "symbol": "BAJAJFINSV",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 1766.1,
+      "shares": 11,
+      "capital_deployed": 19446.53
+    },
+    {
+      "trade_id": "PB008",
+      "symbol": "BAJAJHLDNG",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 9902.5,
+      "shares": 2,
+      "capital_deployed": 19824.8
+    }
+  ]
+}

@@ -56,7 +56,15 @@ def main():
     
     # 5. Model Training
     print("Training RandomForestClassifier...")
-    model = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42, class_weight='balanced')
+    model = RandomForestClassifier(
+        n_estimators=300, 
+        max_depth=9, 
+        min_samples_leaf=2, 
+        min_samples_split=2, 
+        random_state=42, 
+        class_weight='balanced',
+        n_jobs=-1
+    )
     model.fit(X_train_scaled, y_train)
     
     # Feature Importances

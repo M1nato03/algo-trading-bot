@@ -1,0 +1,540 @@
+a/regime_manager.py b/regime_manager.py
+index dd5d0ef..9053459 100644
+--- a/regime_manager.py
++++ b/regime_manager.py
+@@ -1,8 +1,8 @@
+ """
+-regime_manager.py ΓÇö Single Source of Truth for Market Regime
+-ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
++regime_manager.py ΓÇö Single Source of Truth for Market Regime  (v2 ΓÇö Edge-Case Hardened)
++ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+ All files (paper_trader.py, pool_b_scanner.py, daily_updater.py, dashboard.py)
+-must import from this module. Nobody calculates NIFTY 200-SMA independently.
++must import from this module.  Nobody calculates NIFTY 200-SMA independently.
+ 
+ CACHE LOGIC:
+   - After a successful fetch, result is written to master_regime.json with a
+@@ -13,55 +13,94 @@ CACHE LOGIC:
+   - If the cache is stale (pre-15:20 from today, or from a previous day),
+     a fresh download is forced.
+ 
++2-DAY CONFIRMATION LOGIC  (v2 addition):
++  - A regime flip (BULLΓåÆBEAR or BEARΓåÆBULL) requires CONFIRMATION_DAYS=2
++    consecutive daily closes on the new side of the 200-SMA before
++    master_regime.json reflects the change.
++  - This prevents single-bar whipsaws from triggering a regime switch.
++  - Confirmation progress is persisted inside master_regime.json so it
++    survives weekend gaps and GitHub Actions restarts.
++  - If the price oscillates back before confirmation, the counter resets.
++
++EDGE CASES HANDLED  (v2 additions):
++  1. Oscillation around SMA  ΓåÆ confirmation counter resets if price crosses back
++  2. Weekend / Holiday gaps  ΓåÆ state persisted across non-trading days
++  3. Data latency / failure  ΓåÆ fail-safe: maintain LAST KNOWN confirmed regime
++  4. SMA boundary (|close ΓêÆ SMA| < 0.01%)  ΓåÆ maintain current regime + warning
++  5. Stale state file (>3 trading days)     ΓåÆ warning emitted, never crashes
++
+ RETURNED DICT (get_regime()) always has these keys:
+   {
+-    "regime":    "BULL" | "BEAR",
+-    "is_bull":   True | False,
+-    "is_bear":   True | False,
+-    "nifty":     float,    # latest daily close
+-    "sma200":    float,    # 200-day SMA value
+-    "gap_pct":   float,    # (nifty - sma200) / sma200 * 100
+-    "timestamp": str,      # ISO-8601 UTC timestamp of last calculation
+-    "source":    "live" | "cache"
++    "regime":              "BULL" | "BEAR",
++    "is_bull":             True | False,
++    "is_bear":             True | False,
++    "nifty":               float,    # latest daily close
++    "sma200":              float,    # 200-day SMA value
++    "gap_pct":             float,    # (nifty - sma200) / sma200 * 100
++    "timestamp":           str,      # ISO-8601 IST timestamp of last calculation
++    "source":              "live" | "cache",
++    # ------- v2 fields (new) -------
++    "pending_regime":      "BULL" | "BEAR" | None,   # regime waiting for confirmation
++    "confirmation_count":  int,      # consecutive closes confirming pending regime
++    "regime_changed":      bool,     # True only in the run where flip was confirmed
++    "warning":             str | None  # any edge-case warning message
+   }
+ """
+ 
+ import os
+ import json
+-from datetime import datetime, time as dtime
++import logging
++from datetime import datetime, time as dtime, timedelta
++
+ import pytz
+ import yfinance as yf
+ 
++logger = logging.getLogger(__name__)
++
+ # ΓöÇΓöÇΓöÇ Config ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+-SCRIPT_DIR    = os.path.dirname(os.path.abspath(__file__))
+-MASTER_CACHE  = os.path.join(SCRIPT_DIR, "master_regime.json")
+-BENCHMARK     = "^NSEI"
+-SMA_PERIOD    = 200
+-DATA_PERIOD   = "18mo"
+-IST           = pytz.timezone("Asia/Kolkata")
+-
+-# The "valid after" time ΓÇö once the 3:20 PM candle is published, data is fresh
++SCRIPT_DIR        = os.path.dirname(os.path.abspath(__file__))
++MASTER_CACHE      = os.path.join(SCRIPT_DIR, "master_regime.json")
++BENCHMARK         = "^NSEI"
++SMA_PERIOD        = 200
++DATA_PERIOD       = "18mo"          # ~18 months ΓÇö enough for 200-SMA + buffer
++IST               = pytz.timezone("Asia/Kolkata")
++
++# Confirmation: require N consecutive closes on the new side before flipping
++CONFIRMATION_DAYS = 2
++
++# Time after which the current day's cache is considered valid
+ MARKET_CLOSE_TIME = dtime(15, 20, 0)  # 15:20 IST
+ 
++# SMA boundary tolerance ΓÇö avoid regime noise when price is virtually AT SMA
++SMA_BOUNDARY_PCT  = 0.0001           # 0.01% of SMA value
++
++# If the cache is older than this many calendar days, emit a stale-data warning
++STALE_THRESHOLD_DAYS = 3
++
+ 
+ # ΓöÇΓöÇΓöÇ Helpers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ 
+ def _default_regime(source: str = "cache") -> dict:
+     """Safe default: BULL so Pool A runs normally and Pool B stays idle."""
+     return {
+-        "regime":    "BULL",
+-        "is_bull":   True,
+-        "is_bear":   False,
+-        "nifty":     0.0,
+-        "sma200":    0.0,
+-        "gap_pct":   0.0,
+-        "timestamp": datetime.now(IST).isoformat(),
+-        "source":    source,
++        "regime":             "BULL",
++        "is_bull":            True,
++        "is_bear":            False,
++        "nifty":              0.0,
++        "sma200":             0.0,
++        "gap_pct":            0.0,
++        "timestamp":          datetime.now(IST).isoformat(),
++        "source":             source,
++        # v2 confirmation fields
++        "pending_regime":     None,
++        "confirmation_count": 0,
++        "regime_changed":     False,
++        "warning":            None,
+     }
+ 
+ 
+ def _load_cache() -> dict | None:
+-    """Read master_regime.json. Returns None if missing or corrupt."""
++    """Read master_regime.json.  Returns None if missing or corrupt."""
+     if not os.path.exists(MASTER_CACHE):
+         return None
+     try:
+@@ -72,7 +111,7 @@ def _load_cache() -> dict | None:
+ 
+ 
+ def _save_cache(payload: dict) -> None:
+-    """Write to master_regime.json atomically."""
++    """Write to master_regime.json atomically via a temp file."""
+     tmp = MASTER_CACHE + ".tmp"
+     with open(tmp, "w", encoding="utf-8") as f:
+         json.dump(payload, f, indent=2)
+@@ -100,11 +139,9 @@ def _is_cache_valid(cached: dict) -> bool:
+         now_ist = datetime.now(IST)
+         today   = now_ist.date()
+ 
+-        # Must be today
+         if ts.date() != today:
+             return False
+ 
+-        # Must be after 15:20
+         if ts.time() < MARKET_CLOSE_TIME:
+             return False
+ 
+@@ -113,43 +150,204 @@ def _is_cache_valid(cached: dict) -> bool:
+         return False
+ 
+ 
++def _is_state_stale(cached: dict) -> tuple[bool, int]:
++    """
++    Returns (is_stale, days_old).
++    Stale = cache timestamp is more than STALE_THRESHOLD_DAYS calendar days old.
++    """
++    try:
++        ts_str = cached.get("timestamp", "")
++        if not ts_str:
++            return True, 999
++
++        ts = datetime.fromisoformat(ts_str)
++        if ts.tzinfo is None:
++            ts = IST.localize(ts)
++        else:
++            ts = ts.astimezone(IST)
++
++        now_ist  = datetime.now(IST)
++        days_old = (now_ist - ts).days
++        return days_old > STALE_THRESHOLD_DAYS, days_old
++    except Exception:
++        return True, 999
++
++
+ def _fix_columns(df):
+     """Flatten MultiIndex columns produced by yfinance v0.2+."""
+-    if hasattr(df.columns, "droplevel"):
++    import pandas as pd
++    if isinstance(df.columns, pd.MultiIndex):
+         try:
+             df.columns = df.columns.droplevel("Ticker")
+         except (KeyError, TypeError):
+             try:
+-                if isinstance(df.columns, __import__("pandas").MultiIndex):
+-                    df.columns = df.columns.droplevel(-1)
++                df.columns = df.columns.droplevel(-1)
+             except Exception:
+                 pass
+     return df
+ 
+ 
++# ΓöÇΓöÇΓöÇ Core Confirmation Logic ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++
++def _apply_confirmation_logic(cached: dict, data: dict) -> dict:
++    """
++    Apply the 2-day confirmation regime transition logic.
++
++    Rules:
++      ΓÇó A *confirmed* regime switch requires CONFIRMATION_DAYS consecutive
++        closes on the opposite side of the 200-SMA.
++      ΓÇó If price oscillates back before confirmation, reset pending counter.
++      ΓÇó If price is exactly at SMA boundary, maintain current regime.
++
++    Args:
++        cached:  The previously persisted regime state dict.
++        data:    Fresh market data dict with keys: last_close, sma200.
++
++    Returns:
++        Updated regime state dict (not yet saved to disk).
++    """
++    last_close       = data["last_close"]
++    sma200           = data["sma200"]
++
++    current_regime   = cached.get("regime", "BULL")
++    pending_regime   = cached.get("pending_regime", None)
++    confirmation_count = int(cached.get("confirmation_count", 0))
++    warning          = None
++    regime_changed   = False
++
++    # ΓöÇΓöÇ Edge Case: price exactly at SMA boundary ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++    boundary = sma200 * SMA_BOUNDARY_PCT
++    if abs(last_close - sma200) < boundary:
++        warning = (
++            f"ΓÜá∩╕Å  NIFTY exactly at 200-SMA boundary "
++            f"(Close Γé╣{last_close:,.2f} vs SMA Γé╣{sma200:,.2f}) ΓÇö "
++            f"maintaining current {current_regime} regime"
++        )
++        logger.warning(warning)
++        # Don't change anything ΓÇö preserve current confirmed state
++        cached["warning"] = warning
++        cached["regime_changed"] = False
++        return cached
++
++    above_sma = last_close > sma200
++
++    # ΓöÇΓöÇ Determine what the "target" regime would be based on today's close ΓöÇΓöÇΓöÇΓöÇ
++    signal_regime = "BULL" if above_sma else "BEAR"
++    opposite_regime = "BEAR" if current_regime == "BULL" else "BULL"
++
++    if signal_regime == current_regime:
++        # ΓöÇΓöÇ Price confirms existing regime ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++        if pending_regime is not None and pending_regime != current_regime:
++            # We were tracking a flip signal, but price returned ΓÇö RESET
++            warning = (
++                f"≡ƒöä Oscillation detected: {opposite_regime} signal cancelled "
++                f"(price back on {current_regime} side of SMA). Counter reset."
++            )
++            logger.info(warning)
++            pending_regime     = None
++            confirmation_count = 0
++        else:
++            # Normal continuation ΓÇö increment stability counter
++            confirmation_count = min(confirmation_count + 1, 999)      # cap to avoid overflow
++        # Pending cleared; no flip
++    else:
++        # ΓöÇΓöÇ Price signals a potential regime change ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++        if pending_regime == signal_regime:
++            # Consecutive day in new direction ΓÇö increment confirmation
++            confirmation_count += 1
++            if confirmation_count >= CONFIRMATION_DAYS:
++                # Γ£à CONFIRMED FLIP
++                logger.info(
++                    f"{'≡ƒÉé' if signal_regime == 'BULL' else '≡ƒÉ╗'} REGIME FLIP CONFIRMED: "
++                    f"{current_regime} ΓåÆ {signal_regime} "
++                    f"({CONFIRMATION_DAYS} consecutive closes confirmed)"
++                )
++                current_regime     = signal_regime
++                pending_regime     = None
++                confirmation_count = 0
++                regime_changed     = True
++            else:
++                # Not yet confirmed
++                warning = (
++                    f"ΓÅ│ {signal_regime} signal detected ΓÇö "
++                    f"Day {confirmation_count}/{CONFIRMATION_DAYS} confirming. "
++                    f"Current regime unchanged: {current_regime}"
++                )
++                logger.info(warning)
++        else:
++            # First day of new signal (or counter was None/different)
++            pending_regime     = signal_regime
++            confirmation_count = 1
++            warning = (
++                f"≡ƒæÇ Potential {signal_regime} regime emerging "
++                f"(Day 1/{CONFIRMATION_DAYS}) ΓÇö current regime: {current_regime}"
++            )
++            logger.info(warning)
++
++    # ΓöÇΓöÇ Build updated state ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++    is_bull = (current_regime == "BULL")
++    cached.update({
++        "regime":             current_regime,
++        "is_bull":            is_bull,
++        "is_bear":            not is_bull,
++        "nifty":              round(last_close, 2),
++        "sma200":             round(sma200, 2),
++        "gap_pct":            round((last_close - sma200) / sma200 * 100, 2),
++        "timestamp":          datetime.now(IST).isoformat(),
++        "source":             "live",
++        "pending_regime":     pending_regime,
++        "confirmation_count": confirmation_count,
++        "regime_changed":     regime_changed,
++        "warning":            warning,
++    })
++    return cached
++
++
+ # ΓöÇΓöÇΓöÇ Public API ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ 
+ def get_regime(force_refresh: bool = False) -> dict:
+     """
+-    Single entry point for all regime consumers.
++    Single entry-point for all regime consumers.
+ 
+     Args:
+-        force_refresh: Skip validity check and always download fresh data.
++        force_refresh: Skip the 15:20 validity check and always download fresh data.
+ 
+     Returns:
+-        dict with keys: regime, is_bull, is_bear, nifty, sma200, gap_pct,
+-                        timestamp, source
++        dict with keys documented in this module's docstring.
++        The 'regime', 'is_bull', 'is_bear', 'nifty', 'sma200', 'gap_pct',
++        'timestamp', and 'source' keys are always present (backward-compatible
++        with pool_b_scanner.py's thin adapter).
+     """
+-    # 1. Try cache first (unless forced)
++    # ΓöÇΓöÇ 1. Try valid cache first (unless forced) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+     if not force_refresh:
+         cached = _load_cache()
+         if cached and _is_cache_valid(cached):
+             cached["source"] = "cache"
+-            print(f"Γ£à [REGIME] Using cached regime: {cached['regime']} "
+-                  f"(NIFTY {cached['nifty']:,.0f} vs SMA {cached['sma200']:,.0f})")
++            cached.setdefault("pending_regime", None)
++            cached.setdefault("confirmation_count", 0)
++            cached.setdefault("regime_changed", False)
++            cached.setdefault("warning", None)
++            print(
++                f"Γ£à [REGIME] Using cached regime: {cached['regime']} "
++                f"(NIFTY {cached.get('nifty', 0):,.0f} vs SMA {cached.get('sma200', 0):,.0f})"
++            )
+             return cached
+ 
+-    # 2. Fetch fresh from yfinance
++    # ΓöÇΓöÇ 2. Load existing state (fallback if fetch fails) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++    existing_state = _load_cache() or _default_regime("cache")
++
++    # ΓöÇΓöÇ 2a. Stale-data warning (cosmetic ΓÇô never blocks execution) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++    is_stale, days_old = _is_state_stale(existing_state)
++    if is_stale:
++        stale_warning = (
++            f"ΓÜá∩╕Å  Regime state is {days_old} calendar days old "
++            f"(threshold: {STALE_THRESHOLD_DAYS} days). "
++            f"Force-refresh recommended."
++        )
++        logger.warning(stale_warning)
++        print(f"  {stale_warning}")
++
++    # ΓöÇΓöÇ 3. Fetch fresh NIFTY data from yfinance ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+     print(f"≡ƒîÉ [REGIME] Fetching fresh NIFTY data from yfinance...")
+     try:
+         df = yf.download(BENCHMARK, period=DATA_PERIOD, progress=False)
+@@ -159,62 +357,124 @@ def get_regime(force_refresh: bool = False) -> dict:
+             df.index = df.index.tz_localize(None)
+ 
+         if len(df) < SMA_PERIOD:
+-            print(f"  ΓÜá∩╕Å  Only {len(df)} bars ΓÇö insufficient for 200-SMA. Using cache/default.")
+-            cached = _load_cache()
+-            return cached if cached else _default_regime("cache")
+-
+-        nifty_close = round(float(df["Close"].iloc[-1]), 2)
+-        sma200      = round(float(df["Close"].rolling(SMA_PERIOD).mean().iloc[-1]), 2)
+-        gap_pct     = round((nifty_close - sma200) / sma200 * 100, 2)
+-        is_bull     = nifty_close > sma200
+-
+-        payload = {
+-            "regime":    "BULL" if is_bull else "BEAR",
+-            "is_bull":   is_bull,
+-            "is_bear":   not is_bull,
+-            "nifty":     nifty_close,
+-            "sma200":    sma200,
+-            "gap_pct":   gap_pct,
+-            "timestamp": datetime.now(IST).isoformat(),
+-            "source":    "live",
+-        }
+-
+-        _save_cache(payload)
+-        print(f"Γ£à [REGIME] {payload['regime']}: NIFTY {nifty_close:,.0f} vs 200-SMA {sma200:,.0f} "
+-              f"({gap_pct:+.2f}%) ΓÇö cached to master_regime.json")
+-        return payload
++            print(
++                f"  ΓÜá∩╕Å  Only {len(df)} bars ΓÇö insufficient for 200-SMA. "
++                f"Maintaining last known regime."
++            )
++            existing_state["source"] = "cache"
++            existing_state.setdefault("warning", f"Insufficient data: {len(df)} bars")
++            return existing_state
++
++        last_close = float(df["Close"].iloc[-1])
++        sma200     = float(df["Close"].rolling(SMA_PERIOD).mean().iloc[-1])
++
++        # ΓöÇΓöÇ 4. Apply 2-day confirmation logic ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++        market_data = {"last_close": last_close, "sma200": sma200}
++        updated_state = _apply_confirmation_logic(dict(existing_state), market_data)
++
++        # ΓöÇΓöÇ 5. Persist updated state ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++        _save_cache(updated_state)
++
++        regime     = updated_state["regime"]
++        gap_pct    = updated_state["gap_pct"]
++        conf_count = updated_state["confirmation_count"]
++        pending    = updated_state.get("pending_regime")
++
++        print(
++            f"Γ£à [REGIME] {regime}: NIFTY Γé╣{last_close:,.0f} vs 200-SMA Γé╣{sma200:,.0f} "
++            f"({gap_pct:+.2f}%) | Confirm: {conf_count}/{CONFIRMATION_DAYS}"
++            + (f" | Pending: {pending}" if pending else "")
++            + " ΓÇö cached to master_regime.json"
++        )
++        if updated_state.get("regime_changed"):
++            print(f"  ≡ƒöö REGIME CHANGED: {existing_state.get('regime', '?')} ΓåÆ {regime}")
++
++        return updated_state
+ 
+     except Exception as e:
+-        print(f"  Γ¥î [REGIME] yfinance fetch failed: {e}")
+-        cached = _load_cache()
+-        if cached:
+-            print(f"  Γå⌐∩╕Å  [REGIME] Falling back to last cached regime: {cached['regime']}")
+-            cached["source"] = "cache"
+-            return cached
+-        print(f"  Γå⌐∩╕Å  [REGIME] No cache available ΓÇö defaulting to BULL (safe)")
+-        return _default_regime("live")
++        # ΓöÇΓöÇ 6. Graceful degradation: maintain last known regime ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++        error_warning = (
++            f"≡ƒö┤ [REGIME] yfinance fetch failed: {e}. "
++            f"Maintaining last known regime: {existing_state.get('regime', 'BULL')}"
++        )
++        print(f"  Γ¥î {error_warning}")
++        logger.error(error_warning)
++
++        existing_state["source"]  = "cache"
++        existing_state["warning"] = error_warning
++        existing_state["regime_changed"] = False
++        existing_state.setdefault("pending_regime", None)
++        existing_state.setdefault("confirmation_count", 0)
++        return existing_state
+ 
+ 
+ def get_regime_from_cache() -> dict:
+     """
+     Read-only cache accessor for the dashboard and lightweight consumers.
+     Does NOT trigger a yfinance download under any circumstances.
+-    Returns None-filled dict if cache is missing.
++    Returns a default BULL dict if cache is missing.
+     """
+     cached = _load_cache()
+     if cached:
+         cached["source"] = "cache"
++        cached.setdefault("pending_regime", None)
++        cached.setdefault("confirmation_count", 0)
++        cached.setdefault("regime_changed", False)
++        cached.setdefault("warning", None)
+         return cached
+     return _default_regime("cache")
+ 
+ 
++# ΓöÇΓöÇΓöÇ Convenience helpers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
++
++def is_bull_market() -> bool:
++    """Returns True if the current confirmed regime is BULL."""
++    return get_regime_from_cache().get("regime", "BULL") == "BULL"
++
++
++def is_bear_market() -> bool:
++    """Returns True if the current confirmed regime is BEAR."""
++    return get_regime_from_cache().get("regime", "BULL") == "BEAR"
++
++
++def get_confirmation_status() -> str:
++    """
++    Human-readable confirmation progress string.
++    e.g.  'BULL (stable 47/47)'  or  'BULL ΓåÆ BEAR pending (1/2 days)'
++    """
++    state = get_regime_from_cache()
++    confirmed = state.get("regime", "BULL")
++    pending   = state.get("pending_regime")
++    count     = state.get("confirmation_count", 0)
++
++    if pending:
++        return f"{confirmed} ΓåÆ {pending} pending ({count}/{CONFIRMATION_DAYS} days)"
++    return f"{confirmed} (stable {count}/{CONFIRMATION_DAYS})"
++
++
+ # ΓöÇΓöÇΓöÇ CLI test ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ if __name__ == "__main__":
+-    r = get_regime(force_refresh=True)
+-    print(f"\n{'ΓöÇ'*50}")
+-    print(f"Regime  : {r['regime']}")
+-    print(f"NIFTY   : Γé╣{r['nifty']:,.2f}")
+-    print(f"200-SMA : Γé╣{r['sma200']:,.2f}")
+-    print(f"Gap     : {r['gap_pct']:+.2f}%")
+-    print(f"Source  : {r['source']}")
+-    print(f"Time    : {r['timestamp']}")
++    import sys
++    # Ensure UTF-8 output on Windows terminals that default to cp1252
++    if hasattr(sys.stdout, "reconfigure"):
++        sys.stdout.reconfigure(encoding="utf-8")
++    force = "--force" in sys.argv
++
++    r = get_regime(force_refresh=force)
++
++    print(f"\n{'ΓöÇ'*60}")
++    print(f"{'REGIME DETECTION REPORT':^60}")
++    print(f"{'ΓöÇ'*60}")
++    print(f"Confirmed Regime  : {r['regime']}")
++    print(f"NIFTY Close       : Γé╣{r['nifty']:,.2f}")
++    print(f"200-SMA           : Γé╣{r['sma200']:,.2f}")
++    print(f"Gap               : {r['gap_pct']:+.2f}%")
++    print(f"Source            : {r['source']}")
++    print(f"Timestamp         : {r['timestamp']}")
++    print(f"Regime Changed    : {r.get('regime_changed', False)}")
++    print(f"Pending Regime    : {r.get('pending_regime', 'None')}")
++    print(f"Confirmation      : {r.get('confirmation_count', 0)}/{CONFIRMATION_DAYS} days")
++    if r.get("warning"):
++        print(f"\nΓÜá∩╕Å  Warning: {r['warning']}")
++    print(f"\nConfirmation Status: {get_confirmation_status()}")
++    print(f"{'ΓöÇ'*60}")

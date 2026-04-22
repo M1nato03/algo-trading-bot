@@ -450,6 +450,84 @@ with tab_a:
         </div>
         """, unsafe_allow_html=True)
 
+    # ── Regime Confirmation Status Panel (v2 — edge-case awareness) ──
+    st.markdown('<div class="section-title">🔍 Regime Confirmation Engine</div>', unsafe_allow_html=True)
+
+    # Pull confirmation fields from master_regime.json (written by regime_manager v2)
+    conf_count   = master_regime.get("confirmation_count", 0) if master_regime else 0
+    pending_reg  = master_regime.get("pending_regime")        if master_regime else None
+    regime_warn  = master_regime.get("warning")               if master_regime else None
+    regime_src   = master_regime.get("source", "cache")       if master_regime else "cache"
+    regime_ts    = master_regime.get("timestamp", "N/A")      if master_regime else "N/A"
+    regime_chg   = master_regime.get("regime_changed", False) if master_regime else False
+
+    # Stale-data check: parse timestamp and warn if >3 calendar days old
+    _stale_warn = None
+    try:
+        import pytz
+        _ist = pytz.timezone("Asia/Kolkata")
+        from datetime import timezone
+        _ts  = datetime.fromisoformat(regime_ts)
+        if _ts.tzinfo is None:
+            _ts = _ist.localize(_ts)
+        _days_old = (datetime.now(_ist) - _ts).days
+        if _days_old > 3:
+            _stale_warn = f"⚠️ Regime data is {_days_old} days old — run regime_manager.py --force to refresh."
+    except Exception:
+        _days_old = None
+
+    conf_max   = 2  # CONFIRMATION_DAYS constant from regime_manager
+    conf_pct   = min((conf_count / conf_max) * 100, 100)
+    conf_color = "#3fb950" if not pending_reg else "#d29922"
+
+    # Confirmation progress bar
+    rc1, rc2, rc3 = st.columns(3)
+    with rc1:
+        status_label = "Stable" if not pending_reg else f"Pending {pending_reg}"
+        status_color = "#3fb950" if not pending_reg else "#d29922"
+        st.markdown(f'''
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 18px;">
+            <div class="metric-label">Confirmation Status</div>
+            <div style="font-size:1rem;font-weight:700;color:{status_color};font-family:\\'JetBrains Mono\\',monospace;margin-top:4px;">{status_label}</div>
+            <div style="background:#21262d;border-radius:4px;height:5px;margin-top:10px;overflow:hidden;">
+                <div style="background:{conf_color};height:5px;width:{conf_pct:.0f}%;border-radius:4px;transition:width 0.3s;"></div>
+            </div>
+            <div class="metric-sub" style="margin-top:5px;">{conf_count}/{conf_max} days confirmed</div>
+        </div>
+        ''', unsafe_allow_html=True)
+    with rc2:
+        data_age  = f"{_days_old}d old" if _days_old is not None else "N/A"
+        age_color = "#f85149" if (_days_old or 0) > 3 else "#3fb950" if (_days_old or 0) == 0 else "#d29922"
+        st.markdown(f'''
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 18px;">
+            <div class="metric-label">Data Freshness</div>
+            <div style="font-size:1rem;font-weight:700;color:{age_color};font-family:\\'JetBrains Mono\\',monospace;margin-top:4px;">{data_age}</div>
+            <div class="metric-sub" style="margin-top:4px;">Source: {regime_src}</div>
+            <div class="metric-sub" style="margin-top:2px;">{'🔄 Regime changed this run' if regime_chg else 'No regime change'}</div>
+        </div>
+        ''', unsafe_allow_html=True)
+    with rc3:
+        # Format IST timestamp nicely
+        try:
+            _ts_disp = datetime.fromisoformat(regime_ts).strftime("%d %b %Y %H:%M IST")
+        except Exception:
+            _ts_disp = regime_ts
+        st.markdown(f'''
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 18px;">
+            <div class="metric-label">Last Regime Update</div>
+            <div style="font-size:0.85rem;font-weight:600;color:#8b949e;font-family:\\'JetBrains Mono\\',monospace;margin-top:4px;">{_ts_disp}</div>
+            <div class="metric-sub" style="margin-top:4px;">master_regime.json</div>
+        </div>
+        ''', unsafe_allow_html=True)
+
+    # Stale data warning banner
+    if _stale_warn:
+        st.warning(_stale_warn)
+
+    # Edge-case warning from regime_manager (oscillation, boundary, fetch failure)
+    if regime_warn:
+        st.info(f"🔄 Regime Engine: {regime_warn}")
+
     st.markdown("<br>", unsafe_allow_html=True)
 
 
@@ -608,6 +686,11 @@ with tab_b:
             <div style="font-size:0.62rem;color:#8b949e;margin-top:4px;">{vault_pct_remaining:.0f}% intact · T3 rescue only</div>
         </div>''', unsafe_allow_html=True)
     
+        # Vault Health Warning Banner
+        if b_vault_bal < 10000:
+            st.warning(f"⚠️  **Emergency Vault Critically Low ({fmt_inr(b_vault_bal)})**\n\n"
+                       f"T3 entries are functionally restricted until the vault recharges via profitable exits.")
+    
         st.markdown('<div class="section-title">📋 Active Trades</div>', unsafe_allow_html=True)
     
         slots = dip_buyer_data.get("slots", [])
@@ -623,15 +706,15 @@ with tab_b:
                 if s.get("T3"): tranches.append("T3")
                 tranche_str = "+".join(tranches) if tranches else "-"
             
-                entry = s.get("Entry ₹", 0)
-                curr = s.get("Current ₹", 0)
-                if entry and entry > 0:
+                entry = float(s.get("Entry ₹") or 0)
+                curr  = float(s.get("Current ₹") or 0)
+                if entry > 0:
                     pnl_pct = ((curr - entry) / entry) * 100
                 else:
                     pnl_pct = 0.0
                 
-                dist_sma = s.get("Dist to 200-SMA", 0)
-                dist_sl = s.get("Dist to SL (28%)", 0)
+                dist_sma = float(s.get("Dist to 200-SMA") or 0)
+                dist_sl  = float(s.get("Dist to SL (28%)") or 0)
             
                 rows.append({
                     "Ticker": s.get("Symbol", "-"),

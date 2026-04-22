@@ -1,0 +1,27 @@
+{
+  "updated_at": "2026-04-21T20:39:28.585828",
+  "score": 81.4,
+  "label": "Extreme Greed",
+  "components": {
+    "vix": {
+      "raw": 17.53,
+      "normalized": 74.9
+    },
+    "nifty_sma_distance": {
+      "raw": -2.28,
+      "normalized": 42.4
+    },
+    "advance_decline": {
+      "raw": 0.737,
+      "normalized": 89.5
+    },
+    "gold_vs_nifty": {
+      "raw": -6.73,
+      "normalized": 100.0
+    },
+    "highs_vs_lows": {
+      "raw": 1.0,
+      "normalized": 100.0
+    }
+  }
+}

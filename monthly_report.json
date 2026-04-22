@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-04-22 13:46:04",
+  "months": [
+    {
+      "month": "2026-04",
+      "trades": 2,
+      "winners": 2,
+      "losers": 0,
+      "win_rate_pct": 100.0,
+      "total_pnl": 5193.23,
+      "best_performer": "ATGL",
+      "best_pnl": 2990.42,
+      "best_pnl_pct": 15.13,
+      "worst_performer": "360ONE",
+      "worst_pnl": 2202.81,
+      "worst_pnl_pct": 11.04,
+      "capital_deployed": 39770.93,
+      "capital_util_pct": 8.0
+    }
+  ]
+}

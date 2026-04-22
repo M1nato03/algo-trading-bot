@@ -1,13 +1,21 @@
 {
-  "cash": 350532.9752044678,
+  "cash": 543.0717926025391,
   "positions": {
+    "GOLDBEES": {
+      "shares": 2795,
+      "entry_price": 125.22000122070312,
+      "sector": "GOLD_DEBT",
+      "strategy": "BEAR_ETF",
+      "allocation": 70.0,
+      "entry_date": "2026-04-21"
+    },
     "EBBETF0430": {
       "shares": 95,
-      "entry_price": 1560.989990234375,
+      "entry_price": 1574.3599853515625,
       "sector": "GOLD_DEBT",
       "strategy": "BEAR_ETF",
       "allocation": 30.0,
-      "entry_date": "2026-04-09"
+      "entry_date": "2026-04-21"
     }
   },
   "trade_history": [
@@ -172,7 +180,38 @@
       "strategy": "BEAR_ETF",
       "reason": "BEAR rotation 30%",
       "date": "2026-04-09"
+    },
+    {
+      "action": "SELL",
+      "symbol": "EBBETF0430",
+      "shares": 95,
+      "entry_price": 1560.989990234375,
+      "exit_price": 1574.3599853515625,
+      "pnl": 1270.15,
+      "reason": "BEAR_REBALANCE",
+      "rationale": "N/A",
+      "date": "2026-04-21"
+    },
+    {
+      "action": "BUY",
+      "symbol": "GOLDBEES",
+      "shares": 2795,
+      "entry_price": 125.22000122070312,
+      "pnl": 0,
+      "strategy": "BEAR_ETF",
+      "reason": "BEAR rotation 70%",
+      "date": "2026-04-21"
+    },
+    {
+      "action": "BUY",
+      "symbol": "EBBETF0430",
+      "shares": 95,
+      "entry_price": 1574.3599853515625,
+      "pnl": 0,
+      "strategy": "BEAR_ETF",
+      "reason": "BEAR rotation 30%",
+      "date": "2026-04-21"
     }
   ],
-  "last_rebalance": "2026-04-09"
+  "last_rebalance": "2026-04-21"
 }

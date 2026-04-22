@@ -27,12 +27,13 @@ Built by: Jenil (IITRAM) — Algo Trading Learning Portfolio
 Engine  : backtrader + yfinance + matplotlib
 """
 
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
 import backtrader as bt
 import yfinance as yf
 import pandas as pd
 import numpy as np
 import os
-import sys
 import io
 import joblib
 # BUG FIX (M7): Removed local SECTOR_MAP — was duplicated with inconsistent entries.

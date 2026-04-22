@@ -17,18 +17,16 @@ import numpy as np
 import time
 from execution_router import route_dummy_order
 from regime_manager import get_regime
+from state_validator import validate_state_before_trading
 
+# ─── Sentiment Engine (unified replacement for news_filter + sentiment_filter) ─
 try:
-    from sentiment_filter import should_skip_trade
+    from sentiment_engine import should_veto_stock, get_position_size_multiplier
+    SENTIMENT_ENGINE_OK = True
 except ImportError:
-    def should_skip_trade(sym): return False
-
-try:
-    from news_filter import is_sector_vetoed
-    NEWS_FILTER_AVAILABLE = True
-except ImportError:
-    NEWS_FILTER_AVAILABLE = False
-    def is_sector_vetoed(sector): return False
+    SENTIMENT_ENGINE_OK = False
+    def should_veto_stock(ticker): return (False, "")
+    def get_position_size_multiplier(): return 1.0
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -274,64 +272,67 @@ def execute_momentum(portfolio):
 
     approved = []
     for sym, data in sector_capped:
-        if not should_skip_trade(sym):
-            blocked = check_anomaly_block(sym)
-            if blocked:
-                print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
-                continue
+        # ── Sentiment Engine veto (replaces old sentiment_filter + news_filter) ──
+        vetoed, veto_reason = should_veto_stock(sym)
+        if vetoed:
+            print(f"    🚫 {sym} vetoed by Sentiment Engine: {veto_reason}")
+            continue
+
+        blocked = check_anomaly_block(sym)
+        if blocked:
+            print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
+            continue
                 
-            # ML AI VETO
-            passes_ml = True
-            if rf_model is not None:
-                df_ml = get_stock_data(sym, period='1y')
-                if df_ml is not None and not df_ml.empty and len(df_ml) > 200:
-                    try:
-                        delta = df_ml['Close'].diff()
-                        up = delta.clip(lower=0)
-                        down = -1 * delta.clip(upper=0)
-                        rs = up.ewm(com=13, adjust=False).mean() / down.ewm(com=13, adjust=False).mean()
-                        rsi_14 = 100 - (100 / (1 + rs))
-                        
-                        ema12 = df_ml['Close'].ewm(span=12, adjust=False).mean()
-                        ema26 = df_ml['Close'].ewm(span=26, adjust=False).mean()
-                        macd = ema12 - ema26
-                        macd_signal = macd.ewm(span=9, adjust=False).mean()
-                        macd_hist = macd - macd_signal
-                        
-                        log_ret = np.log(df_ml['Close'] / df_ml['Close'].shift(1))
-                        hv_20 = log_ret.rolling(window=20).std() * np.sqrt(252) * 100
-                        
-                        sma_200 = df_ml['Close'].rolling(window=200).mean()
-                        dist_sma_200 = ((df_ml['Close'] - sma_200) / sma_200) * 100
-                        
-                        features = np.array([[
-                            rsi_14.iloc[-1], macd.iloc[-1], macd_signal.iloc[-1], 
-                            macd_hist.iloc[-1], hv_20.iloc[-1], dist_sma_200.iloc[-1]
-                        ]])
-                        if np.isnan(features).any():
-                            print(f"    ❌ {sym} vetoed: NaN ML Features")
+        # ML AI VETO
+        passes_ml = True
+        if rf_model is not None:
+            df_ml = get_stock_data(sym, period='1y')
+            if df_ml is not None and not df_ml.empty and len(df_ml) > 200:
+                try:
+                    delta = df_ml['Close'].diff()
+                    up = delta.clip(lower=0)
+                    down = -1 * delta.clip(upper=0)
+                    rs = up.ewm(com=13, adjust=False).mean() / down.ewm(com=13, adjust=False).mean()
+                    rsi_14 = 100 - (100 / (1 + rs))
+                    
+                    ema12 = df_ml['Close'].ewm(span=12, adjust=False).mean()
+                    ema26 = df_ml['Close'].ewm(span=26, adjust=False).mean()
+                    macd = ema12 - ema26
+                    macd_signal = macd.ewm(span=9, adjust=False).mean()
+                    macd_hist = macd - macd_signal
+                    
+                    log_ret = np.log(df_ml['Close'] / df_ml['Close'].shift(1))
+                    hv_20 = log_ret.rolling(window=20).std() * np.sqrt(252) * 100
+                    
+                    sma_200 = df_ml['Close'].rolling(window=200).mean()
+                    dist_sma_200 = ((df_ml['Close'] - sma_200) / sma_200) * 100
+                    
+                    features = np.array([[
+                        rsi_14.iloc[-1], macd.iloc[-1], macd_signal.iloc[-1], 
+                        macd_hist.iloc[-1], hv_20.iloc[-1], dist_sma_200.iloc[-1]
+                    ]])
+                    if np.isnan(features).any():
+                        print(f"    ❌ {sym} vetoed: NaN ML Features")
+                        passes_ml = False
+                    else:
+                        feats_scaled = scaler.transform(features)
+                        prob_buy = rf_model.predict_proba(feats_scaled)[0, 1]
+                        if prob_buy < 0.60:
+                            print(f"    ❌ {sym} AI Veto: {prob_buy*100:.1f}% confidence < 60.0%")
                             passes_ml = False
                         else:
-                            feats_scaled = scaler.transform(features)
-                            prob_buy = rf_model.predict_proba(feats_scaled)[0, 1]
-                            if prob_buy < 0.60:
-                                print(f"    ❌ {sym} AI Veto: {prob_buy*100:.1f}% confidence < 60.0%")
-                                passes_ml = False
-                            else:
-                                f_names = ['RSI_14', 'MACD', 'MACD_Signal', 'MACD_Hist', 'HV_20', 'Dist_SMA_200']
-                                top_idx = np.argsort(rf_model.feature_importances_)[-3:][::-1]
-                                data['rationale'] = f"Driven by: {', '.join([f_names[i] for i in top_idx])}"
-                    except Exception as e:
-                        print(f"    ⚠️ ML computation failed for {sym}: {e}")
-                        passes_ml = False
-                else:
+                            f_names = ['RSI_14', 'MACD', 'MACD_Signal', 'MACD_Hist', 'HV_20', 'Dist_SMA_200']
+                            top_idx = np.argsort(rf_model.feature_importances_)[-3:][::-1]
+                            data['rationale'] = f"Driven by: {', '.join([f_names[i] for i in top_idx])}"
+                except Exception as e:
+                    print(f"    ⚠️ ML computation failed for {sym}: {e}")
                     passes_ml = False
+            else:
+                passes_ml = False
                     
-            if passes_ml:
-                approved.append((sym, data))
-                print(f"    ✅ {sym} approved")
-        else:
-            print(f"    ❌ {sym} blocked by sentiment")
+        if passes_ml:
+            approved.append((sym, data))
+            print(f"    ✅ {sym} approved")
             
         if len(approved) == TOP_N: break
         
@@ -353,6 +354,11 @@ def execute_momentum(portfolio):
     total_equity = portfolio['cash'] + holdings_value
     print(f"  💼 Total Equity for sizing: ₹{total_equity:,.0f}  (Cash ₹{portfolio['cash']:,.0f} + Holdings ₹{holdings_value:,.0f})")
 
+    # ── Fear & Greed position size adjustment ────────────────────────────────
+    fg_multiplier = get_position_size_multiplier()
+    if fg_multiplier < 1.0:
+        print(f"  📐 Fear & Greed multiplier: {fg_multiplier:.2f}× (reducing allocations)")
+
     # Inverse-vol sizing
     total_inv_vol = sum(1/d['vol'] for _, d in approved if d['vol'] > 0)
     # HOTFIX C3: Guard against division by zero if all approved stocks
@@ -364,7 +370,7 @@ def execute_momentum(portfolio):
     target_positions = {}
     for sym, data in approved:
         weight = (1/data['vol']) / total_inv_vol
-        allocation = total_equity * HALF_KELLY * weight  # ← Total Equity, not cash
+        allocation = total_equity * HALF_KELLY * weight * fg_multiplier  # ← Equity × Kelly × weight × F&G adj
         price = get_current_price(sym)
         if price:
             shares = int(allocation / price)
@@ -408,9 +414,10 @@ def execute_momentum(portfolio):
     to_buy = set(target_positions.keys()) - set(portfolio['positions'].keys())
     for sym in to_buy:
         if sym in MANUAL_EXCLUDE: continue
-        sec = SECTOR_MAP.get(sym, None)
-        if sec and is_sector_vetoed(sec):
-            print(f"  📰 {sym}: VETOED by news")
+        # Sentiment engine veto check at buy execution time
+        vetoed_at_buy, buy_veto_reason = should_veto_stock(sym)
+        if vetoed_at_buy:
+            print(f"  🚫 {sym}: VETOED at buy — {buy_veto_reason}")
             continue
         
         pos = target_positions[sym]
@@ -659,6 +666,15 @@ def execute_gold_debt_rotation(portfolio):
 
 # ─── Main Execution ─────────────────────────────────────────
 def run_rebalance():
+    # === STATE VALIDATION GATE ===
+    print("\n🔍 Pre-trade State Validation...")
+    if not validate_state_before_trading("."):
+        print("❌ STATE VALIDATION FAILED - Aborting trade execution!")
+        print("Review validation_report_*.json for details")
+        return False  # Abort trading
+    
+    print("✅ State validation passed - Proceeding with rebalance\n")
+
     print(f"\n{'='*65}")
     print(f"PAPER TRADING DYNAMIC REBALANCE — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     print(f"{'='*65}")
