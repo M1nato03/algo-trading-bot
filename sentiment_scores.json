@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-04-21T20:38:18.637806",
+  "updated_at": "2026-04-23T16:19:44.195659",
   "total_stocks": 35,
-  "total_headlines": 111,
-  "model": "FinBERT-India-v1",
+  "total_headlines": 115,
+  "model": "Gemini-2.0-flash (fallback)",
   "scores": {
     "532714": {
       "raw": 0.0,
@@ -12,16 +12,16 @@
       "headlines_used": []
     },
     "HYUNDAI": {
-      "raw": -0.0441,
-      "weighted": -0.03,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 1,
       "headlines_used": [
         {
           "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.044,
-          "weighted": -0.03
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -33,61 +33,80 @@
       "headlines_used": []
     },
     "COALINDIA": {
-      "raw": -0.5292,
-      "weighted": -0.1349,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 4,
       "headlines_used": [
         {
           "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.044,
-          "weighted": -0.011
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Steel Exchange India raises ₹75 crore from IMR Group via convertible warrants",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.944,
-          "weighted": -0.241
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Gold Price Outlook: Is the yellow metal still the most trusted asset for Indian households?",
+          "title": "Copper, zinc, aluminium trade mix amid US-Iran war uncertainty; what's the outlook ahead for base me",
           "source": "LiveMint Markets",
-          "raw_score": -0.599,
-          "weighted": -0.153
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Precious metals outlook: Is silver the better bet than gold right now? What analysts say",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
     "BSE": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": []
+      "credibility_avg": 0.85,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "BSE 400 SMID index back to pre-US-Iran war level. Is it good time to buy smallcap, midcap stocks?",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ]
     },
     "NATIONALUM": {
-      "raw": -0.5292,
-      "weighted": -0.1349,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 4,
       "headlines_used": [
         {
           "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.044,
-          "weighted": -0.011
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Steel Exchange India raises ₹75 crore from IMR Group via convertible warrants",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.944,
-          "weighted": -0.241
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Gold Price Outlook: Is the yellow metal still the most trusted asset for Indian households?",
+          "title": "Copper, zinc, aluminium trade mix amid US-Iran war uncertainty; what's the outlook ahead for base me",
           "source": "LiveMint Markets",
-          "raw_score": -0.599,
-          "weighted": -0.153
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Precious metals outlook: Is silver the better bet than gold right now? What analysts say",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -99,22 +118,16 @@
       "headlines_used": []
     },
     "MCX": {
-      "raw": 0.0312,
-      "weighted": 0.0212,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Power, energy cues seen boosting stocks: BHEL, Adani Power, Gujarat Gas, BPCL, MCX",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.914,
-          "weighted": -0.621
-        },
-        {
-          "title": "Gold price today: Rate drops on MCX due to profit booking; lingering uncertainty on US-Iran talks we",
+          "title": "NSE eyes MCX turf with market-making push for Brent futures",
           "source": "LiveMint Markets",
-          "raw_score": 0.976,
-          "weighted": 0.664
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -147,22 +160,28 @@
       "headlines_used": []
     },
     "SUZLON": {
-      "raw": -0.5187,
-      "weighted": -0.4371,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 3,
       "headlines_used": [
+        {
+          "title": "Stocks to watch on Wednesday: Suzlon, BEML, HDFC Life, PNC Infratech, KNR Constructions",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.044,
-          "weighted": -0.03
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Suzlon Energy shares climb 3.3% amid wind energy tailwind narrative",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.993,
-          "weighted": -0.844
+          "title": "Vodafone Idea, JP Power, Suzlon, Reliance Power among the most traded stocks today, 23 April 2026",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -174,66 +193,78 @@
       "headlines_used": []
     },
     "TRENT": {
-      "raw": -0.8628,
-      "weighted": -0.6267,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 6,
       "headlines_used": [
+        {
+          "title": "Trent shares slip 2.5% despite analyst Buy ratings after strong Q4",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Trent Q4 profit up y-o-y, Tech Mahindra & Havells Q4 profit rise, SBI L",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Sensex surges 700 points at midday; Trent, Bajaj Finance lead rally on ceasefire optimism",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.929,
-          "weighted": -0.632
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Markets reverse early losses, Sensex climbs 377 points by midday; SBI, Trent lead gains",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.953,
-          "weighted": -0.648
-        },
-        {
-          "title": "Trent seeks nod for fundraise, bonus issue as FY27 expansion drive kicks in",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.706,
-          "weighted": -0.6
+          "title": "Trent, L&amp;T to HDFC Bank: How are the worst-performing Nifty 50 stocks of last month faring in Ap",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
     "HEROMOTOCO": {
-      "raw": -0.6293,
-      "weighted": -0.1599,
-      "credibility_avg": 0.87,
-      "headline_count": 7,
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 10,
       "headlines_used": [
         {
-          "title": "Groww reports 87% revenue jump in Q4, posts ₹686.4 crore profit as Board sees Director exit",
+          "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.962,
-          "weighted": -0.245
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Markets reverse early losses, Sensex climbs 377 points by midday; SBI, Trent lead gains",
+          "title": "Imagicaa launches summer campaign with sundowner events, targets family and Gen Z visitors",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.953,
-          "weighted": -0.243
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Poonawalla Fincorp launches AI platform to automate 80% of customer interactions",
+          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.741,
-          "weighted": -0.189
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "US-Iran peace talks: Why could oil prices stay above $85/barrel even if Strait of Hormuz opens? Expl",
-          "source": "LiveMint Markets",
-          "raw_score": 0.006,
-          "weighted": 0.002
+          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "'No theme runs forever': Devina Mehra busts the ‘buy and forget’ investing myth",
-          "source": "LiveMint Markets",
-          "raw_score": -0.877,
-          "weighted": -0.224
+          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -252,40 +283,40 @@
       "headlines_used": []
     },
     "EICHERMOT": {
-      "raw": -0.6293,
-      "weighted": -0.1599,
-      "credibility_avg": 0.87,
-      "headline_count": 7,
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 10,
       "headlines_used": [
         {
-          "title": "Groww reports 87% revenue jump in Q4, posts ₹686.4 crore profit as Board sees Director exit",
+          "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.962,
-          "weighted": -0.245
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Markets reverse early losses, Sensex climbs 377 points by midday; SBI, Trent lead gains",
+          "title": "Imagicaa launches summer campaign with sundowner events, targets family and Gen Z visitors",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.953,
-          "weighted": -0.243
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Poonawalla Fincorp launches AI platform to automate 80% of customer interactions",
+          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.741,
-          "weighted": -0.189
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "US-Iran peace talks: Why could oil prices stay above $85/barrel even if Strait of Hormuz opens? Expl",
-          "source": "LiveMint Markets",
-          "raw_score": 0.006,
-          "weighted": 0.002
+          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "'No theme runs forever': Devina Mehra busts the ‘buy and forget’ investing myth",
-          "source": "LiveMint Markets",
-          "raw_score": -0.877,
-          "weighted": -0.224
+          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
@@ -325,82 +356,82 @@
       "headlines_used": []
     },
     "CIPLA": {
-      "raw": -0.5872,
-      "weighted": -0.1497,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Over a dozen stocks, including UltraTech, Lupin, Aurobindo Pharma, EMS, Amagi Media, Zee, PC Jewelle",
+          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.587,
-          "weighted": -0.15
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
     "DRREDDY": {
-      "raw": -0.5872,
-      "weighted": -0.1497,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Over a dozen stocks, including UltraTech, Lupin, Aurobindo Pharma, EMS, Amagi Media, Zee, PC Jewelle",
+          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.587,
-          "weighted": -0.15
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
     "MARUTI": {
-      "raw": -0.6293,
-      "weighted": -0.1599,
-      "credibility_avg": 0.87,
-      "headline_count": 7,
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 10,
       "headlines_used": [
         {
-          "title": "Groww reports 87% revenue jump in Q4, posts ₹686.4 crore profit as Board sees Director exit",
+          "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.962,
-          "weighted": -0.245
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Markets reverse early losses, Sensex climbs 377 points by midday; SBI, Trent lead gains",
+          "title": "Imagicaa launches summer campaign with sundowner events, targets family and Gen Z visitors",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.953,
-          "weighted": -0.243
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "Poonawalla Fincorp launches AI platform to automate 80% of customer interactions",
+          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.741,
-          "weighted": -0.189
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "US-Iran peace talks: Why could oil prices stay above $85/barrel even if Strait of Hormuz opens? Expl",
-          "source": "LiveMint Markets",
-          "raw_score": 0.006,
-          "weighted": 0.002
+          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
-          "title": "'No theme runs forever': Devina Mehra busts the ‘buy and forget’ investing myth",
-          "source": "LiveMint Markets",
-          "raw_score": -0.877,
-          "weighted": -0.224
+          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
     "LUPIN": {
-      "raw": -0.5872,
-      "weighted": -0.3993,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Over a dozen stocks, including UltraTech, Lupin, Aurobindo Pharma, EMS, Amagi Media, Zee, PC Jewelle",
+          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.587,
-          "weighted": -0.399
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ]
     },
