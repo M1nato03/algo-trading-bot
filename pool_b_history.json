@@ -169,7 +169,41 @@
       "pnl_pct": 15.13,
       "holding_days": 8,
       "status": "CLOSED"
+    },
+    {
+      "trade_id": "PB011",
+      "symbol": "360ONE",
+      "ticker": "360ONE.NS",
+      "entry_date": "2026-04-09",
+      "entry_price": 998.0,
+      "tranche": "T1",
+      "shares": 20,
+      "capital_deployed": 19979.96,
+      "exit_date": "2026-04-20",
+      "exit_price": 1109.25,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2202.81,
+      "pnl_pct": 11.04,
+      "holding_days": 11,
+      "status": "CLOSED"
+    },
+    {
+      "trade_id": "PB012",
+      "symbol": "ATGL",
+      "ticker": "ATGL.NS",
+      "entry_date": "2026-04-09",
+      "entry_price": 549.2,
+      "tranche": "T1",
+      "shares": 36,
+      "capital_deployed": 19790.97,
+      "exit_date": "2026-04-17",
+      "exit_price": 632.9,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2990.42,
+      "pnl_pct": 15.13,
+      "holding_days": 8,
+      "status": "CLOSED"
     }
   ],
-  "last_updated": "2026-04-23 16:20:38"
+  "last_updated": "2026-04-24 14:56:44"
 }
