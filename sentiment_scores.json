@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-04-24T14:55:04.439370",
+  "updated_at": "2026-04-27T16:01:25.983325",
   "total_stocks": 35,
-  "total_headlines": 115,
+  "total_headlines": 113,
   "model": "Gemini-2.0-flash (fallback)",
   "scores": {
     "532714": {
@@ -14,16 +14,9 @@
     "HYUNDAI": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ]
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": []
     },
     "IRCTC": {
       "raw": 0.0,
@@ -36,28 +29,16 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 4,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
+          "title": "JSW Steel, Japan’s JFE formalise 50:50 joint venture ‘JSW JFE Steel Ltd’ in Odisha",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Steel Exchange India raises ₹75 crore from IMR Group via convertible warrants",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Copper, zinc, aluminium trade mix amid US-Iran war uncertainty; what's the outlook ahead for base me",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Precious metals outlook: Is silver the better bet than gold right now? What analysts say",
+          "title": "Lighter metal, heavier wallets: has the aluminium rally hit its melting point?",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -67,43 +48,24 @@
     "BSE": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "BSE 400 SMID index back to pre-US-Iran war level. Is it good time to buy smallcap, midcap stocks?",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ]
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": []
     },
     "NATIONALUM": {
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 4,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
+          "title": "JSW Steel, Japan’s JFE formalise 50:50 joint venture ‘JSW JFE Steel Ltd’ in Odisha",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Steel Exchange India raises ₹75 crore from IMR Group via convertible warrants",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Copper, zinc, aluminium trade mix amid US-Iran war uncertainty; what's the outlook ahead for base me",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Precious metals outlook: Is silver the better bet than gold right now? What analysts say",
+          "title": "Lighter metal, heavier wallets: has the aluminium rally hit its melting point?",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -120,16 +82,9 @@
     "MCX": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "NSE eyes MCX turf with market-making push for Brent futures",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ]
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": []
     },
     "PREMIERENE": {
       "raw": 0.0,
@@ -163,22 +118,16 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Stocks to watch on Wednesday: Suzlon, BEML, HDFC Life, PNC Infratech, KNR Constructions",
-          "source": "Hindu BusinessLine Markets",
+          "title": "Top Gainers &amp; Losers on April 27: Sun Pharma, Varun Beverages, Suzlon Energy, Anant Raj among to",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "9 Stocks to Watch: Suzlon, Hyundai, TVS Motor, HCL Tech, TCS, JSW Steel",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Vodafone Idea, JP Power, Suzlon, Reliance Power among the most traded stocks today, 23 April 2026",
+          "title": "Suzlon Energy rises 6.5% to 4-month high as Street spots multiple tailwinds; stock surges 45% in Apr",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -195,8 +144,8 @@
     "TRENT": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 6,
+      "credibility_avg": 0.93,
+      "headline_count": 2,
       "headlines_used": [
         {
           "title": "Trent shares slip 2.5% despite analyst Buy ratings after strong Q4",
@@ -205,26 +154,8 @@
           "weighted": 0.0
         },
         {
-          "title": "Q4 Results Today Highlights: Trent Q4 profit up y-o-y, Tech Mahindra & Havells Q4 profit rise, SBI L",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sensex surges 700 points at midday; Trent, Bajaj Finance lead rally on ceasefire optimism",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Trent, L&amp;T to HDFC Bank: How are the worst-performing Nifty 50 stocks of last month faring in Ap",
-          "source": "LiveMint Markets",
+          "title": "TRENT: Record Date",
+          "source": "NSE Announcements",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -234,8 +165,26 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 10,
+      "headline_count": 9,
       "headlines_used": [
+        {
+          "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "FPIs turn net sellers for the week, dump ₹344 crore on Friday even as debt inflows offer cushion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Adani Green Energy Q4 con. profit soars, Shriram Finance, Hindustan Zin",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
@@ -244,24 +193,6 @@
         },
         {
           "title": "Imagicaa launches summer campaign with sundowner events, targets family and Gen Z visitors",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -286,8 +217,26 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 10,
+      "headline_count": 9,
       "headlines_used": [
+        {
+          "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "FPIs turn net sellers for the week, dump ₹344 crore on Friday even as debt inflows offer cushion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Adani Green Energy Q4 con. profit soars, Shriram Finance, Hindustan Zin",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
@@ -296,24 +245,6 @@
         },
         {
           "title": "Imagicaa launches summer campaign with sundowner events, targets family and Gen Z visitors",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -359,10 +290,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 10,
       "headlines_used": [
         {
-          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
+          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Cohance Lifesciences appoints former Cipla chief Umang Vohra as Executive Chairman, Group CEO",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets shrug off geopolitical gloom, open higher on GIFT Nifty signals; Sun Pharma leads, Axis Bank",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -373,10 +328,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 9,
       "headlines_used": [
         {
-          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
+          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets shrug off geopolitical gloom, open higher on GIFT Nifty signals; Sun Pharma leads, Axis Bank",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Broker’s call: Fortis Healthcare (Buy)",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -387,8 +366,26 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 10,
+      "headline_count": 9,
       "headlines_used": [
+        {
+          "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "FPIs turn net sellers for the week, dump ₹344 crore on Friday even as debt inflows offer cushion",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Adani Green Energy Q4 con. profit soars, Shriram Finance, Hindustan Zin",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Broker’s Call: Techno Electric & Engg (Buy)",
           "source": "Hindu BusinessLine Markets",
@@ -400,24 +397,6 @@
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
-        },
-        {
-          "title": "Tata Mutual Fund picks up ₹37 crore stake in EV-focused NBFC Mufin Green Finance",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Stocks to watch today: BEL, Adani Green, Unimech, Eveready Ind, Jio Financial, Awfis, Zodiac Energy,",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Trent posts 20% revenue jump, declares bonus issue as Zudio drives expansion",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
         }
       ]
     },
@@ -425,10 +404,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 9,
       "headlines_used": [
         {
-          "title": "Pharma lifts Nifty off lows as crude oil, geopolitics keep markets under pressure at midday",
+          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets shrug off geopolitical gloom, open higher on GIFT Nifty signals; Sun Pharma leads, Axis Bank",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Broker’s call: Fortis Healthcare (Buy)",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -438,9 +441,22 @@
     "ZFCVINDIA": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": []
+      "credibility_avg": 1.0,
+      "headline_count": 2,
+      "headlines_used": [
+        {
+          "title": "ZFCVINDIA: Resignation of Director/KMP/SMP",
+          "source": "NSE Announcements",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "ZFCVINDIA: Change in Director(s)",
+          "source": "NSE Announcements",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ]
     },
     "MEDANTA": {
       "raw": 0.0,
@@ -480,9 +496,16 @@
     "LODHA": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": []
+      "credibility_avg": 0.85,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "Q4 Results Today Highlights: Adani Green Energy Q4 con. profit soars, Shriram Finance, Hindustan Zin",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ]
     }
   }
 }
