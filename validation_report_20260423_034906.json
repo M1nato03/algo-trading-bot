@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-04-23T03:49:06.382054",
+  "validations": {
+    "pool_a": {
+      "pool": "Pool A",
+      "total_capital": 0.0,
+      "cash_balance": 0.0,
+      "deployed_capital": 0.0,
+      "realized_pnl": 0,
+      "calculated_total": 0.0,
+      "variance": 0.0,
+      "variance_pct": 0,
+      "is_valid": true
+    },
+    "pool_b": {
+      "pool": "Pool B",
+      "total_capital": 0.0,
+      "cash_balance": 0.0,
+      "deployed_capital": 0.0,
+      "realized_pnl": 0,
+      "calculated_total": 0.0,
+      "variance": 0.0,
+      "variance_pct": 0,
+      "is_valid": true
+    },
+    "pool_b_vault": {
+      "vault_balance": 0.0,
+      "standard_capital": 0.0,
+      "t3_positions_count": 0,
+      "t3_total_value": 0,
+      "closed_t3_trades_count": 0,
+      "vault_used_by_open_t3": 0,
+      "expected_vault_balance": 50000.0,
+      "vault_variance": 50000.0,
+      "vault_valid": true,
+      "is_depleted": true,
+      "warning": "Vault nearly depleted (\u20b90.00) with no active T3 trades - Check recharge logic"
+    }
+  },
+  "overall_status": "HEALTHY",
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,36 @@
+{
+  "model_type": "RandomForest",
+  "n_samples": 218,
+  "n_features": 8,
+  "features_used": [
+    "total_subscription",
+    "qib_subscription",
+    "hni_subscription",
+    "rii_subscription",
+    "issue_size_cr",
+    "sector_3m_return",
+    "market_regime",
+    "nifty_1m_return"
+  ],
+  "cv_accuracy_mean": 0.3667,
+  "cv_accuracy_std": 0.1377,
+  "cv_f1_mean": 0.3504,
+  "test_accuracy": 0.1818,
+  "test_f1": 0.2063,
+  "class_distribution": {
+    "WEAK": 100,
+    "MODERATE": 42,
+    "STRONG": 76
+  },
+  "feature_importance": {
+    "issue_size_cr": 0.217,
+    "sector_3m_return": 0.1872,
+    "hni_subscription": 0.1815,
+    "nifty_1m_return": 0.1715,
+    "qib_subscription": 0.1351,
+    "rii_subscription": 0.0945,
+    "market_regime": 0.0132,
+    "total_subscription": 0.0
+  },
+  "trained_date": "2026-04-23"
+}

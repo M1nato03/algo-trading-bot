@@ -1,32 +1,32 @@
 ========================================================================
   QUANT SNIPER v8 — STRATEGY VALIDATION QUICK-CHECK
-  Generated: 2026-04-19 21:05:01 IST
+  Generated: 2026-04-24 16:46:22 IST
 ========================================================================
 
 ┌─ POOL A: MOMENTUM / BEAR-ETF ROTATION ─────────────────────────────┐
 
-  Note          : Covering 9 closed trade(s) since 2026-01-19
-  Closed Trades : 9  (Momentum: 6  |  Bear-ETF: 3)
-  Win Rate      : 33.3%
-  Total P&L     : ₹-1,172.97
-  Avg Trade P&L : ₹-130.33
+  Note          : Covering 11 closed trade(s) since 2026-01-24
+  Closed Trades : 11  (Momentum: 6  |  Bear-ETF: 5)
+  Win Rate      : 36.4%
+  Total P&L     : ₹97.18
+  Avg Trade P&L : ₹8.83
   Best Trade    : ₹4,331.99
   Worst Trade   : ₹-3,650.40
-  Avg Hold      : 4.6 days
-  Active Pos    : 0
-  Available Cash: ₹4.99L
+  Avg Hold      : 6.8 days
+  Active Pos    : 2
+  Available Cash: ₹543.07
 
 └─────────────────────────────────────────────────────────────────────┘
 
 ┌─ POOL B: MEAN REVERSION / DIP BUYER ───────────────────────────────┐
 
-  Note          : ⚠  No Pool B sells yet — all positions still open
-  Closed Trades : 0
-  Win Rate      : 0.0%
-  Total P&L     : ₹0.00
-  Avg Trade P&L : ₹0.00
-  Open Positions: 8 / 8  (deployed ₹1.55L)
-  Available Cash: ₹3.45L
+  Note          : Covering 3 closed trade(s) since 2026-01-24
+  Closed Trades : 3
+  Win Rate      : 100.0%
+  Total P&L     : ₹7,520.73
+  Avg Trade P&L : ₹2,506.91
+  Open Positions: 5 / 8  (deployed ₹97,430.60)
+  Available Cash: ₹4.10L
   Emergency Vault: 🟢 ₹50,000.00 (100.0% intact)
 
   Tranche Breakdown (all buys ever):
@@ -38,12 +38,12 @@
 
 ┌─ PARAMETER SENSITIVITY (180-day proxy simulation) ─────────────────┐
 
-  Data: 2025-06-26 → 2026-04-17 | Tickers used: 20
+  Data: 2025-07-03 → 2026-04-24 | Tickers used: 20
 
   Pool A — ML Threshold Sensitivity:
-    threshold_0.55      : Sharpe=+0.666  WinRate=48.3%  avgRet=+0.32%
-    threshold_0.6       : Sharpe=+0.827  WinRate=48.6%  avgRet=+0.40% ← PRODUCTION
-    threshold_0.65      : Sharpe=+0.649  WinRate=48.3%  avgRet=+0.31%
+    threshold_0.55      : Sharpe=+0.903  WinRate=49.7%  avgRet=+0.43%
+    threshold_0.6       : Sharpe=+0.917  WinRate=49.6%  avgRet=+0.44% ← PRODUCTION
+    threshold_0.65      : Sharpe=+0.854  WinRate=49.2%  avgRet=+0.41%
 
   Pool B — Tranche Distance Sensitivity:
     T1=-4%_T2=-9%_T3=-14%         : Sharpe=+0.000  WinRate=0.0%  avgRet=+0.00%
@@ -54,15 +54,15 @@
 
 ┌─ ANOMALY CROSS-REFERENCE ───────────────────────────────────────────┐
 
-  Open Positions: 8  |  Anomaly DB size: 26 entries
+  Open Positions: 5  |  Anomaly DB size: 26 entries
   ✅ No open positions overlap with HIGH/CRITICAL anomalies.
 
 └─────────────────────────────────────────────────────────────────────┘
 
 ┌─ REGIME TRANSITION ANALYSIS ───────────────────────────────────────┐
 
-  Current Regime: BEAR  |  NIFTY: 24,197  SMA200: 25,163  Gap: -3.84%
-  Confirmation  : 1 days  |  Last updated: 2026-04-16T16:58:20
+  Current Regime: BEAR  |  NIFTY: 24,577  SMA200: 25,150  Gap: -2.28%
+  Confirmation  : 4 days  |  Last updated: 2026-04-23T03:49:07
   Pending Regime: None  |  Warning: None
 
   Flip Analysis (180-day window):
@@ -75,9 +75,8 @@
 
 ┌─ PARAMETER RECOMMENDATIONS ─────────────────────────────────────────┐
 
-  ⚠  Pool A win rate 33.3% is below 50%. Consider raising ML threshold to 0.65 to filter weak signals.
+  ⚠  Pool A win rate 36.4% is below 50%. Consider raising ML threshold to 0.65 to filter weak signals.
   ✅ Emergency Vault is fully intact (no T3 rescues deployed).
-  ⚠  Pool B is at max capacity (8/8 slots). No new T1 entries possible until exits occur.
   💡 Sensitivity: Pool B 'T1=-4%_T2=-9%_T3=-14%' shows higher Sharpe (0.000) than production levels. Validate over 3 years before updating SMA_T1/T2/T3 constants.
 
 └─────────────────────────────────────────────────────────────────────┘

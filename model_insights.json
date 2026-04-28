@@ -1,0 +1,130 @@
+{
+  "model_file": "rf_sniper_model.pkl",
+  "retrain_date": "2026-04-25 19:43:35",
+  "target_threshold_pct": 2.0,
+  "prediction_threshold": 0.65,
+  "n_estimators": 300,
+  "max_depth": 9,
+  "feature_count": 19,
+  "features_ranked": [
+    {
+      "name": "usdinr",
+      "importance": 0.2515,
+      "rank": 1
+    },
+    {
+      "name": "india_vix",
+      "importance": 0.2049,
+      "rank": 2
+    },
+    {
+      "name": "Dist_SMA_200",
+      "importance": 0.1059,
+      "rank": 3
+    },
+    {
+      "name": "HV_20",
+      "importance": 0.0901,
+      "rank": 4
+    },
+    {
+      "name": "price_to_52w_high",
+      "importance": 0.0757,
+      "rank": 5
+    },
+    {
+      "name": "MACD_Hist",
+      "importance": 0.0733,
+      "rank": 6
+    },
+    {
+      "name": "RSI_14",
+      "importance": 0.0479,
+      "rank": 7
+    },
+    {
+      "name": "brent_crude_pct_chg",
+      "importance": 0.0395,
+      "rank": 8
+    },
+    {
+      "name": "volume_ratio_20d",
+      "importance": 0.0208,
+      "rank": 9
+    },
+    {
+      "name": "sector_Basic Materials",
+      "importance": 0.0133,
+      "rank": 10
+    },
+    {
+      "name": "sector_Healthcare",
+      "importance": 0.0126,
+      "rank": 11
+    },
+    {
+      "name": "sector_Consumer Defensive",
+      "importance": 0.0123,
+      "rank": 12
+    },
+    {
+      "name": "sector_Consumer Cyclical",
+      "importance": 0.0096,
+      "rank": 13
+    },
+    {
+      "name": "sector_Industrials",
+      "importance": 0.0093,
+      "rank": 14
+    },
+    {
+      "name": "sector_Energy",
+      "importance": 0.0087,
+      "rank": 15
+    },
+    {
+      "name": "sector_Financial Services",
+      "importance": 0.0078,
+      "rank": 16
+    },
+    {
+      "name": "sector_Technology",
+      "importance": 0.0068,
+      "rank": 17
+    },
+    {
+      "name": "sector_Utilities",
+      "importance": 0.0064,
+      "rank": 18
+    },
+    {
+      "name": "sector_Communication Services",
+      "importance": 0.0035,
+      "rank": 19
+    }
+  ],
+  "top_3_drivers": [
+    "usdinr",
+    "india_vix",
+    "Dist_SMA_200"
+  ],
+  "champion_vs_challenger": {
+    "result": "PROMOTED",
+    "champion": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "n_features": 6
+    },
+    "challenger": {
+      "precision": 0.6069,
+      "recall": 0.0631,
+      "f1": 0.1143,
+      "n_features": 19,
+      "train_rows": 43983,
+      "test_rows": 7280,
+      "cv_f1_mean": 0.4898
+    }
+  },
+  "correlation_flags": []
+}

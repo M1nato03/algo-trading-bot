@@ -75,12 +75,62 @@ if result.returncode == 0:
 else:
     print(f"  ❌ Failed: {result.stderr}")
 
-# ─── Verify both tasks ──────────────────────────────────────────────────────
+# ─── Task 3: Model Accuracy Tracker (daily at 4:15 PM Mon-Fri) ──────────────
+tracker_script = os.path.join(project_dir, "model_accuracy_tracker.py")
+tracker_task = "AlgoTrader_Model_Accuracy"
+
+cmd_tracker = [
+    'schtasks', '/create',
+    '/tn', tracker_task,
+    '/tr', f'"{python_path}" "{tracker_script}"',
+    '/sc', 'weekly',
+    '/d', 'MON,TUE,WED,THU,FRI',
+    '/st', '16:15',
+    '/f',  # force overwrite if exists
+    '/rl', 'HIGHEST'
+]
+
+print(f"\n📅 Creating Task: {tracker_task}")
+result = subprocess.run(cmd_tracker, capture_output=True, text=True)
+
+if result.returncode == 0:
+    print(f"  ✅ Scheduled: {tracker_task}")
+    print(f"     Runs: Mon-Fri at 4:15 PM IST (after paper_trader)")
+    print(f"     Script: {tracker_script}")
+else:
+    print(f"  ❌ Failed: {result.stderr}")
+
+# ─── Task 4: Social Sentiment (daily at 3:20 PM Mon-Fri) ────────────────────
+social_script = os.path.join(project_dir, "social_sentiment.py")
+social_task = "AlgoTrader_Social_Sentiment"
+
+cmd_social = [
+    'schtasks', '/create',
+    '/tn', social_task,
+    '/tr', f'"{python_path}" "{social_script}" --run',
+    '/sc', 'weekly',
+    '/d', 'MON,TUE,WED,THU,FRI',
+    '/st', '15:20',
+    '/f',  # force overwrite if exists
+    '/rl', 'HIGHEST'
+]
+
+print(f"\n📅 Creating Task: {social_task}")
+result = subprocess.run(cmd_social, capture_output=True, text=True)
+
+if result.returncode == 0:
+    print(f"  ✅ Scheduled: {social_task}")
+    print(f"     Runs: Mon-Fri at 3:20 PM IST (before sentiment_engine)")
+    print(f"     Script: {social_script}")
+else:
+    print(f"  ❌ Failed: {result.stderr}")
+
+# ─── Verify all tasks ───────────────────────────────────────────────────────
 print(f"\n{'='*60}")
 print(f"📋 TASK VERIFICATION")
 print(f"{'='*60}")
 
-for task_name in [sentiment_task, trader_task]:
+for task_name in [sentiment_task, trader_task, tracker_task, social_task]:
     verify = subprocess.run(
         ['schtasks', '/query', '/tn', task_name, '/fo', 'LIST'],
         capture_output=True, text=True
@@ -92,3 +142,4 @@ for task_name in [sentiment_task, trader_task]:
                 print(f"   {line.strip()}")
     else:
         print(f"\n❌ {task_name}: Not found or error")
+

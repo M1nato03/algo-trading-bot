@@ -231,7 +231,7 @@ def get_momentum_rankings():
     ranked = sorted(scores.items(), key=lambda x: x[1]['return'], reverse=True)
     return ranked
 
-def execute_momentum(portfolio):
+def execute_momentum(portfolio, ml_threshold=0.60):
     print("\n📈 EXECUTING MOMENTUM LOGIC (BULL REGIME)")
 
     # BUG FIX (HR-4): 63-day throttle lives here now — NOT in run_rebalance().
@@ -264,11 +264,54 @@ def execute_momentum(portfolio):
     # Sentiment & Anomaly checking
     import joblib
     try:
-        scaler = joblib.load(os.path.join(SCRIPT_DIR, 'scaler.pkl'))
-        rf_model = joblib.load(os.path.join(SCRIPT_DIR, 'rf_sniper_model.pkl'))
+        scaler = joblib.load(os.path.join(SCRIPT_DIR, 'scaler_v2.joblib'))
+        rf_model = joblib.load(os.path.join(SCRIPT_DIR, 'rf_champion_v2.joblib'))
     except Exception as e:
         print(f"  ⚠️ ML Models not found: {e}. Veto logic skipped.")
         rf_model = None
+
+    # ── Load dynamic feature list (backward-compatible) ──────────────
+    # model_features.json is written by ml_model_train.py when a new model is promoted.
+    # If it doesn't exist, fall back to the old hardcoded 6-feature list.
+    _model_features_path = os.path.join(SCRIPT_DIR, "model_features.json")
+    LEGACY_FEATURES = ['RSI_14', 'MACD', 'MACD_Signal', 'MACD_Hist', 'HV_20', 'Dist_SMA_200']
+    try:
+        with open(_model_features_path, encoding='utf-8') as _mf:
+            _required_features = json.load(_mf).get("features", LEGACY_FEATURES)
+        print(f"  🧠 Model expects {len(_required_features)} features (from model_features.json)")
+    except Exception:
+        _required_features = LEGACY_FEATURES
+        print(f"  🧠 Using legacy 6-feature list (model_features.json not found)")
+
+    # ── Pre-fetch macro data once (shared across all stocks) ─────────
+    # Only fetch if the model requires macro features
+    _macro_needed = set(_required_features) & {'india_vix', 'sp500_pct_chg', 'usdinr', 'brent_crude_pct_chg'}
+    _macro_cache = {}
+    if _macro_needed:
+        _macro_tickers = {
+            'india_vix': '^INDIAVIX', 'sp500_pct_chg': '^GSPC',
+            'usdinr': 'INR=X', 'brent_crude_pct_chg': 'BZ=F'
+        }
+        for _mname in _macro_needed:
+            try:
+                _mraw = yf.download(_macro_tickers[_mname], period='5d', progress=False)
+                if isinstance(_mraw.columns, pd.MultiIndex):
+                    _mraw.columns = _mraw.columns.droplevel("Ticker")
+                _mraw.dropna(inplace=True)
+                if _mname in ('sp500_pct_chg', 'brent_crude_pct_chg'):
+                    # Use T-1: yesterday's % change
+                    _pct = _mraw['Close'].pct_change() * 100
+                    _macro_cache[_mname] = float(_pct.iloc[-2]) if len(_pct) >= 2 else 0.0
+                elif _mname == 'india_vix':
+                    # Use T-1: yesterday's VIX close
+                    _macro_cache[_mname] = float(_mraw['Close'].iloc[-2]) if len(_mraw) >= 2 else 15.0
+                elif _mname == 'usdinr':
+                    # Use T-1: yesterday's USD/INR close
+                    _macro_cache[_mname] = float(_mraw['Close'].iloc[-2]) if len(_mraw) >= 2 else 83.0
+            except Exception as _me:
+                print(f"    ⚠️ Macro fetch failed for {_mname}: {_me}")
+                _macro_cache[_mname] = 0.0  # Safe fallback
+        print(f"  🌍 Macro features loaded: {_macro_cache}")
 
     approved = []
     for sym, data in sector_capped:
@@ -283,12 +326,13 @@ def execute_momentum(portfolio):
             print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
             continue
                 
-        # ML AI VETO
+        # ML AI VETO — Dynamic Feature Computation
         passes_ml = True
         if rf_model is not None:
             df_ml = get_stock_data(sym, period='1y')
             if df_ml is not None and not df_ml.empty and len(df_ml) > 200:
                 try:
+                    # ── Compute all stock-specific indicators ──────────
                     delta = df_ml['Close'].diff()
                     up = delta.clip(lower=0)
                     down = -1 * delta.clip(upper=0)
@@ -306,24 +350,84 @@ def execute_momentum(portfolio):
                     
                     sma_200 = df_ml['Close'].rolling(window=200).mean()
                     dist_sma_200 = ((df_ml['Close'] - sma_200) / sma_200) * 100
-                    
-                    features = np.array([[
-                        rsi_14.iloc[-1], macd.iloc[-1], macd_signal.iloc[-1], 
-                        macd_hist.iloc[-1], hv_20.iloc[-1], dist_sma_200.iloc[-1]
-                    ]])
+
+                    # Volume ratio: today vs 20-day average (T-1 = use second-to-last)
+                    vol_ratio_20d = df_ml['Volume'] / df_ml['Volume'].rolling(window=20, min_periods=1).mean()
+
+                    # Price to 52-week high (T-1)
+                    price_to_52w = df_ml['Close'] / df_ml['Close'].rolling(window=252, min_periods=1).max()
+
+                    # ── Build feature vector using T-1 values (second-to-last row) ──
+                    # T-1 lag: use iloc[-2] for features (yesterday's values predict today)
+                    _feat_map = {
+                        'RSI_14':              float(rsi_14.iloc[-2]),
+                        'MACD':                float(macd.iloc[-2]),
+                        'MACD_Signal':         float(macd_signal.iloc[-2]),
+                        'MACD_Hist':           float(macd_hist.iloc[-2]),
+                        'HV_20':               float(hv_20.iloc[-2]),
+                        'Dist_SMA_200':        float(dist_sma_200.iloc[-2]),
+                        'volume_ratio_20d':    float(vol_ratio_20d.iloc[-2]),
+                        'price_to_52w_high':   float(price_to_52w.iloc[-2]),
+                        'delivery_pct':        np.nan,  # Bhavcopy-only — not available live
+                    }
+                    # Add macro features from pre-fetched cache
+                    _feat_map.update(_macro_cache)
+
+                    # Fetch Sector via yfinance to match training data
+                    try:
+                        info = yf.Ticker(sym).info
+                        sector = info.get('sector', 'Unknown')
+                    except Exception:
+                        sector = 'Unknown'
+                        
+                    for feature_name in _required_features:
+                        if feature_name.startswith('sector_'):
+                            _feat_map[feature_name] = 1.0 if feature_name == f"sector_{sector}" else 0.0
+
+                    # Assemble the feature vector in the exact order the model expects
+                    feat_values = []
+                    for fname in _required_features:
+                        val = _feat_map.get(fname, np.nan)
+                        feat_values.append(val)
+
+                    features = np.array([feat_values])
+
                     if np.isnan(features).any():
-                        print(f"    ❌ {sym} vetoed: NaN ML Features")
+                        # Identify which features are NaN
+                        nan_feats = [_required_features[i] for i, v in enumerate(feat_values) if np.isnan(v)]
+                        print(f"    ❌ {sym} vetoed: NaN ML Features ({', '.join(nan_feats)})")
                         passes_ml = False
                     else:
                         feats_scaled = scaler.transform(features)
                         prob_buy = rf_model.predict_proba(feats_scaled)[0, 1]
-                        if prob_buy < 0.60:
-                            print(f"    ❌ {sym} AI Veto: {prob_buy*100:.1f}% confidence < 60.0%")
+
+                        # ── Log prediction for accuracy tracking ──────────
+                        try:
+                            from model_accuracy_tracker import log_prediction
+                            log_prediction(
+                                symbol=sym,
+                                predicted="BUY" if prob_buy >= ml_threshold else "HOLD",
+                                rf_probability=round(float(prob_buy), 4),
+                                features_dict={k: round(v, 4) if not np.isnan(v) else None for k, v in zip(_required_features, feat_values)},
+                                entry_price=float(df_ml['Close'].iloc[-1])
+                            )
+                        except Exception:
+                            pass  # non-critical — don't block trading
+
+                        # ── Show rolling accuracy alongside confidence ────
+                        try:
+                            _mh = json.load(open(os.path.join(SCRIPT_DIR, "model_health.json")))
+                            _acc = _mh.get("accuracy_5d_30pred", "N/A")
+                            print(f"    📊 RF Confidence: {prob_buy*100:.1f}% | 30-pred Accuracy: {_acc}%")
+                        except Exception:
+                            print(f"    📊 RF Confidence: {prob_buy*100:.1f}%")
+
+                        if prob_buy < ml_threshold:
+                            print(f"    ❌ {sym} AI Veto: {prob_buy*100:.1f}% confidence < {ml_threshold*100:.1f}%")
                             passes_ml = False
                         else:
-                            f_names = ['RSI_14', 'MACD', 'MACD_Signal', 'MACD_Hist', 'HV_20', 'Dist_SMA_200']
                             top_idx = np.argsort(rf_model.feature_importances_)[-3:][::-1]
-                            data['rationale'] = f"Driven by: {', '.join([f_names[i] for i in top_idx])}"
+                            data['rationale'] = f"Driven by: {', '.join([_required_features[i] for i in top_idx])}"
                 except Exception as e:
                     print(f"    ⚠️ ML computation failed for {sym}: {e}")
                     passes_ml = False
@@ -428,7 +532,8 @@ def execute_momentum(portfolio):
             'action': 'BUY', 'symbol': sym, 'shares': pos['shares'],
             'entry_price': pos['entry_price'], 'pnl': 0, 'strategy': 'MOM',
             'rationale': pos.get('rationale', 'N/A'),
-            'date': datetime.now().strftime('%Y-%m-%d')
+            'date': datetime.now().strftime('%Y-%m-%d'),
+            'ml_threshold_used': ml_threshold
         })
         print(f"  📥 BUY  {sym}: {pos['shares']} shares @ ₹{pos['entry_price']:.2f} | {pos['sector']} | Alloc: {pos['allocation']}%")
         route_dummy_order(sym, "BUY", pos['shares'])   # ← Dummy broker log
@@ -584,81 +689,77 @@ def execute_gold_debt_rotation(portfolio):
             notify_trade_close(sym, pos, price, 'BEAR_REGIME_DUMP')
             del portfolio['positions'][sym]
 
-    # Step 2: Sell existing ETF lots (clean-slate re-buy for correct sizing)
-    for sym in list(etf_symbols):
-        if sym in portfolio['positions']:
-            pos    = portfolio['positions'][sym]
-            ticker = GOLD_DEBT_TICKERS[sym]
-            price  = get_etf_price(ticker) or pos['entry_price']
-            pnl    = (price - pos['entry_price']) * pos['shares']
-            portfolio['cash'] += price * pos['shares']
-            portfolio['trade_history'].append({
-                'action':      'SELL',
-                'symbol':      sym,
-                'shares':      pos['shares'],
-                'entry_price': pos['entry_price'],
-                'exit_price':  price,
-                'pnl':         round(pnl, 2),
-                'reason':      'BEAR_REBALANCE',
-                'rationale':   pos.get('rationale', 'N/A'),
-                'date':        today_str,
-            })
-            print(f"  📤 REBALANCE SELL {sym}: {pos['shares']} sh @ ₹{price:.2f}")
-            del portfolio['positions'][sym]
+    # Step 2 & 3: Rebalance ETFs (Top-up) to avoid daily clean-slate whipsawing
+    total_equity = portfolio['cash']
+    for sym, pos in portfolio['positions'].items():
+        ticker_sym = GOLD_DEBT_TICKERS[sym] if sym in etf_symbols else sym
+        price = get_etf_price(ticker_sym) if sym in etf_symbols else get_current_price(sym)
+        total_equity += pos['shares'] * (price or pos['entry_price'])
 
-    # Step 3: Buy GOLDBEES + EBBETF0430 at target weights
-    #         Each ETF is independently run through check_etf_entry().
-    #         A veto on one tranche does NOT block the other —
-    #         the vetoed tranche simply remains in cash.
-    deploy_cash = portfolio['cash']
     for sym, weight in GOLD_DEBT_ALLOC.items():
         ticker = GOLD_DEBT_TICKERS[sym]
-
-        # ── Smart entry filter ────────────────────────────────────
+        target_value = total_equity * weight
+        
+        pos = portfolio['positions'].get(sym)
+        price = get_etf_price(ticker)
+        if not price:
+            print(f"  ⚠️  {ticker} price unavailable — skipping")
+            continue
+            
+        current_shares = pos['shares'] if pos else 0
+        current_value = current_shares * price
+        
+        # Smart entry filter
         approved, reason = check_etf_entry(sym, ticker)
         label = "GOLDBEES (Gold)" if sym == "GOLDBEES" else "EBBETF0430 (Debt)"
-        if not approved:
+        
+        # Only buy if we are short on allocation and entry is approved
+        # We enforce a ₹1,000 threshold to prevent annoying micro-trades every day
+        if target_value > current_value and approved:
+            buy_value = min(target_value - current_value, portfolio['cash'])
+            
+            if buy_value > 1000:
+                shares = int(buy_value / price)
+                if shares > 0:
+                    print(f"  🔍 {label} filter: {reason}")
+                    cost = shares * price
+                    portfolio['cash'] -= cost
+                    
+                    if pos:
+                        old_cost = pos['shares'] * pos['entry_price']
+                        new_shares = pos['shares'] + shares
+                        pos['entry_price'] = (old_cost + cost) / new_shares
+                        pos['shares'] = new_shares
+                    else:
+                        portfolio['positions'][sym] = {
+                            'shares':      shares,
+                            'entry_price': price,
+                            'sector':      'GOLD_DEBT',
+                            'strategy':    'BEAR_ETF',
+                            'allocation':  round(weight * 100, 1),
+                            'entry_date':  today_str,
+                        }
+                        
+                    portfolio['trade_history'].append({
+                        'action':      'BUY',
+                        'symbol':      sym,
+                        'shares':      shares,
+                        'entry_price': price,
+                        'pnl':         0,
+                        'strategy':    'BEAR_ETF',
+                        'reason':      f"BEAR rotation {int(weight*100)}% (Top-up)",
+                        'date':        today_str,
+                    })
+                    print(f"  📥 BUY  {sym} ({ticker}): {shares} sh @ ₹{price:.2f} | Cost: ₹{cost:,.2f}")
+                    route_dummy_order(sym, "BUY", shares)
+                    try:
+                        from notifier import send_telegram_alert
+                        send_telegram_alert(f"🟡 POOL A DEFENSE: BUY {sym} @ ₹{price:.2f} | Weight: {weight*100:.0f}%")
+                    except Exception: pass
+        
+        elif not approved and not pos:
             print(f"  🚫 {label} SKIPPED — {reason}")
-            print(f"     ↳ ₹{deploy_cash * weight:,.0f} holding in cash (this tranche)")
-            continue
-        print(f"  🔍 {label} filter: {reason}")
-
-        price = get_etf_price(ticker)
-        if price is None:
-            print(f"  ⚠️  {ticker} price unavailable — holding cash for this tranche")
-            continue
-        alloc_cash = deploy_cash * weight
-        shares     = int(alloc_cash / price)
-        if shares < 1:
-            print(f"  ⚠️  {sym}: insufficient cash for 1 share (₹{price:.2f})")
-            continue
-        cost = shares * price
-        portfolio['cash'] -= cost
-        portfolio['positions'][sym] = {
-            'shares':      shares,
-            'entry_price': price,
-            'sector':      'GOLD_DEBT',
-            'strategy':    'BEAR_ETF',
-            'allocation':  round(weight * 100, 1),
-            'entry_date':  today_str,
-        }
-        portfolio['trade_history'].append({
-            'action':      'BUY',
-            'symbol':      sym,
-            'shares':      shares,
-            'entry_price': price,
-            'pnl':         0,
-            'strategy':    'BEAR_ETF',
-            'reason':      f"BEAR rotation {int(weight*100)}%",
-            'date':        today_str,
-        })
-        print(f"  📥 BUY  {sym} ({ticker}): {shares} sh @ ₹{price:.2f}"
-              f" | Alloc: {weight*100:.0f}% | Cost: ₹{cost:,.2f}")
-        route_dummy_order(sym, "BUY", shares)   # ← Dummy broker log
-        try:
-            from notifier import send_telegram_alert
-            send_telegram_alert(f"🟡 POOL A DEFENSE: BUY {sym} @ ₹{price:.2f} | Weight: {weight*100:.0f}%")
-        except Exception: pass
+            print(f"     ↳ Holding cash for this tranche")
 
     print(f"  💰 Remaining cash after ETF buys: ₹{portfolio['cash']:,.2f}")
     return portfolio
@@ -694,6 +795,31 @@ def run_rebalance():
     regime = "BULL 🟢" if is_bull else "BEAR 🔴"
     print(f"  NIFTY: ₹{nifty_close:,.0f} | 200-SMA: ₹{sma200:,.0f} | {regime} ({r['gap_pct']:+.2f}%)")
 
+    # VIX override and Hysteresis Threshold Logic
+    vix_close = 15.0 # default if fetch fails
+    try:
+        df_vix = yf.download("^INDIAVIX", period="5d", progress=False)
+        if not df_vix.empty:
+            vix_val = df_vix['Close'].iloc[-1]
+            vix_close = float(vix_val.item() if hasattr(vix_val, 'item') else vix_val)
+    except Exception as e:
+        print(f"  ⚠️ Could not fetch VIX: {e}")
+
+    if vix_close > 20:
+        ml_threshold = 0.69
+        thresh_label = f"{ml_threshold} (VIX OVERRIDE > 20)"
+    elif nifty_close > (sma200 * 1.01):
+        ml_threshold = 0.59
+        thresh_label = f"{ml_threshold} (BULL)"
+    elif nifty_close < (sma200 * 0.99):
+        ml_threshold = 0.69
+        thresh_label = f"{ml_threshold} (BEAR)"
+    else:
+        ml_threshold = 0.64
+        thresh_label = f"{ml_threshold} (CHOP)"
+        
+    print(f"  Dynamic ML Threshold: {thresh_label} | VIX: {vix_close:.1f}")
+
     # Branch logic based on regime
     if is_bull:
         # ── BULL: first liquidate any defensive ETF holdings ────────────────
@@ -720,7 +846,7 @@ def run_rebalance():
                     print(f"  📤 EXIT ETF {sym}: {pos['shares']} sh @ ₹{price:.2f} | P&L: ₹{pnl:.2f}")
                     route_dummy_order(sym, "SELL", pos['shares'])   # ← Dummy broker log
                     del portfolio['positions'][sym]
-        portfolio = execute_momentum(portfolio)
+        portfolio = execute_momentum(portfolio, ml_threshold=ml_threshold)
     else:
         portfolio = execute_gold_debt_rotation(portfolio)
 

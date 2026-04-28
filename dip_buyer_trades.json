@@ -15,7 +15,7 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-04-09",
-      "days_above_sma": 1
+      "days_above_sma": 0
     },
     "AMBUJACEM.NS": {
       "name": "AMBUJACEM",
@@ -239,7 +239,7 @@
       "strategy": "POOL_B_DIP"
     }
   ],
-  "last_scan": "2026-04-27",
-  "scan_count": 14,
+  "last_scan": "2026-04-23",
+  "scan_count": 12,
   "vault_balance": 50000.0
 }

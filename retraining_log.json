@@ -1,0 +1,13 @@
+{
+  "date": "2026-04-26",
+  "old_accuracy": 0.0,
+  "new_accuracy": 0.4296052631578947,
+  "new_features_added": [
+    "delivery_pct_lag1",
+    "volume_ratio_20d_lag1",
+    "price_to_52w_high_lag1",
+    "sector_relative_strength_lag1",
+    "momentum_12m_lag1"
+  ],
+  "model_updated": true
+}

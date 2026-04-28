@@ -573,9 +573,9 @@ with c3:
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📈 Performance", "💼 Holdings", "🐻 Pool B Dip Buyer",
-    "🧠 Sentiment", "⚙️ System Health"
+    "🧠 Sentiment", "⚙️ System Health", "🤖 ML & Macro"
 ])
 
 # ─── Plotly defaults ─────────────────────────────────────────────────────────
@@ -702,6 +702,41 @@ with tab1:
         st.metric("Pool B Return", fmt_pct(pool_b_return))
     with mc4:
         st.metric("Win Rate (Pool B)", f"{dip_status.get('win_rate_pct', 0):.0f}%")
+
+    # Pool A Trade history table
+    st.markdown('<div class="section-title" style="margin-top:20px;">Pool A Trade History</div>',
+                unsafe_allow_html=True)
+
+    if pool_a_history:
+        th_rows_a = []
+        for t in reversed(pool_a_history):
+            action = t.get("action", "")
+            pnl = t.get("pnl", "")
+            pnl_str = f"₹{pnl:+,.0f}" if pnl else "—"
+            
+            # calculate pnl_pct if not provided
+            pnl_pct_v = t.get("pnl_pct", "")
+            if not pnl_pct_v and action == "SELL" and t.get("entry_price") and t.get("exit_price"):
+                pnl_pct_v = ((t.get("exit_price") - t.get("entry_price")) / t.get("entry_price")) * 100
+                
+            pnl_pct_str = f"{pnl_pct_v:+.1f}%" if isinstance(pnl_pct_v, (int, float)) else "—"
+            
+            price = t.get("exit_price", t.get("entry_price", 0))
+            
+            th_rows_a.append({
+                "Date": t.get("date", ""),
+                "Action": f"{'🟢' if action == 'BUY' else '🔴'} {action}",
+                "Symbol": t.get("symbol", ""),
+                "Shares": t.get("shares", ""),
+                "Price": f"₹{price:,.2f}",
+                "P&L": pnl_str,
+                "P&L %": pnl_pct_str,
+                "Strategy": t.get("strategy", "MOMENTUM"),
+            })
+        df_th_a = pd.DataFrame(th_rows_a)
+        st.dataframe(df_th_a, use_container_width=True, hide_index=True)
+    else:
+        st.info("No closed Pool A trades yet.")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1190,6 +1225,123 @@ with tab5:
     else:
         st.success("✅ No error log found — system running cleanly.")
 
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 6 — ML & MACRO
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab6:
+    st.markdown("#### Model Health & Macro Indicators")
+    
+    col_ml, col_macro = st.columns([1, 1])
+    
+    with col_ml:
+        st.markdown('<div class="section-title">🤖 Random Forest Health</div>', unsafe_allow_html=True)
+        health_file = os.path.join(BASE, "model_health.json")
+        if os.path.exists(health_file):
+            mh = load_json(health_file)
+            st.markdown(f"""
+            <div class="card" style="margin-bottom:14px;">
+                <div class="card-label">Last Retraining / Update</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:#C9D1D9;">
+                    {mh.get("last_updated", "N/A")}
+                </div>
+                <div class="card-sub">Total predictions logged: {mh.get("total_predictions", 0)}</div>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # Show 5d accuracy if available
+            acc_5d = mh.get("accuracy_5d")
+            res_5d = mh.get("resolved_count_5d", 0)
+            if acc_5d is not None:
+                cm = mh.get("confusion_5d", {})
+                st.markdown(f"""
+                <div style="display:flex; gap:10px; margin-bottom:14px;">
+                    <div class="card" style="flex:1;">
+                        <div class="card-label">5D Accuracy</div>
+                        <div class="card-value {'green' if acc_5d >= 50 else 'red'}">{acc_5d}%</div>
+                        <div class="card-sub">{res_5d} resolved</div>
+                    </div>
+                    <div class="card" style="flex:1;">
+                        <div class="card-label">Precision</div>
+                        <div class="card-value cyan">{mh.get("precision_5d", "N/A")}%</div>
+                    </div>
+                    <div class="card" style="flex:1;">
+                        <div class="card-label">Recall</div>
+                        <div class="card-value cyan">{mh.get("recall_5d", "N/A")}%</div>
+                    </div>
+                </div>
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-label">Confusion Matrix (5D)</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.9rem;display:flex;justify-content:space-around;">
+                        <div><span style="color:#8B949E;">TP:</span> <span class="green">{cm.get("TP",0)}</span></div>
+                        <div><span style="color:#8B949E;">FP:</span> <span class="red">{cm.get("FP",0)}</span></div>
+                        <div><span style="color:#8B949E;">TN:</span> <span class="green">{cm.get("TN",0)}</span></div>
+                        <div><span style="color:#8B949E;">FN:</span> <span class="orange">{cm.get("FN",0)}</span></div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.info("5D Accuracy pending. Not enough resolved predictions yet.")
+                
+            # Top Features
+            top_features = mh.get("top_features", [])
+            if top_features:
+                st.markdown('<div class="card-label" style="margin-top:10px;">Top 3 Drivers</div>', unsafe_allow_html=True)
+                for i, feat in enumerate(top_features):
+                    st.markdown(f"<div style='font-family:\"JetBrains Mono\";font-size:0.85rem;margin-bottom:4px;'><span style='color:#58A6FF;'>#{i+1}</span> {feat}</div>", unsafe_allow_html=True)
+        else:
+            st.warning("model_health.json not found. Run ML accuracy tracker.")
+
+    with col_macro:
+        st.markdown('<div class="section-title">🌍 Macro Indicators</div>', unsafe_allow_html=True)
+        
+        reg_feat_file = os.path.join(BASE, "regime_features.json")
+        reg_sig_file = os.path.join(BASE, "regime_signal.json")
+        
+        if os.path.exists(reg_feat_file) and os.path.exists(reg_sig_file):
+            rf = load_json(reg_feat_file)
+            rs = load_json(reg_sig_file)
+            
+            vix = rf.get("india_vix_lag1", 0)
+            fii = rf.get("fii_net_flow_lag1", 0)
+            dii = rf.get("dii_net_flow_lag1", 0)
+            nifty_ret = rf.get("nifty_1m_return_lag1", 0)
+            multiplier = rs.get("position_size_multiplier", 1.0)
+            
+            st.markdown(f"""
+            <div class="card" style="margin-bottom:14px;border-left: 4px solid {'#3FB950' if multiplier >= 1 else '#F85149'};">
+                <div class="card-label">Position Size Multiplier</div>
+                <div class="card-value {'green' if multiplier >= 1 else 'red'}">{multiplier}x</div>
+                <div class="card-sub">Rationale: {rs.get("rationale", "N/A")}</div>
+            </div>
+            
+            <div style="display:flex; gap:10px; margin-bottom:14px;">
+                <div class="card" style="flex:1;">
+                    <div class="card-label">India VIX</div>
+                    <div class="card-value {'red' if vix > 20 else 'green'}">{vix:.2f}</div>
+                </div>
+                <div class="card" style="flex:1;">
+                    <div class="card-label">NIFTY 1M Ret</div>
+                    <div class="card-value {'green' if nifty_ret > 0 else 'red'}">{nifty_ret:.1f}%</div>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <div class="card" style="flex:1;">
+                    <div class="card-label">FII Net Flow</div>
+                    <div class="card-value {'green' if fii > 0 else 'red'}" style="font-size:1.2rem;">₹{fii:,.0f}</div>
+                    <div class="card-sub">Cr</div>
+                </div>
+                <div class="card" style="flex:1;">
+                    <div class="card-label">DII Net Flow</div>
+                    <div class="card-value {'green' if dii > 0 else 'red'}" style="font-size:1.2rem;">₹{dii:,.0f}</div>
+                    <div class="card-sub">Cr</div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
+        else:
+            st.warning("Macro regime files not found. Run extended data pipeline Part B & C.")
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 4 — SIDEBAR: MANUAL OVERRIDES

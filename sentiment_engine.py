@@ -633,18 +633,50 @@ def compute_all_sentiment(stock_list: list, force_refresh: bool = False) -> dict
 
     print(f"\n  🧠 Scoring {len(stock_list)} stocks against {len(headlines)} headlines...")
 
-    # Step 2: Score each stock
+    # Step 2: Score each stock (news-based)
     all_scores = {}
     for i, stock in enumerate(stock_list):
         if (i + 1) % 10 == 0:
             print(f"    ...scored {i+1}/{len(stock_list)}")
         all_scores[stock] = compute_stock_sentiment(stock, headlines)
 
+    # Step 2.5: Load social sentiment scores (if available)
+    social_scores = {}
+    social_file = os.path.join(SCRIPT_DIR, "social_sentiment.json")
+    if os.path.exists(social_file):
+        try:
+            with open(social_file, encoding='utf-8') as f:
+                sdata = json.load(f)
+            social_scores = sdata.get("stocks", {})
+            print(f"  📱 Loaded social scores for {len(social_scores)} stocks")
+        except Exception as e:
+            print(f"  ⚠️  Could not load social_sentiment.json: {e}")
+
+    # Step 2.6: Blend news + social → total_score per stock
+    # Formula: total_score = news_score × 0.60 + social_score × 0.40
+    for stock in all_scores:
+        news_score = all_scores[stock].get("weighted", 0.0)
+        social = social_scores.get(stock, {})
+        social_combined = social.get("combined_social_score", 0.0)
+
+        if social_combined != 0.0:
+            total = news_score * 0.60 + social_combined * 0.40
+        else:
+            total = news_score  # no social data → use news only
+
+        all_scores[stock]["news_score"] = round(news_score, 4)
+        all_scores[stock]["reddit_score"] = social.get("reddit_score", 0.0)
+        all_scores[stock]["telegram_score"] = social.get("telegram_score", 0.0)
+        all_scores[stock]["combined_social_score"] = round(social_combined, 4)
+        all_scores[stock]["total_score"] = round(total, 4)
+        all_scores[stock]["pump_flag"] = social.get("pump_flag", False)
+
     # Step 3: Save to JSON
     output = {
         "updated_at": datetime.now().isoformat(),
         "total_stocks": len(all_scores),
         "total_headlines": len(headlines),
+        "social_stocks_loaded": len(social_scores),
         "model": "FinBERT-India-v1" if _finbert_available else "Gemini-2.0-flash (fallback)",
         "scores": all_scores,
     }
@@ -891,6 +923,40 @@ def check_pump_dump(stock_name: str, sentiment_score: float,
 
     Returns: True if flagged as pump-and-dump
     """
+    # Condition 0 (NEW): Telegram velocity check — independent trigger
+    # If Telegram shows >5 mentions in 2h AND no credible news, flag it
+    try:
+        social_file = os.path.join(SCRIPT_DIR, "social_sentiment.json")
+        if os.path.exists(social_file):
+            with open(social_file, encoding='utf-8') as f:
+                sdata = json.load(f)
+            stock_social = sdata.get("stocks", {}).get(stock_name, {})
+            if stock_social.get("pump_flag", False):
+                tg_vel = stock_social.get("telegram_velocity", {})
+                max_2h = tg_vel.get("max_2h_mentions", 0)
+                # Check if credible sources are silent (reuse condition 3 below)
+                credible_sources = {"moneycontrol", "economic times", "et markets",
+                                    "reuters", "bloomberg", "livemint", "business standard",
+                                    "hindu businessline", "ndtv profit", "cnbc tv18",
+                                    "nse announcements"}
+                has_credible = False
+                for h in headlines:
+                    source_lower = h.get("source", "").lower()
+                    relevance = calc_relevance(h.get("title", ""), stock_name)
+                    if relevance >= 0.5:
+                        for cs in credible_sources:
+                            if cs in source_lower:
+                                has_credible = True
+                                break
+                    if has_credible:
+                        break
+                if not has_credible:
+                    print(f"    🚨 TELEGRAM PUMP ALERT: {stock_name}")
+                    print(f"       {max_2h} mentions in 2h window + no credible news")
+                    return True
+    except Exception:
+        pass  # social data unavailable — skip this check
+
     # Condition 2: Check extreme sentiment first (cheapest check)
     if sentiment_score <= PUMP_SENTIMENT_THRESHOLD:
         return False
@@ -1487,6 +1553,18 @@ def run_full_pipeline(force_refresh: bool = False):
 
     # Step 1-2: Fetch headlines & score all stocks
     headlines = fetch_headlines(force_refresh=force_refresh)
+
+    # Step 2.5: Run social sentiment pipeline (Reddit + Telegram)
+    print(f"\n📱 SOCIAL SENTIMENT MODULE")
+    try:
+        from social_sentiment import run_social_pipeline
+        run_social_pipeline(test_mode=False)
+    except ImportError:
+        print("  ⚠️  social_sentiment.py not found — skipping social scores")
+    except Exception as e:
+        print(f"  ⚠️  Social sentiment failed (non-fatal): {e}")
+
+    # Step 2.6: Score all stocks (will auto-load social_sentiment.json)
     sentiment_scores = compute_all_sentiment(stock_list, force_refresh=force_refresh)
 
     # Step 3: Promoter pledging (quarterly, cached)

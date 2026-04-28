@@ -44,6 +44,7 @@ All 11 HIGH-RISK algorithmic and structural vulnerabilities have been successful
 * **Paper Trader State:** The system is live but highly defensive. The active portfolio (`paper_trades.json`) is sitting in 100% Cash / Defensive allocations because the broader market regime registered as **BEAR**. 
 * **Pool A Logic (Active):** Ready to execute Top 6 momentum rotation weighted by inverse-volatility on a quarterly cycle, but currently locked into its 70/30 Gold/Debt defensive posture.
 * **Pool B Logic (Active):** Actively hunting for severe dips across the NIFTY 200 universe, waiting for target stocks to crash below their designated SMA-200 thresholds to deploy capital.
+* **IPO Module (Parked):** Data quality issues — parked for later.
 * **Pending Decisions:** Deciding whether to relax the Debt/Equity quality threshold from < 0.5 to < 1.0 to safely re-integrate momentum-heavy PSU Banks without onboarding toxic leverage.
 
 ---
