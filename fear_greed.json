@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-04-28T15:02:27.287581",
-  "score": 46.3,
+  "updated_at": "2026-04-28T16:26:24.356759",
+  "score": 46.4,
   "label": "Fear",
   "components": {
     "vix": {
-      "raw": 18.08,
-      "normalized": 73.1
+      "raw": 18.05,
+      "normalized": 73.2
     },
     "nifty_sma_distance": {
       "raw": -4.9,
@@ -16,8 +16,8 @@
       "normalized": 28.1
     },
     "gold_vs_nifty": {
-      "raw": -1.32,
-      "normalized": 63.2
+      "raw": -1.37,
+      "normalized": 63.7
     },
     "highs_vs_lows": {
       "raw": 0.333,
