@@ -407,4 +407,74 @@ Traceback (most recent call last):
            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 11: character maps to <undefined>
 Running Paper Trader... 
-^C
+^C 
+========================================= 
+RUNNING QUANT SNIPER PIPELINE 
+29-04-2026 
+20:00
+Running Dip Buyer v4... 
+================================================================================
+  BEAR DIP BUYER � Quant Sniper v8 | Bear Market Module
+  35 Iron Gate Stocks | 3-Tranche DCA | Walk-Forward 2015�2024
+Traceback (most recent call last):
+  File "E:\Python\python_youtube\project\bear_dip_buyer_v4.py", line 1035, in <module>
+    main()
+    ~~~~^^
+  File "E:\Python\python_youtube\project\bear_dip_buyer_v4.py", line 835, in main
+    print(f"  Capital: {fmt_inr(CAPITAL)} per period | Commission: {COMMISSION*100:.2f}%")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Python\python_youtube\project\bear_dip_buyer_v4.py", line 260, in write
+    self.console.write(text)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\JENIL\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 11: character maps to <undefined>
+Running Paper Trader... 
+
+🔍 Pre-trade State Validation...
+
+======================================================================
+📊 STATE CONSISTENCY VALIDATION REPORT
+======================================================================
+Timestamp: 2026-04-29T20:00:16.128423
+Status:    HEALTHY
+----------------------------------------------------------------------
+
+✅  POOL A (Momentum)
+     Total Capital:    ₹0.00
+     Cash Balance:     ₹0.00
+     Deployed Capital: ₹0.00
+     Realized P&L:     ₹0.00
+
+✅  POOL B (Mean Reversion)
+     Total Capital:    ₹0.00
+     Cash Balance:     ₹0.00
+     Deployed Capital: ₹0.00
+     Standard Capital:   ₹0.00
+     Emergency Vault:    ₹0.00
+     T3 Positions:       0
+======================================================================
+✅ State validation passed - Proceeding with rebalance
+
+
+=================================================================
+PAPER TRADING DYNAMIC REBALANCE — 2026-04-29 20:00
+=================================================================
+🌐 [REGIME] Fetching fresh NIFTY data from yfinance...
+✅ [REGIME] BEAR: NIFTY ₹24,178 vs 200-SMA ₹25,108 (-3.71%) | Confirm: 7/2 — cached to master_regime.json
+  NIFTY: ₹24,178 | 200-SMA: ₹25,108 | BEAR 🔴 (-3.71%)
+  Dynamic ML Threshold: 0.69 (BEAR) | VIX: 17.4
+
+🛡️  BEAR REGIME — DEPLOYING GOLD/DEBT ROTATION
+    Allocation: 70% GOLDBEES.NS + 30% EBBETF0430.NS
+  💰 Remaining cash after ETF buys: ₹543.07
+
+📈 PORTFOLIO SUMMARY
+Cash: ₹543.07
+  [MOM] GOLDBEES    : 2795 sh @ ₹121.58 | Value: ₹339,816.11 | P&L: ₹-10,173.80
+  [MOM] EBBETF0430  : 95 sh @ ₹1571.51 | Value: ₹149,293.45 | P&L: ₹-270.75
+
+Total Portfolio Value: ₹489,652.63
+Return vs Starting Capital: -2.07%
+Execution Complete! 

@@ -1,61 +1,19 @@
 {
-  "cached_at": "2026-04-29T16:16:40.954615",
-  "updated_at": "2026-04-29T16:16:40.954617",
-  "total_headlines": 111,
+  "cached_at": "2026-04-29T16:37:21.022531",
+  "updated_at": "2026-04-29T16:37:21.022541",
+  "total_headlines": 112,
   "headlines": [
-    {
-      "title": "Q4 Results Highlights Today: Adani Power, Vedanta, IOB, Federal Bank, Indian Bank, Granules India, Bajaj Finance, Bansal Wire post profit growth; NDTV loss widens",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T15:10:49",
-      "link": "https://www.thehindubusinessline.com/markets/q4-results-highlights-today-adani-power-bajaj-finance-waaree-energies-vedanta-federal-bank-indian-bank-iob-kfin-motilal-oswal-sterlite-tech-maruti-eternal-results-29-april-2026/article70915866.ece"
-    },
-    {
-      "title": "Broker’s call: Maruti Suzuki (Buy)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T14:26:58",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-maruti-suzuki-buy/article70921036.ece"
-    },
-    {
-      "title": "Broker’s call: IndiGo (Buy)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T13:57:03",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-indigo-buy/article70920998.ece"
-    },
-    {
-      "title": "Sensex rises 609 points as UAE’s OPEC exit spurs crude hopes; rupee hits record low",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T12:16:39",
-      "link": "https://www.thehindubusinessline.com/markets/sensex-rises-609-points-as-uaes-opec-exit-spurs-crude-hopes-rupee-hits-record-low/article70920331.ece"
-    },
-    {
-      "title": "Maruti Suzuki shares rise after Q4 earnings, brokerages stay positive",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T11:18:04",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/maruti-suzuki-shares-rise-over-4-after-q4-earnings-brokerages-stay-positive/article70919059.ece"
-    },
-    {
-      "title": "Eternal shares surge 5% after strong Q4 results, brokerages back growth outlook",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T11:15:16",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/eternal-shares-surge-5-after-strong-q4-results-brokerages-back-growth-outlook/article70919096.ece"
-    },
-    {
-      "title": "GRSE shares jump after strong Q4 earnings, dividend announcement",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T11:10:07",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/grse-shares-jump-16-after-strong-q4-earnings-dividend-announcement/article70919151.ece"
-    },
-    {
-      "title": "MakeMyTrip considers India listing amid strategy to tap domestic investors",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-29T11:06:36",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/makemytrip-considers-india-listing-amid-strategy-to-tap-domestic-investors/article70920184.ece"
-    },
     {
       "title": "Kissht promoters invest Rs 40 crore ahead of IPO, signal strong confidence",
       "source": "Hindu BusinessLine Markets",
       "date": "2026-04-29T10:56:30",
       "link": "https://www.thehindubusinessline.com/markets/kissht-promoters-invest-rs-40-crore-ahead-of-ipo-signal-strong-confidence/article70920161.ece"
+    },
+    {
+      "title": "Q4 Results Today Live: Adani Power, Vedanta, IOB, Federal Bank, Indian Bank, Granules India & Bansal Wire Q4 profit up, Bajaj Finance, Waaree Energies, KFin Tech, Motilal Oswal to announce Q4 results",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-29T10:41:38",
+      "link": "https://www.thehindubusinessline.com/markets/q4-results-today-live-updates-adani-power-bajaj-finance-waaree-energies-vedanta-federal-bank-indian-bank-iob-kfin-motilal-oswal-sterlite-tech-maruti-eternal-results-29-april-2026/article70915866.ece"
     },
     {
       "title": "Sensex today | Stock Market Highlights: Sensex settled with 609.45 pts or 0.79% gains at 77,496.36, and Nifty 50 was up 181.95 pts or 0.76% to 24,177.65.",
@@ -112,10 +70,28 @@
       "link": "https://www.thehindubusinessline.com/markets/stock-markets/bandhan-bank-surges-10-to-52-week-high-as-q4-results-beat-estimates/article70919221.ece"
     },
     {
+      "title": "GRSE shares jump 16% after strong Q4 earnings, dividend announcement",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-29T05:15:57",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/grse-shares-jump-16-after-strong-q4-earnings-dividend-announcement/article70919151.ece"
+    },
+    {
+      "title": "Eternal shares surge 5% after strong Q4 results, brokerages back growth outlook",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-29T05:06:10",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/eternal-shares-surge-5-after-strong-q4-results-brokerages-back-growth-outlook/article70919096.ece"
+    },
+    {
       "title": "9 Stocks to watch: Vedanta, RVNL, BHEL, OneSource, Wanbury, Solara Active, Adroit Infotech",
       "source": "Hindu BusinessLine Markets",
       "date": "2026-04-29T04:39:24",
       "link": "https://www.thehindubusinessline.com/markets/why-these-9-stocks-will-remain-in-focus-on-wednesday-vedanta-rvnl-bhel-onesource-wanbury-solara-active-adroit-infotech-enviro-infra-mobikwik/article70918936.ece"
+    },
+    {
+      "title": "Maruti Suzuki shares rise over 4% after Q4 earnings, brokerages stay positive",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-29T04:35:54",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/maruti-suzuki-shares-rise-over-4-after-q4-earnings-brokerages-stay-positive/article70919059.ece"
     },
     {
       "title": "S&P 500, Nasdaq 100 tumble as report on OpenAI fuels tech jitters",
@@ -364,58 +340,28 @@
       "link": "https://www.thehindubusinessline.com/markets/stock-markets/varun-beverages-q1cy26-profit-jumps-20-to-878-crore-stock-rallies-22/article70911254.ece"
     },
     {
-      "title": "Crude oil prices surge up to 7%, extend gains to 8th day; US WTI tops $106 — What's behind this sharp rally?",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T16:11:01",
-      "link": "https://www.livemint.com/market/commodities/crude-oil-prices-surge-up-to-7-extend-gains-to-8th-day-us-wti-tops-106-whats-behind-this-sharp-rally-11777478887788.html"
+      "title": "Aye Finance posts 110% jump in Q4 profit; stock hits 52-week high",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-27T08:22:25",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/aye-finance-posts-110-jump-in-q4-profit-stock-hits-52-week-high/article70911268.ece"
     },
     {
-      "title": "Trump's US Fed chief nominee Kevin Warsh clears key confirmation hurdle in Senate",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T14:56:13",
-      "link": "https://www.livemint.com/market/stock-market-news/trumps-us-fed-chief-nominee-kevin-warsh-clears-key-confirmation-hurdle-in-senate-11777474276502.html"
+      "title": "Gujarat Cotex to raise ₹43 cr via rights issue",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-27T06:52:22",
+      "link": "https://www.thehindubusinessline.com/markets/gujarat-cotex-to-raise-43-cr-via-rights-issue/article70910991.ece"
     },
     {
-      "title": "Ahead of IPO, founders invest  ₹40 crore in digital lending platform Kissht at premium",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T14:39:09",
-      "link": "https://www.livemint.com/market/ipo/ahead-of-ipo-founders-invest-rs-40-crore-in-digital-lending-platform-kissht-at-premium-11777472972379.html"
+      "title": "Cohance Lifesciences appoints former Cipla chief Umang Vohra as Executive Chairman, Group CEO",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-27T04:57:05",
+      "link": "https://www.thehindubusinessline.com/companies/cohance-lifesciences-appoints-former-cipla-chief-umang-vohra-as-executive-chairman-group-ceo/article70910795.ece"
     },
     {
-      "title": "Google, Alphabet to Meta: 4 tech mega-caps among ~270 US companies set to post March quarter results today",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T14:38:15",
-      "link": "https://www.livemint.com/market/stock-market-news/google-alphabet-to-meta-4-mega-caps-among-269-us-companies-set-to-post-march-quarter-results-today-29-april-11777472053657.html"
-    },
-    {
-      "title": "Gold, silver rates today: Comex gold slides $86/oz, silver drops $1.5/oz ahead of US Fed decision, oil surge",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T14:34:35",
-      "link": "https://www.livemint.com/market/commodities/gold-silver-rates-today-comex-gold-slides-86-oz-silver-drops-1-5-oz-ahead-of-us-fed-decision-oil-surge-11777468574541.html"
-    },
-    {
-      "title": "Vedanta Demerger: What could be the demerged price for Vedanta shares on Thursday? Experts weigh in",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T13:09:00",
-      "link": "https://www.livemint.com/market/stock-market-news/vedanta-demerger-what-could-be-the-demerger-price-for-vedanta-shares-on-thursday-experts-weigh-in-11777467678178.html"
-    },
-    {
-      "title": "US stock market today: Dow, S&amp;P 500 futures flat ahead of Fed decision, megacap earnings",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T12:57:46",
-      "link": "https://www.livemint.com/market/stock-market-news/us-stock-market-today-dow-s-p-500-futures-flat-ahead-of-fed-decision-megacap-earnings-11777464317387.html"
-    },
-    {
-      "title": "US Fed Meeting 2026 LIVE: US stocks fall ahead of what could be Powell's last speech as Fed chair; here's what to expect",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T12:00:51",
-      "link": "https://www.livemint.com/market/stock-market-news/us-fed-meeting-live-updates-jerome-powell-fomc-policy-decision-today-rate-cut-dow-jones-futures-trump-29-april-2026-11777463055412.html"
-    },
-    {
-      "title": "Bajaj Finance Q4 Results: Net profit rises 22% YoY to  ₹5,465 crore, NII grows 20%; declares  ₹6 final dividend",
-      "source": "LiveMint Markets",
-      "date": "2026-04-29T11:32:37",
-      "link": "https://www.livemint.com/market/stock-market-news/bajaj-finance-q4-results-net-profit-rises-22-yoy-to-rs-5-465-crore-nii-grows-20-declares-rs-6-final-dividend-11777462122428.html"
+      "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-04-27T04:22:24",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sun-pharma-shares-surge-over-5-on-1175-billion-organon-deal/article70910759.ece"
     },
     {
       "title": "Realty stock Man Infraconstruction jumps 7% after acquiring South Mumbai projects worth  ₹2,000 crore",
@@ -574,99 +520,159 @@
       "link": "https://www.livemint.com/market/deutsche-bank-s-dws-sees-net-inflows-slow-as-war-rattles-markets-11777441738743.html"
     },
     {
-      "title": "BAJFINANCE: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "Bajaj Finance Q4 Results 2026 LIVE: Bajaj Finance share price ends 1% higher ahead of earnings today. What to expect?",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T05:24:42",
+      "link": "https://www.livemint.com/market/stock-market-news/bajaj-finance-q4-results-2026-live-bajaj-finance-q4-earnings-bajaj-finance-share-price-dividend-profit-29-april-2026-11777439938141.html"
+    },
+    {
+      "title": "Gold, silver prices today: Check retail rates of 24K, 22K gold, 999 silver on 29 April in Delhi, Mumbai, Pune, others",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T05:08:43",
+      "link": "https://www.livemint.com/market/commodities/gold-silver-prices-today-check-retail-rates-of-24k-22k-gold-999-silver-on-29-april-in-delhi-mumbai-pune-others-11777430635549.html"
+    },
+    {
+      "title": "Vedanta Q4 Results 2026 LIVE: Net Profit jumps 89% to  ₹9,352 crore, revenue hits record high",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T04:59:56",
+      "link": "https://www.livemint.com/market/stock-market-news/vedanta-q4-results-2026-live-vedanta-demerger-explained-vedanta-share-price-29-april-vedanta-results-today-anil-agarwal-11777437939849.html"
+    },
+    {
+      "title": "Infosys slips out of top 10 most valuable firms as nearly  ₹2 lakh crore market cap wiped out this year",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T04:49:26",
+      "link": "https://www.livemint.com/market/stock-market-news/infosys-slips-out-of-top-10-most-valuable-firms-as-nearly-rs-2-lakh-crore-market-cap-wiped-out-this-year-11777437535660.html"
+    },
+    {
+      "title": "Bandhan Bank share price soars 14% to its 52-week high post Q4 earnings; brokerages bullish on the private lender",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T04:13:55",
+      "link": "https://www.livemint.com/market/stock-market-news/bandhan-bank-share-soars-10-to-its-52-week-high-post-q4-earnings-brokerages-also-bullish-on-the-private-sector-lender-11777434981393.html"
+    },
+    {
+      "title": "GRSE share price jumps 15% after strong Q4 results 2026. Do you own?",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T04:12:41",
+      "link": "https://www.livemint.com/market/stock-market-news/grse-share-price-jumps-15-after-strong-q4-results-2026-do-you-own-11777435627664.html"
+    },
+    {
+      "title": "Crude oil prices extend gains for 8th day, brent crude remains above $110/bbl. Where are prices headed?",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T04:00:20",
+      "link": "https://www.livemint.com/market/commodities/crude-oil-prices-extend-gains-on-8th-day-brent-crude-remains-above-110-bbl-where-are-prices-headed-11777433984840.html"
+    },
+    {
+      "title": "Stock market today: Gift Nifty signals flat opening; US Fed meet, India VIX to oil, gold rates — 8 stocks to buy or sell",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T03:58:10",
+      "link": "https://www.livemint.com/market/stock-market-news/stock-market-today-29-april-gift-nifty-live-us-fed-rate-india-vix-us-iran-news-gold-silver-rate-stocks-to-buy-or-sell-11777429441415.html"
+    },
+    {
+      "title": "Eternal share price jumps over 4% after Q4 results. Should you buy, sell or hold the Zomato parent’s stock?",
+      "source": "LiveMint Markets",
+      "date": "2026-04-29T03:49:34",
+      "link": "https://www.livemint.com/market/stock-market-news/eternal-share-price-jumps-over-4-after-q4-results-should-you-buy-sell-or-hold-the-zomato-parent-s-stock-11777434057309.html"
+    },
+    {
+      "title": "JAGSNPHARM: Copy of Newspaper Publication",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954069",
+      "date": "2026-04-29T16:37:21.019879",
       "link": ""
     },
     {
-      "title": "INDGN: General Updates",
+      "title": "SHOPERSTOP: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954393",
+      "date": "2026-04-29T16:37:21.020427",
       "link": ""
     },
     {
-      "title": "MICEL: Shareholders meeting",
+      "title": "BAJFINANCE: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954408",
+      "date": "2026-04-29T16:37:21.020458",
       "link": ""
     },
     {
-      "title": "SYNGENE: Record Date",
+      "title": "AWL: Copy of Newspaper Publication",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954426",
+      "date": "2026-04-29T16:37:21.020475",
       "link": ""
     },
     {
-      "title": "RELTD: ESOP/ESOS/ESPS",
+      "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954436",
+      "date": "2026-04-29T16:37:21.020488",
       "link": ""
     },
     {
-      "title": "INDGN: Monitoring Agency Report",
+      "title": "GSFC: General Updates",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954442",
+      "date": "2026-04-29T16:37:21.020499",
       "link": ""
     },
     {
-      "title": "JSFB: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "GRANULES: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954448",
+      "date": "2026-04-29T16:37:21.020509",
       "link": ""
     },
     {
-      "title": "WAAREEENER: Outcome of Board Meeting",
+      "title": "NIITLTD: Allotment of Securities",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954453",
+      "date": "2026-04-29T16:37:21.020520",
       "link": ""
     },
     {
-      "title": "LLOYDSME: Shareholders meeting",
+      "title": "SARDAEN: Copy of Newspaper Publication",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954460",
+      "date": "2026-04-29T16:37:21.020531",
       "link": ""
     },
     {
-      "title": "KFINTECH: Appointment",
+      "title": "FIVESTAR: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954465",
+      "date": "2026-04-29T16:37:21.020541",
       "link": ""
     },
     {
-      "title": "TATACAP: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "SCHAEFFLER: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954471",
+      "date": "2026-04-29T16:37:21.020551",
       "link": ""
     },
     {
-      "title": "VEDL: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "MANALIPETC: Press Release",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954476",
+      "date": "2026-04-29T16:37:21.020562",
       "link": ""
     },
     {
-      "title": "CEMPRO: Outcome of Board Meeting",
+      "title": "MARUTI: Copy of Newspaper Publication",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954481",
+      "date": "2026-04-29T16:37:21.020572",
       "link": ""
     },
     {
-      "title": "KFINTECH: Outcome of Board Meeting",
+      "title": "FEDERALBNK: Appointment",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954486",
+      "date": "2026-04-29T16:37:21.020588",
       "link": ""
     },
     {
-      "title": "IIFLCAPS: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "MASFIN: Press Release",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954491",
+      "date": "2026-04-29T16:37:21.020601",
       "link": ""
     },
     {
-      "title": "INDIANB: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "ADOR: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-04-29T16:16:40.954501",
+      "date": "2026-04-29T16:37:21.020612",
+      "link": ""
+    },
+    {
+      "title": "MEGASTAR: General Updates",
+      "source": "NSE Announcements",
+      "date": "2026-04-29T16:37:21.020622",
       "link": ""
     }
   ]
