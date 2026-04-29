@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-04-28 16:27:14",
-  "total_trades": 12,
-  "open_trades": 6,
-  "closed_trades": 6,
+  "generated_at": "2026-04-29 16:17:53",
+  "total_trades": 15,
+  "open_trades": 5,
+  "closed_trades": 10,
   "win_rate_pct": 100.0,
-  "winners": 6,
+  "winners": 10,
   "losers": 0,
-  "total_realized_pnl": 15579.69,
-  "total_return_pct": 3.12,
-  "avg_pnl_per_trade": 2596.61,
-  "avg_pnl_pct": 13.09,
-  "avg_holding_days": 9.5,
-  "gross_profit": 15579.69,
+  "total_realized_pnl": 27640.89,
+  "total_return_pct": 5.53,
+  "avg_pnl_per_trade": 2764.09,
+  "avg_pnl_pct": 14.21,
+  "avg_holding_days": 11.6,
+  "gross_profit": 27640.89,
   "gross_loss": 0.0,
   "profit_factor": 9999.0,
-  "total_capital_deployed": 235014.17,
-  "current_deployed": 115701.38,
+  "total_capital_deployed": 293171.57,
+  "current_deployed": 97314.91,
   "tranche_frequency": {
-    "T1": 12,
+    "T1": 15,
     "T2": 0,
     "T3": 0
   },
   "exit_reason_breakdown": {
-    "SMA200_MEAN_REVERSION": 6
+    "SMA200_MEAN_REVERSION": 10
   },
   "best_trade": {
-    "trade_id": "PB003",
-    "symbol": "ATGL",
+    "trade_id": "PB014",
+    "symbol": "ADANIENT",
     "tranche": "T1",
-    "pnl": 2990.42,
-    "pnl_pct": 15.13,
+    "pnl": 3443.17,
+    "pnl_pct": 18.75,
     "entry_date": "2026-04-09",
-    "exit_date": "2026-04-17",
-    "holding_days": 8
+    "exit_date": "2026-04-29",
+    "holding_days": 20
   },
   "worst_trade": {
     "trade_id": "PB001",
@@ -45,15 +45,6 @@
     "holding_days": 11
   },
   "open_positions_detail": [
-    {
-      "trade_id": "PB002",
-      "symbol": "ADANIENT",
-      "tranche": "T1",
-      "entry_date": "2026-04-09",
-      "entry_price": 2040.9,
-      "shares": 9,
-      "capital_deployed": 18386.47
-    },
     {
       "trade_id": "PB004",
       "symbol": "AMBUJACEM",

@@ -26,13 +26,13 @@
       "tranche": "T1",
       "shares": 9,
       "capital_deployed": 18386.47,
-      "exit_date": null,
-      "exit_price": null,
-      "exit_reason": null,
-      "pnl": null,
-      "pnl_pct": null,
-      "holding_days": null,
-      "status": "OPEN"
+      "exit_date": "2026-04-29",
+      "exit_price": 2425.9,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 3424.8,
+      "pnl_pct": 18.63,
+      "holding_days": 20,
+      "status": "CLOSED"
     },
     {
       "trade_id": "PB003",
@@ -203,7 +203,58 @@
       "pnl_pct": 15.13,
       "holding_days": 8,
       "status": "CLOSED"
+    },
+    {
+      "trade_id": "PB013",
+      "symbol": "360ONE",
+      "ticker": "360ONE.NS",
+      "entry_date": "2026-04-09",
+      "entry_price": 998.0,
+      "tranche": "T1",
+      "shares": 20,
+      "capital_deployed": 19979.96,
+      "exit_date": "2026-04-20",
+      "exit_price": 1109.25,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2202.81,
+      "pnl_pct": 11.04,
+      "holding_days": 11,
+      "status": "CLOSED"
+    },
+    {
+      "trade_id": "PB014",
+      "symbol": "ADANIENT",
+      "ticker": "ADANIENT.NS",
+      "entry_date": "2026-04-09",
+      "entry_price": 2040.9,
+      "tranche": "T1",
+      "shares": 9,
+      "capital_deployed": 18386.47,
+      "exit_date": "2026-04-29",
+      "exit_price": 2425.9,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 3443.17,
+      "pnl_pct": 18.75,
+      "holding_days": 20,
+      "status": "CLOSED"
+    },
+    {
+      "trade_id": "PB015",
+      "symbol": "ATGL",
+      "ticker": "ATGL.NS",
+      "entry_date": "2026-04-09",
+      "entry_price": 549.2,
+      "tranche": "T1",
+      "shares": 36,
+      "capital_deployed": 19790.97,
+      "exit_date": "2026-04-17",
+      "exit_price": 632.9,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2990.42,
+      "pnl_pct": 15.13,
+      "holding_days": 8,
+      "status": "CLOSED"
     }
   ],
-  "last_updated": "2026-04-28 16:27:14"
+  "last_updated": "2026-04-29 16:17:53"
 }
