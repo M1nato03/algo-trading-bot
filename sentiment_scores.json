@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-04-29T16:38:34.435443",
+  "updated_at": "2026-04-30T15:58:17.591486",
   "total_stocks": 35,
   "total_headlines": 112,
   "social_stocks_loaded": 0,
-  "model": "FinBERT-India-v1",
+  "model": "Gemini-2.0-flash (fallback)",
   "scores": {
     "532714": {
       "raw": 0.0,
@@ -45,35 +45,35 @@
       "pump_flag": false
     },
     "COALINDIA": {
-      "raw": -0.122,
-      "weighted": -0.0311,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 3,
       "headlines_used": [
         {
           "title": "Tata steel wins court battle against ₹4,313-crore mining demand notices; stock hits 52-week high",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.658,
-          "weighted": -0.168
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Gold rate today: Can precious metal reach $5,000 per ounce anytime soon?",
           "source": "LiveMint Markets",
-          "raw_score": -0.047,
-          "weighted": -0.012
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "₹2 lakh wiped from peak! Silver price in India loses all gains of 2026 YTD - Should you still buy th",
           "source": "LiveMint Markets",
-          "raw_score": 0.34,
-          "weighted": 0.087
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.0311,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0311,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "BSE": {
@@ -90,35 +90,35 @@
       "pump_flag": false
     },
     "NATIONALUM": {
-      "raw": -0.122,
-      "weighted": -0.0311,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 3,
       "headlines_used": [
         {
           "title": "Tata steel wins court battle against ₹4,313-crore mining demand notices; stock hits 52-week high",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.658,
-          "weighted": -0.168
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Gold rate today: Can precious metal reach $5,000 per ounce anytime soon?",
           "source": "LiveMint Markets",
-          "raw_score": -0.047,
-          "weighted": -0.012
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "₹2 lakh wiped from peak! Silver price in India loses all gains of 2026 YTD - Should you still buy th",
           "source": "LiveMint Markets",
-          "raw_score": 0.34,
-          "weighted": 0.087
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.0311,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0311,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "MAZDOCK": {
@@ -200,23 +200,23 @@
       "pump_flag": false
     },
     "SUZLON": {
-      "raw": -0.1007,
-      "weighted": -0.0685,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 1,
       "headlines_used": [
         {
           "title": "Vodafone Idea, Eternal, JP Power, Bandhan Bank, Suzlon among the most traded stocks today, 29 April ",
           "source": "LiveMint Markets",
-          "raw_score": -0.101,
-          "weighted": -0.068
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.0685,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0685,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "AIIL": {
@@ -246,47 +246,47 @@
       "pump_flag": false
     },
     "HEROMOTOCO": {
-      "raw": -0.9668,
-      "weighted": -0.2465,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 6,
       "headlines_used": [
         {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.976,
-          "weighted": -0.249
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.973,
-          "weighted": -0.248
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.988,
-          "weighted": -0.252
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Adani Power Q4 Results 2026: Net profit rises 64% to  ₹4,271.40 crore; revenue flat",
           "source": "LiveMint Markets",
-          "raw_score": -0.952,
-          "weighted": -0.243
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Vedanta Q4 results 2026: Best-ever PAT surges 89% YoY; revenue jumps 29%",
           "source": "LiveMint Markets",
-          "raw_score": -0.981,
-          "weighted": -0.25
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.2465,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.2465,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "HEXATRADEX": {
@@ -316,47 +316,47 @@
       "pump_flag": false
     },
     "EICHERMOT": {
-      "raw": -0.9668,
-      "weighted": -0.2465,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.85,
       "headline_count": 6,
       "headlines_used": [
         {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.976,
-          "weighted": -0.249
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.973,
-          "weighted": -0.248
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.988,
-          "weighted": -0.252
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Adani Power Q4 Results 2026: Net profit rises 64% to  ₹4,271.40 crore; revenue flat",
           "source": "LiveMint Markets",
-          "raw_score": -0.952,
-          "weighted": -0.243
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Vedanta Q4 results 2026: Best-ever PAT surges 89% YoY; revenue jumps 29%",
           "source": "LiveMint Markets",
-          "raw_score": -0.981,
-          "weighted": -0.25
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.2465,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.2465,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "POLYCAB": {
@@ -425,167 +425,167 @@
       "pump_flag": false
     },
     "CIPLA": {
-      "raw": -0.3793,
-      "weighted": -0.0906,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.88,
       "headline_count": 5,
       "headlines_used": [
         {
           "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.697,
-          "weighted": -0.178
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.233,
-          "weighted": -0.06
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Cohance Lifesciences appoints former Cipla chief Umang Vohra as Executive Chairman, Group CEO",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.077,
-          "weighted": 0.053
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.995,
-          "weighted": -0.254
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
           "source": "NSE Announcements",
-          "raw_score": -0.049,
-          "weighted": -0.015
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.0906,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0906,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "DRREDDY": {
-      "raw": -0.4934,
-      "weighted": -0.1264,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.89,
       "headline_count": 4,
       "headlines_used": [
         {
           "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.697,
-          "weighted": -0.178
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.233,
-          "weighted": -0.06
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.995,
-          "weighted": -0.254
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
           "source": "NSE Announcements",
-          "raw_score": -0.049,
-          "weighted": -0.015
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.1264,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.1264,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "MARUTI": {
-      "raw": -0.7419,
-      "weighted": -0.3127,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.86,
       "headline_count": 12,
       "headlines_used": [
         {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.976,
-          "weighted": -0.249
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Sensex, Nifty surge 1% as earnings lift sentiment, ITC, Maruti, Tech Mahindra lead top movers",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.974,
-          "weighted": -0.662
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Sensex surges past 77,900; Maruti, Tech Mahindra, ITC power midday rally",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.929,
-          "weighted": -0.632
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.973,
-          "weighted": -0.248
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Maruti Suzuki shares rise over 4% after Q4 earnings, brokerages stay positive",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.987,
-          "weighted": -0.839
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.3127,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.3127,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "LUPIN": {
-      "raw": -0.4934,
-      "weighted": -0.1264,
+      "raw": 0.0,
+      "weighted": 0.0,
       "credibility_avg": 0.89,
       "headline_count": 4,
       "headlines_used": [
         {
           "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.697,
-          "weighted": -0.178
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.233,
-          "weighted": -0.06
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.995,
-          "weighted": -0.254
+          "raw_score": 0.0,
+          "weighted": 0.0
         },
         {
           "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
           "source": "NSE Announcements",
-          "raw_score": -0.049,
-          "weighted": -0.015
+          "raw_score": 0.0,
+          "weighted": 0.0
         }
       ],
-      "news_score": -0.1264,
+      "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.1264,
+      "total_score": 0.0,
       "pump_flag": false
     },
     "ZFCVINDIA": {
