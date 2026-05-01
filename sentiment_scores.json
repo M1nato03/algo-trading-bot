@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-04-30T15:58:17.591486",
+  "updated_at": "2026-05-01T12:12:46.625069",
   "total_stocks": 35,
   "total_headlines": 112,
   "social_stocks_loaded": 0,
@@ -48,23 +48,17 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Tata steel wins court battle against ₹4,313-crore mining demand notices; stock hits 52-week high",
+          "title": "Q4 Results Today Live: Punjab Chemicals, RailTel, Servotech Renewable, RR Kabel Q4 profit up, Jindal",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Gold rate today: Can precious metal reach $5,000 per ounce anytime soon?",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "₹2 lakh wiped from peak! Silver price in India loses all gains of 2026 YTD - Should you still buy th",
-          "source": "LiveMint Markets",
+          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -79,9 +73,34 @@
     "BSE": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": [],
+      "credibility_avg": 0.85,
+      "headline_count": 4,
+      "headlines_used": [
+        {
+          "title": "Groww, BSE to Angel One: Over 10 capital market stocks jump up to 43% in April amid market revival",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Stock market holiday: NSE and BSE to remain shut for 12 days in May 2026; check full list",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Stock market holiday: BSE, NSE closed today for Maharashtra Day; Commodity trading on MCX to begin a",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Hindustan Laboratories receives SEBI observations for its proposed IPO",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -93,23 +112,17 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Tata steel wins court battle against ₹4,313-crore mining demand notices; stock hits 52-week high",
+          "title": "Q4 Results Today Live: Punjab Chemicals, RailTel, Servotech Renewable, RR Kabel Q4 profit up, Jindal",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Gold rate today: Can precious metal reach $5,000 per ounce anytime soon?",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "₹2 lakh wiped from peak! Silver price in India loses all gains of 2026 YTD - Should you still buy th",
-          "source": "LiveMint Markets",
+          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -137,9 +150,16 @@
     "MCX": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": [],
+      "credibility_avg": 0.85,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "Stock market holiday: BSE, NSE closed today for Maharashtra Day; Commodity trading on MCX to begin a",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -189,9 +209,16 @@
     "APARINDS": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": [],
+      "credibility_avg": 1.0,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "APARINDS: Copy of Newspaper Publication",
+          "source": "NSE Announcements",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -202,16 +229,9 @@
     "SUZLON": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "Vodafone Idea, Eternal, JP Power, Bandhan Bank, Suzlon among the most traded stocks today, 29 April ",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -249,8 +269,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 6,
+      "headline_count": 8,
       "headlines_used": [
+        {
+          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
@@ -264,19 +296,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Adani Power Q4 Results 2026: Net profit rises 64% to  ₹4,271.40 crore; revenue flat",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Vedanta Q4 results 2026: Best-ever PAT surges 89% YoY; revenue jumps 29%",
+          "title": "Up 60% in a month! Ola Electric shares to be in focus next week on 20% growth in April sales",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -319,8 +339,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 6,
+      "headline_count": 8,
       "headlines_used": [
+        {
+          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
@@ -334,19 +366,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Varun Beverages Q1CY26 profit jumps 20% to ₹878 crore; stock rallies 2.2%",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Adani Power Q4 Results 2026: Net profit rises 64% to  ₹4,271.40 crore; revenue flat",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Vedanta Q4 results 2026: Best-ever PAT surges 89% YoY; revenue jumps 29%",
+          "title": "Up 60% in a month! Ola Electric shares to be in focus next week on 20% growth in April sales",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -427,36 +447,18 @@
     "CIPLA": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.88,
-      "headline_count": 5,
+      "credibility_avg": 0.85,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "title": "Broker’s Call: Mankind Pharma (Buy)",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Cohance Lifesciences appoints former Cipla chief Umang Vohra as Executive Chairman, Group CEO",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
-          "source": "NSE Announcements",
+          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -471,30 +473,18 @@
     "DRREDDY": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.89,
-      "headline_count": 4,
+      "credibility_avg": 0.85,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "title": "Broker’s Call: Mankind Pharma (Buy)",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
-          "source": "NSE Announcements",
+          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -509,35 +499,35 @@
     "MARUTI": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.86,
-      "headline_count": 12,
+      "credibility_avg": 0.85,
+      "headline_count": 13,
       "headlines_used": [
         {
+          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Broker’s call: Maruti Suzuki (Buy)",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Maruti Suzuki shares rise after Q4 earnings, brokerages stay positive",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
           "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sensex, Nifty surge 1% as earnings lift sentiment, ITC, Maruti, Tech Mahindra lead top movers",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sensex surges past 77,900; Maruti, Tech Mahindra, ITC power midday rally",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Maruti Suzuki shares rise over 4% after Q4 earnings, brokerages stay positive",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -553,30 +543,18 @@
     "LUPIN": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.89,
-      "headline_count": 4,
+      "credibility_avg": 0.85,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Stock Market Highlights: Sensex, Nifty rebound, snap three-day losing streak on IT, Sun Pharma rally",
+          "title": "Broker’s Call: Mankind Pharma (Buy)",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "4 pharma stocks in focus: Sun Pharma, Zydus, Alembic, Rubicon",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sun Pharma shares surge over 5% on $11.75-billion Organon deal",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "PPLPHARMA: Analysts/Institutional Investor Meet/Con. Call Updates",
-          "source": "NSE Announcements",
+          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
