@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-05-01 12:13:39",
+  "generated_at": "2026-05-04 16:22:48",
   "months": [
     {
       "month": "2026-04",
-      "trades": 16,
-      "winners": 16,
+      "trades": 19,
+      "winners": 19,
       "losers": 0,
       "win_rate_pct": 100.0,
-      "total_pnl": 44913.69,
+      "total_pnl": 53550.09,
       "best_performer": "ADANIENT",
       "best_pnl": 3443.17,
       "best_pnl_pct": 18.75,
       "worst_performer": "360ONE",
       "worst_pnl": 2202.81,
       "worst_pnl_pct": 11.04,
-      "capital_deployed": 312171.46,
-      "capital_util_pct": 62.4
+      "capital_deployed": 370328.86,
+      "capital_util_pct": 74.1
     }
   ]
 }

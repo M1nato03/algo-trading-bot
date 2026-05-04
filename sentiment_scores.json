@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-05-01T12:12:46.625069",
+  "updated_at": "2026-05-04T16:21:35.886666",
   "total_stocks": 35,
   "total_headlines": 112,
   "social_stocks_loaded": 0,
@@ -48,17 +48,29 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 4,
       "headlines_used": [
         {
-          "title": "Q4 Results Today Live: Punjab Chemicals, RailTel, Servotech Renewable, RR Kabel Q4 profit up, Jindal",
+          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "title": "Steel Exchange raises ₹40.32 crore via warrants, shares gain on NSE",
           "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Aluminium up, cement down: geopolitics drives sector rotation",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Vinay Rajani of HDFC Sec suggests Tata Steel, Linde India shares to buy",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -74,28 +86,10 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 4,
+      "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Groww, BSE to Angel One: Over 10 capital market stocks jump up to 43% in April amid market revival",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Stock market holiday: NSE and BSE to remain shut for 12 days in May 2026; check full list",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Stock market holiday: BSE, NSE closed today for Maharashtra Day; Commodity trading on MCX to begin a",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Hindustan Laboratories receives SEBI observations for its proposed IPO",
+          "title": "BSE SME stock rebounds after announcement of H2 results 2026",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -112,17 +106,29 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 4,
       "headlines_used": [
         {
-          "title": "Q4 Results Today Live: Punjab Chemicals, RailTel, Servotech Renewable, RR Kabel Q4 profit up, Jindal",
+          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "title": "Steel Exchange raises ₹40.32 crore via warrants, shares gain on NSE",
           "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Aluminium up, cement down: geopolitics drives sector rotation",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Vinay Rajani of HDFC Sec suggests Tata Steel, Linde India shares to buy",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -150,16 +156,9 @@
     "MCX": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "Stock market holiday: BSE, NSE closed today for Maharashtra Day; Commodity trading on MCX to begin a",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -209,16 +208,9 @@
     "APARINDS": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 1.0,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "APARINDS: Copy of Newspaper Publication",
-          "source": "NSE Announcements",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -269,8 +261,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 8,
+      "headline_count": 6,
       "headlines_used": [
+        {
+          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
           "source": "Hindu BusinessLine Markets",
@@ -284,19 +288,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Up 60% in a month! Ola Electric shares to be in focus next week on 20% growth in April sales",
+          "title": "Himadri Speciality shares jump 6% to hit a 52-week high after a 38% rise in April amid focus on reve",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -339,8 +331,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 8,
+      "headline_count": 6,
       "headlines_used": [
+        {
+          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
           "source": "Hindu BusinessLine Markets",
@@ -354,19 +358,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Umiya Buildcon posts 49% revenue jump in FY26, products segment logs decade-high quarterly sales",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Up 60% in a month! Ola Electric shares to be in focus next week on 20% growth in April sales",
+          "title": "Himadri Speciality shares jump 6% to hit a 52-week high after a 38% rise in April amid focus on reve",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -457,7 +449,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -483,7 +475,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -500,8 +492,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 13,
+      "headline_count": 8,
       "headlines_used": [
+        {
+          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
           "source": "Hindu BusinessLine Markets",
@@ -516,18 +520,6 @@
         },
         {
           "title": "Broker’s call: Maruti Suzuki (Buy)",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Maruti Suzuki shares rise after Q4 earnings, brokerages stay positive",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Piccadily Agro Q4 profit rises 13.6% to ₹45.2 crore; FY26 revenue crosses ₹1,110 crore",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -553,7 +545,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Rajesh Palviya of Axis Sec suggests Sun Pharma, Chennai Petro, Great Eastern Shipping shares to buy ",
+          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
