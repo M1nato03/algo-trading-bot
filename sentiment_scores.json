@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-05-04T16:21:35.886666",
+  "updated_at": "2026-05-05T17:45:06.880789",
   "total_stocks": 35,
-  "total_headlines": 112,
+  "total_headlines": 111,
   "social_stocks_loaded": 0,
   "model": "Gemini-2.0-flash (fallback)",
   "scores": {
@@ -48,7 +48,7 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 4,
+      "headline_count": 3,
       "headlines_used": [
         {
           "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
@@ -63,13 +63,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Aluminium up, cement down: geopolitics drives sector rotation",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Vinay Rajani of HDFC Sec suggests Tata Steel, Linde India shares to buy",
+          "title": "Gold to hit $8000 in 5 years? Why the yellow metal may be heading for a historic surge. Deutsche Ban",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -89,7 +83,7 @@
       "headline_count": 1,
       "headlines_used": [
         {
-          "title": "BSE SME stock rebounds after announcement of H2 results 2026",
+          "title": "BSE SME stock hits 5% upper circuit despite Indian stock market sell-off",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -106,7 +100,7 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 4,
+      "headline_count": 3,
       "headlines_used": [
         {
           "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
@@ -121,13 +115,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Aluminium up, cement down: geopolitics drives sector rotation",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Vinay Rajani of HDFC Sec suggests Tata Steel, Linde India shares to buy",
+          "title": "Gold to hit $8000 in 5 years? Why the yellow metal may be heading for a historic surge. Deutsche Ban",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -261,8 +249,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 6,
+      "headline_count": 7,
       "headlines_used": [
+        {
+          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
           "source": "Hindu BusinessLine Markets",
@@ -278,18 +278,6 @@
         {
           "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Himadri Speciality shares jump 6% to hit a 52-week high after a 38% rise in April amid focus on reve",
-          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -331,8 +319,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 6,
+      "headline_count": 7,
       "headlines_used": [
+        {
+          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
           "source": "Hindu BusinessLine Markets",
@@ -348,18 +348,6 @@
         {
           "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Himadri Speciality shares jump 6% to hit a 52-week high after a 38% rise in April amid focus on reve",
-          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -440,7 +428,7 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 3,
       "headlines_used": [
         {
           "title": "Broker’s Call: Mankind Pharma (Buy)",
@@ -449,7 +437,13 @@
           "weighted": 0.0
         },
         {
-          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
+          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -466,7 +460,7 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 3,
       "headlines_used": [
         {
           "title": "Broker’s Call: Mankind Pharma (Buy)",
@@ -475,7 +469,13 @@
           "weighted": 0.0
         },
         {
-          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
+          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -492,8 +492,20 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 8,
+      "headline_count": 7,
       "headlines_used": [
+        {
+          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
           "source": "Hindu BusinessLine Markets",
@@ -511,18 +523,6 @@
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
-        },
-        {
-          "title": "Sensex, Nifty deepen losses by afternoon; auto and IT buck the trend",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Broker’s call: Maruti Suzuki (Buy)",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
         }
       ],
       "news_score": 0.0,
@@ -536,7 +536,7 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 3,
       "headlines_used": [
         {
           "title": "Broker’s Call: Mankind Pharma (Buy)",
@@ -545,7 +545,13 @@
           "weighted": 0.0
         },
         {
-          "title": "Small-cap pharma stock under  ₹50 jumps 4% following Dalal Street rally",
+          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0

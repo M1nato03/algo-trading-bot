@@ -1,0 +1,228 @@
+{
+  "as_of_date": "2026-05-05",
+  "date": "2026-05-05",
+  "max_positions": 10,
+  "strategy": {
+    "name": "Quant Sniper v8 Pool A AI",
+    "horizon_days": 20,
+    "buy_threshold": 0.6,
+    "max_open_positions": 10,
+    "trade_risk_pct": 0.1,
+    "stop_atr_multiplier": 2.0,
+    "take_profit_atr_multiplier": 3.0
+  },
+  "portfolio_equity": 491227.18,
+  "open_positions": [
+    {
+      "ticker": "GOLDBEES",
+      "shares": 2795,
+      "entry_date": "2026-04-23",
+      "days_held": 12,
+      "entry_price": 125.22,
+      "current_price": 122.16,
+      "stop_loss_price": 122.79,
+      "take_profit_price": 128.86,
+      "unrealized_pnl": -8552.69,
+      "unrealized_pnl_pct": -0.0244
+    },
+    {
+      "ticker": "EBBETF0430",
+      "shares": 95,
+      "entry_date": "2026-04-23",
+      "days_held": 12,
+      "entry_price": 1574.36,
+      "current_price": 1571.02,
+      "stop_loss_price": 1550.19,
+      "take_profit_price": 1610.62,
+      "unrealized_pnl": -317.3,
+      "unrealized_pnl_pct": -0.0021
+    }
+  ],
+  "exit_orders_for_tomorrow": [
+    {
+      "ticker": "GOLDBEES",
+      "action": "SELL",
+      "exit_reason": "STOP_LOSS",
+      "shares": 2795,
+      "entry_price": 125.22,
+      "suggested_exit_price": 122.79,
+      "gross_pnl": -6787.85,
+      "estimated_friction": 1399.96,
+      "estimated_net_pnl": -8187.81
+    }
+  ],
+  "buy_orders_for_tomorrow": [
+    {
+      "ticker": "ITC",
+      "action": "BUY",
+      "probability": 0.9552,
+      "shares": 157,
+      "target_shares": 157,
+      "current_price": 311.45,
+      "entry_reference_price": 311.45,
+      "position_value": 48897.65,
+      "target_allocation": 48897.65,
+      "atr_14": 5.01,
+      "stop_loss_price": 301.42,
+      "take_profit_price": 326.49,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "INFY",
+      "action": "BUY",
+      "probability": 0.9286,
+      "shares": 41,
+      "target_shares": 41,
+      "current_price": 1178.1,
+      "entry_reference_price": 1178.1,
+      "position_value": 48302.1,
+      "target_allocation": 48302.1,
+      "atr_14": 31.13,
+      "stop_loss_price": 1115.84,
+      "take_profit_price": 1271.49,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "HDFCBANK",
+      "action": "BUY",
+      "probability": 0.9222,
+      "shares": 63,
+      "target_shares": 63,
+      "current_price": 772.3,
+      "entry_reference_price": 772.3,
+      "position_value": 48654.9,
+      "target_allocation": 48654.9,
+      "atr_14": 15.05,
+      "stop_loss_price": 742.21,
+      "take_profit_price": 817.44,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "MAXHEALTH",
+      "action": "BUY",
+      "probability": 0.7823,
+      "shares": 49,
+      "target_shares": 49,
+      "current_price": 1000.45,
+      "entry_reference_price": 1000.45,
+      "position_value": 49022.05,
+      "target_allocation": 49022.05,
+      "atr_14": 26.74,
+      "stop_loss_price": 946.96,
+      "take_profit_price": 1080.68,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "MARUTI",
+      "action": "BUY",
+      "probability": 0.7697,
+      "shares": 3,
+      "target_shares": 3,
+      "current_price": 13426.0,
+      "entry_reference_price": 13426.0,
+      "position_value": 40278.0,
+      "target_allocation": 40278.0,
+      "atr_14": 306.21,
+      "stop_loss_price": 12813.57,
+      "take_profit_price": 14344.64,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "TECHM",
+      "action": "BUY",
+      "probability": 0.7598,
+      "shares": 33,
+      "target_shares": 33,
+      "current_price": 1452.2,
+      "entry_reference_price": 1452.2,
+      "position_value": 47922.6,
+      "target_allocation": 47922.6,
+      "atr_14": 47.53,
+      "stop_loss_price": 1357.14,
+      "take_profit_price": 1594.79,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "ICICIBANK",
+      "action": "BUY",
+      "probability": 0.7555,
+      "shares": 39,
+      "target_shares": 39,
+      "current_price": 1251.3,
+      "entry_reference_price": 1251.3,
+      "position_value": 48800.7,
+      "target_allocation": 48800.7,
+      "atr_14": 23.36,
+      "stop_loss_price": 1204.57,
+      "take_profit_price": 1321.39,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "WIPRO",
+      "action": "BUY",
+      "probability": 0.7509,
+      "shares": 245,
+      "target_shares": 245,
+      "current_price": 199.78,
+      "entry_reference_price": 199.78,
+      "position_value": 48946.1,
+      "target_allocation": 48946.1,
+      "atr_14": 3.69,
+      "stop_loss_price": 192.41,
+      "take_profit_price": 210.84,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "INDIGO",
+      "action": "BUY",
+      "probability": 0.7379,
+      "shares": 11,
+      "target_shares": 11,
+      "current_price": 4238.4,
+      "entry_reference_price": 4238.4,
+      "position_value": 46622.4,
+      "target_allocation": 46622.4,
+      "atr_14": 124.65,
+      "stop_loss_price": 3989.1,
+      "take_profit_price": 4612.35,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    }
+  ],
+  "top_signals": [
+    {
+      "ticker": "ITC",
+      "current_price": 311.45,
+      "probability": 0.9552000164985657
+    },
+    {
+      "ticker": "INFY",
+      "current_price": 1178.1,
+      "probability": 0.928600013256073
+    },
+    {
+      "ticker": "HDFCBANK",
+      "current_price": 772.3,
+      "probability": 0.9222000241279602
+    },
+    {
+      "ticker": "MAXHEALTH",
+      "current_price": 1000.45,
+      "probability": 0.7822999954223633
+    },
+    {
+      "ticker": "MARUTI",
+      "current_price": 13426.0,
+      "probability": 0.7696999907493591
+    }
+  ],
+  "generated_at": "2026-05-05T17:46:27"
+}
