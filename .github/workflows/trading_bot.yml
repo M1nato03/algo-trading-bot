@@ -28,7 +28,7 @@ jobs:
       #    locally on your machine at 3:30 PM. CI falls back to Gemini API.
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas streamlit feedparser requests beautifulsoup4 transformers
+          pip install yfinance google-generativeai python-dotenv pandas numpy streamlit feedparser requests beautifulsoup4 transformers xgboost flask flask-cors
 
       # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
       #    continue-on-error: sentiment failure must NEVER block pool_b_scanner
@@ -41,7 +41,7 @@ jobs:
       # 5. Run pre-flight state validation
       - name: Pre-flight State Validation
         run: |
-          echo "Running pre-flight state validation..."
+          echo "Running pre-flight state validation (Blocks only on CRITICAL accounting errors)..."
           python -c "from state_validator import validate_state_before_trading; exit(0 if validate_state_before_trading('.') else 1)"
 
       # 6. Run your exact script
@@ -52,12 +52,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python pool_b_scanner.py
 
-      # 6. Save the JSON results and push them back to your repo
+      # 7. Run Pool A XGBoost daily scanner
+      - name: Run Pool A Daily Scanner
+        if: success()
+        run: python -c "from archive.pool_a_daily_scanner_api import run_daily_scanner; run_daily_scanner()"
+
+      # 8. Save the JSON results and push them back to your repo
       - name: Commit and push updated JSONs
         run: |
           git config --global user.name 'GitHub Action Bot'
           git config --global user.email 'action@github.com'
-          git add *.json
+          git add *.json archive/pool_a_daily_trade_sheet.json
           # If there are no changes, it safely exits without crashing
           git commit -m "Automated paper trading update" || exit 0
           git push
