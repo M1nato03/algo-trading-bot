@@ -28,7 +28,7 @@ jobs:
       #    locally on your machine at 3:30 PM. CI falls back to Gemini API.
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas numpy streamlit feedparser requests beautifulsoup4 transformers xgboost flask flask-cors
+          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 transformers xgboost flask flask-cors
 
       # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
       #    continue-on-error: sentiment failure must NEVER block pool_b_scanner
