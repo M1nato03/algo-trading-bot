@@ -1,23 +1,23 @@
 {
-  "current_equity": 515301.08,
+  "current_equity": 515279.5,
   "starting_capital": 500000.0,
   "total_return_pct": 3.06,
-  "cash": 431746.08,
-  "standard_cash": 381746.08,
+  "cash": 453301.0,
+  "standard_cash": 403301.0,
   "vault_total": 50000.0,
   "vault_balance": 50000.0,
   "vault_deployed": 0.0,
   "vault_pct_used": 0.0,
   "slot_budget": 56250.0,
   "last_scan": "2026-05-06",
-  "scan_count": 19,
+  "scan_count": 20,
   "regime": "BEAR",
   "nifty_close": 24330.95,
   "nifty_sma200": 25081.81,
   "nifty_gap_pct": -2.99,
-  "open_positions": 4,
+  "open_positions": 3,
   "max_positions": 8,
-  "total_pnl": 10963.9,
+  "total_pnl": 12661.62,
   "win_rate_pct": 100.0,
   "positions": [
     {
@@ -29,19 +29,6 @@
       "dist_to_sma200_pct": -16.44,
       "rsi": 49.31,
       "dist_sl_pct": 42.95,
-      "t1": true,
-      "t2": false,
-      "t3": false
-    },
-    {
-      "symbol": "BAJFINANCE",
-      "ticker": "BAJFINANCE.NS",
-      "avg_entry": 902.6,
-      "current_price": 980.75,
-      "total_shares": 22,
-      "dist_to_sma200_pct": 1.9,
-      "rsi": 67.44,
-      "dist_sl_pct": 50.91,
       "t1": true,
       "t2": false,
       "t3": false
@@ -88,18 +75,6 @@
     },
     {
       "Slot": 2,
-      "Symbol": "BAJFINANCE",
-      "Entry ₹": 902.6,
-      "Current ₹": 980.75,
-      "Dist to 200-SMA": 1.9,
-      "RSI": 67.44,
-      "Dist to SL (28%)": 50.91,
-      "T1": true,
-      "T2": false,
-      "T3": false
-    },
-    {
-      "Slot": 3,
       "Symbol": "BAJAJFINSV",
       "Entry ₹": 1766.1,
       "Current ₹": 1836.1,
@@ -111,7 +86,7 @@
       "T3": false
     },
     {
-      "Slot": 4,
+      "Slot": 3,
       "Symbol": "BAJAJHLDNG",
       "Entry ₹": 9902.5,
       "Current ₹": 10612.0,
@@ -119,6 +94,18 @@
       "RSI": 63.74,
       "Dist to SL (28%)": 48.84,
       "T1": true,
+      "T2": false,
+      "T3": false
+    },
+    {
+      "Slot": 4,
+      "Symbol": "— empty —",
+      "Entry ₹": null,
+      "Current ₹": null,
+      "Dist to 200-SMA": null,
+      "RSI": null,
+      "Dist to SL (28%)": null,
+      "T1": false,
       "T2": false,
       "T3": false
     },

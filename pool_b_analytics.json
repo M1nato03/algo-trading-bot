@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-05-06 11:51:20",
-  "total_trades": 30,
-  "open_trades": 5,
-  "closed_trades": 25,
+  "generated_at": "2026-05-06 16:17:26",
+  "total_trades": 34,
+  "open_trades": 4,
+  "closed_trades": 30,
   "win_rate_pct": 100.0,
-  "winners": 25,
+  "winners": 30,
   "losers": 0,
-  "total_realized_pnl": 70822.89,
-  "total_return_pct": 14.16,
-  "avg_pnl_per_trade": 2832.92,
-  "avg_pnl_pct": 14.67,
-  "avg_holding_days": 12.4,
-  "gross_profit": 70822.89,
+  "total_realized_pnl": 82834.87,
+  "total_return_pct": 16.57,
+  "avg_pnl_per_trade": 2761.16,
+  "avg_pnl_pct": 14.29,
+  "avg_holding_days": 13.5,
+  "gross_profit": 82834.87,
   "gross_loss": 0.0,
   "profit_factor": 9999.0,
-  "total_capital_deployed": 583958.57,
-  "current_deployed": 97314.91,
+  "total_capital_deployed": 661993.03,
+  "current_deployed": 77437.85,
   "tranche_frequency": {
-    "T1": 30,
+    "T1": 34,
     "T2": 0,
     "T3": 0
   },
   "exit_reason_breakdown": {
-    "SMA200_MEAN_REVERSION": 25
+    "SMA200_MEAN_REVERSION": 30
   },
   "best_trade": {
     "trade_id": "PB014",
@@ -35,14 +35,14 @@
     "holding_days": 20
   },
   "worst_trade": {
-    "trade_id": "PB001",
-    "symbol": "360ONE",
+    "trade_id": "PB006",
+    "symbol": "BAJFINANCE",
     "tranche": "T1",
-    "pnl": 2202.81,
-    "pnl_pct": 11.04,
+    "pnl": 1677.86,
+    "pnl_pct": 8.44,
     "entry_date": "2026-04-09",
-    "exit_date": "2026-04-20",
-    "holding_days": 11
+    "exit_date": "2026-05-06",
+    "holding_days": 27
   },
   "open_positions_detail": [
     {
@@ -62,15 +62,6 @@
       "entry_price": 2269.4,
       "shares": 8,
       "capital_deployed": 18173.35
-    },
-    {
-      "trade_id": "PB006",
-      "symbol": "BAJFINANCE",
-      "tranche": "T1",
-      "entry_date": "2026-04-09",
-      "entry_price": 902.6,
-      "shares": 22,
-      "capital_deployed": 19877.06
     },
     {
       "trade_id": "PB007",

@@ -1,6 +1,6 @@
 {
   "current_equity": 500000.0,
-  "cash": 431746.0768861084,
+  "cash": 453301.00038610835,
   "positions": {
     "AMBUJACEM.NS": {
       "name": "AMBUJACEM",
@@ -16,21 +16,6 @@
       "shares_t3": 0,
       "entry_date": "2026-04-09",
       "days_above_sma": 0
-    },
-    "BAJFINANCE.NS": {
-      "name": "BAJFINANCE",
-      "ticker": "BAJFINANCE.NS",
-      "total_shares": 22,
-      "avg_entry": 902.5999755859375,
-      "total_cost": 19857.199462890625,
-      "t1": true,
-      "t2": false,
-      "t3": false,
-      "shares_t1": 22,
-      "shares_t2": 0,
-      "shares_t3": 0,
-      "entry_date": "2026-04-09",
-      "days_above_sma": 1
     },
     "BAJAJFINSV.NS": {
       "name": "BAJAJFINSV",
@@ -235,9 +220,22 @@
       "reason": "SMA200_MEAN_REVERSION",
       "date": "2026-04-29",
       "strategy": "POOL_B_DIP"
+    },
+    {
+      "action": "SELL",
+      "symbol": "BAJFINANCE",
+      "ticker": "BAJFINANCE.NS",
+      "shares": 22,
+      "exit_price": 980.75,
+      "avg_entry": 902.6,
+      "pnl": 1697.72,
+      "pnl_pct": 8.55,
+      "reason": "SMA200_MEAN_REVERSION",
+      "date": "2026-05-06",
+      "strategy": "POOL_B_DIP"
     }
   ],
   "last_scan": "2026-05-06",
-  "scan_count": 19,
+  "scan_count": 20,
   "vault_balance": 50000.0
 }
