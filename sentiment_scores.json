@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-05-06T16:15:55.545889",
+  "updated_at": "2026-05-07T16:26:57.239594",
   "total_stocks": 35,
-  "total_headlines": 111,
+  "total_headlines": 110,
   "social_stocks_loaded": 0,
   "model": "Gemini-2.0-flash (fallback)",
   "scores": {
@@ -48,23 +48,11 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "title": "Steel Exchange India secures 5-year MES renewal, reinforcing defence supply credentials",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Steel Exchange raises ₹40.32 crore via warrants, shares gain on NSE",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Gold to hit $8000 in 5 years? Why the yellow metal may be heading for a historic surge. Deutsche Ban",
-          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -80,10 +68,22 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 3,
       "headlines_used": [
         {
-          "title": "BSE SME stock hits 5% upper circuit despite Indian stock market sell-off",
+          "title": "BSE clocks record FY26 as derivatives revenue doubles",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromande",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "BSE Q4 Results: Profit surges 61% YoY to  ₹797 crore;  ₹10 dividend announced",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -100,23 +100,11 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
+          "title": "Steel Exchange India secures 5-year MES renewal, reinforcing defence supply credentials",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Steel Exchange raises ₹40.32 crore via warrants, shares gain on NSE",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Gold to hit $8000 in 5 years? Why the yellow metal may be heading for a historic surge. Deutsche Ban",
-          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -249,34 +237,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 7,
+      "headline_count": 13,
       "headlines_used": [
         {
-          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "title": "BSE clocks record FY26 as derivatives revenue doubles",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "title": "Paytm shares jump 8% after Q4 profit, strong revenue growth",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromande",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "title": "Wonderla Posts record Q4 revenue on Chennai park boost; stock slides 1.3%",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "title": "Bajaj Auto shares soar after record Q4 revenue, margin resilience",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -319,34 +307,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 7,
+      "headline_count": 13,
       "headlines_used": [
         {
-          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "title": "BSE clocks record FY26 as derivatives revenue doubles",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "title": "Paytm shares jump 8% after Q4 profit, strong revenue growth",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromande",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "title": "Wonderla Posts record Q4 revenue on Chennai park boost; stock slides 1.3%",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "title": "Bajaj Auto shares soar after record Q4 revenue, margin resilience",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -362,9 +350,40 @@
     "POLYCAB": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.0,
-      "headline_count": 0,
-      "headlines_used": [],
+      "credibility_avg": 0.85,
+      "headline_count": 5,
+      "headlines_used": [
+        {
+          "title": "Polycab surges 5% after record FY26 results; analysts raise targets",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Polycab posts record FY26 revenue of ₹289 billion, stock rises 0.94%",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Top Gainers &amp; Losers on May 7: Godrej Industries, Tejas Networks, Paytm, Polycab, BHEL, HFCL amo",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Polycab’s outlook brightens after FY26 market share gains",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Polycab India share price jumps over 6% after strong Q4 results",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -427,28 +446,9 @@
     "CIPLA": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 3,
-      "headlines_used": [
-        {
-          "title": "Broker’s Call: Mankind Pharma (Buy)",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -459,28 +459,9 @@
     "DRREDDY": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 3,
-      "headlines_used": [
-        {
-          "title": "Broker’s Call: Mankind Pharma (Buy)",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -492,34 +473,34 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 7,
+      "headline_count": 13,
       "headlines_used": [
         {
-          "title": "Nifty slips as Rupee hits record low; Hormuz fears keep crude elevated",
+          "title": "BSE clocks record FY26 as derivatives revenue doubles",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
+          "title": "Paytm shares jump 8% after Q4 profit, strong revenue growth",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
+          "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromande",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
+          "title": "Wonderla Posts record Q4 revenue on Chennai park boost; stock slides 1.3%",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
+          "title": "Bajaj Auto shares soar after record Q4 revenue, margin resilience",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -535,24 +516,24 @@
     "LUPIN": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
+      "credibility_avg": 0.95,
       "headline_count": 3,
       "headlines_used": [
         {
-          "title": "Broker’s Call: Mankind Pharma (Buy)",
+          "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromande",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
-          "source": "LiveMint Markets",
+          "title": "LUPIN: Investor Presentation",
+          "source": "NSE Announcements",
           "raw_score": 0.0,
           "weighted": 0.0
         },
         {
-          "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
-          "source": "LiveMint Markets",
+          "title": "LUPIN: Press Release",
+          "source": "NSE Announcements",
           "raw_score": 0.0,
           "weighted": 0.0
         }

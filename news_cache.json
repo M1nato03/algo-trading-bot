@@ -1,8 +1,308 @@
 {
-  "cached_at": "2026-05-05T17:45:01.374387",
-  "updated_at": "2026-05-05T17:45:01.374389",
-  "total_headlines": 111,
+  "cached_at": "2026-05-07T16:26:48.991976",
+  "updated_at": "2026-05-07T16:26:48.991978",
+  "total_headlines": 110,
   "headlines": [
+    {
+      "title": "CG Power shares up 4% after Q4 profit jumps 32% y-o-y",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T16:18:25",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/cg-power-shares-hit-52-week-high-after-q4-profit-jumps-32-y-o-y/article70949644.ece"
+    },
+    {
+      "title": "BSE clocks record FY26 as derivatives revenue doubles",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T16:16:00",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/bse-clocks-record-fy26-as-derivatives-revenue-doubles/article70951416.ece"
+    },
+    {
+      "title": "Paytm shares jump 8% after Q4 profit, strong revenue growth",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T16:13:51",
+      "link": "https://www.thehindubusinessline.com/markets/paytm-shares-jump-over-6-after-q4-profit-strong-revenue-growth/article70949601.ece"
+    },
+    {
+      "title": "Q4 Results Today Highlights: MRF, KVB & Craftsman Automation Q4 profit rise, Bharat Forge, Coromandel International profit decline, CarTrade & Indoco shares rally; BSE, Pidilite, Britannia, Lupin, Dabur, Biocon, Thermax, ACME Solar, Shakti Pumps announce Q4 results",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T16:07:08",
+      "link": "https://www.thehindubusinessline.com/markets/q4-results-today-live-updates-bse-pidilite-britannia-lupin-bharat-forge-dabur-india-biocon-coromandel-acme-shaktipumps-mrf-thermax-bajaj-auto-paytm-kpit-results-07-may-2026/article70949520.ece"
+    },
+    {
+      "title": "Bagmane REIT issue subscribed 24 times",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T15:05:57",
+      "link": "https://www.thehindubusinessline.com/markets/bagmane-reit-issue-subscribed-24-times/article70951550.ece"
+    },
+    {
+      "title": "Escorts Kubota posts 30% jump in Q4 profit, declares ₹51 total dividend for FY26",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T14:38:48",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/escorts-kubota-posts-30-jump-in-q4-profit-declares-51-total-dividend-for-fy26/article70951190.ece"
+    },
+    {
+      "title": "Waaree Renewable to acquire 55% stake in Associated Power Structures for ₹1,225 cr",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T14:37:45",
+      "link": "https://www.thehindubusinessline.com/companies/waaree-renewable-to-acquire-55-stake-in-associated-power-structures-for-1225-cr/article70950632.ece"
+    },
+    {
+      "title": "Midcaps steal the show as crude cools, benchmarks flatline",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T14:25:49",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/midcaps-steal-the-show-as-crude-cools-benchmarks-flatline/article70951363.ece"
+    },
+    {
+      "title": "Broker’s Call: Shree Cement (Neutral)",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T13:25:56",
+      "link": "https://www.thehindubusinessline.com/markets/brokers-call-shree-cement-neutral/article70950643.ece"
+    },
+    {
+      "title": "Broker’s Call: Aadhar Housing Finance (Buy)",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T13:25:48",
+      "link": "https://www.thehindubusinessline.com/markets/brokers-call-aadhar-housing-finance-buy/article70950768.ece"
+    },
+    {
+      "title": "Wonderla Posts record Q4 revenue on Chennai park boost; stock slides 1.3%",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T13:25:44",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/wonderla-posts-record-q4-revenue-on-chennai-park-boost-stock-slides-13/article70951212.ece"
+    },
+    {
+      "title": "Fairfax India to take majority stake in IIFL Capital with ₹2,000 crore investment",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T13:15:49",
+      "link": "https://www.thehindubusinessline.com/companies/fairfax-india-to-take-majority-stake-in-iifl-capital-with-2000-crore-investment/article70951089.ece"
+    },
+    {
+      "title": "Emami bets ₹321 crore on personalised beauty with Vedix, SkinKraft acquisition",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T12:08:30",
+      "link": "https://www.thehindubusinessline.com/companies/emami-bets-321-crore-on-personalised-beauty-with-vedix-skinkraft-acquisition/article70950103.ece"
+    },
+    {
+      "title": "Sensex today | Stock Market Highlights: Stock markets end lower in choppy trade; Sensex declines 114 points",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T11:44:05",
+      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-7th-may-2026/article70947237.ece"
+    },
+    {
+      "title": "Bajaj Auto shares soar after record Q4 revenue, margin resilience",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T10:35:42",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/bajaj-auto-shares-hit-52-week-high-after-record-q4-revenue-margin-resilience/article70949564.ece"
+    },
+    {
+      "title": "Nifty slips into red by midday; HDFC Life, Bajaj Auto buck the trend",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T07:25:27",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/nifty-slips-into-red-by-midday-hdfc-life-bajaj-auto-buck-the-trend/article70950196.ece"
+    },
+    {
+      "title": "CarTrade Tech shares surge 15% after record FY26 results; PAT up 68% to ₹244 crore",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T07:05:31",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/cartrade-tech-shares-surge-15-after-record-fy26-results-pat-up-68-to-244-crore/article70950137.ece"
+    },
+    {
+      "title": "Sula Vineyards shares dip mildly as sell-heavy trading follows Q4 results",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T06:25:24",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sula-vineyards-shares-dip-mildly-as-sell-heavy-trading-follows-q4-results/article70949911.ece"
+    },
+    {
+      "title": "KPIT Technologies shares slide 4.5% as Q4 earnings disappoint street",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T06:05:23",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/kpit-technologies-shares-slide-45-as-q4-earnings-disappoint-street/article70949866.ece"
+    },
+    {
+      "title": "Meesho shares surge 4% after strong Q4 results; analysts split on valuation",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T05:15:28",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/meesho-shares-surge-4-after-strong-q4-results-analysts-split-on-valuation/article70949681.ece"
+    },
+    {
+      "title": "Polycab surges 5% after record FY26 results; analysts raise targets",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T05:05:27",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/polycab-surges-5-after-record-fy26-results-analysts-raise-targets/article70949653.ece"
+    },
+    {
+      "title": "Iran ceasefire hopes, global AI rally keep D-Street in the green",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T04:15:25",
+      "link": "https://www.thehindubusinessline.com/markets/iran-ceasefire-hopes-global-ai-rally-keep-d-street-in-the-green/article70949544.ece"
+    },
+    {
+      "title": "Buzzing stocks: Hero MotoCorp, Motilal Oswal, Thyrocare and more in spotlight today",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T03:29:42",
+      "link": "https://www.thehindubusinessline.com/markets/buzzing-stocks-hero-motocorp-motilal-oswal-thyrocare-and-more-in-spotlight-today/article70949418.ece"
+    },
+    {
+      "title": "Sensex, Nifty eye positive opening as oil slips below $110 and Asian stocks rally",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-07T02:05:17",
+      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty-eye-positive-opening-as-oil-slips-below-110-and-asian-stocks-rally/article70949426.ece"
+    },
+    {
+      "title": "Q4 Results Today Highlights: KPIT Tech, Radico, CG Power, Arvind Fashions, ABREL & KPI Green Q4 profit up announce Q4 results",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T14:54:53",
+      "link": "https://www.thehindubusinessline.com/markets/q4-results-today-live-updates-bajaj-auto-paytm-shree-cement-polycab-pb-fintech-blue-star-brigade-cg-power-godrej-hexaware-meesho-hero-moto-mahindra-larsen-results-06-may-2026/article70942469.ece"
+    },
+    {
+      "title": "Broker’s Call: Aditya Birla Capital (Outperform)",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T14:04:33",
+      "link": "https://www.thehindubusinessline.com/markets/brokers-call-aditya-birla-capital-outperform/article70946587.ece"
+    },
+    {
+      "title": "Broker’s Call: Sobha (Buy)",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T13:54:35",
+      "link": "https://www.thehindubusinessline.com/markets/brokers-call-sobha-buy/article70946649.ece"
+    },
+    {
+      "title": "India Ratings lifts Syrma SGS to ‘IND AA’; stock hits 52-week high",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T13:14:29",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/india-ratings-lifts-syrma-sgs-to-ind-aa-stock-hits-52-week-high/article70947007.ece"
+    },
+    {
+      "title": "Blue Star posts 3.6% revenue growth in FY26, net profit falls on exceptional charges",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T12:54:27",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/blue-star-posts-36-revenue-growth-in-fy26-net-profit-falls-on-exceptional-charges/article70947058.ece"
+    },
+    {
+      "title": "Polycab posts record FY26 revenue of ₹289 billion, stock rises 0.94%",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T12:34:26",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/polycab-posts-record-fy26-revenue-of-289-billion-stock-rises-094/article70946978.ece"
+    },
+    {
+      "title": "Nifty surges 300 points from day’s low as crude slump on US-Iran deal hopes lifts sentiment",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T12:24:28",
+      "link": "https://www.thehindubusinessline.com/markets/nifty-surges-300-points-from-days-low-as-crude-slump-on-us-iran-deal-hopes-lifts-sentiment/article70947091.ece"
+    },
+    {
+      "title": "BMW Industries posts record quarterly profit, stock surges 14.5%",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T12:04:28",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/bmw-industries-posts-record-quarterly-profit-stock-surges-145/article70947023.ece"
+    },
+    {
+      "title": "Radico Khaitan posts record FY26 results; revenue crosses ₹6,000 crore, EBITDA breaches ₹1,000 crore for first time",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T11:04:27",
+      "link": "https://www.thehindubusinessline.com/companies/radico-khaitan-posts-record-fy26-results-revenue-crosses-6000-crore-ebitda-breaches-1000-crore-for-first-time/article70946854.ece"
+    },
+    {
+      "title": "Sensex today | Stock Market Highlights: Sensex ends 941 points higher, Nifty tops 24,330 on Iran peace deal hopes",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T10:58:00",
+      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-6th-may-2026/article70945459.ece"
+    },
+    {
+      "title": "Angel One metrics show mixed trends as client additions slow in April, shares in focus",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T10:29:39",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/angel-one-metrics-show-mixed-trends-as-client-additions-slow-in-april-shares-in-focus/article70945748.ece"
+    },
+    {
+      "title": "Poonawalla Fincorp shares rise 3% on strong profit growth in Q4",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T10:27:01",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/poonawalla-fincorp-shares-rise-6-on-strong-profit-growth-in-q4/article70945635.ece"
+    },
+    {
+      "title": "L&T shares down as profit dip and softer FY27 outlook weigh on sentiment",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T10:25:29",
+      "link": "https://www.thehindubusinessline.com/markets/larsen-turbo-shares-fall-4-as-profit-dip-and-softer-fy27-outlook-weigh-on-sentiment/article70945576.ece"
+    },
+    {
+      "title": "Coforge surges 8% as strong Q4 margins and analyst upgrades lift sentiment",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T07:56:49",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/coforge-surges-8-as-strong-q4-margins-and-analyst-upgrades-lift-sentiment/article70945744.ece"
+    },
+    {
+      "title": "EaseMyTrip reports double-digit growth in airport services as duty-free, meet & greet gain traction",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T07:55:07",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/easemytrip-reports-double-digit-growth-in-airport-services-as-duty-free-meet-greet-gain-traction/article70945945.ece"
+    },
+    {
+      "title": "Sensex slips into red by midday; L&T, Reliance weigh as insurance stocks buck trend",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T07:44:21",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sensex-slips-into-red-by-midday-lt-reliance-weigh-as-insurance-stocks-buck-trend/article70946180.ece"
+    },
+    {
+      "title": "SPML Infra bags ₹1,128 crore NTPC battery storage contract, stock jumps 4%",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T07:14:23",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/spml-infra-bags-1128-crore-ntpc-battery-storage-contract-stock-jumps-4/article70946047.ece"
+    },
+    {
+      "title": "Oswal Pumps bags ₹162 crore solar pump order from Maharashtra utility",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T07:04:23",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/oswal-pumps-bags-162-crore-solar-pump-order-from-maharashtra-utility/article70946036.ece"
+    },
+    {
+      "title": "Steel Exchange India secures 5-year MES renewal, reinforcing defence supply credentials",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T06:54:20",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/steel-exchange-india-secures-5-year-mes-renewal-reinforcing-defence-supply-credentials/article70945976.ece"
+    },
+    {
+      "title": "UBL shares hit 52-week low post Q4 results; analysts stay cautious",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T06:44:23",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/ubl-shares-hit-52-week-low-post-q4-results-analysts-stay-cautious/article70945924.ece"
+    },
+    {
+      "title": "SRF shares surge 6.5% as strong Q4 results beat estimates; refrigerant capex revised upward",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T06:24:19",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/srf-shares-surge-65-as-strong-q4-results-beat-estimates-refrigerant-capex-revised-upward/article70945859.ece"
+    },
+    {
+      "title": "Bajaj Auto shares surge 2.6% ahead of Q4 results; April sales jump 40%",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T05:24:23",
+      "link": "https://www.thehindubusinessline.com/markets/bajaj-auto-shares-surge-26-ahead-of-q4-results-april-sales-jump-40/article70945734.ece"
+    },
+    {
+      "title": "Indian Small-Caps rally 20% from March lows to near bull market",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T05:24:22",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/indian-small-caps-rally-20-from-march-lows-to-near-bull-market/article70945618.ece"
+    },
+    {
+      "title": "Samsung hits $1 trillion valuation, joining TSMC in elite club",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T04:27:29",
+      "link": "https://www.thehindubusinessline.com/markets/samsung-hits-1-trillion-valuation-joining-tsmc-in-elite-club/article70945549.ece"
+    },
+    {
+      "title": "Sensex, Nifty rise on ceasefire hopes; L&T drags as IndiGo, M&M lead gains",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T04:14:19",
+      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sensex-nifty-rise-on-ceasefire-hopes-lt-drags-as-indigo-mm-lead-gains/article70945561.ece"
+    },
+    {
+      "title": "Nifty set for 200-point gap-up opening on positive global cues",
+      "source": "Hindu BusinessLine Markets",
+      "date": "2026-05-06T01:44:14",
+      "link": "https://www.thehindubusinessline.com/markets/nifty-set-for-200-point-gap-up-opening-on-positive-global-cues/article70945462.ece"
+    },
     {
       "title": "Q4 Results Today Highlights: M&M, PNB, SRF Q4 profit up, Voltamp shares plunge following Q4 results, L&T, Hero MotoCorp, Coforge, United Breweries, Poonawalla to announce Q4 results",
       "source": "Hindu BusinessLine Markets",
@@ -64,609 +364,303 @@
       "link": "https://www.thehindubusinessline.com/markets/stock-markets/club-mahindra-cfo-vimal-agarwal-steps-down-stocks-in-red/article70942423.ece"
     },
     {
-      "title": "ArisInfra’s Unitern arm wins land advisory mandate from Address Maker Group for Mumbai, Bengaluru push",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T09:43:35",
-      "link": "https://www.thehindubusinessline.com/news/real-estate/arisinfras-unitern-arm-wins-land-advisory-mandate-from-address-maker-group-for-mumbai-bengaluru-push/article70942168.ece"
-    },
-    {
-      "title": "South West Pinnacle Exploration posts record FY26 revenue, stock dips 6.78%",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T09:36:49",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/south-west-pinnacle-exploration-posts-record-fy26-revenue-stock-dips-678/article70941767.ece"
-    },
-    {
-      "title": "LTM, Uniphore tie up to build domain-specific AI for banking, manufacturing and media sectors",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T07:33:26",
-      "link": "https://www.thehindubusinessline.com/companies/ltm-uniphore-tie-up-to-build-domain-specific-ai-for-banking-manufacturing-and-media-sectors/article70941737.ece"
-    },
-    {
-      "title": "HFCL hits 52-week high as ₹84-crore OFC order adds to a red-hot rally",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T07:28:42",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/hfcl-hits-52-week-high-as-84-crore-ofc-order-adds-to-a-red-hot-rally/article70941637.ece"
-    },
-    {
-      "title": "Banking stocks, IT drag Nifty below 24,000; M&M, Hindalco buck trend",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T07:23:28",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/banking-stocks-it-drag-nifty-below-24000-mm-hindalco-buck-trend/article70941800.ece"
-    },
-    {
-      "title": "Adani Ports slips after early surge; April cargo volumes rise 15% YoY",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T07:09:35",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/adani-ports-slips-after-early-surge-april-cargo-volumes-rise-15-yoy/article70941708.ece"
-    },
-    {
-      "title": "BHEL shares extend rally after strong Q4 earnings beat, brokerages remain divided",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T04:53:31",
-      "link": "https://www.thehindubusinessline.com/markets/bhel-shares-extend-rally-after-strong-q4-earnings-beat-brokerages-remain-divided/article70941413.ece"
-    },
-    {
-      "title": "Crude shock, Hormuz fears drag Sensex, Nifty lower at open; ONGC, Adani Ports gain",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T04:13:21",
-      "link": "https://www.thehindubusinessline.com/markets/crude-shock-hormuz-fears-drag-sensex-nifty-lower-at-open-ongc-adani-ports-gain/article70941347.ece"
-    },
-    {
-      "title": "Bagmane REIT opens today for public subscription at ₹95 to ₹100 price band",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T03:23:26",
-      "link": "https://www.thehindubusinessline.com/markets/bagmane-reit-opens-today-for-public-subscription-at-95-to-100-price-band/article70941239.ece"
-    },
-    {
-      "title": "Gift Nifty signals a weak start for domestic markets",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T02:43:21",
-      "link": "https://www.thehindubusinessline.com/markets/gift-nifty-signals-a-weak-start-for-domestic-markets/article70941230.ece"
-    },
-    {
-      "title": "Stocks to watch: Thermax, Meghmani Organics, Afcons Infrastructure, Dynacons in focus",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-05T02:41:09",
-      "link": "https://www.thehindubusinessline.com/markets/stocks-to-watch-thermax-meghmani-organics-afcons-infrastructure-dynacons-in-focus/article70941228.ece"
-    },
-    {
-      "title": "Q4 Results Today Highlights: Ambuja Cements, Aditya Birla Capital, BHEL, Exide Industries, Petronet, Godrej Properties, Tata Tech, Sobha Q4 profits rise, Ather Energy narrows loss",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T15:27:09",
-      "link": "https://www.thehindubusinessline.com/markets/q4-results-today-highlights-bhel-ambuja-cements-aditya-birla-capital-godrej-properties-sobha-ather-energy-exide-jindal-kei-tata-tech-kotak-dmart-results-04-may-2026/article70928239.ece"
-    },
-    {
-      "title": "Godrej Properties posts record ₹1,850 crore profit in FY26",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T15:03:06",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/godrej-properties-posts-record-1850-crore-profit-in-fy26-stock-gains/article70937891.ece"
-    },
-    {
-      "title": "Broker’s Call: Bajaj Finance (Add)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T14:22:40",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-bajaj-finance-add/article70938616.ece"
-    },
-    {
-      "title": "Broker’s Call: NLC India (Buy)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T14:12:40",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-nlc-india-buy/article70938373.ece"
-    },
-    {
-      "title": "Zen Technologies shares tumble as Q4 profit and revenue plunge",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T10:57:55",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/zen-technologies-shares-tumble-over-12-as-q4-profit-and-revenue-plunge/article70937278.ece"
-    },
-    {
-      "title": "Kotak Mahindra Bank shares fall despite Q4 profit beat, top Nifty 50 loser",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T10:56:04",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/kotak-mahindra-bank-shares-fall-5-despite-q4-profit-beat-top-nifty-50-loser/article70937392.ece"
-    },
-    {
-      "title": "Sun TV Network falls 9% as DMK trails in Tamil Nadu election trends",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T10:54:35",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sun-tv-network-falls-9-as-dmk-trails-in-tamil-nadu-election-trends/article70937847.ece"
-    },
-    {
-      "title": "Sensex today | Stock Market Highlights: Benchmark indices close firmer; Sensex settles 355 points higher at 77,269, Nifty up 121 points at 24,119",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T10:47:21",
-      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-highlights-4th-may-2026/article70934863.ece"
-    },
-    {
-      "title": "Gains narrow by noon; Kotak Bank, Bharti Airtel drag as broader market stays firm",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T07:42:28",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/gains-narrow-by-noon-kotak-bank-bharti-airtel-drag-as-broader-market-stays-firm/article70937814.ece"
-    },
-    {
-      "title": "Hindustan Laboratories, RK Steel get SEBI nod for IPOs",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T07:27:44",
-      "link": "https://www.thehindubusinessline.com/markets/hindustan-laboratories-rk-steel-get-sebi-nod-for-ipos/article70924954.ece"
-    },
-    {
-      "title": "Ather Energy posts record volumes, narrows losses in FY26; stock slips on results day",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T07:12:28",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/ather-energy-posts-record-volumes-narrows-losses-in-fy26-stock-slips-on-results-day/article70937719.ece"
-    },
-    {
-      "title": "WeWork India opens new Aerocity centre, expands NCR footprint",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T06:52:28",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/wework-india-opens-new-aerocity-centre-expands-ncr-footprint/article70937467.ece"
-    },
-    {
-      "title": "Vi shares jump on AGR relief; dues cut by ₹23,649 crore",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T06:36:16",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/vi-shares-jump-on-agr-relief-dues-cut-by-23649-crore/article70937411.ece"
-    },
-    {
-      "title": "Markets open higher; Maruti, Bajaj Auto lead gains as Kotak Bank slides 4%",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T06:31:32",
-      "link": "https://www.thehindubusinessline.com/markets/markets-open-higher-maruti-bajaj-auto-lead-gains-as-kotak-bank-slides-4/article70937256.ece"
-    },
-    {
-      "title": "Steel Exchange raises ₹40.32 crore via warrants, shares gain on NSE",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T06:12:29",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/steel-exchange-raises-4032-crore-via-warrants-shares-gain-on-nse/article70937481.ece"
-    },
-    {
-      "title": "ideaForge shares hit 52-week high as Q4 results trigger surge",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T06:02:28",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/ideaforge-shares-hit-52-week-high-as-q4-results-trigger-surge/article70937443.ece"
-    },
-    {
-      "title": "Stocks gain in Asia, oil flat amid new Gulf proposals",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T04:42:30",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/stocks-gain-in-asia-oil-flat-amid-new-gulf-proposals/article70937345.ece"
-    },
-    {
-      "title": "15 stocks including Infosys, Tech Mahindra, HCLTech, Reliance to remain in focus on May 4",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-04T04:06:13",
-      "link": "https://www.thehindubusinessline.com/markets/15-stocks-including-infosys-tech-mahindra-hcltech-reliance-to-remain-in-focus-on-may-4/article70937071.ece"
-    },
-    {
-      "title": "Brokerages close FY26 on a strong Q4 rebound led by retail churn, volatility",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-03T15:35:14",
-      "link": "https://www.thehindubusinessline.com/markets/brokerages-close-fy26-on-a-strong-q4-rebound-led-by-retail-churn-volatility/article70935576.ece"
-    },
-    {
-      "title": "Stock to buy today: Bharti Airtel (₹1,886.05)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-03T09:42:40",
-      "link": "https://www.thehindubusinessline.com/portfolio/technical-analysis/stock-to-buy-today-bharti-airtel188605/article70927585.ece"
-    },
-    {
-      "title": "Q4 Results Highlights 2 May 2026: Kotak Mahindra Bank, Avenue Supermarts log gains; CDSL Q4 profit dips",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-02T15:30:31",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/q4-results-today-live-updates-kotak-mahindra-bank-avenuw-supermarts-apl-apollo-tubes-epigral-netweb-tech-results-02-may-2026/article70930754.ece"
-    },
-    {
-      "title": "CDSL Q4 profit slips to ₹80 cr, demat accounts cross 18 cr",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-02T13:20:53",
-      "link": "https://www.thehindubusinessline.com/markets/cdsl-q4-profit-slips-to-80-cr-demat-accounts-cross-18-cr/article70931849.ece"
-    },
-    {
-      "title": "FPIs pull out ₹13,944 crore in holiday-shortened week, equities hit hardest",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-02T11:30:51",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/fpis-pull-out-13944-crore-in-holiday-shortened-week-equities-hit-hardest/article70931468.ece"
-    },
-    {
-      "title": "Specialised investment funds see rapid growth, attract beyond top 30 cities",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-02T11:20:50",
-      "link": "https://www.thehindubusinessline.com/markets/specialised-investment-funds-see-rapid-growth-attract-beyond-top-30-cities/article70931544.ece"
-    },
-    {
-      "title": "Q4 Results Highlights: Punjab Chemicals, RailTel, Servotech Renewable, RR Kabel",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-01T13:37:31",
-      "link": "https://www.thehindubusinessline.com/markets/q4-results-today-live-updates-jindal-steel-punjab-chemicals-zen-technologies-adani-enterprises-adani-ports-hul-mazagon-railtel-bajaj-finserv-results-01-may-2026/article70927547.ece"
-    },
-    {
-      "title": "Markets shut today for Maharashtra Day after sharp losses, trading to resume May 4",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-01T03:59:44",
-      "link": "https://www.thehindubusinessline.com/markets/markets-shut-today-for-maharashtra-day-after-sharp-losses-trading-to-resume-may-4/article70927437.ece"
-    },
-    {
-      "title": "SEC approves Nasdaq options tied to index-based prediction contracts",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-05-01T02:19:40",
-      "link": "https://www.thehindubusinessline.com/markets/sec-approves-nasdaq-options-tied-to-index-based-prediction-contracts/article70927346.ece"
-    },
-    {
-      "title": "S&P, Nasdaq rethink rules to speed entry of mega IPOs into key indices",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T23:39:37",
-      "link": "https://www.thehindubusinessline.com/markets/sp-nasdaq-rethink-rules-to-speed-entry-of-mega-ipos-into-key-indices/article70926509.ece"
-    },
-    {
-      "title": "Adani Enterprises posts flat EBITDA, Q4 loss on depreciation hit; stock slips",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T17:05:21",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/adani-enterprises-posts-flat-ebitda-q4-loss-on-depreciation-hit-stock-slips/article70924396.ece"
-    },
-    {
-      "title": "Sensex, Nifty end 7 per cent higher in April",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T16:51:40",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/sensex-nifty-end-7-per-cent-higher-in-april/article70926006.ece"
-    },
-    {
-      "title": "Q4 results highlights today: Adani Enterprises posts ₹221 crore loss; Adani Ports, Bajaj Finserv, Cholamandalam, HUL rise; Go Fashion, Nalco fall",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T14:53:33",
-      "link": "https://www.thehindubusinessline.com/markets/q4-results-highlights-today-hindustan-unilever-adani-ports-bajaj-finserv-cholamandalam-mazagon-dock-indus-tower-idbi-laurus-labs-newgen-vedana-bajaj-finance-waaree-results-30-april-2026/article70920174.ece"
-    },
-    {
-      "title": "Broker’s Call: Mankind Pharma (Buy)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T14:18:52",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-mankind-pharma-buy/article70924271.ece"
-    },
-    {
-      "title": "Eveready Ind posts 9.4% jump in revenue growth in March quarter",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T13:58:38",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/eveready-ind-posts-94-jump-in-revenue-growth-in-march-quarter/article70924383.ece"
-    },
-    {
-      "title": "SEBI introduces fast-track route for AIF placement memorandum",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T13:51:15",
-      "link": "https://www.thehindubusinessline.com/markets/sebi-introduces-fast-track-route-for-aif-placement-memorandum/article70924987.ece"
-    },
-    {
-      "title": "Broker’s Call: Meesho (Overweight)",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T13:38:54",
-      "link": "https://www.thehindubusinessline.com/markets/brokers-call-meesho-overweight/article70924209.ece"
-    },
-    {
-      "title": "Sensex falls 582 pts, Nifty slips below 24,000 as oil woes, rupee weakness weigh on markets",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T13:15:17",
-      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty-slump-on-oil-woes-rupee-weakness/article70924428.ece"
-    },
-    {
-      "title": "Waaree Energies stock falls 11% despite strong Q4 profit growth",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T12:37:25",
-      "link": "https://www.thehindubusinessline.com/markets/waaree-energies-stock-falls-10-despite-strong-q4-profit-growth/article70923173.ece"
-    },
-    {
-      "title": "Sensex today | Stock Market Highlights: Sensex, Nifty close in red as market breadth turns sharply negative",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T10:57:06",
-      "link": "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-highlights-30th-april-2026/article70920520.ece"
-    },
-    {
-      "title": "KFin Tech shares plunge 8% after Q4 profit decline",
-      "source": "Hindu BusinessLine Markets",
-      "date": "2026-04-30T10:52:20",
-      "link": "https://www.thehindubusinessline.com/markets/stock-markets/kfin-tech-shares-down-4-after-q4-profit-decline/article70923238.ece"
-    },
-    {
-      "title": "Intel stock soars 15.4% to fresh all-time high on report of Apple chip partnership talks",
+      "title": "Wall Street: S&amp;P 500, Nasdaq hit record highs as crude oil slumps on hopes of US-Iran peace deal",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T17:42:03",
-      "link": "https://www.livemint.com/market/intel-stock-soars-15-4-to-fresh-all-time-high-on-report-of-apple-chip-partnership-talks-11778000572236.html"
+      "date": "2026-05-07T13:56:39",
+      "link": "https://www.livemint.com/market/stock-market-news/wall-street-s-p-500-nasdaq-hit-record-highs-as-crude-oil-slumps-on-hopes-of-us-iran-peace-deal-11778161449995.html"
     },
     {
-      "title": "Gold, silver rates today: Comex gold gains $64/oz, silver jumps $1.2/oz on oil retreat and weaker dollar",
+      "title": "Small-cap stock under  ₹50 hits 5% upper circuit after this  ₹500 crore acquisition update",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T17:11:03",
-      "link": "https://www.livemint.com/market/stock-market-news/gold-silver-rates-today-comex-gold-gains-64-oz-silver-jumps-1-2-oz-on-oil-retreat-and-weaker-dollar-11777995440168.html"
+      "date": "2026-05-07T13:28:03",
+      "link": "https://www.livemint.com/market/stock-market-news/smallcap-stock-under-rs-50-hits-5-upper-circuit-after-this-rs-500-crore-acquisition-update-11778159011753.html"
     },
     {
-      "title": "Small-cap stock under  ₹50 to be in focus on Wednesday; here's why",
+      "title": "US stock market today: S&amp;P 500, Nasdaq futures edge higher after record highs; Brent below $98",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T14:57:55",
-      "link": "https://www.livemint.com/market/stock-market-news/smallcap-stock-under-rs-50-to-be-in-focus-on-wednesday-heres-why-11777991101292.html"
+      "date": "2026-05-07T13:03:33",
+      "link": "https://www.livemint.com/market/stock-market-news/us-stock-market-today-s-p-500-nasdaq-futures-edge-higher-after-record-highs-brent-below-98-11778156030386.html"
     },
     {
-      "title": "Succession buzz lifts Biocon shares, but Kiran Mazumdar-Shaw says 'not imminent'",
+      "title": "BSE Q4 Results: Profit surges 61% YoY to  ₹797 crore;  ₹10 dividend announced",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T14:53:51",
-      "link": "https://www.livemint.com/market/stock-market-news/biocon-share-price-kiran-mazumdar-shaw-succession-plan-claire-mazumdar-11777989000663.html"
+      "date": "2026-05-07T12:35:03",
+      "link": "https://www.livemint.com/market/stock-market-news/bse-q4-results-profit-surges-61-yoy-to-rs-797-crore-rs-10-dividend-announced-11778157246064.html"
     },
     {
-      "title": "TCS final dividend 2026: Tata Group IT major announces record date for  ₹31 final payout",
+      "title": "Iran Talks, Fed Rates, Jobs Data, Inflation. This Market Rally Faces Big Tests Soon.",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T14:36:04",
-      "link": "https://www.livemint.com/market/stock-market-news/tcs-final-dividend-2026-tata-group-it-major-announces-record-date-for-rs-31-final-payout-11777986703848.html"
+      "date": "2026-05-07T12:27:59",
+      "link": "https://www.livemint.com/market/iran-talks-fed-rates-jobs-data-inflation-this-market-rally-faces-big-tests-soon-11778156779368.html"
     },
     {
-      "title": "US stock market today: Dow, S&amp;P 500 futures rise up to 0.6% as crude oil retreats; Intel jumps 4%",
+      "title": "Dabur India Q4 Results: Profit beats estimates, rises 16% YoY to  ₹362 crore, declares final dividend of  ₹5.5",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T12:50:40",
-      "link": "https://www.livemint.com/market/us-stock-market-today-dow-s-p-500-futures-rise-up-to-0-6-as-crude-oil-retreats-intel-jumps-4-11777983100912.html"
+      "date": "2026-05-07T11:39:12",
+      "link": "https://www.livemint.com/market/stock-market-news/dabur-india-q4-results-profit-beats-estimates-rises-16-yoy-to-rs-362-crore-declares-final-dividend-of-rs-55-11778153219551.html"
     },
     {
-      "title": "L&amp;T Q4 Results: Profit dips 3% YoY to  ₹5326 crore; dividend of  ₹38 per share announced — Check details",
+      "title": "Multibagger stock KEI Industries under income tax department's scanner. Check details",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T11:44:37",
-      "link": "https://www.livemint.com/market/stock-market-news/lt-q4-results-profit-dips-3-yoy-to-rs-5326-crore-dividend-of-rs-38-per-share-announced-check-details-11777981380040.html"
+      "date": "2026-05-07T11:32:05",
+      "link": "https://www.livemint.com/market/stock-market-news/multibagger-stock-kei-industries-under-income-tax-departments-scanner-check-details-11778152551779.html"
     },
     {
-      "title": "Poonawalla Fincorp Q4 Results: Net profit jumps to  ₹255 crore, NII grows 78% YoY; asset quality improves",
+      "title": "LIC Portfolio Rejig: SBI, Coal India among top 10 stocks that India's biggest DII sold in March quarter",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T11:26:13",
-      "link": "https://www.livemint.com/market/stock-market-news/poonawalla-fincorp-q4-results-net-profit-jumps-to-rs-255-crore-nii-grows-78-yoy-asset-quality-improves-11777980037975.html"
+      "date": "2026-05-07T10:37:14",
+      "link": "https://www.livemint.com/market/stock-market-news/lic-portfolio-rejig-sbi-coal-india-among-top-10-stocks-that-indias-biggest-dii-sold-in-march-quarter-11778149748996.html"
     },
     {
-      "title": "We downgrade our growth forecast from 7.1% to 6.4%: Standard Chartered Bank's head of India Economic Research",
+      "title": "Japan’s Nikkei 225 hits record high on US-Iran deal hopes; SoftBank, Seiko Epson lead the rally",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:44:45",
-      "link": "https://www.livemint.com/market/stock-market-news/downgrade-our-growth-forecast-from-7-1-to-6-4-standard-chartered-banks-head-of-india-economic-research-11777977120227.html"
+      "date": "2026-05-07T10:22:54",
+      "link": "https://www.livemint.com/market/stock-market-news/japans-nikkei-225-hits-record-high-on-us-iran-deal-hopes-softbank-seiko-epson-lead-the-rally-11778148047067.html"
     },
     {
-      "title": "176% rally in 1 year: Gautam Exim announces stock split and bonus issue",
+      "title": "Top Gainers &amp; Losers on May 7: Godrej Industries, Tejas Networks, Paytm, Polycab, BHEL, HFCL among top gainers",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:41:09",
-      "link": "https://www.livemint.com/market/stock-market-news/176-rally-in-1-year-gautam-exim-share-price-flat-as-it-announces-stock-split-and-bonus-issue-11777974928680.html"
+      "date": "2026-05-07T10:08:09",
+      "link": "https://www.livemint.com/market/stock-market-news/top-gainers-losers-on-may-7-godrej-industries-tejas-networks-paytm-polycab-bhel-hfcl-among-top-gainers-11778146607357.html"
     },
     {
-      "title": "Sebi proposes GIFT City access for online bond platforms",
+      "title": "Stock market today: Sensex falls 114 points, Nifty 50 ends above 24,300; mid, small-cap indices jump 1%",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:24:50",
-      "link": "https://www.livemint.com/market/sebi-proposes-gift-city-access-for-online-bond-platforms-11777971228737.html"
+      "date": "2026-05-07T10:03:24",
+      "link": "https://www.livemint.com/market/stock-market-news/stock-market-today-sensex-falls-114-points-nifty-50-ends-above-24-300-mid-small-cap-indices-jump-1-11778147756038.html"
     },
     {
-      "title": "Emerging Assets Drop as Middle East Flareup Weighs on Sentiment",
+      "title": "Bagmane Prime Office REIT IPO Day 3: Issue subscribed 3.48x so far. Check GMP, issue details.",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:09:52",
-      "link": "https://www.livemint.com/market/emerging-assets-drop-as-middle-east-flareup-weighs-on-sentiment-11777975793287.html"
+      "date": "2026-05-07T09:31:30",
+      "link": "https://www.livemint.com/market/ipo/bagmane-prime-office-reit-ipo-gmp-bagmane-prime-office-reit-ipo-review-bagmane-prime-office-reit-ipo-subscription-11778143529107.html"
     },
     {
-      "title": "Top Gainers &amp; Losers on May 5: Wockhardt, Tata Tech, Gabriel India, Dabur, Adani Green Energy among top gainers",
+      "title": "CarTrade Tech shares climb 17% to 2-month high after strong Q4 results",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:06:05",
-      "link": "https://www.livemint.com/market/stock-market-news/top-gainers-losers-on-may-5-wockhardt-tata-tech-gabriel-india-dabur-adani-green-energy-among-top-gainers-11777973637085.html"
+      "date": "2026-05-07T09:25:02",
+      "link": "https://www.livemint.com/market/stock-market-news/cartrade-tech-shares-climb-17-to-2-month-high-after-strong-q4-results-11778145080552.html"
     },
     {
-      "title": "Stock market today: Sensex falls 250 points, Nifty 50 ends near 24,000; mid, small-caps outperform",
+      "title": "OnEMI Technology Solutions IPO listing in focus. Here's what GMP signals ahead of debut",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T10:01:40",
-      "link": "https://www.livemint.com/market/stock-market-news/stock-market-today-sensex-falls-250-points-nifty-50-ends-near-24-000-mid-small-caps-outperform-on-5-may-2026-11777962974068.html"
+      "date": "2026-05-07T09:15:23",
+      "link": "https://www.livemint.com/market/ipo/onemi-technology-solutions-ipo-listing-in-focus-heres-what-gmp-signals-ahead-of-debut-11778140651980.html"
     },
     {
-      "title": "Bagmane Prime Office REIT IPO Day 1: GMP signals over 4% listing gains — Check subscription status and other details",
+      "title": "Bajaj’s export strength may not be enough to justify steep valuation premium over Hero",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T09:40:41",
-      "link": "https://www.livemint.com/market/ipo/bagmane-prime-office-reit-ipo-day-1-gmp-signals-over-4-listing-gains-check-subscription-status-and-other-details-11777973825644.html"
+      "date": "2026-05-07T09:03:21",
+      "link": "https://www.livemint.com/market/mark-to-market/bajaj-auto-hero-motocorp-export-strength-steep-valuation-premium-high-input-costs-sales-volumes-11778141400708.html"
     },
     {
-      "title": "Gold to hit $8000 in 5 years? Why the yellow metal may be heading for a historic surge. Deutsche Bank explains",
+      "title": "KKR-backed InCred Holdings files updated draft IPO papers; valuation may touch  ₹15,000 crore",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T09:31:37",
-      "link": "https://www.livemint.com/market/stock-market-news/gold-to-hit-8000-in-5-years-why-the-yellow-metal-may-be-heading-for-a-historic-surge-deutsche-bank-explains-11777970625018.html"
+      "date": "2026-05-07T09:03:09",
+      "link": "https://www.livemint.com/market/ipo/kkr-incred-holdings-ipo-drhp-sebi-incred-holdings-valuation-nbfcs-india-11778140356391.html"
     },
     {
-      "title": "Wockhardt shares surge over 12% to 9-month high as company swings to profit in Q4",
+      "title": "Can gold prices outperform silver amid weak global macroeconomic outlook?",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T09:21:54",
-      "link": "https://www.livemint.com/market/stock-market-news/wockhardt-shares-surge-over-12-to-9-month-high-as-company-swings-to-profit-in-q4-11777970807786.html"
+      "date": "2026-05-07T08:48:47",
+      "link": "https://www.livemint.com/market/commodities/can-gold-prices-outperform-silver-amid-weak-global-macroeconomic-outlook-11778142979916.html"
     },
     {
-      "title": "Marico Q4 results: Net profit rises 14% YoY to  ₹391 crore,  ₹4 per share dividend announced",
+      "title": "Vodafone Idea, YES Bank, GTL Infrastructure, HFCL, Meesho among the most traded stocks today, 7 May 2026",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:46:39",
-      "link": "https://www.livemint.com/market/stock-market-news/marico-q4-results-net-profit-rises-14-yoy-to-391-crore-4-per-share-dividend-announced-11777970582080.html"
+      "date": "2026-05-07T08:32:16",
+      "link": "https://www.livemint.com/market/stock-market-news/vodafone-idea-yes-bank-gtl-infrastructure-hfcl-meesho-among-the-most-traded-stocks-today-7-may-2026-11778137323245.html"
     },
     {
-      "title": "Nippon India Mutual Fund raises stake in this healthcare stock. Do you own?",
+      "title": "Stocks to buy: Nagaraj Shetti recommends Anant Raj, Rico Auto shares to buy in the short-term",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:40:49",
-      "link": "https://www.livemint.com/market/stock-market-news/nippon-india-mutual-fund-raises-stake-healthcare-stock-do-you-own-11777967645530.html"
+      "date": "2026-05-07T08:29:06",
+      "link": "https://www.livemint.com/market/stock-market-news/stocks-to-buy-nagaraj-shetti-recommends-anant-raj-rico-auto-shares-to-buy-in-the-shortterm-11778141264809.html"
     },
     {
-      "title": "Why investors are cautious despite Ather’s revenue surge",
+      "title": "Recode Studios IPO GMP signals 27% listing pop — Issue booked 104x so far on Day 3. Check key details",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:39:46",
-      "link": "https://www.livemint.com/market/mark-to-market/investors-cautious-despite-ather-energy-rizta-scooter-revenue-surge-cell-cost-11777965960848.html"
+      "date": "2026-05-07T08:07:48",
+      "link": "https://www.livemint.com/market/ipo/recode-studios-ipo-gmp-signals-27-listing-pop-issue-booked-104x-so-far-on-day-3-check-key-details-11778140893272.html"
     },
     {
-      "title": "USD vs INR: Indian Rupee may depreciate to 96 per US dollar amid rising crude oil prices, global risk",
+      "title": "Polycab’s outlook brightens after FY26 market share gains",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:24:00",
-      "link": "https://www.livemint.com/market/stock-market-news/usd-vs-inr-indian-rupee-may-depreciate-to-96-per-us-dollar-amid-rising-crude-oil-prices-global-risk-11777967045465.html"
+      "date": "2026-05-07T07:57:42",
+      "link": "https://www.livemint.com/market/mark-to-market/polycab-india-q4-earnings-polycab-share-price-cables-and-wires-industry-india-11778137691439.html"
     },
     {
-      "title": "PNB Q4 results: Profit up 14.4% to  ₹5,225 crore; NII, NIM drop on a YoY basis",
+      "title": "Bharat Forge Q4 results 2026: Profit falls 17.5% YoY to  ₹232.57 crore; recommends final dividend of  ₹6.50 for FY26",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:13:23",
-      "link": "https://www.livemint.com/market/stock-market-news/pnb-q4-results-profit-up-14-4-yoy-to-5225-crore-11777968702939.html"
+      "date": "2026-05-07T07:40:33",
+      "link": "https://www.livemint.com/market/stock-market-news/bharat-forge-q4-results-2026-profit-falls-17-5-yoy-to-2-325-65-million-recommends-final-dividend-of-6-50-for-fy26-11778139556748.html"
     },
     {
-      "title": "US 30-Year Yield Hits 5% on Oil Surge, Higher Borrowing Outlook",
+      "title": "Promoter Shareholding: Godrej Properties, Adani Energy see stake hike; BHEL, Vishal Mega Mart, Biocon face cuts",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T08:03:02",
-      "link": "https://www.livemint.com/market/us-30-year-yield-hits-5-on-oil-surge-higher-borrowing-outlook-11777968182659.html"
+      "date": "2026-05-07T07:40:00",
+      "link": "https://www.livemint.com/market/stock-market-news/promoter-shareholding-godrej-properties-adani-energy-see-stake-hike-bhel-vishal-mega-mart-biocon-face-cuts-11778138175906.html"
     },
     {
-      "title": "BHEL stock in the spotlight after an electrifying Q4 show",
+      "title": "Upcoming IPO: InCred Holdings files updated draft papers with SEBI for IPO",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T07:40:31",
-      "link": "https://www.livemint.com/market/mark-to-market/bhel-share-price-bhel-q4-earnings-bhel-drdo-order-manufacturing-industry-india-11777963820418.html"
+      "date": "2026-05-07T07:27:49",
+      "link": "https://www.livemint.com/market/ipo/upcoming-ipo-incred-holdings-files-updated-draft-papers-with-sebi-for-ipo-11778137048126.html"
     },
     {
-      "title": "SIP mania remains strong despite poor show from Nifty bulls: What could impact investor confidence going ahead?",
+      "title": "Navratna PSU BEL announces board meet date for Q4 results and dividend. Details here",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T07:27:21",
-      "link": "https://www.livemint.com/market/stock-market-news/sip-mania-remains-strong-despite-poor-show-from-nifty-bulls-what-could-impact-investor-confidence-going-ahead-11777965486337.html"
+      "date": "2026-05-07T07:22:31",
+      "link": "https://www.livemint.com/market/stock-market-news/navratna-psu-bel-announces-board-meet-date-for-q4-results-and-dividend-details-here-11778134717659.html"
     },
     {
-      "title": "Hero MotoCorp Q4 Results 2026 LIVE: Net profit up 30% to  ₹1,401 cr, beats estimates, declares final dividend of  ₹75",
+      "title": "Indian stock market: Nifty 50 bounces back from support; can a US-Iran peace deal push the index to 25,000 this month?",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T07:15:01",
-      "link": "https://www.livemint.com/market/stock-market-news/hero-motocorp-q4-results-2026-live-hero-motocorp-share-price-hero-motocorp-q4-dividend-earnings-profit-5-may-2026-11777964008423.html"
+      "date": "2026-05-07T06:45:16",
+      "link": "https://www.livemint.com/market/stock-market-news/indian-stock-market-nifty-50-bounces-back-from-support-will-a-us-iran-peace-deal-push-the-index-to-25-000-this-month-11778064052115.html"
     },
     {
-      "title": "M&amp;M Q4 results 2026: Profit jumps 42% YoY to  ₹4,667.57 crore; declares a final dividend of  ₹33",
+      "title": "Polycab India share price jumps over 6% after strong Q4 results",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:57:48",
-      "link": "https://www.livemint.com/market/stock-market-news/mm-q4-results-2026-profit-jumps-42-yoy-to-4-667-57-crore-declares-a-final-dividend-of-33-11777964170440.html"
+      "date": "2026-05-07T06:30:54",
+      "link": "https://www.livemint.com/market/stock-market-news/polycab-india-share-price-jumps-over-6-after-strong-q4-results-11778133508532.html"
     },
     {
-      "title": "Oil Edges Lower Following Spike With Hormuz Stalemate in Focus",
+      "title": "Smallcaps, midcaps are running too hot after April rally",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:54:16",
-      "link": "https://www.livemint.com/market/oil-edges-lower-following-spike-with-hormuz-stalemate-in-focus-11777964056509.html"
+      "date": "2026-05-07T06:13:15",
+      "link": "https://www.livemint.com/market/stock-market-news/smallcaps-midcaps-after-april-rally-market-volatility-bse-smallcap-index-geopolitical-concerns-11778122805178.html"
     },
     {
-      "title": "UBS cuts India’s FY27 GDP growth forecast to 6.2% amid oil price shock, weak monsoon; expects RBI rate hike in H2FY27",
+      "title": "Do you know? 5 common mistakes that can drain your portfolio and how to avoid them",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:36:22",
-      "link": "https://www.livemint.com/market/stock-market-news/ubs-cuts-india-s-fy27-gdp-growth-forecast-to-6-2-amid-oil-price-shock-weak-monsoon-expects-rbi-rate-hike-in-h2fy27-11777962004908.html"
+      "date": "2026-05-07T05:57:41",
+      "link": "https://www.livemint.com/market/stock-market-news/trading-gone-wrong-5-common-mistakes-that-can-drain-your-portfolio-and-how-to-avoid-them-11778131033197.html"
     },
     {
-      "title": "Vodafone Idea, HFCL, JP Power, HCC, Meesho, Ola Electric Mobility among the most traded stocks today, 5 May 2026",
+      "title": "IIFL Capital share price zooms over 4% after issuance of preferential shares to Fairfax",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:29:36",
-      "link": "https://www.livemint.com/market/stock-market-news/vodafone-idea-hfcl-jp-power-hcc-meesho-ola-electric-mobility-among-the-most-traded-stocks-today-5-may-2026-11777960112288.html"
+      "date": "2026-05-07T05:35:06",
+      "link": "https://www.livemint.com/market/stock-market-news/iifl-capital-share-price-zooms-over-4-after-issuance-of-preferential-shares-to-fairfax-11778128029796.html"
     },
     {
-      "title": "BSE SME stock hits 5% upper circuit despite Indian stock market sell-off",
+      "title": "Value 360 Communications IPO allotment date likely today. GMP, steps to check share allotment status of SME IPO",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:19:12",
-      "link": "https://www.livemint.com/market/stock-market-news/bse-sme-stock-hrs-aluglaze-share-price-hits-5-upper-circuit-despite-indian-stock-market-selloff-11777961262701.html"
+      "date": "2026-05-07T05:25:05",
+      "link": "https://www.livemint.com/market/ipo/value-360-communications-ipo-allotment-date-likely-today-gmp-steps-to-check-share-allotment-status-of-sme-ipo-11778131063509.html"
     },
     {
-      "title": "Amazon logistics push rattles Delhivery, stock drops over 4%",
+      "title": "Gold, silver prices today: Check retail rates of 24K, 22K gold, 999 silver on 7 May in Delhi, Mumbai and Kolkata",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T06:01:02",
-      "link": "https://www.livemint.com/market/stock-market-news/amazon-logistics-push-rattles-delhivery-stock-drops-over-4-11777959138122.html"
+      "date": "2026-05-07T04:45:06",
+      "link": "https://www.livemint.com/market/commodities/gold-silver-prices-today-check-retail-rates-of-24k-22k-gold-999-silver-on-7-may-in-delhi-mumbai-and-kolkata-11778124979691.html"
     },
     {
-      "title": "NSE introduces Electronic Gold Receipts: What are they, how to trade and benefits explained",
+      "title": "Stocks to buy or sell: Osho Krishan of Angel One suggests buying Bharat Dynamics, Max Financial shares to buy - 7 May",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T05:48:56",
-      "link": "https://www.livemint.com/market/commodities/nse-introduces-electronic-gold-receipts-what-are-they-how-to-trade-and-benefits-explained-11777959824814.html"
+      "date": "2026-05-07T04:36:59",
+      "link": "https://www.livemint.com/market/stock-market-news/stocks-to-buy-or-sell-osho-krishan-of-angel-one-suggests-buying-bharat-dynamics-max-financial-shares-to-buy-7-may-11778121563014.html"
     },
     {
-      "title": "Gold Edges Higher on Dip Buying While Inflation Risks Still Loom",
+      "title": "Paytm share price jumps 6% after fourth straight quarterly profit: More upside ahead?",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T05:35:18",
-      "link": "https://www.livemint.com/market/gold-edges-higher-on-dip-buying-while-inflation-risks-still-loom-11777959318440.html"
+      "date": "2026-05-07T04:21:24",
+      "link": "https://www.livemint.com/market/stock-market-news/paytm-share-price-jumps-5-after-fourth-straight-quarterly-profit-more-upside-ahead-on-cards-11778127548476.html"
     },
     {
-      "title": "Healthcare stock Park Medi World hits record high despite stock market crash",
+      "title": "Meesho share price jumps nearly 8% after Q4 results. Should you buy or sell?",
       "source": "LiveMint Markets",
-      "date": "2026-05-05T05:31:43",
-      "link": "https://www.livemint.com/market/stock-market-news/healthcare-stock-park-medi-world-hits-record-high-despite-stock-market-crash-11777958826445.html"
+      "date": "2026-05-07T04:13:29",
+      "link": "https://www.livemint.com/market/meesho-share-price-jumps-nearly-8-after-q4-results-should-you-buy-or-sell-11778126259725.html"
     },
     {
-      "title": "MAHEPC: Shareholders meeting",
+      "title": "NRBBEARING: Record Date",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.373848",
+      "date": "2026-05-07T16:26:48.991466",
       "link": ""
     },
     {
-      "title": "ONWARDTEC: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "UGROCAP: Shareholders meeting",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374181",
+      "date": "2026-05-07T16:26:48.991772",
       "link": ""
     },
     {
-      "title": "AXISBANK: ESOP/ESOS/ESPS",
+      "title": "SURYODAY: Investor Presentation",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374196",
+      "date": "2026-05-07T16:26:48.991784",
       "link": ""
     },
     {
-      "title": "TRANSWORLD: Memorandum of Understanding/Agreements",
+      "title": "SOMANYCERA: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374215",
+      "date": "2026-05-07T16:26:48.991802",
       "link": ""
     },
     {
-      "title": "LEMONTREE: Press Release",
+      "title": "GCSL: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374225",
+      "date": "2026-05-07T16:26:48.991827",
       "link": ""
     },
     {
-      "title": "HEXT: Shareholders meeting",
+      "title": "SANDUMA: Investor Presentation",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374232",
+      "date": "2026-05-07T16:26:48.991833",
       "link": ""
     },
     {
-      "title": "INDGN: Action(s) initiated or orders passed",
+      "title": "THYROCARE: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374238",
+      "date": "2026-05-07T16:26:48.991843",
       "link": ""
     },
     {
-      "title": "UBL: Investor Presentation",
+      "title": "LUPIN: Investor Presentation",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374244",
+      "date": "2026-05-07T16:26:48.991850",
       "link": ""
     },
     {
-      "title": "EMBDL: Corporate Insolvency Resolution Process",
+      "title": "BRITANNIA: Record Date",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374250",
+      "date": "2026-05-07T16:26:48.991855",
       "link": ""
     },
     {
-      "title": "PAKKA: Shareholders meeting",
+      "title": "VESUVIUS: Analysts/Institutional Investor Meet/Con. Call Updates",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374256",
+      "date": "2026-05-07T16:26:48.991860",
       "link": ""
     },
     {
-      "title": "LLOYDSME: Monitoring Agency Report",
+      "title": "NRBBEARING: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374261",
+      "date": "2026-05-07T16:26:48.991865",
       "link": ""
     },
     {
-      "title": "JSWENERGY: General Updates",
+      "title": "PNBHOUSING: Credit Rating",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374272",
+      "date": "2026-05-07T16:26:48.991870",
       "link": ""
     },
     {
-      "title": "CIGNITITEC: Record Date",
+      "title": "SURYODAY: Press Release",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374277",
+      "date": "2026-05-07T16:26:48.991875",
       "link": ""
     },
     {
-      "title": "COFORGE: Analysts/Institutional Investor Meet/Con. Call Updates",
+      "title": "LUPIN: Press Release",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374283",
+      "date": "2026-05-07T16:26:48.991886",
       "link": ""
     },
     {
-      "title": "DALMIASUG: Outcome of Board Meeting",
+      "title": "JARO: Outcome of Board Meeting",
       "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374288",
-      "link": ""
-    },
-    {
-      "title": "GUJTHEM: Shareholders meeting",
-      "source": "NSE Announcements",
-      "date": "2026-05-05T17:45:01.374293",
+      "date": "2026-05-07T16:26:48.991891",
       "link": ""
     }
   ]
