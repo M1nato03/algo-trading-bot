@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-05-08T11:01:06.671694",
-  "score": 49.1,
+  "updated_at": "2026-05-08T12:00:50.046467",
+  "score": 48.7,
   "label": "Fear",
   "components": {
     "vix": {
@@ -8,8 +8,8 @@
       "normalized": 77.2
     },
     "nifty_sma_distance": {
-      "raw": -2.99,
-      "normalized": 40.0
+      "raw": -3.58,
+      "normalized": 38.1
     },
     "advance_decline": {
       "raw": 0.474,
