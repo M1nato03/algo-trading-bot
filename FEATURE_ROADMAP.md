@@ -1,0 +1,254 @@
+# Quant Sniper v8 - Feature Roadmap
+
+Generated: 2026-05-11
+
+This document is planning-only. It does not change production trading logic, live/paper behavior, ML models, entry rules, exit rules, or broker routing.
+
+## Source Check
+
+The exact earlier **39-feature backlog** was found in:
+
+- `quant_sniper_master_backlog.md`
+
+It was incorporated into `feature_registry.json` along with:
+
+- current implemented Pool A / Pool B / regime / state features
+- valuation model ideas
+- AI/ML asset-management ideas
+- technical strategy research ideas
+- AI-agent observability ideas
+
+Because the 39-feature list exists in the repo, no manual placeholder list was needed.
+
+## Registry Summary
+
+The machine-readable registry is:
+
+- `feature_registry.json`
+
+Summary counts:
+
+| Group | Count |
+|---|---:|
+| Total catalogued features | 97 |
+| P0 | 22 |
+| P1 | 20 |
+| P2 | 24 |
+| P3 | 31 |
+| Existing | 21 |
+| Partial | 35 |
+| Missing | 37 |
+| Future | 4 |
+
+Category counts:
+
+| Category | Count |
+|---|---:|
+| technical | 18 |
+| macro_regime | 6 |
+| sentiment_event | 4 |
+| fundamental_valuation | 8 |
+| portfolio_risk | 19 |
+| execution_state | 18 |
+| ai_ml_derived | 12 |
+| agent_observability | 12 |
+
+## Current System Baseline
+
+Current active/stabilized pieces:
+
+- Pool A legacy momentum / ML-ranked paper engine.
+- Pool A defensive Gold/Debt behavior in BEAR regime.
+- Pool A XGBoost daily scanner that creates a trade sheet, but does not yet mutate production state.
+- Pool B bear-market dip buyer using SMA200 tranche entries.
+- Pool B candidate ranking, dry-run mode, emergency vault logic, and minimum meaningful trade-size filter.
+- Pool B exit-rule experiment framework in `research/pool_b_exit_experiment.py`.
+- Regime detection through `regime_manager.py` and `master_regime.json`.
+- JSON state hardening through `runtime_utils.py`.
+- Live-trading gate requiring both `TRADING_MODE=live` and `LIVE_TRADING_ENABLED=true`.
+
+Production logic remains unchanged by this roadmap.
+
+## Feature Implementation Order
+
+### P0: Current Stability And Pool B Exit Experiments
+
+These features protect the current paper system and support the next evidence-based Pool B exit decision.
+
+| Feature | Status | Why It Is P0 |
+|---|---|---|
+| Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
+| Pool A defensive Gold/Debt rotation | existing | Core capital-preservation behavior. |
+| Pool A XGBoost 20-day scanner | partial | New Pool A candidate engine; needs stability before execution. |
+| Pool A daily trade sheet JSON | existing | Frontend/manual execution bridge. |
+| Pool B SMA200 tranche entry system | existing | Current stabilized dip-buying engine. |
+| Pool B candidate ranking | existing | Fixes alphabetic slot-filling behavior. |
+| Pool B emergency vault | existing | Controls rescue capital for existing positions. |
+| Pool B minimum meaningful trade value | existing | Prevents tiny noisy top-ups. |
+| Pool B dry-run mode | existing | Allows read-only scanner verification. |
+| Pool B exit experiment framework | existing | Needed before changing production exit logic. |
+| Safe JSON state loading and atomic writes | existing | Prevents corrupted state files. |
+| Live trading safety gate | existing | Prevents accidental broker orders. |
+| Health check script | existing | Pre-run smoke validation. |
+| Master regime cache | existing | Shared regime truth for pools. |
+| Nifty SMA200 regime gate | existing | Core strategy on/off risk control. |
+| Pool B current baseline exit | existing | Baseline for experiments. |
+| Pool B recovery trend exit | partial | Research-only candidate exit rule. |
+| Pool B hybrid partial exit | partial | Research-only candidate exit rule. |
+| Trade reason logs | partial | Needed for review/debugging. |
+| Rejection reason logs | partial | Needed for missed-trade analysis. |
+| Data-quality flags | partial | Prevents silent scanner/universe failures. |
+| Paper/live master toggle | existing | Must remain hardened. |
+
+Near action:
+
+1. Keep production Pool B exit unchanged.
+2. Build the historical Pool B exit backtest next.
+3. Make Pool A trade-sheet dashboard display accurate live value.
+4. Keep all work paper/dry-run unless explicitly approved.
+
+### P1: Technical Research And Pool B Historical Backtest
+
+These features support Supertrend/price-action research and proper Pool B exit evidence.
+
+| Feature | Status |
+|---|---|
+| RSI_14 | existing |
+| MACD_Hist | existing |
+| HV_20 | existing |
+| Dist_SMA_200 | existing |
+| ATR_14 | partial |
+| ATR_14 | partial |
+| Support and resistance levels | existing (research) |
+| 52-week high/low proximity | existing (research) |
+| Breakout volume | existing (research) |
+| Pullback structure | missing |
+| Trend structure | missing |
+| Sector relative strength | partial |
+| Pool B historical exit backtest | missing |
+| Universe sync and promotion pipeline | existing |
+| Walk-forward master dataset | partial |
+| Walk-forward OOS signal generation | partial |
+| Walk-forward portfolio simulation | partial |
+| Feature importance telemetry | partial |
+| Delivery percentage Z-score | partial |
+
+Near action:
+
+1. Create a read-only historical Pool B backtest that reproduces current T1/T2/T3 entries.
+2. Compare baseline exit against recovery-trend and hybrid-partial exits.
+3. Standardize ATR/ADX/Supertrend naming before adding any new technical strategy.
+4. Keep Supertrend and price-action ideas in research files only until benchmarked.
+5. **Supertrend Research Verdict (2026-05-12):** Standalone usage rejected due to high whipsaw and double-lag. Utilized as confirmation factor only in multi-factor scoring. See `reports/supertrend_experiments/supertrend_decision_note.md`.
+6. **Price Action Breakout Research (2026-05-12):** Benchmarked horizontal breakout variants A-F with volume expansion overlays via `research/price_action_breakout_experiment.py`. Implemented core global stops (Hard Stop, ATR Trailing Stop, Time Stop) and registered features at budgeted P2/P3 priority tiers.
+7. **Multi-Factor Momentum Scoring Research (2026-05-12):** Combined cross-domain Supertrend, Trend Alignment, and Volume Breakout variables into additive composite matrices (Variants A-E) via `research/multifactor_momentum_experiment.py`. Benchmarked composite scores against standalone baselines while tracking feature contributions in winning vs. losing segments. Features ingested at budgeted P2/P3 tiers.
+8. **Breakout Robustness Experiment (2026-05-12):** Evaluated 540-parameter grid for horizontal breakouts via `research/breakout_robustness_experiment.py`. Identified the global champion configuration (252-day high break, 1.5x volume, SMA50 & SMA200 alignment, and 3x ATR trailing stop with 2x ATR global hard stop). This single pure configuration achieved PF 1.87 and outperformed kitchen-sink models. Registered as `breakout_robust_252d_trailing` (P2) and marked eligible for future paper shadow tracking.
+### P2: Valuation, Quality, Event Risk, And Dashboard Evidence
+
+These features improve filters, reporting, and medium-horizon confidence, but should not be wired directly into trading before data quality is proven.
+
+| Feature | Status |
+|---|---|
+| DCF valuation model | missing |
+| Reverse DCF | missing |
+| Comparable company analysis | missing |
+| 3-statement quality model | partial |
+| LBO-style survivability model | missing |
+| M&A/event impact model | missing |
+| Monte Carlo risk simulation | missing |
+| Promoter pledging risk filter | partial |
+| Earnings calendar blacklist | missing |
+| FII/DII net flow ingestion | partial |
+| Global macro proxies | partial |
+| NLP risk analyst shadow mode | partial |
+| Sentiment analysis module | partial |
+| Tax accounting export | missing |
+| Dividend yield adjustments | missing |
+| Live equity curve charting | partial |
+| AI probability heatmap | missing |
+| Strategy tear sheet generator | partial |
+| Mobile-responsive dashboard | partial |
+| Pool B control-group benchmark | missing |
+| Sector rotation momentum tracker | partial |
+| Regime labels | partial |
+| Post-trade outcome tags | missing |
+| Risk warnings | partial |
+
+Near action:
+
+1. Keep valuation features as filters/annotations first, not execution signals.
+2. Prioritize quality and survivability filters for Pool B after exit evidence.
+3. Keep NLP/event features in shadow mode until a point-in-time event-study dataset exists.
+4. Improve dashboards with evidence surfaces: equity curve, benchmark, probability heatmap, and reason logs.
+
+### P3: Advanced AI/ML, Broker, Agent, And Future Strategy Work
+
+These are powerful but dangerous if rushed. They belong after stabilization, historical validation, and paper evidence.
+
+| Feature | Status |
+|---|---|
+| Hidden Markov regime engine | missing |
+| Grid/Sector Matrix multi-brain setup | missing |
+| Walk-forward optimization scheduler | partial |
+| SMOTE for crash data | missing |
+| Kelly criterion position sizing | partial |
+| Dynamic ATR multipliers | missing |
+| Portfolio heat check | partial |
+| Trailing stop-loss activation | partial |
+| Maximum drawdown killswitch | missing |
+| Beta hedging module | missing |
+| Value-at-Risk calculator | missing |
+| Slippage and friction Monte Carlo | missing |
+| Options/derivatives layer | future |
+| Zerodha Kite API integration | partial |
+| Upstox API fallback | missing |
+| Asynchronous order execution | missing |
+| Limit vs market dynamic routing | missing |
+| End-of-day PnL reconciliation | missing |
+| Automated derivatives rollover | future |
+| Telegram/Discord webhooks | partial |
+| Manual override buttons | missing |
+| Dark/light mode toggle | missing |
+| Supertrend | existing |
+| ADX | existing |
+| Tick-level order book imbalance | future |
+| Pairs trading/statistical arbitrage | future |
+| Clustering | missing |
+| Anomaly detection | partial |
+| Network/correlation clusters | missing |
+| HRP/cluster-aware allocation | missing |
+| NLP/news event extraction | partial |
+| Ensemble model signals | missing |
+| Regime disagreement flags | missing |
+
+Near action:
+
+1. Do not enable broker/live execution before the paper-trading validation window is complete.
+2. Do not add derivatives, hedging, or async routing until cash-equity paper behavior is fully reconciled.
+3. Treat HMM, clustering, HRP, and ensemble models as research layers only.
+4. Build agent observability before agent autonomy.
+
+## Data-Source Concerns
+
+Known concerns before implementation:
+
+- **Point-in-time news**: Deep historical headline data is not currently proven. NLP/event features should remain shadow-mode until a real event-study dataset exists.
+- **Fundamentals**: Screener/yfinance metadata can be missing, stale, or non-point-in-time. Valuation features need explicit data provenance.
+- **NSE delivery data**: Delivery percentage Z-score depends on reliable historical bhavcopy/backfill coverage.
+- **Corporate actions**: OHLCV backtests should prefer adjusted data and keep clear source/version notes.
+- **Universe history**: Current Nifty membership and historical membership are different. Avoid survivorship bias in walk-forward tests.
+- **Broker/live data**: Kite/Upstox/Angel One integrations should remain disabled until explicit live approval and reconciliation tooling exists.
+- **Dashboard state**: Some dashboard values can be stale or entry-value based unless explicitly wired to current prices/trade sheets.
+
+## How To Use This Roadmap
+
+1. Use `feature_registry.json` as the source of truth for feature status, priority, risk, and data source.
+2. Use this markdown file to decide implementation order.
+3. Before implementing any P1/P2/P3 feature, write a tiny research/test harness first.
+4. Do not change production trading logic unless a feature has:
+   - clean data source
+   - no look-ahead bias
+   - historical test result
+   - paper-mode dry-run result
+   - rollback plan
+

@@ -48,12 +48,17 @@ import json
 import os
 import sys
 import shutil
+import copy
 from datetime import datetime, date, timedelta
+from io import StringIO
 
 import yfinance as yf
 import pandas as pd
+import requests
 
-sys.stdout.reconfigure(encoding='utf-8')
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
 
 from state_validator import validate_state_before_trading
 
@@ -98,12 +103,7 @@ except ImportError:
     _NOTIFIER_OK = False
     def send_telegram_alert(msg): pass      # no-op if Telegram not configured
 
-try:
-    from sentiment_engine import should_veto_stock as _sentiment_veto
-    _SENTIMENT_OK = True
-except ImportError:
-    _SENTIMENT_OK = False
-    def _sentiment_veto(ticker): return (False, "")   # no-op if engine missing
+_SENTIMENT_OK = False
 
 # ─── Pool B History & Analytics (fail-silently) ──────────────────────────────
 try:
@@ -132,6 +132,8 @@ STANDARD_CAPITAL = 4_50_000.0  # ₹4,50,000 for all T1 / T2 standard entries
 MAX_POSITIONS    = 8           # max concurrent stock slots
 # Each new T1 entry gets an equal share of STANDARD_CAPITAL
 SLOT_BUDGET      = STANDARD_CAPITAL / MAX_POSITIONS  # = ₹56,250 per slot
+POOL_B_DRY_RUN   = os.getenv("POOL_B_DRY_RUN", "").strip().lower() in {"1", "true", "yes", "y"}
+MIN_TRADE_VALUE  = 5_000.0     # ignore tiny top-up tranches that do not move exposure
 
 # ── Trade mechanics ───────────────────────────────────────────────────────────
 COMMISSION      = 0.001        # 0.1% per trade (Zerodha delivery)
@@ -149,12 +151,32 @@ RSI_T1 = 999    # T1: RSI bypass — price dip alone is sufficient
 RSI_T2 = 40     # T2: requires RSI < 40 (moderately oversold)
 RSI_T3 = 35     # T3: requires RSI < 35 (severely oversold crash)
 
-# ── Legacy tranche fractions (kept for backward-compat; vault logic overrides) ─
-T1_FRAC = 0.33
-T2_FRAC = 0.33
-T3_FRAC = 0.34
+# ── Tranche fractions (T1/T2 share SLOT_BUDGET 50/50) ──────────────────────────
+T1_FRAC = 0.50
+T2_FRAC = 0.50
+T3_FRAC = 1.00  # T3 uses vault, doesn't share
+
 
 BENCHMARK = "^NSEI"
+
+# ── Exit mode configuration ──────────────────────────────────────────────────
+# POOL_B_EXIT_MODE env var selects which exit strategy is active.
+# Default is "baseline" which preserves the original production behavior.
+ATR_PERIOD       = 14
+ATR_MULTIPLIER   = 3.0
+VALID_EXIT_MODES = {"baseline", "recovery_trend", "hybrid_partial"}
+
+
+def get_pool_b_exit_mode():
+    """Read POOL_B_EXIT_MODE from env. Default 'baseline'. Warn on invalid."""
+    raw = os.getenv("POOL_B_EXIT_MODE", "baseline").strip().lower()
+    if raw in VALID_EXIT_MODES:
+        return raw
+    print(f"  ⚠️  Invalid POOL_B_EXIT_MODE='{raw}' — falling back to 'baseline'")
+    return "baseline"
+
+
+POOL_B_EXIT_MODE = get_pool_b_exit_mode()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -207,18 +229,15 @@ def _fresh_portfolio():
 
 
 def load_portfolio():
-    """
-    Load dip_buyer_trades.json. Falls back to a clean portfolio if the
-    file is missing or corrupted — never crashes the scanner.
-    """
     backup = TRADES_FILE + ".bak"
     for path in (TRADES_FILE, backup):
         if os.path.exists(path):
             try:
-                with open(path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                
-                # Live safety date guard: 
+                data = safe_load_json(path, None, create_if_missing=False)
+                if not isinstance(data, dict):
+                    raise ValueError("portfolio JSON is not an object")
+
+                # Live safety date guard:
                 # If this file was generated more than 14 days ago, it's stale/backfill.
                 last_str = data.get("last_scan")
                 if last_str:
@@ -229,25 +248,18 @@ def load_portfolio():
                             return _fresh_portfolio()
                     except ValueError:
                         pass
-                
+
                 if path == backup:
-                    log(f"⚠️  Primary trades file corrupt — loaded from backup", "")
+                    log("⚠️  Primary trades file corrupt — loaded from backup", "")
                 return data
-            except (json.JSONDecodeError, ValueError):
+            except ValueError:
                 log(f"⚠️  Parse error in {path} — will try next", "")
     log("ℹ️  No trades file found — initialising fresh Pool B portfolio", "")
     return _fresh_portfolio()
 
 
 def save_portfolio(portfolio):
-    """
-    Atomically write dip_buyer_trades.json (write to .tmp → os.replace).
-    Keeps a rolling .bak so the next load always has a fallback.
-    """
-    tmp_path = TRADES_FILE + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(portfolio, f, indent=2, ensure_ascii=False)
-    os.replace(tmp_path, TRADES_FILE)
+    safe_write_json(TRADES_FILE, portfolio)
     try:
         shutil.copy2(TRADES_FILE, TRADES_FILE + ".bak")
     except Exception:
@@ -257,6 +269,42 @@ def save_portfolio(portfolio):
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. Universe Loader
 # ─────────────────────────────────────────────────────────────────────────────
+def _is_valid_universe_symbol(ticker, name=None):
+    """Filter obvious placeholders without rejecting valid NSE symbols like M&M."""
+    clean = str(name or ticker).replace(".NS", "").replace(".BO", "").strip().upper()
+    if not clean:
+        return False, "blank symbol"
+    if clean.startswith("DUMMY"):
+        return False, "dummy placeholder"
+    allowed = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-&")
+    if any(ch not in allowed for ch in clean):
+        return False, "invalid characters"
+    return True, ""
+
+
+def _dedupe_and_filter_universe(universe):
+    """Keep first occurrence of real symbols and drop obvious bad placeholders."""
+    filtered = []
+    seen = set()
+    skipped = []
+    for ticker, name in universe:
+        valid, reason = _is_valid_universe_symbol(ticker, name)
+        clean_ticker = str(ticker).strip().upper()
+        if not valid:
+            skipped.append((clean_ticker, reason))
+            continue
+        if clean_ticker in seen:
+            continue
+        seen.add(clean_ticker)
+        filtered.append((ticker, name))
+
+    if skipped:
+        sample = ", ".join(f"{sym} ({reason})" for sym, reason in skipped[:8])
+        more = f", +{len(skipped) - 8} more" if len(skipped) > 8 else ""
+        log(f"Skipped {len(skipped)} invalid universe symbol(s): {sample}{more}")
+    return filtered
+
+
 def load_universe():
     """
     Load tickers for the NIFTY 200 universe.
@@ -270,14 +318,25 @@ def load_universe():
     try:
         print("🌐 Fetching latest NIFTY 200 list from NSE...")
         url = "https://archives.nseindia.com/content/indices/ind_nifty200list.csv"
-        df = pd.read_csv(url)
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/csv,application/csv,text/plain,*/*",
+            "Accept-Language": "en-US,en;q=0.9",
+        }
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        df = pd.read_csv(StringIO(response.text))
         for symbol in df['Symbol'].dropna().tolist():
             ticker = symbol.strip() + ".NS"
             name = symbol.strip()
             universe.append((ticker, name))
         
         if len(universe) >= 150:
-            return universe
+            return _dedupe_and_filter_universe(universe)
     except Exception as e:
         log(f"⚠️ Could not fetch live NIFTY 200 list: {e}")
         
@@ -288,8 +347,9 @@ def load_universe():
         return []
         
     try:
-        with open(UNIVERSE_FILE, "r", encoding="utf-8") as f:
-            raw = json.load(f)
+        raw = safe_load_json(UNIVERSE_FILE, [], create_if_missing=False)
+        if isinstance(raw, dict):
+            raw = raw.get("tickers", raw.get("symbols", []))
         for entry in raw:
             if entry.endswith(".NS") or entry.endswith(".BO"):
                 ticker = entry
@@ -297,10 +357,11 @@ def load_universe():
                 ticker = entry + ".NS"
             name = ticker.replace(".NS", "").replace(".BO", "")
             universe.append((ticker, name))
-        return universe
+        return _dedupe_and_filter_universe(universe)
     except Exception as e:
         log(f"❌ Could not parse approved_universe.json: {e}", "")
         return []
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 5. Market Data Helpers  (cache-first → yfinance fallback)
@@ -334,9 +395,7 @@ def get_stock_df(ticker, min_bars=220):
     return None
 
 
-
 # get_nifty_regime() is defined via the regime_manager import block above.
-
 
 
 def calc_rsi(series, period=14):
@@ -363,6 +422,20 @@ def get_indicators(df):
     rsi    = float(calc_rsi(df["Close"]).iloc[-1])
     dist   = (close - sma200) / sma200 * 100
     return close, sma200, rsi, round(dist, 2)
+
+
+def get_atr14(df):
+    """Compute ATR-14 from an OHLCV DataFrame. Returns float or None."""
+    if df is None or len(df) < ATR_PERIOD + 1:
+        return None
+    high = df["High"]
+    low = df["Low"]
+    prev_close = df["Close"].shift(1)
+    tr = pd.concat([high - low, (high - prev_close).abs(),
+                    (low - prev_close).abs()], axis=1).max(axis=1)
+    atr = tr.rolling(ATR_PERIOD).mean()
+    val = atr.iloc[-1]
+    return float(val) if pd.notna(val) else None
 
 
 def get_live_price(ticker):
@@ -409,10 +482,9 @@ def check_tranche_conditions(close, sma200, rsi):
 def _slot_t1_cash():
     """
     Capital for a T1 (new entry) tranche.
-    Always exactly SLOT_BUDGET (₹56,250) — drawn from STANDARD_CAPITAL pool.
-    This is a fixed amount so every slot is treated identically.
+    Uses T1_FRAC (50%) of SLOT_BUDGET to leave the other half for T2 avg-down.
     """
-    return SLOT_BUDGET  # = STANDARD_CAPITAL / MAX_POSITIONS
+    return SLOT_BUDGET * T1_FRAC  # = ₹28,125
 
 
 def _slot_t2_cash(portfolio, ticker):
@@ -426,8 +498,7 @@ def _slot_t2_cash(portfolio, ticker):
     If the leftover is <= 0 (T1 used more than budget), returns 0 → skip.
     """
     pos = portfolio["positions"].get(ticker, {})
-    # T1 cost = shares_t1 × avg_entry at time of T1 buy (approx via total_cost)
-    # We reconstruct T1 spend by inspecting trade_history for this ticker.
+    # Reconstruct T1 spend by inspecting trade_history for this ticker.
     t1_spent = 0.0
     for trade in portfolio.get("trade_history", []):
         if trade.get("ticker") == ticker and trade.get("tranche") == 1 and trade.get("action") == "BUY":
@@ -457,6 +528,22 @@ def _apply_commission(cash_amount):
     return cash_amount * (1 + COMMISSION)
 
 
+def _estimate_tranche_fill(close, std_cash, vault_cash):
+    """Return the executable share count and final rupee values for a tranche."""
+    alloc_cash = std_cash + vault_cash
+    margin_price = close * 1.02
+    shares = int(alloc_cash / margin_price) if margin_price > 0 else 0
+    trade_value = shares * close
+    actual_cost = _apply_commission(trade_value)
+    if vault_cash > 0:
+        std_cost = min(actual_cost, _apply_commission(std_cash))
+        vault_used = max(actual_cost - std_cost, 0.0)
+    else:
+        vault_used = 0.0
+    min_value = max(MIN_TRADE_VALUE, close)  # one share is enough only when price exceeds the floor
+    return shares, trade_value, actual_cost, vault_used, min_value
+
+
 def _count_open_positions(portfolio):
     """Count stocks with at least one open tranche."""
     return sum(
@@ -465,52 +552,120 @@ def _count_open_positions(portfolio):
     )
 
 
+def _candidate_sort_key(candidate):
+    """Rank Pool B entries by tranche urgency, depth below SMA, RSI, then symbol."""
+    tranche = int(candidate.get("target_tranche", 0))
+    dist = float(candidate.get("dist", 0.0))
+    depth_below_sma = max(-dist, 0.0)
+    rsi = float(candidate.get("rsi", 100.0))
+    symbol = str(candidate.get("name", candidate.get("ticker", ""))).upper()
+    return (-tranche, -depth_below_sma, rsi, symbol)
+
+
+def rank_pool_b_candidates(candidates):
+    """Return candidates sorted by deterministic Pool B v1 conviction ranking."""
+    return sorted(candidates, key=_candidate_sort_key)
+
+
+def _candidate_reason(candidate):
+    tranche = int(candidate.get("target_tranche", 0))
+    depth = max(-float(candidate.get("dist", 0.0)), 0.0)
+    return (
+        f"T{tranche} priority | {depth:.1f}% below SMA200 | "
+        f"RSI {float(candidate.get('rsi', 0.0)):.1f}"
+    )
+
+
+def _validate_buy(portfolio, ticker, name, tranche_num, close):
+    """
+    Centralized pre-trade validation. Called BEFORE logging a BUY RANK.
+    Returns (True, "", std_cash, vault_cash) if the trade is viable,
+    or (False, reason, 0.0, 0.0) otherwise.
+    """
+    pos = portfolio["positions"].get(ticker)
+    is_open = pos and pos.get("total_shares", 0) > 0
+
+    if tranche_num > 1 and not is_open:
+        return False, "Ticker not open for T2/T3", 0.0, 0.0
+    if tranche_num == 2 and not pos.get("t1"):
+        return False, "T1 missing for T2", 0.0, 0.0
+    if tranche_num == 3 and not pos.get("t2"):
+        return False, "T2 missing for T3", 0.0, 0.0
+    if tranche_num > 1 and pos.get(f"t{tranche_num}"):
+        return False, f"T{tranche_num} already executed", 0.0, 0.0
+
+    std_cash = 0.0
+    vault_cash = 0.0
+    margin_price = close * 1.02
+
+    if tranche_num == 1:
+        std_cash = _slot_t1_cash()
+    elif tranche_num == 2:
+        std_cash = _slot_t2_cash(portfolio, ticker)
+        if std_cash < margin_price:
+            vault_needed = margin_price - std_cash
+            vault_bal = portfolio.get("vault_balance", 0.0)
+            vault_cash = min(vault_needed, vault_bal)
+    elif tranche_num == 3:
+        vault_cash = _vault_t3_cash(portfolio)
+    else:
+        return False, "Unknown tranche", 0.0, 0.0
+
+    alloc_cash = std_cash + vault_cash
+
+    if alloc_cash <= 0:
+        return False, "Insufficient tranche budget (slot exhausted or vault empty)", 0.0, 0.0
+
+    MAX_TICKER_ALLOC = SLOT_BUDGET + 25000.0
+    current_cost = pos.get("total_cost", 0.0) if pos else 0.0
+    if current_cost + alloc_cash > MAX_TICKER_ALLOC:
+        excess = (current_cost + alloc_cash) - MAX_TICKER_ALLOC
+        if tranche_num > 1:
+            vault_cash = max(0.0, vault_cash - excess)
+        alloc_cash = std_cash + vault_cash
+        if alloc_cash <= 0:
+             return False, "Max ticker allocation cap reached", 0.0, 0.0
+
+    total_cost_with_comm = _apply_commission(alloc_cash)
+    if portfolio["cash"] < total_cost_with_comm:
+        return False, (
+            f"Insufficient cash (need {fmt_inr(total_cost_with_comm)}, "
+            f"have {fmt_inr(portfolio['cash'])})"
+        ), 0.0, 0.0
+
+    shares, trade_value, _, _, min_value = _estimate_tranche_fill(close, std_cash, vault_cash)
+    if shares < 1 or trade_value < min_value:
+        if vault_cash > 0:
+            return False, (
+                f"trade value {fmt_inr(trade_value)} below minimum meaningful value "
+                f"{fmt_inr(min_value)}"
+            ), 0.0, 0.0
+        return False, (
+            f"trade value {fmt_inr(trade_value)} below minimum meaningful value "
+            f"{fmt_inr(min_value)}"
+        ), 0.0, 0.0
+
+    return True, "", std_cash, vault_cash
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. Buy (add tranche) and Sell (exit) execution helpers
 #    ┌─── Capital Routing Rules (Emergency Vault Architecture) ──────────────┐
 #    │  T1 → STANDARD_CAPITAL  (SLOT_BUDGET = ₹56,250)  — new entries only  │
-#    │  T2 → Leftover SLOT_BUDGET after T1 spend         — NO vault touch    │
+#    │  T2 → Leftover SLOT_BUDGET; tiny vault top-up only for open positions │
 #    │  T3 → EMERGENCY_VAULT (₹50,000 reserve)           — crash rescue ONLY │
 #    └───────────────────────────────────────────────────────────────────────┘
 # ─────────────────────────────────────────────────────────────────────────────
-def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today_str):
+def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today_str, std_cash=0.0, vault_cash=0.0):
     """
     Paper-execute a tranche buy.  Updates portfolio in-place.
-    Capital routing:
-      T1 → draws from STANDARD_CAPITAL pool (SLOT_BUDGET per entry)
-      T2 → draws only from leftover SLOT_BUDGET for this ticker (no vault)
-      T3 → draws exclusively from EMERGENCY_VAULT (₹50,000 reserve)
+    Uses pre-validated std_cash and vault_cash to determine allocations.
     Returns True if order executed, False if capital constraints prevent it.
     """
     dist = (close - sma200) / sma200 * 100
 
-    # ── Determine alloc_cash and capital source based on tranche ─────────────
-    if tranche_num == 1:
-        # T1: Standard new entry — full SLOT_BUDGET from STANDARD_CAPITAL
-        alloc_cash    = _slot_t1_cash()
-        capital_label = f"STANDARD (Slot ₹{SLOT_BUDGET:,.0f})"
-
-    elif tranche_num == 2:
-        # T2: Average-down — only spends leftover from THIS slot's budget
-        # The vault must NOT be touched. If leftover is 0, abort.
-        alloc_cash = _slot_t2_cash(portfolio, ticker)
-        if alloc_cash <= 0:
-            log(f"⛔ T2 BLOCKED for {name}: Slot budget fully spent by T1. "
-                f"Vault is protected — no further standard capital available.")
-            return False
-        capital_label = f"SLOT LEFTOVER (₹{alloc_cash:,.0f} remaining from ₹{SLOT_BUDGET:,.0f} budget)"
-
-    elif tranche_num == 3:
-        # T3: Emergency crash — VAULT DEPLOYMENT ONLY
-        alloc_cash = _vault_t3_cash(portfolio)
-        if alloc_cash <= 0:
-            log(f"🔒 T3 BLOCKED for {name}: Emergency Vault is EXHAUSTED "
-                f"(₹0 remaining). Capital protected — no T3 rescue possible.")
-            return False
-        capital_label = f"EMERGENCY VAULT (₹{alloc_cash:,.0f} from ₹{portfolio.get('vault_balance', 0):,.0f} balance)"
-
-    else:
-        log(f"❌ Unknown tranche number {tranche_num} for {name} — skipping.")
+    alloc_cash = std_cash + vault_cash
+    if alloc_cash <= 0:
         return False
 
     # ── Cash availability check ───────────────────────────────────────────────
@@ -521,22 +676,18 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
         return False
 
     # ── Margin-safe share calculation ─────────────────────────────────────────
-    # Size off close × 1.02 to absorb a small gap-up at next open
-    margin_price = close * 1.02
-    shares = int(alloc_cash / margin_price)
-    if shares < 1:
-        log(f"⚠️  {name} T{tranche_num}: Alloc {fmt_inr(alloc_cash)} too small "
-            f"for even 1 share @ {fmt_inr(close)}")
+    shares, trade_value, actual_cost, vault_used, min_value = _estimate_tranche_fill(close, std_cash, vault_cash)
+    if shares < 1 or trade_value < min_value:
+        log(
+            f"⛔ SKIP {name} T{tranche_num}: trade value {fmt_inr(trade_value)} "
+            f"below minimum meaningful value {fmt_inr(min_value)}"
+        )
         return False
-
-    actual_cost = shares * close * (1 + COMMISSION)
 
     # ── Deduct from the correct capital pool ──────────────────────────────────
     portfolio["cash"] -= actual_cost
-    if tranche_num == 3:
-        # Separately decrement the vault balance so it can be tracked/audited
-        portfolio["vault_balance"] = portfolio.get("vault_balance", EMERGENCY_VAULT) - actual_cost
-        # Safety floor: vault_balance should never go negative
+    if vault_cash > 0:
+        portfolio["vault_balance"] = portfolio.get("vault_balance", EMERGENCY_VAULT) - vault_used
         portfolio["vault_balance"] = max(portfolio["vault_balance"], 0.0)
 
     # ── Create or update position record ─────────────────────────────────────
@@ -568,10 +719,14 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
     pos[f"t{tranche_num}"]        = True
     pos[f"shares_t{tranche_num}"] = pos.get(f"shares_t{tranche_num}", 0) + shares
     
-    if tranche_num == 3:
-        pos["vault_amount_used"] = pos.get("vault_amount_used", 0.0) + actual_cost
+    if vault_used > 0:
+        pos["vault_amount_used"] = pos.get("vault_amount_used", 0.0) + vault_used
 
     # ── Record trade in history ───────────────────────────────────────────────
+    capital_source = "STANDARD + VAULT" if vault_used > 0 else "STANDARD"
+    if tranche_num == 3 and std_cash == 0:
+        capital_source = "VAULT"
+
     portfolio["trade_history"].append({
         "action":          "BUY",
         "symbol":          name,
@@ -584,28 +739,37 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
         "rsi":             round(rsi, 2),
         "dist_sma_pct":    round(dist, 2),
         "cost_incl_comm":  round(actual_cost, 2),
-        "capital_source":  "VAULT" if tranche_num == 3 else "STANDARD",
+        "capital_source":  capital_source,
         "date":            today_str,
         "strategy":        "POOL_B_DIP",
     })
 
     # ── Log to pool_b_history.json (rich record with trade_id) ───────────────
-    _hist_on_buy(
-        ticker         = ticker,
-        name           = name,
-        tranche        = tranche_num,
-        shares         = shares,
-        entry_price    = round(close, 2),
-        capital_deployed = round(actual_cost, 2),
-        entry_date     = today_str,
-    )
+    if not POOL_B_DRY_RUN:
+        _hist_on_buy(
+            ticker         = ticker,
+            name           = name,
+            tranche        = tranche_num,
+            shares         = shares,
+            entry_price    = round(close, 2),
+            capital_deployed = round(actual_cost, 2),
+            entry_date     = today_str,
+        )
 
     # ── Console / log output ──────────────────────────────────────────────────
+    if vault_cash > 0 and std_cash > 0:
+        capital_label = f"STANDARD + VAULT (₹{alloc_cash:,.0f})"
+    elif vault_cash > 0:
+        capital_label = f"EMERGENCY VAULT (₹{alloc_cash:,.0f})"
+    else:
+        capital_label = f"STANDARD (₹{alloc_cash:,.0f})"
+
     if tranche_num == 3:
         # Loud, unmissable emergency vault deployment log for GitHub Actions
         vault_remaining = portfolio.get("vault_balance", 0.0)
         log(f"")
-        log(f"🚨🚨🚨 EMERGENCY VAULT DEPLOYED for {name} 🚨🚨🚨")
+        headline = "DRY RUN: EMERGENCY VAULT WOULD DEPLOY" if POOL_B_DRY_RUN else "EMERGENCY VAULT DEPLOYED"
+        log(f"🚨🚨🚨 {headline} for {name} 🚨🚨🚨")
         log(f"   CRASH ALERT: {name} is {dist:+.1f}% below 200-SMA (T3 threshold)")
         log(f"   RSI: {rsi:.1f} | Close: {fmt_inr(close)} | SMA200: {fmt_inr(sma200)}")
         log(f"   Rescue Tranche: {shares} shares × {fmt_inr(close)} = {fmt_inr(actual_cost)}")
@@ -614,22 +778,24 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
         log(f"   New Avg Entry: {fmt_inr(pos['avg_entry'])}")
         log(f"")
     elif tranche_num == 2:
-        log(f"📥 AVERAGE DOWN T2 {name} × {shares} sh @ {fmt_inr(close)} | "
+        prefix = "DRY RUN WOULD BUY " if POOL_B_DRY_RUN else "AVERAGE DOWN "
+        log(f"📥 {prefix}T2 {name} × {shares} sh @ {fmt_inr(close)} | "
             f"SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | RSI: {rsi:.1f} | "
             f"Cost: {fmt_inr(actual_cost)} | {capital_label}")
     else:  # T1
-        log(f"📥 NEW ENTRY T1 {name} × {shares} sh @ {fmt_inr(close)} | "
+        prefix = "DRY RUN WOULD BUY " if POOL_B_DRY_RUN else "NEW ENTRY "
+        log(f"📥 {prefix}T1 {name} × {shares} sh @ {fmt_inr(close)} | "
             f"SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | RSI: {rsi:.1f} | "
             f"Cost: {fmt_inr(actual_cost)} | {capital_label}")
 
     # ── Dummy broker + Telegram (optional integrations) ───────────────────────
-    if _ROUTER_OK:
+    if _ROUTER_OK and not POOL_B_DRY_RUN:
         try:
             route_dummy_order(name, "BUY", shares)
         except Exception:
             pass
 
-    if _NOTIFIER_OK:
+    if _NOTIFIER_OK and not POOL_B_DRY_RUN:
         telegram_msg = (
             f"🚨 EMERGENCY VAULT T3: {name} @ {fmt_inr(close)} | "
             f"Dist to SMA: {dist:+.1f}% | RSI: {rsi:.1f} | "
@@ -690,28 +856,30 @@ def _sell_position(portfolio, ticker, name, close, reason, today_str):
     })
 
     # ── Update pool_b_history.json with exit info ─────────────────────────────
-    _hist_on_sell(
-        ticker      = ticker,
-        exit_price  = round(close, 2),
-        exit_reason = reason,
-        exit_date   = today_str,
-    )
+    if not POOL_B_DRY_RUN:
+        _hist_on_sell(
+            ticker      = ticker,
+            exit_price  = round(close, 2),
+            exit_reason = reason,
+            exit_date   = today_str,
+        )
 
     emoji = "💚" if pnl >= 0 else "🔴"
-    log(f"📤 EXIT {name} × {shares} sh @ {fmt_inr(close)} | "
+    prefix = "DRY RUN WOULD EXIT" if POOL_B_DRY_RUN else "EXIT"
+    log(f"📤 {prefix} {name} × {shares} sh @ {fmt_inr(close)} | "
         f"Avg entry: {fmt_inr(avg_entry)} | P&L: {fmt_inr(pnl)} ({pnl_pct:+.1f}%) | {reason}")
 
     # Remove position record
     del portfolio["positions"][ticker]
 
     # Dummy broker + Telegram
-    if _ROUTER_OK:
+    if _ROUTER_OK and not POOL_B_DRY_RUN:
         try:
             route_dummy_order(name, "SELL", shares)
         except Exception:
             pass
             
-    if _NOTIFIER_OK:
+    if _NOTIFIER_OK and not POOL_B_DRY_RUN:
         try:
             send_telegram_alert(
                 f"{emoji} POOL B SELL: {name} @ {fmt_inr(close)} | "
@@ -721,16 +889,308 @@ def _sell_position(portfolio, ticker, name, close, reason, today_str):
             pass
 
 
+def _partial_sell_position(portfolio, ticker, name, sell_shares, close, reason, today_str):
+    """
+    Paper-execute a partial exit (sell_shares out of total).
+    Updates position in-place: reduces total_shares and total_cost proportionally.
+    Does NOT delete the position.
+    Only called from non-baseline exit modes on real (non-dry-run) path.
+    """
+    pos = portfolio["positions"].get(ticker)
+    if not pos or pos.get("total_shares", 0) <= 0 or sell_shares <= 0:
+        return
+
+    total_shares = pos["total_shares"]
+    if sell_shares > total_shares:
+        sell_shares = total_shares
+
+    avg_entry = pos["avg_entry"]
+    # Cost attributable to sold shares (proportional)
+    sold_cost = avg_entry * sell_shares
+    proceeds  = sell_shares * close * (1 - COMMISSION)
+    pnl       = proceeds - sold_cost
+    pnl_pct   = pnl / sold_cost * 100 if sold_cost > 0 else 0.0
+
+    # Return proceeds to cash
+    portfolio["cash"] += proceeds
+
+    # Update position: reduce shares and total_cost proportionally
+    pos["total_shares"] -= sell_shares
+    pos["total_cost"]   -= sold_cost
+
+    # Log to trade history
+    portfolio["trade_history"].append({
+        "action":      "PARTIAL_SELL",
+        "symbol":      name,
+        "ticker":      ticker,
+        "shares":      sell_shares,
+        "exit_price":  round(close, 2),
+        "avg_entry":   round(avg_entry, 2),
+        "pnl":         round(pnl, 2),
+        "pnl_pct":     round(pnl_pct, 2),
+        "reason":      reason,
+        "date":        today_str,
+        "strategy":    "POOL_B_DIP",
+    })
+
+    prefix = "DRY RUN WOULD PARTIAL SELL" if POOL_B_DRY_RUN else "PARTIAL SELL"
+    log(f"📤 {prefix} {name} × {sell_shares}/{total_shares} sh @ {fmt_inr(close)} | "
+        f"P&L on sold: {fmt_inr(pnl)} ({pnl_pct:+.1f}%) | Remaining: {pos['total_shares']} sh | {reason}")
+
+    # Dummy broker + Telegram (only on real execution, not dry-run)
+    if _ROUTER_OK and not POOL_B_DRY_RUN:
+        try:
+            route_dummy_order(name, "SELL", sell_shares)
+        except Exception:
+            pass
+
+    if _NOTIFIER_OK and not POOL_B_DRY_RUN:
+        try:
+            emoji = "💚" if pnl >= 0 else "🔴"
+            send_telegram_alert(
+                f"{emoji} POOL B PARTIAL SELL: {name} × {sell_shares} sh @ {fmt_inr(close)} | "
+                f"P&L: {pnl_pct:+.1f}% | Remaining: {pos['total_shares']} sh | {reason}"
+            )
+        except Exception:
+            pass
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 9. Exit check for existing positions
 # ─────────────────────────────────────────────────────────────────────────────
+def evaluate_baseline_exit(portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str):
+    """
+    Current production baseline exit logic (extracted verbatim).
+    28% stop-loss, then 2 consecutive closes above SMA200.
+    Returns True if position was fully exited.
+    """
+    avg_entry = pos["avg_entry"]
+
+    # ── Exit 1: Hard stop-loss ────────────────────────────────────────────
+    loss_pct = (close - avg_entry) / avg_entry
+    if loss_pct <= -STOP_LOSS_PCT:
+        log(f"🛑 STOP-LOSS: {name} | Close: {fmt_inr(close)} | "
+            f"Avg entry: {fmt_inr(avg_entry)} | Loss: {loss_pct*100:.1f}%")
+        _sell_position(portfolio, ticker, name, close,
+                       f"STOP_LOSS {loss_pct*100:.1f}%", today_str)
+        return True
+
+    # ── Exit 2: 2 consecutive days above own 200-SMA (mean reversion) ────
+    if close > sma200:
+        pos["days_above_sma"] = pos.get("days_above_sma", 0) + 1
+    else:
+        pos["days_above_sma"] = 0   # reset counter on any close below SMA
+
+    if pos["days_above_sma"] >= EXIT_DAYS_ABOVE:
+        log(f"🏁 SMA EXIT: {name} closed above SMA200 for "
+            f"{EXIT_DAYS_ABOVE} consecutive days | Close: {fmt_inr(close)} | "
+            f"SMA: {fmt_inr(sma200)}")
+        _sell_position(portfolio, ticker, name, close, "SMA200_MEAN_REVERSION", today_str)
+        return True
+
+    # ── No exit: log today's status ───────────────────────────────────────
+    log(f"  📊 HOLD {name}: {fmt_inr(close)} | SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | "
+        f"RSI: {rsi:.1f} | Days above SMA: {pos['days_above_sma']} | "
+        f"P&L est: {loss_pct*100:+.1f}%")
+    return False
+
+
+def evaluate_recovery_trend_exit(portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str):
+    """
+    Recovery Trend exit mode:
+    - Same hard 28% stop-loss as baseline
+    - On first close above SMA200, mark recovered_above_sma
+    - After recovery: activate ATR trailing stop
+    - Exit if close falls below SMA200 again OR hits trailing stop
+    Returns True if position was fully exited.
+    """
+    avg_entry = pos["avg_entry"]
+    loss_pct = (close - avg_entry) / avg_entry
+
+    # ── Hard stop-loss (same as baseline) ─────────────────────────────────
+    if loss_pct <= -STOP_LOSS_PCT:
+        log(f"🛑 STOP-LOSS [recovery_trend]: {name} | Close: {fmt_inr(close)} | "
+            f"Avg entry: {fmt_inr(avg_entry)} | Loss: {loss_pct*100:.1f}%")
+        _sell_position(portfolio, ticker, name, close,
+                       f"STOP_LOSS {loss_pct*100:.1f}%", today_str)
+        return True
+
+    # ── Recovery detection ────────────────────────────────────────────────
+    recovered = pos.get("recovered_above_sma", False)
+
+    if not recovered:
+        if close > sma200:
+            log(f"  🔔 RECOVERY DETECTED [recovery_trend]: {name} closed above SMA200 | "
+                f"Close: {fmt_inr(close)} | SMA: {fmt_inr(sma200)}")
+            if not POOL_B_DRY_RUN:
+                pos["recovered_above_sma"] = True
+                pos["recovery_date"] = today_str
+                pos["highest_close_since_recovery"] = close
+                pos["exit_mode"] = "recovery_trend"
+            else:
+                log(f"    DRY RUN: would set recovered_above_sma=True, recovery_date={today_str}")
+            # Do not exit on recovery day — hold and start trailing
+            log(f"  📊 HOLD {name} [recovery_trend]: recovery day, trailing starts next bar | "
+                f"P&L est: {loss_pct*100:+.1f}%")
+            return False
+        else:
+            # Still below SMA200, not recovered yet
+            log(f"  📊 HOLD {name} [recovery_trend]: {fmt_inr(close)} | SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | "
+                f"RSI: {rsi:.1f} | Awaiting recovery | P&L est: {loss_pct*100:+.1f}%")
+            return False
+
+    # ── Post-recovery: ATR trailing stop active ───────────────────────────
+    atr = get_atr14(df)
+    if atr is None:
+        log(f"  ⚠️ ATR14 unavailable for {name} — defaulting to HOLD [recovery_trend]")
+        return False
+
+    # Update highest close since recovery
+    prev_high = pos.get("highest_close_since_recovery", close)
+    if close > prev_high:
+        prev_high = close
+        if not POOL_B_DRY_RUN:
+            pos["highest_close_since_recovery"] = prev_high
+
+    trailing_stop = prev_high - ATR_MULTIPLIER * atr
+    if not POOL_B_DRY_RUN:
+        pos["trailing_stop"] = round(trailing_stop, 2)
+
+    log(f"  🎯 TRAIL ACTIVE [recovery_trend]: {name} | Close: {fmt_inr(close)} | "
+        f"Peak: {fmt_inr(prev_high)} | ATR14: {atr:.2f} | "
+        f"Trail stop: {fmt_inr(trailing_stop)}")
+
+    # Exit condition A: close falls back below SMA200 after recovery
+    if close < sma200:
+        log(f"🏁 SMA BREAKDOWN [recovery_trend]: {name} fell below SMA200 after recovery | "
+            f"Close: {fmt_inr(close)} | SMA: {fmt_inr(sma200)}")
+        _sell_position(portfolio, ticker, name, close,
+                       "SMA200_BREAKDOWN_AFTER_RECOVERY", today_str)
+        return True
+
+    # Exit condition B: close hits/breaks trailing stop
+    if close <= trailing_stop:
+        log(f"🏁 TRAIL STOP HIT [recovery_trend]: {name} | Close: {fmt_inr(close)} | "
+            f"Trail stop: {fmt_inr(trailing_stop)}")
+        _sell_position(portfolio, ticker, name, close,
+                       f"ATR_TRAILING_STOP {fmt_inr(trailing_stop)}", today_str)
+        return True
+
+    log(f"  📊 HOLD {name} [recovery_trend]: trailing | P&L est: {loss_pct*100:+.1f}%")
+    return False
+
+
+def evaluate_hybrid_partial_exit(portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str):
+    """
+    Hybrid Partial exit mode:
+    - Same hard 28% stop-loss as baseline
+    - On first close above SMA200: sell 50% of shares (if >= 2 total)
+    - Remaining shares: ATR trailing stop + SMA breakdown exit
+    Returns True if position was fully exited.
+    """
+    avg_entry = pos["avg_entry"]
+    loss_pct = (close - avg_entry) / avg_entry
+
+    # ── Hard stop-loss (same as baseline) ─────────────────────────────────
+    if loss_pct <= -STOP_LOSS_PCT:
+        log(f"🛑 STOP-LOSS [hybrid_partial]: {name} | Close: {fmt_inr(close)} | "
+            f"Avg entry: {fmt_inr(avg_entry)} | Loss: {loss_pct*100:.1f}%")
+        _sell_position(portfolio, ticker, name, close,
+                       f"STOP_LOSS {loss_pct*100:.1f}%", today_str)
+        return True
+
+    # ── Recovery / partial sell detection ─────────────────────────────────
+    recovered = pos.get("recovered_above_sma", False)
+    partial_done = pos.get("partial_exit_done", False)
+
+    if not recovered:
+        if close > sma200:
+            log(f"  🔔 RECOVERY DETECTED [hybrid_partial]: {name} closed above SMA200 | "
+                f"Close: {fmt_inr(close)} | SMA: {fmt_inr(sma200)}")
+
+            total_shares = pos.get("total_shares", 0)
+            sell_qty = total_shares // 2  # floor(50%)
+
+            if sell_qty >= 1 and total_shares >= 2:
+                # Execute partial sell
+                if not POOL_B_DRY_RUN:
+                    _partial_sell_position(portfolio, ticker, name, sell_qty, close,
+                                          "HYBRID_PARTIAL_50PCT_RECOVERY", today_str)
+                    pos["partial_exit_done"] = True
+                    pos["recovered_above_sma"] = True
+                    pos["recovery_date"] = today_str
+                    pos["highest_close_since_recovery"] = close
+                    pos["exit_mode"] = "hybrid_partial"
+                else:
+                    log(f"    DRY RUN: would partial sell {sell_qty}/{total_shares} sh, "
+                        f"set partial_exit_done=True, recovered_above_sma=True")
+            else:
+                # Not enough shares to split; treat like recovery_trend
+                log(f"  ℹ️ {name}: only {total_shares} share(s) — skipping partial, treating as recovery_trend")
+                if not POOL_B_DRY_RUN:
+                    pos["recovered_above_sma"] = True
+                    pos["recovery_date"] = today_str
+                    pos["highest_close_since_recovery"] = close
+                    pos["exit_mode"] = "hybrid_partial"
+                else:
+                    log(f"    DRY RUN: would set recovered_above_sma=True, recovery_date={today_str}")
+
+            log(f"  📊 HOLD {name} [hybrid_partial]: recovery day, trailing starts next bar | "
+                f"P&L est: {loss_pct*100:+.1f}%")
+            return False
+        else:
+            log(f"  📊 HOLD {name} [hybrid_partial]: {fmt_inr(close)} | SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | "
+                f"RSI: {rsi:.1f} | Awaiting recovery | P&L est: {loss_pct*100:+.1f}%")
+            return False
+
+    # ── Post-recovery: ATR trailing stop on remaining shares ──────────────
+    atr = get_atr14(df)
+    if atr is None:
+        log(f"  ⚠️ ATR14 unavailable for {name} — defaulting to HOLD [hybrid_partial]")
+        return False
+
+    prev_high = pos.get("highest_close_since_recovery", close)
+    if close > prev_high:
+        prev_high = close
+        if not POOL_B_DRY_RUN:
+            pos["highest_close_since_recovery"] = prev_high
+
+    trailing_stop = prev_high - ATR_MULTIPLIER * atr
+    if not POOL_B_DRY_RUN:
+        pos["trailing_stop"] = round(trailing_stop, 2)
+
+    log(f"  🎯 TRAIL ACTIVE [hybrid_partial]: {name} | Close: {fmt_inr(close)} | "
+        f"Peak: {fmt_inr(prev_high)} | ATR14: {atr:.2f} | "
+        f"Trail stop: {fmt_inr(trailing_stop)} | Partial done: {partial_done}")
+
+    # Exit condition A: close falls back below SMA200 after recovery
+    if close < sma200:
+        log(f"🏁 SMA BREAKDOWN [hybrid_partial]: {name} fell below SMA200 after recovery")
+        _sell_position(portfolio, ticker, name, close,
+                       "SMA200_BREAKDOWN_AFTER_RECOVERY", today_str)
+        return True
+
+    # Exit condition B: close hits/breaks trailing stop
+    if close <= trailing_stop:
+        log(f"🏁 TRAIL STOP HIT [hybrid_partial]: {name} | Close: {fmt_inr(close)} | "
+            f"Trail stop: {fmt_inr(trailing_stop)}")
+        _sell_position(portfolio, ticker, name, close,
+                       f"ATR_TRAILING_STOP {fmt_inr(trailing_stop)}", today_str)
+        return True
+
+    log(f"  📊 HOLD {name} [hybrid_partial]: trailing | P&L est: {loss_pct*100:+.1f}%")
+    return False
+
+
 def process_exits(portfolio, today_str):
     """
-    Iterate over all open Pool B positions and check exit conditions:
-      1. 28% stop-loss from weighted avg entry price
-      2. Stock closes above its own 200-SMA for 2 consecutive days
-    Updates portfolio in-place. Returns count of positions exited.
+    Iterate over all open Pool B positions and check exit conditions.
+    Dispatches to the active exit mode evaluator.
+    Returns count of positions exited.
     """
+    mode = POOL_B_EXIT_MODE
+    log(f"🔧 Exit mode active: {mode}")
+
     exited = 0
     for ticker in list(portfolio["positions"].keys()):
         pos  = portfolio["positions"][ticker]
@@ -750,36 +1210,19 @@ def process_exits(portfolio, today_str):
             continue
 
         close, sma200, rsi, dist = result
-        avg_entry = pos["avg_entry"]
 
-        # ── Exit 1: Hard stop-loss ────────────────────────────────────────────
-        loss_pct = (close - avg_entry) / avg_entry
-        if loss_pct <= -STOP_LOSS_PCT:
-            log(f"🛑 STOP-LOSS: {name} | Close: {fmt_inr(close)} | "
-                f"Avg entry: {fmt_inr(avg_entry)} | Loss: {loss_pct*100:.1f}%")
-            _sell_position(portfolio, ticker, name, close,
-                           f"STOP_LOSS {loss_pct*100:.1f}%", today_str)
-            exited += 1
-            continue
-
-        # ── Exit 2: 2 consecutive days above own 200-SMA (mean reversion) ────
-        if close > sma200:
-            pos["days_above_sma"] = pos.get("days_above_sma", 0) + 1
+        if mode == "recovery_trend":
+            did_exit = evaluate_recovery_trend_exit(
+                portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str)
+        elif mode == "hybrid_partial":
+            did_exit = evaluate_hybrid_partial_exit(
+                portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str)
         else:
-            pos["days_above_sma"] = 0   # reset counter on any close below SMA
+            did_exit = evaluate_baseline_exit(
+                portfolio, ticker, pos, name, close, sma200, rsi, dist, df, today_str)
 
-        if pos["days_above_sma"] >= EXIT_DAYS_ABOVE:
-            log(f"🏁 SMA EXIT: {name} closed above SMA200 for "
-                f"{EXIT_DAYS_ABOVE} consecutive days | Close: {fmt_inr(close)} | "
-                f"SMA: {fmt_inr(sma200)}")
-            _sell_position(portfolio, ticker, name, close, "SMA200_MEAN_REVERSION", today_str)
+        if did_exit:
             exited += 1
-            continue
-
-        # ── No exit: just log today's status ─────────────────────────────────
-        log(f"  📊 HOLD {name}: {fmt_inr(close)} | SMA: {fmt_inr(sma200)} ({dist:+.1f}%) | "
-            f"RSI: {rsi:.1f} | Days above SMA: {pos['days_above_sma']} | "
-            f"P&L est: {loss_pct*100:+.1f}%")
 
     return exited
 
@@ -790,120 +1233,158 @@ def process_exits(portfolio, today_str):
 def process_entries(portfolio, universe, today_str):
     """
     Scan all tickers in the universe for tranche entry signals.
-    Pass 1: Collect prospective signals.
-    Pass 2: Filter via Gemini LLM risk node.
-    Pass 3: Execute approved trades.
+
+    Pass 1: Collect prospective signals — fetch data, compute indicators,
+            determine which tranche each ticker qualifies for.
+    Pass 2: NLP/LLM risk runs in Shadow Mode only (observational — no veto).
+    Pass 3: Rank candidates, apply pre-trade validation, execute approved trades.
+
+    Slot semantics (per SYSTEM_AUDIT.md):
+      - New T1 entries require an available unique-ticker slot (< MAX_POSITIONS).
+      - T2 / T3 additions to an existing position bypass the slot limit.
+      - T2 uses leftover SLOT_BUDGET (after T1 spend); vault is ring-fenced.
+      - T3 uses the Emergency Vault exclusively.
     """
     prospective_buys = []
+    invalid_or_missing = []
 
     for ticker, name in universe:
-        df = get_stock_df(ticker)
-        if df is None:
+        try:
+            valid, reason = _is_valid_universe_symbol(ticker, name)
+            if not valid:
+                invalid_or_missing.append((ticker, reason))
+                continue
+
+            df = get_stock_df(ticker)
+            if df is None:
+                invalid_or_missing.append((ticker, "missing/insufficient market data"))
+                continue
+
+            result = get_indicators(df)
+            if result is None:
+                invalid_or_missing.append((ticker, "missing indicators"))
+                continue
+
+            close, sma200, rsi, dist = result
+
+            if close >= sma200:
+                continue
+
+            triggered = check_tranche_conditions(close, sma200, rsi)
+            if not triggered:
+                continue
+
+            pos = portfolio["positions"].get(ticker)
+
+            needs_t1 = 1 in triggered and not (pos and pos.get("t1"))
+            needs_t2 = 2 in triggered and (pos and pos.get("t1") and not pos.get("t2"))
+            needs_t3 = 3 in triggered and (pos and pos.get("t2") and not pos.get("t3"))
+
+            if needs_t3:
+                target_tranche = 3
+            elif needs_t2:
+                target_tranche = 2
+            elif needs_t1:
+                target_tranche = 1
+            else:
+                target_tranche = None
+
+            if target_tranche:
+                prospective_buys.append({
+                    "ticker": ticker,
+                    "name": name,
+                    "close": close,
+                    "sma200": sma200,
+                    "rsi": rsi,
+                    "dist": dist,
+                    "triggered": triggered,
+                    "target_tranche": target_tranche,
+                })
+        except Exception as e:
+            print(f"   ⚠️ Skipping {ticker} due to error: {e}")
             continue
 
-        result = get_indicators(df)
-        if result is None:
-            continue
-
-        close, sma200, rsi, dist = result
-
-        if close >= sma200:
-            continue
-
-        triggered = check_tranche_conditions(close, sma200, rsi)
-        if not triggered:
-            continue
-
-        pos = portfolio["positions"].get(ticker)
-        
-        needs_t1 = 1 in triggered and not (pos and pos.get("t1"))
-        needs_t2 = 2 in triggered and (pos and pos.get("t1") and not pos.get("t2"))
-        needs_t3 = 3 in triggered and (pos and pos.get("t2") and not pos.get("t3"))
-
-        if needs_t1 or needs_t2 or needs_t3:
-            prospective_buys.append({
-                "ticker": ticker,
-                "name": name,
-                "close": close,
-                "sma200": sma200,
-                "rsi": rsi,
-                "triggered": triggered
-            })
+    if invalid_or_missing:
+        sample = ", ".join(f"{sym} ({reason})" for sym, reason in invalid_or_missing[:8])
+        more = f", +{len(invalid_or_missing) - 8} more" if len(invalid_or_missing) > 8 else ""
+        log(f"Skipped {len(invalid_or_missing)} invalid/no-data symbol(s): {sample}{more}")
 
     if not prospective_buys:
+        log(f"Candidate ranking: scanned {len(universe)} symbols, eligible candidates=0")
         return 0, 0, 0
 
-    # ── Hook: Gemini LLM Risk Filter ──────────────────────────────────────────
-    try:
-        from gemini_risk_filter import filter_candidates
-        candidates = [p["ticker"] for p in prospective_buys]
-        approved_tickers = filter_candidates(candidates)
-        prospective_buys = [p for p in prospective_buys if p["ticker"] in approved_tickers]
-    except Exception as e:
-        log(f"⚠️  Gemini Risk Filter failed: {e}. Executing without filter.")
+    # Shadow Mode: NLP/LLM risk filter is observational only.
+    log("Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.")
+    ranked_buys = rank_pool_b_candidates(prospective_buys)
 
-    # ── Execute Approved Trades (Emergency Vault Capital Routing) ────────────
+    log(f"Candidate ranking: scanned {len(universe)} symbols, eligible candidates={len(ranked_buys)}")
+    log("Top ranked Pool B candidates:")
+    for idx, candidate in enumerate(ranked_buys[:10], start=1):
+        log(
+            f"  #{idx:02d} {candidate['name']} "
+            f"T{candidate['target_tranche']} | dist {candidate['dist']:+.1f}% | "
+            f"RSI {candidate['rsi']:.1f}"
+        )
+
+    # ── Execute Approved Trades (pre-validated, slot-aware) ───────────────────
     new_t1 = new_t2 = new_t3 = 0
-    for p in prospective_buys:
-        ticker   = p["ticker"]
-        name     = p["name"]
-        close    = p["close"]
-        sma200   = p["sma200"]
-        rsi      = p["rsi"]
-        triggered = p["triggered"]
+    skipped_new_candidates = []
+
+    for rank, p in enumerate(ranked_buys, start=1):
+        ticker      = p["ticker"]
+        name        = p["name"]
+        close       = p["close"]
+        sma200      = p["sma200"]
+        rsi         = p["rsi"]
+        tranche     = p["target_tranche"]
+        rank_reason = _candidate_reason(p)
 
         pos    = portfolio["positions"].get(ticker)
-        n_open = sum(1 for po in portfolio["positions"].values() if po.get("total_shares", 0) > 0)
+        n_open = sum(1 for po in portfolio["positions"].values()
+                     if po.get("total_shares", 0) > 0)
 
-        # ── Tranche 1: New Entry — requires a free slot + STANDARD_CAPITAL ────
-        # Gate: stock must NOT already have a T1, AND there must be a free slot
-        if 1 in triggered and not (pos and pos.get("t1")):
-            # ── Sentiment Engine veto (ONLY for T1 new entries, not T2/T3 avg-downs) ──
-            vetoed, veto_reason = _sentiment_veto(name)
-            if vetoed:
-                log(f"  🚫 T1 SENTIMENT VETO for {name}: {veto_reason}")
-            elif n_open < MAX_POSITIONS:
-                # Verify the standard pool has enough cash for a full SLOT_BUDGET
-                required = _apply_commission(_slot_t1_cash())
-                if portfolio["cash"] - portfolio.get("vault_balance", 0.0) >= required:
-                    if _buy_tranche(portfolio, ticker, name, 1, close, sma200, rsi, today_str):
-                        new_t1 += 1
-                        pos    = portfolio["positions"].get(ticker)
-                        n_open = sum(
-                            1 for po in portfolio["positions"].values()
-                            if po.get("total_shares", 0) > 0
-                        )
+        # ── Slot gate: T1 new entries require a free unique-ticker slot ────────
+        # T2/T3 for an EXISTING ticker are exempt from the slot limit.
+        is_new_ticker = not (pos and pos.get("total_shares", 0) > 0)
+        if tranche == 1 and is_new_ticker and n_open >= MAX_POSITIONS:
+            skipped_new_candidates.append(name)
+            continue
+
+        # ── Pre-trade validation (capital + minimum quantity) ─────────────────
+        valid, skip_reason, std_cash, vault_cash = _validate_buy(portfolio, ticker, name, tranche, close)
+        if not valid:
+            if rank <= 10:
+                if skip_reason.startswith("trade value "):
+                    log(f"  ⛔ SKIP {name} T{tranche}: {skip_reason}")
                 else:
-                    log(f"  ⛔ T1 BLOCKED for {name}: No standard capital remaining. "
-                        f"Vault is ring-fenced and cannot be used for new entries.")
-            else:
-                log(f"  ⛔ T1 BLOCKED for {name}: All {MAX_POSITIONS} slots occupied.")
+                    log(f"  ⛔ SKIP RANK #{rank} {name} T{tranche}: {skip_reason}")
+            continue
 
-        # ── Tranche 2: Average Down — only uses leftover slot budget (no vault) ─
-        # Gate: T1 must already be filled; T2 not yet filled; leftover budget > 0
-        if 2 in triggered and pos and pos.get("t1") and not pos.get("t2"):
-            leftover = _slot_t2_cash(portfolio, ticker)
-            if leftover > 0:
-                if _buy_tranche(portfolio, ticker, name, 2, close, sma200, rsi, today_str):
-                    new_t2 += 1
-                    pos = portfolio["positions"].get(ticker)
-            else:
-                log(f"  ⛔ T2 BLOCKED for {name}: Slot budget fully consumed by T1. "
-                    f"Vault is protected — T2 skipped.")
+        if vault_cash > 0:
+            _, _, _, vault_used, _ = _estimate_tranche_fill(close, std_cash, vault_cash)
+            log(
+                f"  💡 Vault support approved up to {fmt_inr(vault_cash)}; "
+                f"actual vault used {fmt_inr(vault_used)}"
+            )
 
-        # ── Tranche 3: Emergency Rescue — VAULT CAPITAL ONLY ──────────────────
-        # Gate: T2 must already be filled; T3 not yet filled; vault must have balance
-        # This is deliberately the most guarded gate in the system.
-        if 3 in triggered and pos and pos.get("t2") and not pos.get("t3"):
-            vault_available = portfolio.get("vault_balance", 0.0)
-            if vault_available > 0:
-                log(f"  🔓 VAULT UNLOCK authorised for {name} "
-                    f"(T3 threshold hit | Vault: {fmt_inr(vault_available)} available)")
-                if _buy_tranche(portfolio, ticker, name, 3, close, sma200, rsi, today_str):
-                    new_t3 += 1
-            else:
-                log(f"  🔒 T3 BLOCKED for {name}: Emergency Vault is EXHAUSTED. "
-                    f"No rescue capital available — position held as-is.")
+        # ── Execute ───────────────────────────────────────────────────────────
+        log(f"  ✅ BUY RANK #{rank}: {name} | {rank_reason}")
+        if _buy_tranche(portfolio, ticker, name, tranche, close, sma200, rsi, today_str, std_cash, vault_cash):
+            if tranche == 1:
+                new_t1 += 1
+            elif tranche == 2:
+                new_t2 += 1
+            elif tranche == 3:
+                new_t3 += 1
+
+    if skipped_new_candidates:
+        log(
+            f"  ℹ️  Skipped {len(skipped_new_candidates)} new candidates — "
+            f"all {MAX_POSITIONS} slots occupied: "
+            + ", ".join(skipped_new_candidates[:5])
+            + (f" (+{len(skipped_new_candidates)-5} more)"
+               if len(skipped_new_candidates) > 5 else "")
+        )
 
     return new_t1, new_t2, new_t3
 
@@ -1041,10 +1522,7 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
         "slots":             dashboard_slots,       # 8-slot grid
     }
 
-    tmp = STATUS_FILE + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, STATUS_FILE)
+    safe_write_json(STATUS_FILE, payload)
 
     log(f"✅ Status exported → {STATUS_FILE} | "
         f"Equity: {fmt_inr(current_equity)} | Open: {len(positions_data)}/{MAX_POSITIONS}")
@@ -1072,10 +1550,16 @@ def run_scan():
     print(f"   Standard Capital:  {fmt_inr(STANDARD_CAPITAL)}  ({MAX_POSITIONS} slots × {fmt_inr(SLOT_BUDGET)} each)")
     print(f"   Emergency Vault:   {fmt_inr(EMERGENCY_VAULT)}  [T3 rescue reserve — strictly ring-fenced]")
     print(f"   Max positions:     {MAX_POSITIONS}")
+    if POOL_B_DRY_RUN:
+        print("   Mode:              DRY RUN (no JSON state writes, no dummy broker logs)")
+    print(f"   Exit mode:         {POOL_B_EXIT_MODE}")
     print("=" * 70)
 
     # ── Step 1: Load portfolio state ─────────────────────────────────────────
     portfolio = load_portfolio()
+    if POOL_B_DRY_RUN:
+        portfolio = copy.deepcopy(portfolio)
+        log("DRY RUN active: scanning with an in-memory portfolio copy only.")
     # Backfill vault_balance if this is an older state file (pre-vault upgrade)
     if "vault_balance" not in portfolio:
         portfolio["vault_balance"] = EMERGENCY_VAULT
@@ -1107,8 +1591,11 @@ def run_scan():
 
         portfolio["last_scan"]  = today_str
         portfolio["scan_count"] = portfolio.get("scan_count", 0) + 1
-        save_portfolio(portfolio)
-        export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+        if POOL_B_DRY_RUN:
+            log("DRY RUN: skipped portfolio save and status export.")
+        else:
+            save_portfolio(portfolio)
+            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
 
         print(f"\n✅ BULL regime scan complete | Exits: {n_exited}")
         with open(LOG_FILE, "a", encoding="utf-8") as f:
@@ -1132,8 +1619,11 @@ def run_scan():
     universe = load_universe()
     if not universe:
         log("❌ Empty universe — cannot scan for entries. Aborting.")
-        save_portfolio(portfolio)
-        export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+        if POOL_B_DRY_RUN:
+            log("DRY RUN: skipped portfolio save and status export.")
+        else:
+            save_portfolio(portfolio)
+            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
         return
     log(f"Universe: {len(universe)} stocks loaded (NIFTY 200 target)")
 
@@ -1150,12 +1640,18 @@ def run_scan():
     # ── Step 5: Update portfolio state ───────────────────────────────────────
     portfolio["last_scan"]  = today_str
     portfolio["scan_count"] = portfolio.get("scan_count", 0) + 1
-    save_portfolio(portfolio)
-    log(f"Portfolio saved → {TRADES_FILE}")
+    if POOL_B_DRY_RUN:
+        log("DRY RUN: skipped portfolio save.")
+    else:
+        save_portfolio(portfolio)
+        log(f"Portfolio saved → {TRADES_FILE}")
 
     # ── Step 6: Export dashboard status ──────────────────────────────────────
-    print("\n📊 Exporting dashboard status...")
-    export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+    if POOL_B_DRY_RUN:
+        print("\n📊 DRY RUN: Dashboard status export skipped.")
+    else:
+        print("\n📊 Exporting dashboard status...")
+        export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
 
     # ── Step 7: Summary ───────────────────────────────────────────────────────
     open_count = _count_open_positions(portfolio)
@@ -1190,7 +1686,7 @@ def run_scan():
                 f"Open={open_count}/{MAX_POSITIONS}\n")
 
     # Telegram summary alert
-    if _NOTIFIER_OK and (n_exited > 0 or total_new > 0):
+    if _NOTIFIER_OK and not POOL_B_DRY_RUN and (n_exited > 0 or total_new > 0):
         try:
             send_telegram_alert(
                 f"🐻 POOL B SCAN {today_str}\n"
@@ -1203,13 +1699,16 @@ def run_scan():
 
     # ── Step 8: Pool B History Analytics ─────────────────────────────────────
     # Sync existing trades into pool_b_history.json and generate analytics
-    print("\n📊 Generating Pool B analytics...")
-    try:
-        from pool_b_history import rebuild_from_scanner_data, run_analytics as _analytics
-        rebuild_from_scanner_data()   # back-fill any trades logged before this module
-        _analytics()                  # compute + save pool_b_analytics.json
-    except Exception as e:
-        log(f"⚠️  History analytics failed (non-fatal): {e}")
+    if POOL_B_DRY_RUN:
+        print("\n📊 DRY RUN: Pool B analytics rebuild skipped.")
+    else:
+        print("\n📊 Generating Pool B analytics...")
+        try:
+            from pool_b_history import rebuild_from_scanner_data, run_analytics as _analytics
+            rebuild_from_scanner_data()   # back-fill any trades logged before this module
+            _analytics()                  # compute + save pool_b_analytics.json
+        except Exception as e:
+            log(f"⚠️  History analytics failed (non-fatal): {e}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

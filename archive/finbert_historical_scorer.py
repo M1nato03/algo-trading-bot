@@ -32,10 +32,51 @@ def main():
         if col in df.columns:
             headline_col = col
             break
+
+    # CRITICAL: Preserve publication date for downstream T-1 sentiment lag.
+    # Without this column the XGBoost fusion matrix cannot prevent look-ahead bias.
+    date_col = None
+    for col in ['Date', 'date', 'published_at', 'Published', 'published', 'pubDate', 'timestamp', 'created_at']:
+        if col in df.columns:
+            date_col = col
+            break
+
+    ticker_col = None
+    for col in ['Ticker', 'ticker', 'Symbol', 'symbol']:
+        if col in df.columns:
+            ticker_col = col
+            break
             
     if not headline_col:
         print(f"ERROR: Could not find a suitable headline column. Available columns: {list(df.columns)}")
         return
+
+    if not ticker_col:
+        print(f"ERROR: Could not find a ticker column. Available columns: {list(df.columns)}")
+        return
+
+    if date_col:
+        df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
+        invalid_dates = df[date_col].isna().sum()
+        if invalid_dates:
+            print(f"WARN: Dropping {invalid_dates} rows with invalid/missing publication dates.")
+            df = df.dropna(subset=[date_col]).copy()
+
+        if df.empty:
+            print("ERROR: No rows remain after date validation.")
+            return
+
+        df['Date'] = df[date_col].dt.strftime('%Y-%m-%d')
+    else:
+        fallback_date = pd.to_datetime(input_file.stat().st_mtime, unit='s').strftime('%Y-%m-%d')
+        print(
+            "WARN: Input has no publication date column. "
+            f"Using input file snapshot date {fallback_date} for all rows. "
+            "Re-run filter_news.py to preserve source dates when available."
+        )
+        df['Date'] = fallback_date
+
+    df['Ticker'] = df[ticker_col].astype(str).str.strip().str.upper()
 
     print("Initializing FinBERT Pipeline... (this may take a moment to load model weights)")
     start_time = time.time()
@@ -109,6 +150,11 @@ def main():
     df['FinBERT_Neg'] = finbert_neg
     df['FinBERT_Neu'] = finbert_neu
     df['Net_Sentiment'] = net_sentiment
+
+    # Keep the supervised fusion contract obvious and stable.
+    front_cols = ['Date', 'Ticker', 'Net_Sentiment']
+    remaining_cols = [col for col in df.columns if col not in front_cols]
+    df = df[front_cols + remaining_cols]
 
     print("Scoring complete. Saving augmented dataset...")
     try:

@@ -13,16 +13,19 @@ import json
 import logging
 from dotenv import load_dotenv
 
+from runtime_utils import configure_utf8, live_trading_enabled
+
 try:
     from kiteconnect import KiteConnect
 except ImportError:
     KiteConnect = None
 
+configure_utf8()
 load_dotenv()
 
 # ── THE ULTIMATE SAFETY SWITCH ──────────────────────────────────────────────
 # Flip to True ONLY when you are ready to send real money orders to Zerodha.
-LIVE_TRADING = False
+LIVE_TRADING = live_trading_enabled()
 
 
 class KiteBroker:
@@ -54,8 +57,7 @@ class KiteBroker:
             return True
 
         # ── First-time authentication ──
-        key_preview = self.api_key[:4] if self.api_key else "NONE"
-        print(f"📡 [KITE BROKER] First-time authentication (API Key: {key_preview}...)")
+        print("📡 [KITE BROKER] First-time authentication requested.")
 
         if not KiteConnect:
             print("  ⚠️  kiteconnect SDK not installed (pip install kiteconnect). Operating in simulation mode.")

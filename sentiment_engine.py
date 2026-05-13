@@ -102,6 +102,33 @@ _finbert_model = None
 _finbert_tokenizer = None
 _finbert_available = None   # None = not yet checked, True/False after check
 
+RISK_ANALYSIS_KEYS = [
+    "ticker",
+    "event_type",
+    "source_type",
+    "is_metaphor_or_slang",
+    "materiality",
+    "confidence",
+    "requires_confirmation",
+    "action_allowed",
+    "reason",
+]
+ALLOWED_RISK_ACTIONS = {
+    "NO_ACTION",
+    "ANNOTATE_ONLY",
+    "BLOCK_NEW_BUY",
+    "REDUCE_POSITION_SIZE",
+    "HUMAN_REVIEW_REQUIRED",
+}
+ALLOWED_MATERIALITY = {"high", "medium", "low"}
+ACTION_TO_LEGACY_SCORE = {
+    "NO_ACTION": 0.0,
+    "ANNOTATE_ONLY": 0.0,
+    "BLOCK_NEW_BUY": -0.7,
+    "REDUCE_POSITION_SIZE": -0.35,
+    "HUMAN_REVIEW_REQUIRED": -0.15,
+}
+
 
 def _load_finbert():
     """
@@ -174,42 +201,162 @@ def _score_headline_finbert(text: str) -> float:
     return round(score, 4)
 
 
-def _score_headline_gemini(text: str) -> float:
+def _fallback_risk_analysis(ticker: str, reason: str) -> dict:
+    """Fail closed into a non-execution risk annotation."""
+    return {
+        "ticker": (ticker or "UNKNOWN").upper(),
+        "event_type": "unclassified",
+        "source_type": "unknown",
+        "is_metaphor_or_slang": False,
+        "materiality": "low",
+        "confidence": 0.0,
+        "requires_confirmation": True,
+        "action_allowed": "HUMAN_REVIEW_REQUIRED",
+        "reason": reason[:240],
+    }
+
+
+def _extract_json_object(text: str) -> dict:
+    """Parse a JSON object even if the model accidentally wraps it in fences."""
+    cleaned = (text or "").strip()
+    cleaned = re.sub(r"^```(?:json)?", "", cleaned, flags=re.IGNORECASE).strip()
+    cleaned = re.sub(r"```$", "", cleaned).strip()
+
+    try:
+        payload = json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start == -1 or end == -1 or end <= start:
+            raise
+        payload = json.loads(cleaned[start:end + 1])
+
+    if not isinstance(payload, dict):
+        raise ValueError("LLM response was not a JSON object.")
+    return payload
+
+
+def _coerce_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"true", "1", "yes"}
+    return bool(value)
+
+
+def _normalize_risk_analysis(payload: dict, ticker: str) -> dict:
+    """Enforce the exact institutional risk-analysis schema and enums."""
+    normalized = {key: payload.get(key) for key in RISK_ANALYSIS_KEYS}
+    normalized["ticker"] = str(normalized.get("ticker") or ticker or "UNKNOWN").upper()
+    normalized["event_type"] = str(normalized.get("event_type") or "unclassified").strip().lower()
+    normalized["source_type"] = str(normalized.get("source_type") or "unknown").strip().lower()
+    normalized["is_metaphor_or_slang"] = _coerce_bool(normalized.get("is_metaphor_or_slang"))
+
+    materiality = str(normalized.get("materiality") or "low").strip().lower()
+    normalized["materiality"] = materiality if materiality in ALLOWED_MATERIALITY else "low"
+
+    try:
+        confidence = float(normalized.get("confidence", 0.0))
+    except (TypeError, ValueError):
+        confidence = 0.0
+    normalized["confidence"] = round(max(0.0, min(1.0, confidence)), 4)
+
+    normalized["requires_confirmation"] = _coerce_bool(normalized.get("requires_confirmation"))
+
+    action = str(normalized.get("action_allowed") or "HUMAN_REVIEW_REQUIRED").strip().upper()
+    if action not in ALLOWED_RISK_ACTIONS:
+        action = "HUMAN_REVIEW_REQUIRED"
+    normalized["action_allowed"] = action
+
+    reason = str(normalized.get("reason") or "No usable numeric evidence supplied.").strip()
+    normalized["reason"] = reason[:240]
+    return normalized
+
+
+def analyze_headline_risk(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> dict:
     """
-    Fallback: Score headline via Gemini API.
-    Maps POSITIVE → +0.7, NEUTRAL → 0.0, NEGATIVE → -0.7
-    (Conservative estimates since we can't get true probability distribution)
+    Gemini institutional risk-analysis call.
+
+    Returns a strict JSON-compatible dict. The LLM is only allowed to classify
+    risk and gate future buys; it must never output a direct buy/sell command.
     """
+    clean_ticker = (ticker or "UNKNOWN").upper().replace(".NS", "").replace(".BO", "")
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
-        return 0.0   # neutral fallback
+        return _fallback_risk_analysis(clean_ticker, "Gemini API key missing; human review required.")
+
+    prompt = f"""
+You are an institutional Indian equities Risk Analyst for Quant Sniper v8.
+Analyze the news item for ticker {clean_ticker}.
+
+Return ONLY valid JSON. Do not use markdown. Do not include comments.
+The JSON object must contain exactly these keys:
+{{
+  "ticker": "string",
+  "event_type": "string (e.g., earnings_miss, fraud_probe, macro_noise, analyst_downgrade)",
+  "source_type": "string (e.g., official_filing, financial_media, social_rumor)",
+  "is_metaphor_or_slang": "boolean",
+  "materiality": "string (high, medium, low)",
+  "confidence": "float (0.0 to 1.0)",
+  "requires_confirmation": "boolean",
+  "action_allowed": "string",
+  "reason": "string (brief justification based on numbers vs adjectives)"
+}}
+
+Allowed action_allowed enum values:
+- NO_ACTION: generic news, sector noise, or metaphors without data.
+- ANNOTATE_ONLY: earnings meet expectations or minor analyst updates.
+- BLOCK_NEW_BUY: severe events only: SEBI ban, fraud, auditor resignation, default.
+- REDUCE_POSITION_SIZE: soft negatives: weak commentary, missed estimates, margin pressure.
+- HUMAN_REVIEW_REQUIRED: contradictory data, unclear entity, unverified rumor, or ambiguous source.
+
+Rules:
+1. Numbers Beat Adjectives: Ignore dramatic words like "bomb", "crater", or "skyrocket".
+   Look for actual percentages, reported figures, orders, profits, losses, margins, debt, defaults, or regulatory facts.
+2. Entity Isolation: Only score the news if {clean_ticker} is the primary subject.
+   Ignore general sector news and return NO_ACTION when the ticker is incidental.
+3. No Liquidations: You are a risk analyst, not an execution algorithm. You cannot trigger a sell.
+   Never output BUY, SELL, EXIT, LIQUIDATE, SHORT, or ADD.
+4. For metaphors/slang without hard data, set is_metaphor_or_slang=true, materiality=low, action_allowed=NO_ACTION.
+5. If facts conflict with the headline tone, set action_allowed=HUMAN_REVIEW_REQUIRED.
+
+Source: {source}
+Headline/Text: {text}
+""".strip()
 
     try:
         import google.generativeai as genai
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-2.0-flash')
+        model = genai.GenerativeModel("gemini-2.0-flash")
 
-        prompt = (
-            f"Classify this Indian financial news headline as POSITIVE, NEGATIVE, or NEUTRAL. "
-            f"Return ONLY one word (POSITIVE/NEGATIVE/NEUTRAL). "
-            f"Headline: {text}"
-        )
+        try:
+            response = model.generate_content(
+                prompt,
+                generation_config={
+                    "temperature": 0.0,
+                    "response_mime_type": "application/json",
+                },
+            )
+        except TypeError:
+            response = model.generate_content(prompt)
 
-        response = model.generate_content(prompt)
-        result = response.text.strip().upper()
+        payload = _extract_json_object(response.text)
+        return _normalize_risk_analysis(payload, clean_ticker)
 
-        if "POSITIVE" in result:
-            return 0.7
-        elif "NEGATIVE" in result:
-            return -0.7
-        else:
-            return 0.0
-
-    except Exception:
-        return 0.0   # neutral on any failure
+    except Exception as exc:
+        return _fallback_risk_analysis(clean_ticker, f"LLM risk parse failed: {exc}")
 
 
-def score_headline(text: str) -> float:
+def _score_headline_gemini(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> float:
+    """
+    Legacy numeric fallback backed by the structured risk analyst.
+    The LLM never emits sentiment labels or trade commands; its allowed risk
+    action is mapped to a conservative numeric score for old callers.
+    """
+    analysis = analyze_headline_risk(text, ticker=ticker, source=source)
+    return ACTION_TO_LEGACY_SCORE.get(analysis.get("action_allowed"), 0.0)
+
+def score_headline(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> float:
     """
     Public API: Score a headline using the best available model.
     FinBERT (primary) → Gemini API (fallback) → 0.0 (last resort)
@@ -221,9 +368,9 @@ def score_headline(text: str) -> float:
             return _score_headline_finbert(text)
         except Exception as e:
             print(f"    ⚠️ FinBERT scoring failed: {e}, trying Gemini fallback")
-            return _score_headline_gemini(text)
+            return _score_headline_gemini(text, ticker=ticker, source=source)
     else:
-        return _score_headline_gemini(text)
+        return _score_headline_gemini(text, ticker=ticker, source=source)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -575,7 +722,7 @@ def compute_stock_sentiment(stock_name: str, headlines: list) -> dict:
             continue
 
         # Score the headline
-        raw_score = score_headline(title)
+        raw_score = score_headline(title, ticker=stock_name, source=source)
         credibility = get_credibility(source)
 
         # Final weighted score for this headline

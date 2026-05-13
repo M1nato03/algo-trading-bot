@@ -18,17 +18,16 @@ import time
 from execution_router import route_dummy_order
 from regime_manager import get_regime
 from state_validator import validate_state_before_trading
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
 
-# ─── Sentiment Engine (unified replacement for news_filter + sentiment_filter) ─
-try:
-    from sentiment_engine import should_veto_stock, get_position_size_multiplier
-    SENTIMENT_ENGINE_OK = True
-except ImportError:
-    SENTIMENT_ENGINE_OK = False
-    def should_veto_stock(ticker): return (False, "")
-    def get_position_size_multiplier(): return 1.0
+# NLP Risk Analyst is Shadow Mode only; execution does not call sentiment vetoes.
+SENTIMENT_ENGINE_OK = False
 
-sys.stdout.reconfigure(encoding='utf-8')
+
+def get_position_size_multiplier():
+    return 1.0
+
+configure_utf8()
 
 # ─── Constants ──────────────────────────────────────────────
 CAPITAL = 500000
@@ -59,9 +58,10 @@ MANUAL_EXCLUDE = ['PAYTM', 'ZOMATO', 'NYKAA', 'POLICYBZR', 'FSNCRECA']
 
 # ─── NIFTY 200 Universe (Momentum) ──────────────────────────
 try:
-    with open(os.path.join(SCRIPT_DIR, 'approved_universe.json'), 'r') as f:
-        _uni = json.load(f)
-        NIFTY_200_STOCKS = [s.replace('.NS', '') for s in _uni]
+    _uni = safe_load_json(os.path.join(SCRIPT_DIR, 'approved_universe.json'), [])
+    if isinstance(_uni, dict):
+        _uni = _uni.get("tickers", _uni.get("symbols", []))
+    NIFTY_200_STOCKS = [s.replace('.NS', '') for s in _uni]
 except Exception as e:
     print(f"⚠️ Failed to load approved_universe.json: {e}")
     NIFTY_200_STOCKS = ["RELIANCE", "TCS", "HDFCBANK", "INFY"]
@@ -89,12 +89,13 @@ def load_portfolio():
     for path in (TRADES_FILE, BACKUP_FILE):
         if os.path.exists(path):
             try:
-                with open(path, 'r', encoding='utf-8') as f:
-                    data = json.load(f)
+                data = safe_load_json(path, None, create_if_missing=False)
+                if not isinstance(data, dict):
+                    raise ValueError("portfolio JSON is not an object")
                 if path == BACKUP_FILE:
                     print(f"  ⚠️  Primary {TRADES_FILE} corrupt — loaded from backup {BACKUP_FILE}")
                 return data
-            except (json.JSONDecodeError, ValueError, KeyError) as e:
+            except (ValueError, KeyError) as e:
                 print(f"  ⚠️  Could not parse {path}: {e}")
                 continue
     print("  ⚠️  No valid portfolio file found — initialising fresh portfolio")
@@ -103,11 +104,7 @@ def load_portfolio():
 def save_portfolio(portfolio):
     # HOTFIX C2: Atomic write — write to .tmp then os.replace() so a crash
     # mid-write never leaves the primary file truncated / empty.
-    tmp_path = TRADES_FILE + ".tmp"
-    with open(tmp_path, 'w', encoding='utf-8') as f:
-        json.dump(portfolio, f, indent=2)
-    os.replace(tmp_path, TRADES_FILE)
-    # Keep a rolling backup so load_portfolio has a fallback
+    safe_write_json(TRADES_FILE, portfolio)
     try:
         import shutil
         shutil.copy2(TRADES_FILE, BACKUP_FILE)
@@ -315,12 +312,7 @@ def execute_momentum(portfolio, ml_threshold=0.60):
 
     approved = []
     for sym, data in sector_capped:
-        # ── Sentiment Engine veto (replaces old sentiment_filter + news_filter) ──
-        vetoed, veto_reason = should_veto_stock(sym)
-        if vetoed:
-            print(f"    🚫 {sym} vetoed by Sentiment Engine: {veto_reason}")
-            continue
-
+        # Sentiment/LLM vetoes are disabled in Shadow Mode.
         blocked = check_anomaly_block(sym)
         if blocked:
             print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
@@ -518,12 +510,6 @@ def execute_momentum(portfolio, ml_threshold=0.60):
     to_buy = set(target_positions.keys()) - set(portfolio['positions'].keys())
     for sym in to_buy:
         if sym in MANUAL_EXCLUDE: continue
-        # Sentiment engine veto check at buy execution time
-        vetoed_at_buy, buy_veto_reason = should_veto_stock(sym)
-        if vetoed_at_buy:
-            print(f"  🚫 {sym}: VETOED at buy — {buy_veto_reason}")
-            continue
-        
         pos = target_positions[sym]
         cost = pos['shares'] * pos['entry_price']
         portfolio['cash'] -= cost

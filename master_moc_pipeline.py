@@ -7,6 +7,10 @@ import numpy as np
 import yfinance as yf
 import joblib
 
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
+
 # Suppress warnings for cleaner output
 import warnings
 warnings.filterwarnings('ignore')
@@ -242,8 +246,7 @@ def run_phase_3(feature_store: dict, macro_data: dict):
     try:
         model = joblib.load(MODEL_FILE)
         scaler = joblib.load(SCALER_FILE)
-        with open(FEATURES_FILE, 'r') as f:
-            model_features = json.load(f)['features']
+        model_features = safe_load_json(FEATURES_FILE, {"features": []})['features']
     except Exception as e:
         print(f"  ❌ Error loading model components: {e}")
         return {}
@@ -284,21 +287,11 @@ def run_phase_3(feature_store: dict, macro_data: dict):
 # ==============================================================================
 def execute_trades(buy_signals: dict, prices: dict):
     print_header("PHASE 4: MOC EXECUTION SIMULATION")
-    
-    import sentiment_engine
-    
-    # 1. Enforce Triple Veto
-    print("  [1/3] Enforcing Triple Veto (Blacklist + Pledging + FinBERT Sentiment)...")
-    approved_setups = {}
-    
-    for tkr, prob in buy_signals.items():
-        veto, reason = sentiment_engine.should_veto_stock(tkr)
-        if veto:
-            print(f"    🚫 VETO TRIGGERED: {tkr} - Reason: {reason}")
-        else:
-            approved_setups[tkr] = prob
-            
-    print(f"  ✅ Survived Triple Veto: {len(approved_setups)} stocks")
+
+    # NLP Risk Analyst is Shadow Mode only. Do not veto XGBoost buy signals here.
+    print("  [1/3] Shadow Mode: skipping legacy sentiment/LLM vetoes.")
+    approved_setups = dict(buy_signals)
+    print(f"  ✅ Execution candidates: {len(approved_setups)} stocks")
     
     if not approved_setups:
         print("  📭 No trades to execute today.")
@@ -312,11 +305,11 @@ def execute_trades(buy_signals: dict, prices: dict):
     # 3. Write to paper_trades.json
     print("  [3/3] Simulating MOC Orders...")
     
-    if os.path.exists(TRADES_FILE):
-        with open(TRADES_FILE, 'r') as f:
-            trades_data = json.load(f)
-    else:
-        trades_data = {"cash": 100000.0, "positions": {}, "trade_history": []}
+    trades_data = safe_load_json(
+        TRADES_FILE,
+        {"cash": 100000.0, "positions": {}, "trade_history": []},
+        create_if_missing=True,
+    )
         
     today_str = datetime.now().strftime('%Y-%m-%d')
     trades_executed = 0
@@ -357,8 +350,7 @@ def execute_trades(buy_signals: dict, prices: dict):
         
     trades_data['last_rebalance'] = today_str
     
-    with open(TRADES_FILE, 'w') as f:
-        json.dump(trades_data, f, indent=2)
+    safe_write_json(TRADES_FILE, trades_data)
         
     print(f"  ✅ MOC Execution Pipeline Complete! Executed {trades_executed} trades.")
 
@@ -372,8 +364,9 @@ if __name__ == "__main__":
     
     # Load Universe
     try:
-        with open(UNIVERSE_FILE, 'r') as f:
-            universe = json.load(f)
+        universe = safe_load_json(UNIVERSE_FILE, [])
+        if isinstance(universe, dict):
+            universe = universe.get("tickers", universe.get("symbols", []))
     except Exception as e:
         print(f"❌ Failed to load universe: {e}")
         exit(1)

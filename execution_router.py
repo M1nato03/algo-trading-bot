@@ -16,11 +16,14 @@ Zerodha Kite Connect docs reference:
   https://kite.trade/docs/connect/v3/orders/
 """
 
-import json
 import os
 import time
 import msvcrt          # Windows-native file locking (stdlib, no pip install)
 from datetime import datetime
+
+from runtime_utils import configure_utf8, live_trading_enabled, safe_load_json, safe_write_json
+
+configure_utf8()
 
 # ── Config ─────────────────────────────────────────────────────
 SCRIPT_DIR       = os.path.dirname(os.path.abspath(__file__))
@@ -39,25 +42,18 @@ VALIDITY    = "DAY"
 
 def _load_logs() -> list:
     """Load existing log entries from dummy_broker_logs.json."""
-    if os.path.exists(DUMMY_LOG_FILE):
-        try:
-            with open(DUMMY_LOG_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                # Support both old list format and new wrapped format
-                if isinstance(data, list):
-                    return data
-                return data.get("orders", [])
-        except (json.JSONDecodeError, Exception):
-            pass
+    data = safe_load_json(DUMMY_LOG_FILE, {"orders": []}, create_if_missing=True)
+    # Support both old list format and new wrapped format
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        return data.get("orders", [])
     return []
 
 
 def _save_logs(orders: list) -> None:
     """Atomically write the orders list back to disk."""
-    tmp_path = DUMMY_LOG_FILE + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump({"orders": orders}, f, indent=2)
-    os.replace(tmp_path, DUMMY_LOG_FILE)   # atomic rename (Bug 11 pattern)
+    safe_write_json(DUMMY_LOG_FILE, {"orders": orders})
 
 
 def _log_order(payload: dict) -> None:
@@ -176,22 +172,25 @@ def route_dummy_order(
     # ── Log locally (dummy mode) ───────────────────────────────
     _log_order(payload)
 
-    # ── Execute via KiteBroker (LIVE Mode) ─────────────────────
-    try:
-        from kite_executor import KiteBroker
-        # Instantiate lazily inside the router, which ensures symmetry across Buy/Sell
-        kite = KiteBroker()
-        kite.place_order(
-            symbol=clean_symbol, 
-            qty=quantity, 
-            transaction_type=action_upper, 
-            product=PRODUCT, 
-            price=price
-        )
-    except ImportError:
-        pass
-    except Exception as e:
-        print(f"  ⚠️  [KITE_EXECUTOR] Failed to process {action_upper} for {clean_symbol}: {e}")
+    # ── Execute via KiteBroker only when live trading is explicitly armed ──
+    if live_trading_enabled():
+        try:
+            from kite_executor import KiteBroker
+            # Instantiate lazily inside the router, which ensures symmetry across Buy/Sell
+            kite = KiteBroker()
+            kite.place_order(
+                symbol=clean_symbol,
+                qty=quantity,
+                transaction_type=action_upper,
+                product=PRODUCT,
+                price=price,
+            )
+        except ImportError:
+            print("  [KITE_EXECUTOR] kite_executor import failed. Order remains dummy-logged only.")
+        except Exception as e:
+            print(f"  [KITE_EXECUTOR] Failed to process {action_upper} for {clean_symbol}: {e}")
+    else:
+        print("  [SAFETY] TRADING_MODE is paper or live flag is disabled. Order not sent to broker.")
 
     # ── Console confirmation ───────────────────────────────────
     price_str = f" @ ₹{price:.2f}" if order_type == "LIMIT" else " (MARKET)"

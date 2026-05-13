@@ -29,7 +29,9 @@ import argparse
 from datetime import datetime, date, timedelta
 from collections import defaultdict
 
-sys.stdout.reconfigure(encoding="utf-8")
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR      = os.path.dirname(os.path.abspath(__file__))
@@ -51,22 +53,12 @@ def _load_json(path, default=None):
     """Safe JSON loader — returns `default` on any failure."""
     if default is None:
         default = {}
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception as e:
-        print(f"  ⚠️  Could not load {os.path.basename(path)}: {e}")
-        return default
+    return safe_load_json(path, default, create_if_missing=False)
 
 
 def _save_json(path, data):
     """Atomic write: tmp → replace."""
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False, default=str)
-    os.replace(tmp, path)
+    safe_write_json(path, data)
 
 
 def _fmt_inr(val):
@@ -231,8 +223,21 @@ def rebuild_from_scanner_data():
     raw = _load_json(TRADES_FILE)
     flat_history = raw.get("trade_history", [])
     open_positions = raw.get("positions", {})
+    open_position_tickers = {
+        ticker for ticker, pos in open_positions.items()
+        if isinstance(pos, dict) and pos.get("total_shares", 0) > 0
+    }
 
     history = _load_json(HISTORY_FILE, {"trades": [], "last_updated": None})
+
+    # Source of truth for slots is dip_buyer_trades.json positions.
+    # If a historical OPEN record no longer has a live position, it is stale.
+    reconciled = 0
+    for rec in history.get("trades", []):
+        if rec.get("status") == "OPEN" and rec.get("ticker") not in open_position_tickers:
+            rec["status"] = "CLOSED_UNKNOWN"
+            rec["exit_reason"] = rec.get("exit_reason") or "NOT_IN_CURRENT_POSITIONS"
+            reconciled += 1
 
     # Build lookup of existing records to avoid duplicates
     # Key: (symbol, date, tranche or "SELL")
@@ -283,7 +288,7 @@ def rebuild_from_scanner_data():
                 holding = None
         else:
             # Still open — check against current positions
-            is_open  = ticker in open_positions
+            is_open  = ticker in open_position_tickers
             status   = "OPEN" if is_open else "CLOSED_UNKNOWN"
             exit_date = exit_price = exit_reason = pnl = pnl_pct = holding = None
 
@@ -311,6 +316,8 @@ def rebuild_from_scanner_data():
 
     history["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     _save_json(HISTORY_FILE, history)
+    if reconciled:
+        print(f"  ✅ Reconciled {reconciled} stale OPEN record(s) to CLOSED_UNKNOWN.")
     print(f"  ✅ Added {added} new records. Total: {len(history['trades'])} trades.")
     return history
 
@@ -330,11 +337,16 @@ def compute_analytics(history: dict = None) -> dict:
     trades = history.get("trades", [])
     closed = [t for t in trades if t.get("status") == "CLOSED" and t.get("pnl") is not None]
     open_t = [t for t in trades if t.get("status") == "OPEN"]
+    open_unique_tickers = {
+        t.get("ticker") for t in open_t
+        if t.get("ticker")
+    }
 
     # ── Basic counts ──────────────────────────────────────────────────────────
     total_trades  = len(trades)
     total_closed  = len(closed)
-    total_open    = len(open_t)
+    total_open    = len(open_unique_tickers)
+    total_open_tranches = len(open_t)
 
     # ── Win / Loss ────────────────────────────────────────────────────────────
     winners = [t for t in closed if t["pnl"] >= 0]
@@ -405,6 +417,7 @@ def compute_analytics(history: dict = None) -> dict:
         "generated_at":         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_trades":          total_trades,
         "open_trades":           total_open,
+        "open_tranche_records":   total_open_tranches,
         "closed_trades":         total_closed,
         "win_rate_pct":          round(win_rate, 1),
         "winners":               len(winners),
@@ -530,7 +543,10 @@ def run_analytics():
     print("  📊 POOL B ANALYTICS SUMMARY")
     print("=" * 60)
     print(f"  Total Trades      : {analytics['total_trades']} "
-          f"({analytics['open_trades']} open, {analytics['closed_trades']} closed)")
+          f"({analytics['open_trades']} open positions, {analytics['closed_trades']} closed)")
+    if analytics.get("open_tranche_records") != analytics.get("open_trades"):
+        print(f"  Open Tranches     : {analytics['open_tranche_records']} records "
+              f"(slot count is unique tickers)")
     print(f"  Win Rate          : {analytics['win_rate_pct']:.1f}%  "
           f"({analytics['winners']}W / {analytics['losers']}L)")
     print(f"  Total Realized P&L: {_fmt_inr(analytics['total_realized_pnl'])}  "

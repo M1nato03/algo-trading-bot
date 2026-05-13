@@ -28,6 +28,10 @@ from plotly.subplots import make_subplots
 import streamlit as st
 import pytz
 
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
+
 # ─── Load .env (GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, etc.) ────────────────
 try:
     from dotenv import load_dotenv
@@ -254,21 +258,12 @@ div[data-testid="stMetricLabel"] > div > div > p { color: #8B949E !important; fo
 
 def load_json(path):
     """Safe JSON loader — returns empty dict on any failure."""
-    if not os.path.exists(path):
-        return {}
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    return safe_load_json(path, {}, create_if_missing=False)
 
 
 def save_json(path, data):
     """Atomic JSON writer."""
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
+    safe_write_json(path, data)
 
 
 def fmt_inr(val):
@@ -324,6 +319,34 @@ def get_file_age_str(filepath):
         return f"{mins}m ago", 0
 
 
+def safe_float(value, default=0.0):
+    """Convert values from JSON payloads without letting bad data poison charts."""
+    try:
+        if value is None:
+            return default
+        value = float(value)
+        if np.isnan(value):
+            return default
+        return value
+    except (TypeError, ValueError):
+        return default
+
+
+def upsert_equity_snapshot(path, snapshot):
+    """Persist one marked-to-market portfolio equity snapshot per trading date."""
+    data = load_json(path)
+    snapshots = data.get("snapshots", []) if isinstance(data, dict) else []
+    by_date = {
+        row.get("date"): row
+        for row in snapshots
+        if isinstance(row, dict) and row.get("date")
+    }
+    by_date[snapshot["date"]] = snapshot
+    ordered = [by_date[d] for d in sorted(by_date)]
+    save_json(path, {"snapshots": ordered, "last_updated": snapshot.get("generated_at")})
+    return ordered
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # LOAD ALL DATA
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -338,6 +361,8 @@ news_cache     = load_json(os.path.join(BASE, "news_cache.json"))
 blacklist_data = load_json(os.path.join(BASE, "manipulation_blacklist.json"))
 market_notes   = load_json(os.path.join(BASE, "market_notes.json"))
 portfolio_sum  = load_json(os.path.join(BASE, "portfolio_summary.json"))
+pool_a_ai_sheet = load_json(os.path.join(BASE, "archive", "pool_a_daily_trade_sheet.json"))
+EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 
 # Derived values
 now_ist = datetime.now(IST)
@@ -407,12 +432,38 @@ st.markdown('<div class="section-title">📊 Portfolio Overview</div>', unsafe_a
 # Compute Pool A value
 pool_a_cash = paper_trades.get("cash", 0)
 pool_a_positions = paper_trades.get("positions", {})
+pool_a_ai_positions = pool_a_ai_sheet.get("open_positions", [])
+pool_a_ai_by_ticker = {
+    str(pos.get("ticker", "")).upper(): pos
+    for pos in pool_a_ai_positions
+    if pos.get("ticker")
+}
+
+def pool_a_current_price(sym, pos):
+    """Return scanner current price when available, else entry price fallback."""
+    live = pool_a_ai_by_ticker.get(str(sym).upper(), {})
+    price = live.get("current_price", pos.get("current_price", 0))
+    try:
+        price = float(price)
+    except (TypeError, ValueError):
+        price = 0
+    return price if price > 0 else pos.get("entry_price", 0)
+
 pool_a_invested = sum(
     pos.get("shares", 0) * pos.get("entry_price", 0)
     for pos in pool_a_positions.values()
 )
+pool_a_live_value = sum(
+    pos.get("shares", 0) * pool_a_current_price(sym, pos)
+    for sym, pos in pool_a_positions.items()
+)
 pool_a_start = 500000.0
-pool_a_equity = pool_a_cash + pool_a_invested
+pool_a_sheet_equity = pool_a_ai_sheet.get("portfolio_equity", 0)
+try:
+    pool_a_sheet_equity = float(pool_a_sheet_equity)
+except (TypeError, ValueError):
+    pool_a_sheet_equity = 0
+pool_a_equity = pool_a_sheet_equity if pool_a_sheet_equity > 0 else pool_a_cash + pool_a_live_value
 
 # Pool B value
 pool_b_equity = dip_status.get("current_equity", 500000)
@@ -428,6 +479,22 @@ total_equity = pool_a_equity + pool_b_equity
 total_start = pool_a_start + pool_b_start
 total_pnl = total_equity - total_start
 total_pnl_pct = (total_pnl / total_start) * 100 if total_start else 0
+
+snapshot_date = (
+    pool_a_ai_sheet.get("as_of_date")
+    or pool_a_ai_sheet.get("date")
+    or dip_status.get("last_scan")
+    or now_ist.date().isoformat()
+)
+equity_snapshots = upsert_equity_snapshot(EQUITY_HISTORY_FILE, {
+    "date": snapshot_date,
+    "pool_a_equity": round(safe_float(pool_a_equity), 2),
+    "pool_b_equity": round(safe_float(pool_b_equity), 2),
+    "total_equity": round(safe_float(total_equity), 2),
+    "total_start": round(safe_float(total_start), 2),
+    "generated_at": now_ist.isoformat(),
+    "source": "dashboard_mark_to_market",
+})
 
 # Portfolio summary fallback from pre-computed file
 ps_return = portfolio_sum.get("total_return_pct", total_pnl_pct)
@@ -491,8 +558,8 @@ with c2:
     # Allocation breakdown
     alloc_labels = list(pool_a_positions.keys()) if pool_a_positions else ["Cash"]
     alloc_values = [
-        pos.get("shares", 0) * pos.get("entry_price", 0)
-        for pos in pool_a_positions.values()
+        pos.get("shares", 0) * pool_a_current_price(sym, pos)
+        for sym, pos in pool_a_positions.items()
     ] if pool_a_positions else [pool_a_cash]
     if pool_a_cash > 100:
         alloc_labels.append("Cash")
@@ -597,41 +664,72 @@ PLOTLY_LAYOUT = dict(
 with tab1:
     st.markdown("#### Portfolio Equity vs NIFTY 50 Benchmark")
 
-    # Build equity curve from Pool A trade history
+    # Prefer marked-to-market snapshots; fall back to realized P&L if none exist.
     pool_a_history = paper_trades.get("trade_history", [])
     pool_b_history = dip_trades.get("trade_history", [])
+    equity_series = None
 
-    # Aggregate P&L by date
-    pnl_by_date = {}
-    for t in pool_a_history:
-        d = t.get("date", "")
-        pnl = t.get("pnl", 0) or 0
-        if d and pnl:
-            pnl_by_date.setdefault(d, 0)
-            pnl_by_date[d] += pnl
+    equity_rows = [
+        row for row in equity_snapshots
+        if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
+    ]
+    # A tiny snapshot ledger (1-2 points) makes the chart look flat and misleading.
+    # Use it as the primary curve only after it has enough daily history.
+    if len(equity_rows) >= 12:
+        eq_df = pd.DataFrame(equity_rows)
+        eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
+        eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
+        eq_df = eq_df.dropna(subset=["date", "total_equity"]).sort_values("date")
+        if not eq_df.empty:
+            sparse_equity = pd.Series(eq_df["total_equity"].values, index=eq_df["date"])
+            if len(sparse_equity) == 1:
+                equity_series = sparse_equity
+            else:
+                all_dates = pd.date_range(
+                    start=sparse_equity.index.min(),
+                    end=sparse_equity.index.max(),
+                    freq="D",
+                )
+                equity_series = sparse_equity.reindex(all_dates).ffill()
 
-    for t in pool_b_history:
-        d = t.get("date", "")
-        pnl = t.get("pnl", 0) or 0
-        if d and pnl:
-            pnl_by_date.setdefault(d, 0)
-            pnl_by_date[d] += pnl
+    if equity_series is None:
+        pnl_by_date = {}
+        for t in pool_a_history:
+            d = t.get("date", "")
+            pnl = t.get("pnl", 0) or 0
+            if d and pnl:
+                pnl_by_date.setdefault(d, 0)
+                pnl_by_date[d] += pnl
 
-    if pnl_by_date:
-        # Build dense daily timeline (forward-fill P&L on non-trade days)
-        dates_sorted = sorted(pnl_by_date.keys())
-        start_date = pd.to_datetime(dates_sorted[0])
-        end_date = pd.to_datetime(dates_sorted[-1])
-        all_dates = pd.date_range(start=start_date, end=end_date, freq="D")
+        for t in pool_b_history:
+            d = t.get("date", "")
+            pnl = t.get("pnl", 0) or 0
+            if d and pnl:
+                pnl_by_date.setdefault(d, 0)
+                pnl_by_date[d] += pnl
 
-        # Create a series with cumulative P&L, forward-filled daily
-        sparse_cum = {}
-        running = 0
-        for d in dates_sorted:
-            running += pnl_by_date[d]
-            sparse_cum[pd.to_datetime(d)] = running
-        cum_series = pd.Series(sparse_cum).reindex(all_dates).ffill().fillna(0)
-        equity_series = cum_series + total_start
+        if pnl_by_date:
+            dates_sorted = sorted(pnl_by_date.keys())
+            start_date = pd.to_datetime(dates_sorted[0])
+            end_date = pd.to_datetime(dates_sorted[-1])
+            all_dates = pd.date_range(start=start_date, end=end_date, freq="D")
+
+            sparse_cum = {}
+            running = 0
+            for d in dates_sorted:
+                running += pnl_by_date[d]
+                sparse_cum[pd.to_datetime(d)] = running
+            cum_series = pd.Series(sparse_cum).reindex(all_dates).ffill().fillna(0)
+            equity_series = cum_series + total_start
+            for row in equity_rows:
+                snap_date = pd.to_datetime(row.get("date"), errors="coerce")
+                snap_equity = safe_float(row.get("total_equity"))
+                if pd.notna(snap_date) and snap_equity > 0:
+                    equity_series.loc[snap_date] = snap_equity
+            equity_series = equity_series.sort_index()
+            equity_series = equity_series.groupby(level=0).last()
+
+    if equity_series is not None and not equity_series.empty:
         dd_series = ((equity_series - equity_series.cummax()) / equity_series.cummax() * 100)
 
         fig_eq = make_subplots(
@@ -754,6 +852,12 @@ with tab2:
         for sym, pos in pool_a_positions.items():
             entry = pos.get("entry_price", 0)
             shares = pos.get("shares", 0)
+            current = pool_a_current_price(sym, pos)
+            live_value = shares * current
+            invested_value = shares * entry
+            pnl = live_value - invested_value
+            pnl_pct = (pnl / invested_value * 100) if invested_value > 0 else 0
+            pnl_emoji = "🟢" if pnl >= 0 else "🔴"
             strategy = pos.get("strategy", "MOMENTUM")
             alloc = pos.get("allocation", 0)
             rows_a.append({
@@ -761,7 +865,10 @@ with tab2:
                 "Strategy": strategy,
                 "Shares": shares,
                 "Entry ₹": f"₹{entry:,.2f}",
-                "Invested": fmt_inr(shares * entry),
+                "Current INR": fmt_inr(current),
+                "Live Value": fmt_inr(live_value),
+                "Invested": fmt_inr(invested_value),
+                "Unrealized P&L": f"{pnl_emoji} {fmt_inr(pnl)} ({fmt_pct(pnl_pct)})",
                 "Allocation": f"{alloc:.0f}%",
                 "Entry Date": pos.get("entry_date", "N/A"),
             })
@@ -775,6 +882,74 @@ with tab2:
         )
     else:
         st.info("No Pool A positions currently open.")
+
+    # Pool A AI Trade Sheet
+    st.markdown('<div class="section-title">Pool A AI Trade Sheet</div>',
+                unsafe_allow_html=True)
+
+    if pool_a_ai_sheet:
+        ai_date = pool_a_ai_sheet.get("date", pool_a_ai_sheet.get("as_of_date", "N/A"))
+        buy_orders = pool_a_ai_sheet.get("buy_orders_for_tomorrow", [])
+        exit_orders = pool_a_ai_sheet.get("exit_orders_for_tomorrow", [])
+        top_signals = pool_a_ai_sheet.get("top_signals", [])
+        max_positions = pool_a_ai_sheet.get("max_positions", 10)
+
+        ts1, ts2, ts3, ts4 = st.columns(4)
+        with ts1:
+            st.metric("AI Sheet Date", ai_date)
+        with ts2:
+            st.metric("Live Pool A Equity", fmt_inr(pool_a_equity))
+        with ts3:
+            st.metric("Open / Max Slots", f"{len(pool_a_ai_sheet.get('open_positions', []))} / {max_positions}")
+        with ts4:
+            st.metric("Buy / Sell Orders", f"{len(buy_orders)} / {len(exit_orders)}")
+
+        if exit_orders:
+            exit_rows = []
+            for order in exit_orders:
+                exit_rows.append({
+                    "Action": "SELL",
+                    "Ticker": order.get("ticker", ""),
+                    "Reason": order.get("exit_reason", ""),
+                    "Qty": order.get("shares", 0),
+                    "Exit Price": fmt_inr(order.get("suggested_exit_price", 0)),
+                    "Est. Net P&L": fmt_inr(order.get("estimated_net_pnl", 0)),
+                })
+            st.markdown("**Sell Orders For Tomorrow**")
+            st.dataframe(pd.DataFrame(exit_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No Pool A AI sell orders for tomorrow.")
+
+        if buy_orders:
+            buy_rows = []
+            for order in buy_orders:
+                buy_rows.append({
+                    "Action": "BUY",
+                    "Ticker": order.get("ticker", ""),
+                    "AI Prob": fmt_pct(order.get("probability", 0) * 100, sign=False),
+                    "Qty": order.get("target_shares", order.get("shares", 0)),
+                    "Ref Price": fmt_inr(order.get("current_price", order.get("entry_reference_price", 0))),
+                    "Allocation": fmt_inr(order.get("target_allocation", order.get("position_value", 0))),
+                    "SL": fmt_inr(order.get("stop_loss_price", 0)),
+                    "TP": fmt_inr(order.get("take_profit_price", 0)),
+                })
+            st.markdown("**Buy Orders For Tomorrow**")
+            st.dataframe(pd.DataFrame(buy_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No Pool A AI buy orders crossed the threshold.")
+
+        if top_signals:
+            signal_rows = []
+            for signal in top_signals:
+                signal_rows.append({
+                    "Ticker": signal.get("ticker", ""),
+                    "Current Price": fmt_inr(signal.get("current_price", 0)),
+                    "AI Probability": fmt_pct(signal.get("probability", 0) * 100, sign=False),
+                })
+            st.markdown("**Top AI Signals**")
+            st.dataframe(pd.DataFrame(signal_rows), use_container_width=True, hide_index=True)
+    else:
+        st.warning("Pool A AI trade sheet not found. Run archive/pool_a_daily_scanner_api.py or the GitHub workflow.")
 
     # Pool B Holdings
     st.markdown('<div class="section-title">Pool B — Dip Buyer Positions</div>',
@@ -972,10 +1147,9 @@ with tab4:
 
     with gauge_col:
         fig_gauge = go.Figure(go.Indicator(
-            mode="gauge+number",
+            mode="gauge",
             value=fg_score,
             title={"text": "India Fear & Greed", "font": {"size": 13, "color": "#8B949E", "family": "Inter"}},
-            number={"font": {"size": 28, "color": "#E6EDF3", "family": "JetBrains Mono"}, "suffix": "/100"},
             gauge={
                 "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#30363D",
                          "tickfont": {"color": "#484F58", "size": 9}},
@@ -999,14 +1173,24 @@ with tab4:
         fig_gauge.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            height=220,
-            margin=dict(l=30, r=30, t=50, b=0),
+            height=210,
+            margin=dict(l=30, r=30, t=48, b=4),
             font=dict(family="JetBrains Mono"),
         )
         st.plotly_chart(fig_gauge, use_container_width=True, config={"displayModeBar": False})
-        # Label below gauge
+
+        # Score readout is kept outside the semicircle so it never collides with the gauge arc.
         fg_lbl_color = "#F85149" if fg_score < 30 else "#3FB950" if fg_score > 60 else "#D29922"
-        st.markdown(f'<div style="text-align:center;font-family:JetBrains Mono;font-size:0.9rem;font-weight:700;color:{fg_lbl_color};margin-top:-10px;">{fg_label}</div>', unsafe_allow_html=True)
+        st.markdown(f"""
+        <div style="text-align:center;margin-top:-6px;padding-bottom:16px;font-family:'JetBrains Mono',monospace;">
+            <div style="font-size:1.65rem;font-weight:800;line-height:1;color:#E6EDF3;">
+                {fg_score:.1f}<span style="font-size:0.95rem;color:#8B949E;">/100</span>
+            </div>
+            <div style="font-size:0.86rem;font-weight:700;color:{fg_lbl_color};margin-top:8px;">
+                {fg_label}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with comp_col:
         # Component breakdown as a horizontal bar chart (no overlap possible)
@@ -1040,7 +1224,7 @@ with tab4:
     # ── Row 2: Per-stock sentiment chart (full width) ─────────────────────────
     scores = sentiment_data.get("scores", {})
     if scores:
-        st.markdown('<div class="section-title" style="margin-top:24px;">Per-Stock Sentiment Scores</div>',
+        st.markdown('<div class="section-title" style="margin-top:40px;">Per-Stock Sentiment Scores</div>',
                     unsafe_allow_html=True)
         sorted_scores = sorted(scores.items(), key=lambda x: x[1].get("weighted", 0))
         names = [s[0] for s in sorted_scores]
@@ -1054,12 +1238,16 @@ with tab4:
             text=[f"{w:+.3f}" for w in weighted],
             textposition="outside",
             textfont=dict(size=9, color="#8B949E", family="JetBrains Mono"),
+            hoverinfo="skip",
+            cliponaxis=False,
         ))
-        fig_sent.update_layout(
-            **PLOTLY_LAYOUT,
+        sent_layout = dict(PLOTLY_LAYOUT)
+        sent_layout.update(
             height=max(280, len(names) * 30),
             xaxis_title="Weighted Sentiment Score",
+            hovermode=False,
         )
+        fig_sent.update_layout(sent_layout)
         st.plotly_chart(fig_sent, use_container_width=True, config={"displayModeBar": False})
     else:
         st.info("📭 No sentiment scores available. Run `python sentiment_engine.py --run` to generate.")

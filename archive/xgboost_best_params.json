@@ -1,0 +1,37 @@
+{
+  "best_params": {
+    "subsample": 1.0,
+    "n_estimators": 400,
+    "max_depth": 7,
+    "learning_rate": 0.1,
+    "colsample_bytree": 0.7
+  },
+  "best_score_roc_auc": 0.5372015796054014,
+  "target_column": "Is_Prof_20D",
+  "feature_columns": [
+    "RSI_14",
+    "MACD_Hist",
+    "HV_20",
+    "Dist_SMA_200",
+    "india_vix",
+    "brent_crude_pct",
+    "usdinr_change",
+    "volume_ratio_20d",
+    "price_to_52w_high",
+    "sector_relative_strength",
+    "Sector",
+    "Log_Market_Cap",
+    "Sector_Relative_RSI",
+    "BBW_20",
+    "OBV_ROC_5D",
+    "Sentiment_Score_Lag1"
+  ],
+  "n_iter": 20,
+  "n_splits": 5,
+  "train_rows": 44425,
+  "train_start": "2021-04-30",
+  "train_end": "2025-04-03",
+  "oos_rows_reserved": 11703,
+  "oos_start": "2025-04-04",
+  "oos_end": "2026-03-30"
+}

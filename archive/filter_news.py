@@ -72,10 +72,36 @@ for col in ['Headline', 'headline', 'title', 'Title', 'text']:
         content_col = col
         break
 
+# Detect and preserve publication date where the source dataset has one.
+# If the archive source has no date, fall back to the dataset snapshot date.
+# This is conservative: the model treats the news as known only when the
+# undated source file existed, rather than pretending we know the article date.
+date_col = None
+for col in ['Date', 'date', 'published_at', 'Published', 'published', 'pubDate', 'timestamp', 'created_at']:
+    if col in df.columns:
+        date_col = col
+        break
+
 if content_col is None:
     print(f"ERROR: Could not find news content column. Available: {list(df.columns)}")
 else:
     print(f"OK: Using '{content_col}' column for filtering.")
+    if date_col:
+        df['Date'] = pd.to_datetime(df[date_col], errors='coerce').dt.strftime('%Y-%m-%d')
+        missing_dates = df['Date'].isna().sum()
+        if missing_dates:
+            print(f"WARN: {missing_dates} rows have invalid dates and will be dropped.")
+            df = df.dropna(subset=['Date']).copy()
+    else:
+        fallback_date = pd.to_datetime(found_path.stat().st_mtime, unit='s').strftime('%Y-%m-%d')
+        df['Date'] = fallback_date
+        print(
+            "WARN: Source dataset has no publication date column. "
+            f"Using dataset snapshot date {fallback_date} for all rows."
+        )
+
+    df['Headline'] = df[content_col].astype(str)
+
     for ticker, keywords in target_companies.items():
         # Look for the keywords in the detected content column (case-insensitive)
         pattern = '|'.join(keywords)
@@ -88,6 +114,9 @@ else:
 # Combine all the matched data
 if filtered_data and any(not d.empty for d in filtered_data):
     final_df = pd.concat(filtered_data, ignore_index=True)
+    front_cols = ['Date', 'Ticker', 'Headline']
+    remaining_cols = [col for col in final_df.columns if col not in front_cols]
+    final_df = final_df[front_cols + remaining_cols]
 
     # 4. Save the Clean Dataset
     output_filename = "filtered_nifty_news.csv"

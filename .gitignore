@@ -1,7 +1,17 @@
 __pycache__/
+.pytest_cache/
 *.pyc
+.env
+*.env
+logs/
+data/
+models/
 data_cache/
 archive/finbert_model/
 archive/*.csv
+*.csv
+*.parquet
+*.zip
 *.joblib
 *.pkl
+*.bin

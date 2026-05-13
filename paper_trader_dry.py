@@ -16,17 +16,7 @@ import pandas as pd
 import numpy as np
 import time
 
-try:
-    from sentiment_filter import should_skip_trade
-except ImportError:
-    def should_skip_trade(sym): return False
-
-try:
-    from news_filter import is_sector_vetoed
-    NEWS_FILTER_AVAILABLE = True
-except ImportError:
-    NEWS_FILTER_AVAILABLE = False
-    def is_sector_vetoed(sector): return False
+NEWS_FILTER_AVAILABLE = False
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -257,18 +247,16 @@ def execute_momentum(portfolio):
         sc[sec] = sc.get(sec, 0) + 1
         if len(sector_capped) >= 15: break
 
-    # Sentiment & Anomaly checking
+    # Shadow-mode NLP: sentiment no longer vetoes candidates.
+    # Keep non-NLP anomaly protection intact.
     approved = []
     for sym, data in sector_capped:
-        if not should_skip_trade(sym):
-            blocked = check_anomaly_block(sym)
-            if blocked:
-                print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
-            else:
-                approved.append((sym, data))
-                print(f"    ✅ {sym} approved")
+        blocked = check_anomaly_block(sym)
+        if blocked:
+            print(f"    ❌ {sym} blocked by recent {blocked} severity anomaly")
         else:
-            print(f"    ❌ {sym} blocked by sentiment")
+            approved.append((sym, data))
+            print(f"    ✅ {sym} approved")
         if len(approved) == TOP_N: break
         
     if not approved:
@@ -316,11 +304,6 @@ def execute_momentum(portfolio):
     to_buy = set(target_positions.keys()) - set(portfolio['positions'].keys())
     for sym in to_buy:
         if sym in MANUAL_EXCLUDE: continue
-        sec = SECTOR_MAP.get(sym, None)
-        if sec and is_sector_vetoed(sec):
-            print(f"  📰 {sym}: VETOED by news")
-            continue
-        
         pos = target_positions[sym]
         cost = pos['shares'] * pos['entry_price']
         portfolio['cash'] -= cost

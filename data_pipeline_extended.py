@@ -2,6 +2,7 @@ import os
 import sys
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
+import hashlib
 import json
 import time
 import random
@@ -28,6 +29,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 EXTENDED_CACHE_DIR = os.path.join(SCRIPT_DIR, "extended_data_cache")
 MACRO_FILE = os.path.join(EXTENDED_CACHE_DIR, "macro_data.parquet")
 SECTOR_FILE = os.path.join(EXTENDED_CACHE_DIR, "sector_strength.parquet")
+XGBOOST_MATRIX_FILE = os.path.join(SCRIPT_DIR, "archive", "xgboost_training_matrix.csv")
+RAW_NIFTY500_CACHE_FILE = os.path.join(SCRIPT_DIR, "archive", "raw_nifty500_cache.csv")
 REGIME_FEATURES_FILE = os.path.join(SCRIPT_DIR, "regime_features.json")
 REGIME_SIGNAL_FILE = os.path.join(SCRIPT_DIR, "regime_signal.json")
 BHAV_PROGRESS_FILE = os.path.join(SCRIPT_DIR, "bhavcopy_download_progress.json")
@@ -35,6 +38,14 @@ RETRAINING_LOG = os.path.join(SCRIPT_DIR, "retraining_log.json")
 ML_FEATURES_EXTENDED = os.path.join(SCRIPT_DIR, "ml_features_extended.parquet")
 
 os.makedirs(EXTENDED_CACHE_DIR, exist_ok=True)
+
+MIN_AVG_DAILY_VOLUME = 500_000
+MIN_AVG_CLOSE_PRICE = 50.0
+BHAVCOPY_MAX_RETRIES = 5
+BHAVCOPY_SAVE_EVERY_DAYS = 20
+BHAVCOPY_SESSION_REFRESH_DAYS = 40
+BHAVCOPY_REQUEST_SLEEP_RANGE = (3.0, 6.5)
+BHAVCOPY_BAN_SLEEP_SECONDS = 30 * 60
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -60,10 +71,10 @@ SECTOR_MAP = {
 # Load Universe from universe.py to match XGBoost pipeline exactly
 try:
     from universe import DYNAMIC_UNIVERSE
-    NIFTY_200_STOCKS = [s.replace('.NS', '').replace('.BO', '') for s in DYNAMIC_UNIVERSE]
+    FALLBACK_BHAVCOPY_UNIVERSE = [s.replace('.NS', '').replace('.BO', '') for s in DYNAMIC_UNIVERSE]
 except Exception as e:
     print(f"⚠️ Failed to load DYNAMIC_UNIVERSE from universe.py: {e}")
-    NIFTY_200_STOCKS = ["RELIANCE", "TCS", "HDFCBANK", "INFY"]
+    FALLBACK_BHAVCOPY_UNIVERSE = ["RELIANCE", "TCS", "HDFCBANK", "INFY"]
 
 # ─── Utility Functions ──────────────────────────────────────
 
@@ -74,8 +85,11 @@ def get_nse_session():
         'User-Agent': random.choice(USER_AGENTS),
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.5',
-        'Accept-Encoding': 'gzip, deflate, br',
+        # Avoid br: this environment may not have brotli support, which makes
+        # NSE return compressed bytes that resp.json() cannot decode.
+        'Accept-Encoding': 'gzip, deflate',
         'Connection': 'keep-alive',
+        'Referer': 'https://www.nseindia.com/all-reports',
         'Upgrade-Insecure-Requests': '1',
         'Sec-Fetch-Dest': 'document',
         'Sec-Fetch-Mode': 'navigate',
@@ -89,6 +103,167 @@ def get_nse_session():
         print(f"⚠️ Error initializing NSE session: {e}")
     return session
 
+
+def parse_number(value, default=0.0):
+    """Parse NSE numeric fields that arrive as comma-formatted strings."""
+    try:
+        if value is None or value == "":
+            return default
+        return float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_fii_dii_rows(payload):
+    """
+    NSE fiidiiTradeReact returns separate category rows:
+    category/date/buyValue/sellValue/netValue. Group them into one row per date.
+    """
+    if isinstance(payload, dict):
+        rows = payload.get("data") or payload.get("records") or payload.get("rows") or []
+    else:
+        rows = payload
+    if not isinstance(rows, list):
+        return []
+
+    by_date = {}
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+
+        raw_date = item.get("date") or item.get("Date")
+        parsed_date = pd.to_datetime(raw_date, errors="coerce")
+        if pd.isna(parsed_date):
+            continue
+        date_key = parsed_date.strftime("%Y-%m-%d")
+        record = by_date.setdefault(date_key, {"date": date_key, "fii_net": np.nan, "dii_net": np.nan})
+
+        category = str(item.get("category", item.get("Category", ""))).upper()
+        net_value = item.get("netValue", item.get("net_value"))
+        if net_value is None:
+            net_value = parse_number(item.get("buyValue")) - parse_number(item.get("sellValue"))
+        net_value = parse_number(net_value, np.nan)
+
+        if "FII" in category or "FPI" in category:
+            record["fii_net"] = net_value
+        elif "DII" in category:
+            record["dii_net"] = net_value
+        elif "fii_net" in item or "dii_net" in item:
+            record["fii_net"] = parse_number(item.get("fii_net"), record["fii_net"])
+            record["dii_net"] = parse_number(item.get("dii_net"), record["dii_net"])
+
+    return list(by_date.values())
+
+
+def normalize_bhavcopy_symbol(symbol):
+    """Normalize NSE/yfinance symbols to the plain NSE bhavcopy symbol."""
+    clean = str(symbol).strip().upper()
+    clean = clean.replace(".NS", "").replace(".BO", "")
+    return clean
+
+
+def load_bhavcopy_universe():
+    """
+    Load the Phase 8 surviving universe for NSE delivery backfill.
+
+    Priority:
+      1. archive/xgboost_training_matrix.csv surviving feature-matrix tickers.
+      2. archive/raw_nifty500_cache.csv with the same liquidity shield thresholds.
+      3. universe.py fallback, only if the Phase 8 files are unavailable.
+    """
+    if os.path.exists(XGBOOST_MATRIX_FILE):
+        try:
+            matrix_tickers = pd.read_csv(XGBOOST_MATRIX_FILE, usecols=["Ticker"])
+            symbols = sorted({
+                normalize_bhavcopy_symbol(symbol)
+                for symbol in matrix_tickers["Ticker"].dropna().unique()
+                if normalize_bhavcopy_symbol(symbol)
+            })
+            if symbols:
+                print(f"  Universe source: xgboost_training_matrix.csv ({len(symbols)} symbols)")
+                return symbols
+        except Exception as exc:
+            print(f"  WARN: Could not read matrix universe: {exc}")
+
+    if os.path.exists(RAW_NIFTY500_CACHE_FILE):
+        try:
+            raw = pd.read_csv(
+                RAW_NIFTY500_CACHE_FILE,
+                usecols=["Ticker", "Volume", "Close"],
+            )
+            raw["Ticker"] = raw["Ticker"].map(normalize_bhavcopy_symbol)
+            liquidity = raw.groupby("Ticker").agg(
+                Average_Daily_Volume=("Volume", "mean"),
+                Average_Close_Price=("Close", "mean"),
+            )
+            liquidity = liquidity[
+                (liquidity["Average_Daily_Volume"] >= MIN_AVG_DAILY_VOLUME)
+                & (liquidity["Average_Close_Price"] >= MIN_AVG_CLOSE_PRICE)
+            ]
+            symbols = sorted(liquidity.index.dropna().tolist())
+            if symbols:
+                print(f"  Universe source: raw_nifty500_cache.csv liquidity shield ({len(symbols)} symbols)")
+                return symbols
+        except Exception as exc:
+            print(f"  WARN: Could not read raw cache universe: {exc}")
+
+    symbols = sorted({
+        normalize_bhavcopy_symbol(symbol)
+        for symbol in FALLBACK_BHAVCOPY_UNIVERSE
+        if normalize_bhavcopy_symbol(symbol)
+    })
+    print(f"  Universe source: universe.py fallback ({len(symbols)} symbols)")
+    return symbols
+
+
+def bhavcopy_universe_hash(symbols):
+    joined = ",".join(sorted(symbols))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]
+
+
+def get_bhavcopy_resume_date(start_date, symbols):
+    """
+    Resume only when the stored progress belongs to the exact same universe.
+    Legacy Nifty 50 progress is intentionally invalidated so a new Nifty 500
+    backfill does not skip historical dates for newly added tickers.
+    """
+    universe_hash = bhavcopy_universe_hash(symbols)
+
+    if not os.path.exists(BHAV_PROGRESS_FILE):
+        return start_date
+
+    try:
+        with open(BHAV_PROGRESS_FILE, "r") as f:
+            progress = json.load(f)
+    except Exception as exc:
+        print(f"  WARN: Could not read bhavcopy progress; restarting backfill: {exc}")
+        return start_date
+
+    if progress.get("universe_hash") != universe_hash:
+        print("  Universe changed or legacy progress detected; restarting historical backfill.")
+        return start_date
+
+    last_successful = progress.get("last_successful_date")
+    if not last_successful:
+        return start_date
+
+    try:
+        resume_date = datetime.strptime(last_successful, "%Y-%m-%d").date() + timedelta(days=1)
+        return max(resume_date, start_date)
+    except ValueError:
+        return start_date
+
+
+def write_bhavcopy_progress(current_date, symbols):
+    progress = {
+        "last_successful_date": current_date.strftime("%Y-%m-%d"),
+        "universe_hash": bhavcopy_universe_hash(symbols),
+        "symbol_count": len(symbols),
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    with open(BHAV_PROGRESS_FILE, "w") as f:
+        json.dump(progress, f, indent=2)
+
 # ─── PART A: NSE BHAVCOPY DOWNLOADER ────────────────────────
 
 def download_bhavcopies(years=5):
@@ -99,13 +274,11 @@ def download_bhavcopies(years=5):
     end_date = datetime.now().date()
     start_date = end_date - relativedelta(years=years)
     
-    progress = {"last_successful_date": start_date.strftime("%Y-%m-%d")}
-    if os.path.exists(BHAV_PROGRESS_FILE):
-        with open(BHAV_PROGRESS_FILE, "r") as f:
-            progress = json.load(f)
-            
-    current_date = datetime.strptime(progress["last_successful_date"], "%Y-%m-%d").date()
-    current_date += timedelta(days=1)
+    bhavcopy_symbols = load_bhavcopy_universe()
+    bhavcopy_symbol_set = set(bhavcopy_symbols)
+    print(f"  Bhavcopy target universe: {len(bhavcopy_symbols)} symbols")
+
+    current_date = get_bhavcopy_resume_date(start_date, bhavcopy_symbols)
     
     if current_date > end_date:
         print("✅ Bhavcopy data is up to date.")
@@ -120,9 +293,9 @@ def download_bhavcopies(years=5):
     def save_cache_to_parquet():
         if not symbol_data_cache: return
         print("    💾 Saving batch to parquet...")
-        for sym, df_list in symbol_data_cache.items():
-            if not df_list: continue
-            new_df = pd.concat(df_list, ignore_index=True)
+        for sym, rows in symbol_data_cache.items():
+            if not rows: continue
+            new_df = pd.DataFrame(rows)
             pq_path = os.path.join(EXTENDED_CACHE_DIR, f"{sym}.parquet")
             if os.path.exists(pq_path):
                 existing_df = pd.read_parquet(pq_path)
@@ -150,13 +323,13 @@ def download_bhavcopies(years=5):
         url = f"https://archives.nseindia.com/products/content/sec_bhavdata_full_{date_str}.csv"
         
         success = False
-        for attempt in range(5):
+        for attempt in range(BHAVCOPY_MAX_RETRIES):
             try:
                 # Rotate UA
                 session.headers.update({'User-Agent': random.choice(USER_AGENTS)})
                 
                 # Sleep
-                time.sleep(random.uniform(2.5, 5.0))
+                time.sleep(random.uniform(*BHAVCOPY_REQUEST_SLEEP_RANGE))
                 
                 response = session.get(url, timeout=15)
                 
@@ -168,12 +341,17 @@ def download_bhavcopies(years=5):
                             
                     # Filter and format - strip whitespace from columns
                     df.columns = df.columns.str.strip()
+                    matched_count = 0
                     if 'SYMBOL' in df.columns:
                         # Sometimes series has leading whitespace too
                         if 'SERIES' in df.columns:
                             df['SERIES'] = df['SERIES'].astype(str).str.strip()
+                        else:
+                            df['SERIES'] = 'EQ'
+                        df['SYMBOL'] = df['SYMBOL'].astype(str).str.strip().str.upper()
                         df = df[df['SERIES'].isin(['EQ', 'BE', 'SM'])]
-                        df = df[df['SYMBOL'].isin(NIFTY_200_STOCKS)]
+                        df = df[df['SYMBOL'].isin(bhavcopy_symbol_set)]
+                        matched_count = df['SYMBOL'].nunique()
                         
                         # Data Type Coercion - crucial to remove '-' and ',' 
                         cols_to_coerce = ['TTL_TRD_QNTY', 'DELIV_QTY', 'DELIV_PER', 'NO_OF_TRADES', 'OPEN_PRICE', 'HIGH_PRICE', 'LOW_PRICE', 'CLOSE_PRICE']
@@ -199,16 +377,11 @@ def download_bhavcopies(years=5):
                                 'delivery_pct': sym_data['DELIV_PER'].iloc[0] if 'DELIV_PER' in sym_data.columns else np.nan
                             }
                             
-                            if sym not in symbol_data_cache:
-                                symbol_data_cache[sym] = []
-                            symbol_data_cache[sym].append(pd.DataFrame([row]))
+                            symbol_data_cache.setdefault(sym, []).append(row)
                             
-                    print(f"  ✅ [{current_date}] Downloaded and cached")
+                    print(f"  OK [{current_date}] Downloaded and cached {matched_count} symbols")
+                    write_bhavcopy_progress(current_date, bhavcopy_symbols)
                     success = True
-                    
-                    # Update progress
-                    with open(BHAV_PROGRESS_FILE, "w") as f:
-                        json.dump({"last_successful_date": current_date.strftime("%Y-%m-%d")}, f)
                     break
                     
                 elif response.status_code in [403, 429]:
@@ -220,10 +393,11 @@ def download_bhavcopies(years=5):
                     if consecutive_403s >= 3:
                         print(f"  🛑 BANNED! 3 consecutive {response.status_code}s. Pausing for 30 minutes...")
                         save_cache_to_parquet()
-                        time.sleep(1800) # 30 mins
+                        time.sleep(BHAVCOPY_BAN_SLEEP_SECONDS)
                         session = get_nse_session() # Refresh session
                         consecutive_403s = 0
                 elif response.status_code == 404:
+                    write_bhavcopy_progress(current_date, bhavcopy_symbols)
                     print(f"  ℹ️ [{current_date}] HTTP 404 Not Found - likely a trading holiday. URL: {url}")
                     success = True
                     break
@@ -237,11 +411,13 @@ def download_bhavcopies(years=5):
                 time.sleep(wait_time)
                 
         days_processed += 1
-        if days_processed % 30 == 0:
+        if days_processed % BHAVCOPY_SAVE_EVERY_DAYS == 0:
             save_cache_to_parquet()
+        if days_processed % BHAVCOPY_SESSION_REFRESH_DAYS == 0:
+            session = get_nse_session()
             
         if not success:
-            print(f"  ⏭️ Skipping {current_date} after 5 failed attempts.")
+            print(f"  ⏭️ Skipping {current_date} after {BHAVCOPY_MAX_RETRIES} failed attempts.")
             
         current_date += timedelta(days=1)
         
@@ -266,23 +442,18 @@ def fetch_macro_data():
         resp = session.get(url, timeout=10)
         
         if resp.status_code == 200:
-            data = resp.json()
-            # Usually returns latest date
-            for item in data:
-                date_str = item.get("date")
-                if date_str:
-                    try:
-                        dt = datetime.strptime(date_str, "%d-%b-%Y").strftime("%Y-%m-%d")
-                        fii_net = float(item.get("fii_net", 0).replace(',', '')) if isinstance(item.get("fii_net"), str) else float(item.get("fii_net", 0))
-                        dii_net = float(item.get("dii_net", 0).replace(',', '')) if isinstance(item.get("dii_net"), str) else float(item.get("dii_net", 0))
-                        
-                        macro_records.append({
-                            'date': dt,
-                            'fii_net': fii_net,
-                            'dii_net': dii_net
-                        })
-                    except Exception as e:
-                        pass
+            macro_records.extend(parse_fii_dii_rows(resp.json()))
+            if macro_records:
+                latest_flow = sorted(macro_records, key=lambda row: row["date"])[-1]
+                print(
+                    f"  ✅ FII/DII latest {latest_flow['date']}: "
+                    f"FII {latest_flow.get('fii_net', 0):,.2f} Cr | "
+                    f"DII {latest_flow.get('dii_net', 0):,.2f} Cr"
+                )
+            else:
+                print("  ⚠️ FII/DII API returned no parseable net flow rows.")
+        else:
+            print(f"  ⚠️ FII/DII Fetch Failed: HTTP {resp.status_code}")
     except Exception as e:
         print(f"  ⚠️ FII/DII Fetch Failed: {e}")
         
@@ -321,8 +492,12 @@ def fetch_macro_data():
     macro_df.sort_values('date', inplace=True)
     
     # Fill missing values
-    macro_df['fii_net'] = macro_df['fii_net'].fillna(0.0)
-    macro_df['dii_net'] = macro_df['dii_net'].fillna(0.0)
+    if 'fii_net' not in macro_df.columns:
+        macro_df['fii_net'] = np.nan
+    if 'dii_net' not in macro_df.columns:
+        macro_df['dii_net'] = np.nan
+    macro_df['fii_net'] = macro_df['fii_net'].ffill().fillna(0.0)
+    macro_df['dii_net'] = macro_df['dii_net'].ffill().fillna(0.0)
     macro_df['india_vix'] = macro_df['india_vix'].ffill()
     
     # Calculate 1M NIFTY return
@@ -332,8 +507,10 @@ def fetch_macro_data():
     if os.path.exists(MACRO_FILE):
         existing_macro = pd.read_parquet(MACRO_FILE)
         macro_df = pd.concat([existing_macro, macro_df], ignore_index=True)
-        macro_df.drop_duplicates(subset=['date'], keep='last', inplace=True)
         macro_df.sort_values('date', inplace=True)
+        macro_df.drop_duplicates(subset=['date'], keep='last', inplace=True)
+        macro_df['fii_net'] = macro_df['fii_net'].replace(0.0, np.nan).ffill().fillna(0.0)
+        macro_df['dii_net'] = macro_df['dii_net'].replace(0.0, np.nan).ffill().fillna(0.0)
         
     macro_df.to_parquet(MACRO_FILE, compression='snappy')
     print(f"  ✅ Saved {len(macro_df)} macro records to {MACRO_FILE}")
@@ -704,10 +881,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Extended Data Pipeline")
     parser.add_argument("--years", type=int, default=5, help="Years of Bhavcopy data to download")
     parser.add_argument("--validate-only", action="store_true", help="Only run validation step")
+    parser.add_argument("--bhavcopy-only", action="store_true", help="Only run NSE Bhavcopy delivery backfill")
     args = parser.parse_args()
     
     if args.validate_only:
         validate_pipeline()
+    elif args.bhavcopy_only:
+        download_bhavcopies(years=args.years)
     else:
         # Full run
         download_bhavcopies(years=args.years)

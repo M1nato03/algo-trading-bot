@@ -18,6 +18,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
+
 try:
     import yfinance as yf
 except ModuleNotFoundError as exc:
@@ -159,13 +163,7 @@ def safe_float(value: Any, default: float = 0.0) -> float:
 
 
 def load_json_file(path: Path, default: Any) -> Any:
-    try:
-        with path.open("r", encoding="utf-8") as file:
-            return json.load(file)
-    except FileNotFoundError:
-        return default
-    except json.JSONDecodeError:
-        return default
+    return safe_load_json(path, default, create_if_missing=False)
 
 
 def load_pool_a_state() -> dict[str, Any]:
@@ -643,8 +641,7 @@ def run_daily_scanner() -> dict[str, Any]:
     }
 
     try:
-        with LATEST_SHEET_FILE.open("w", encoding="utf-8") as file:
-            json.dump(payload, file, indent=2)
+        safe_write_json(LATEST_SHEET_FILE, payload)
     except OSError:
         pass
 

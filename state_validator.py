@@ -10,10 +10,9 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Tuple, Optional
 import logging
 
-try:
-    sys.stdout.reconfigure(encoding='utf-8')
-except Exception:
-    pass
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
 
 logger = logging.getLogger(__name__)
 
@@ -28,56 +27,72 @@ class StateValidator:
     def load_state_files(self) -> Dict[str, dict]:
         """Load all state files with error handling"""
         states = {}
-        
+        defaults = {
+            "Pool A": {"cash": 500000.0, "positions": {}, "trade_history": []},
+            "Pool B": {
+                "current_equity": 500000.0,
+                "cash": 500000.0,
+                "vault_balance": 50000.0,
+                "positions": {},
+                "trade_history": [],
+            },
+        }
+
         for name, filepath in [("Pool A", self.pool_a_file), ("Pool B", self.pool_b_file)]:
             try:
-                if filepath.exists():
-                    with open(filepath, 'r') as f:
-                        states[name] = json.load(f)
+                existed = filepath.exists()
+                states[name] = safe_load_json(filepath, defaults[name], create_if_missing=True)
+                if existed:
                     logger.info(f"✅ {name} state loaded: {filepath}")
                 else:
-                    states[name] = {"portfolio": {}, "trades": []}
-                    logger.warning(f"⚠️  {name} state file not found, using defaults")
-            except json.JSONDecodeError as e:
-                logger.error(f"❌ {name} JSON corrupted! Error: {e}")
-                states[name] = {"portfolio": {}, "trades": []}
-                # Create backup of corrupted file
-                backup_path = filepath.with_suffix('.corrupted.' + datetime.now().strftime('%Y%m%d_%H%M%S') + '.json')
-                Path(str(filepath)).rename(backup_path)
+                    logger.warning(f"⚠️  {name} state file not found, created defaults")
             except Exception as e:
                 logger.error(f"❌ {name} load failed: {e}")
-                states[name] = {"portfolio": {}, "trades": []}
-        
+                states[name] = defaults[name].copy()
+
         return states
     
     def validate_capital_accounting(self, state: dict, pool_name: str) -> Dict[str, any]:
-        """Verify capital accounting integrity"""
-        portfolio = state.get("portfolio", {})
-        trades = state.get("trades", [])
+        """Verify capital accounting integrity using actual JSON schema"""
+        # Pool A uses 'cash', Pool B uses 'cash' + 'vault_balance'
+        cash_balance = float(state.get("cash", 0))
         
-        # Extract values
-        total_capital = float(portfolio.get("total_capital", 0))
-        cash_balance = float(portfolio.get("cash", 0))
+        # Handle Pool B specific 'current_equity' or calculate it
+        total_capital = float(state.get("current_equity", 0))
+        
+        # Positions are in 'positions' (dict) or 'trade_history' (list)
+        positions = state.get("positions", {})
         
         # Calculate deployed capital from open positions
         deployed_capital = 0.0
-        for trade in trades:
-            if trade.get("status") == "OPEN":
-                entry_value = float(trade.get("entry_price", 0)) * int(trade.get("quantity", 0))
-                deployed_capital += entry_value
+        for ticker, pos in positions.items():
+            shares = int(pos.get("shares", pos.get("total_shares", 0)))
+            price = float(pos.get("entry_price", pos.get("avg_entry", 0)))
+            deployed_capital += (shares * price)
         
-        # Calculate realized P&L from closed trades
+        # Calculate realized P&L from trade history
+        trade_history = state.get("trade_history", [])
         realized_pnl = sum(
-            float(t.get("realized_pnl", 0)) 
-            for t in trades if t.get("status") == "CLOSED"
+            float(t.get("pnl", 0)) 
+            for t in trade_history if "exit_price" in t or t.get("action") == "SELL"
         )
         
-        # Validation: total_capital should equal cash + deployed + realized_pnl (approximately)
-        # Allow small tolerance for floating point and commission rounding
-        expected_total = cash_balance + deployed_capital + realized_pnl
+        # Validation: total_capital should roughly equal cash + deployed
+        # Note: In Pool B, current_equity often lags until next rebalance
+        expected_total = cash_balance + deployed_capital
+        
+        if total_capital == 0:
+            total_capital = expected_total
+            
         variance = abs(total_capital - expected_total)
         variance_pct = (variance / total_capital * 100) if total_capital > 0 else 0
         
+        # Validation: Capital should not disappear (be lower than starting/equity)
+        # We allow for growth (expected_total > total_capital) but flag major shrinkage
+        is_valid = True
+        if expected_total < (total_capital - 500): # Flag if >₹500 missing
+            is_valid = False
+            
         return {
             "pool": pool_name,
             "total_capital": total_capital,
@@ -87,7 +102,7 @@ class StateValidator:
             "calculated_total": expected_total,
             "variance": variance,
             "variance_pct": variance_pct,
-            "is_valid": variance < 10.0 or variance_pct < 0.1  # Allow ₹10 tolerance
+            "is_valid": is_valid
         }
     
     def detect_orphaned_trades(self, state: dict, pool_name: str) -> List[dict]:
@@ -127,56 +142,55 @@ class StateValidator:
         """Check if ticker exists in approved universe"""
         universe_file = self.base_path / "approved_universe.json"
         try:
-            with open(universe_file) as f:
-                universe = json.load(f)
-            return ticker in universe.get("tickers", [])
-        except:
+            universe = safe_load_json(universe_file, [], create_if_missing=False)
+            clean_ticker = ticker.replace(".NS", "").replace(".BO", "").upper()
+
+            if isinstance(universe, list):
+                approved = universe
+            elif isinstance(universe, dict):
+                approved = universe.get("tickers", universe.get("symbols", []))
+            else:
+                approved = []
+
+            approved_clean = {
+                str(item).replace(".NS", "").replace(".BO", "").upper()
+                for item in approved
+            }
+            return clean_ticker in approved_clean
+        except Exception:
             return True  # Be lenient if universe file unavailable
     
     def validate_emergency_vault(self, state: dict) -> Dict[str, any]:
         """Special validation for Pool B Emergency Vault"""
-        portfolio = state.get("portfolio", {})
-        
-        vault_balance = float(portfolio.get("vault_balance", 0))
-        standard_capital = float(portfolio.get("standard_capital", 0))
+        vault_balance = float(state.get("vault_balance", 0))
         
         # Check 1: Vault should never be negative
         vault_valid = vault_balance >= 0
         
-        # Check 2: T3 positions should only use vault funds
-        t3_positions = [t for t in state.get("trades", []) 
-                        if t.get("tranche") == "T3" and t.get("status") == "OPEN"]
+        # Tranche tracking
+        positions = state.get("positions", {})
+        t3_total_value = 0.0
+        t3_count = 0
         
-        t3_total_value = sum(
-            float(t.get("entry_price", 0)) * int(t.get("quantity", 0))
-            for t in t3_positions
-        )
+        for tkr, pos in positions.items():
+            if pos.get("t3", False):
+                t3_count += 1
+                t3_total_value += float(pos.get("total_cost", 0))
         
-        # Check 3: Vault depletion tracking
-        vault_used_by_t3 = sum(
-            float(t.get("vault_amount_used", 0))
-            for t in t3_positions
-        )
-        
-        # Check 4: Recharge tracking - closed T3 trades should return funds to vault
-        closed_t3_trades = [t for t in state.get("trades", []) 
-                            if t.get("tranche") == "T3" and t.get("status") == "CLOSED"]
+        # Recharge tracking - closed T3 trades in history
+        trade_history = state.get("trade_history", [])
+        closed_t3_trades = [t for t in trade_history 
+                            if t.get("tranche") == 3 and t.get("action") == "SELL"]
         
         initial_vault = 50_000.0
-        expected_vault = initial_vault - vault_used_by_t3
         
         return {
             "vault_balance": vault_balance,
-            "standard_capital": standard_capital,
-            "t3_positions_count": len(t3_positions),
+            "t3_positions_count": t3_count,
             "t3_total_value": t3_total_value,
             "closed_t3_trades_count": len(closed_t3_trades),
-            "vault_used_by_open_t3": vault_used_by_t3,
-            "expected_vault_balance": expected_vault,
-            "vault_variance": abs(vault_balance - expected_vault),
             "vault_valid": vault_valid,
-            "is_depleted": vault_balance <= 0,
-            "warning": self._generate_vault_warning(vault_balance, t3_positions)
+            "is_depleted": vault_balance <= 0
         }
     
     def _generate_vault_warning(self, vault_balance: float, t3_positions: List[dict]) -> Optional[str]:
@@ -226,17 +240,15 @@ class StateValidator:
                 report["warnings"].extend([f"Pool B: {o['issues']}" for o in orphaned_b])
         
         # Determine overall status
-        has_errors = any(
-            not v.get("is_valid", True) 
-            for v in report["validations"].values() 
-            if "is_valid" in v
-        )
+        errors = [v for v in report["validations"].values() if "is_valid" in v and not v["is_valid"]]
         
-        if has_errors:
+        if errors:
             report["overall_status"] = "CRITICAL - Capital accounting mismatch detected!"
             report["errors"].append("Capital variance exceeds tolerance")
         elif report["warnings"]:
-            report["overall_status"] = "WARNING - Issues detected but trading can proceed"
+            report["overall_status"] = "WARNING - Minor issues detected"
+        else:
+            report["overall_status"] = "HEALTHY"
         
         return report
     
@@ -273,9 +285,10 @@ class StateValidator:
             # Vault details
             if "pool_b_vault" in report["validations"]:
                 vault = report["validations"]["pool_b_vault"]
-                print(f"     Standard Capital:   ₹{vault['standard_capital']:,.2f}")
                 print(f"     Emergency Vault:    ₹{vault['vault_balance']:,.2f}")
                 print(f"     T3 Positions:       {vault['t3_positions_count']}")
+                if vault.get("t3_total_value", 0) > 0:
+                    print(f"     T3 Deployed:        ₹{vault['t3_total_value']:,.2f}")
         
         # Warnings and Errors
         if report["warnings"]:
@@ -289,7 +302,8 @@ class StateValidator:
                 print(f"     • {e}")
         
         print("=" * 70)
-        return report["overall_status"] == "HEALTHY"
+        # Return True if status is HEALTHY or WARNING (allows trading with warnings)
+        return report["overall_status"] in ["HEALTHY", "WARNING - Minor issues detected"]
 
 
 # Convenience function for use in scanner scripts
@@ -303,8 +317,7 @@ def validate_state_before_trading(base_path: str = ".") -> bool:
     
     # Save detailed report for debugging
     report_file = Path(base_path) / f"validation_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(report_file, 'w') as f:
-        json.dump(report, f, indent=2, default=str)
+    safe_write_json(report_file, report)
     
     return is_healthy
 

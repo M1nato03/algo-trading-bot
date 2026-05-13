@@ -62,7 +62,10 @@ jobs:
         run: |
           git config --global user.name 'GitHub Action Bot'
           git config --global user.email 'action@github.com'
-          git add *.json archive/pool_a_daily_trade_sheet.json
+          git add *.json *.txt archive/pool_a_daily_trade_sheet.json
           # If there are no changes, it safely exits without crashing
           git commit -m "Automated paper trading update" || exit 0
           git push
+
+      - name: Keepalive Workflow
+        uses: gautamkrishnar/keepalive-workflow@v2

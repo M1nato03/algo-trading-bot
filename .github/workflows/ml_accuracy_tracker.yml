@@ -1,0 +1,38 @@
+name: ML Accuracy Tracker
+
+on:
+  schedule:
+    # 10:45 AM UTC is 4:15 PM IST, after market close.
+    - cron: '45 10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track-accuracy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install yfinance pandas numpy scikit-learn joblib
+
+      - name: Run ML accuracy tracker
+        run: python model_accuracy_tracker.py
+
+      - name: Commit and push ML health outputs
+        run: |
+          git config --global user.name 'GitHub Action Bot'
+          git config --global user.email 'action@github.com'
+          git add model_predictions.json model_insights.json model_health.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Update ML accuracy tracker outputs"
+          git push

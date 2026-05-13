@@ -55,6 +55,10 @@ from datetime import datetime, time as dtime, timedelta
 import pytz
 import yfinance as yf
 
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+
+configure_utf8()
+
 logger = logging.getLogger(__name__)
 
 # ─── Config ───────────────────────────────────────────────────────────────────
@@ -103,19 +107,13 @@ def _load_cache() -> dict | None:
     """Read master_regime.json.  Returns None if missing or corrupt."""
     if not os.path.exists(MASTER_CACHE):
         return None
-    try:
-        with open(MASTER_CACHE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return None
+    cached = safe_load_json(MASTER_CACHE, None, create_if_missing=False)
+    return cached if isinstance(cached, dict) else None
 
 
 def _save_cache(payload: dict) -> None:
     """Write to master_regime.json atomically via a temp file."""
-    tmp = MASTER_CACHE + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-    os.replace(tmp, MASTER_CACHE)
+    safe_write_json(MASTER_CACHE, payload)
 
 
 def _is_cache_valid(cached: dict) -> bool:

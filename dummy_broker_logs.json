@@ -601,6 +601,76 @@
         "product": "CNC",
         "validity": "DAY"
       }
+    },
+    {
+      "timestamp": "2026-05-11 16:35:02",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "BPCL",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 187,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
+    },
+    {
+      "timestamp": "2026-05-11 16:35:03",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "BHARTIARTL",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 31,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
+    },
+    {
+      "timestamp": "2026-05-11 16:35:05",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "BLUESTARCO",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 33,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
+    },
+    {
+      "timestamp": "2026-05-11 16:35:07",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "BRITANNIA",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 10,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
+    },
+    {
+      "timestamp": "2026-05-11 16:35:08",
+      "status": "DUMMY_LOGGED",
+      "order": {
+        "exchange": "NSE",
+        "tradingsymbol": "CIPLA",
+        "transaction_type": "BUY",
+        "order_type": "MARKET",
+        "quantity": 42,
+        "price": 0,
+        "product": "CNC",
+        "validity": "DAY"
+      }
     }
   ]
 }
