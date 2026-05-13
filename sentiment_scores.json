@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-05-13T09:51:17.874423",
+  "updated_at": "2026-05-13T11:52:16.194436",
   "total_stocks": 35,
   "total_headlines": 112,
   "social_stocks_loaded": 0,
@@ -22,16 +22,10 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 1,
       "headlines_used": [
         {
           "title": "Broker’s Call: Hyundai Motor India (Hold)",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Q4 Results Today Highlights: SBI net profit up 5.6%, Swiggy trims loss in Q4, Hyundai profit decline",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -61,8 +55,14 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 4,
       "headlines_used": [
+        {
+          "title": "Markets snap 3-day losing streak; metals rally as rupee hits fresh low",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "JSW Steel April output dips 1% as Blast Furnace shutdown weighs on production",
           "source": "Hindu BusinessLine Markets",
@@ -76,7 +76,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Copper Steadies Near Record as Trump Rejects Iran’s Peace Plan",
+          "title": "‘In 2026, silver is one of the best investments I own': Robert Kiyosaki backs white metal again",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -92,12 +92,12 @@
     "BSE": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
+      "credibility_avg": 1.0,
       "headline_count": 1,
       "headlines_used": [
         {
-          "title": "BSE shares down 1% after hitting 52-week high on Q4 profit jump",
-          "source": "Hindu BusinessLine Markets",
+          "title": "BSE: Analysts/Institutional Investor Meet/Con. Call Updates",
+          "source": "NSE Announcements",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -113,8 +113,14 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 3,
+      "headline_count": 4,
       "headlines_used": [
+        {
+          "title": "Markets snap 3-day losing streak; metals rally as rupee hits fresh low",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
         {
           "title": "JSW Steel April output dips 1% as Blast Furnace shutdown weighs on production",
           "source": "Hindu BusinessLine Markets",
@@ -128,7 +134,7 @@
           "weighted": 0.0
         },
         {
-          "title": "Copper Steadies Near Record as Trump Rejects Iran’s Peace Plan",
+          "title": "‘In 2026, silver is one of the best investments I own': Robert Kiyosaki backs white metal again",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -158,16 +164,10 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 2,
+      "headline_count": 1,
       "headlines_used": [
         {
-          "title": "Q4 Results Today Highlights: SBI net profit up 5.6%, Swiggy trims loss in Q4, Hyundai profit decline",
-          "source": "Hindu BusinessLine Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        },
-        {
-          "title": "Gold rate today, 12 May 2026: MCX gold jumps on rise in safe-haven demand. Sell or wait for more ups",
+          "title": "Gold, Silver Rates Today LIVE: MCX gold rate above  ₹1.62 lakh on import duty hike, raises smuggling",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -197,11 +197,23 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 3,
       "headlines_used": [
         {
-          "title": "Q4 Results Today Live: MobiKwik Q4 profit dips q-o-q, Tata Power, Dr Reddy's, Torrent Power, Dixon T",
+          "title": "Q4 Results Today Highlights: MobiKwik Q4 profit dips q-o-q, Tata Power, Dr Reddy's, Torrent Power, D",
           "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "After a dull Q4, Dixon’s FY27 revenue and volume targets are in focus",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Top Gainers &amp; Losers on May 13: SAIL, Dixon Tech, Vodafone Idea, HPCL, Berger Paints, Ather Ener",
+          "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
         }
@@ -281,11 +293,11 @@
     "HEROMOTOCO": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 10,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
       "headlines_used": [
         {
-          "title": "Sensex today | Stock Market Live: Indian markets slide sharply as rupee weakens, oil stays elevated",
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -351,11 +363,11 @@
     "EICHERMOT": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 10,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
       "headlines_used": [
         {
-          "title": "Sensex today | Stock Market Live: Indian markets slide sharply as rupee weakens, oil stays elevated",
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -461,10 +473,16 @@
       "raw": 0.0,
       "weighted": 0.0,
       "credibility_avg": 0.85,
-      "headline_count": 1,
+      "headline_count": 2,
       "headlines_used": [
         {
-          "title": "Goldline Pharmaceutical IPO fully subscribed in 1st hour of bidding: Check GMP, subscription status,",
+          "title": "Q4 Results Today Live: HPCL posts net profit in FY26; Bharti Airtel, Cipla, Oil India shares in gree",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Cipla Q4 Results: Net profit falls 55% to  ₹554.64 crore, revenue drops 3% YoY; declares dividend of",
           "source": "LiveMint Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -480,16 +498,9 @@
     "DRREDDY": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "Goldline Pharmaceutical IPO fully subscribed in 1st hour of bidding: Check GMP, subscription status,",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
@@ -500,11 +511,11 @@
     "MARUTI": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 10,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
       "headlines_used": [
         {
-          "title": "Sensex today | Stock Market Live: Indian markets slide sharply as rupee weakens, oil stays elevated",
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
           "source": "Hindu BusinessLine Markets",
           "raw_score": 0.0,
           "weighted": 0.0
@@ -544,16 +555,9 @@
     "LUPIN": {
       "raw": 0.0,
       "weighted": 0.0,
-      "credibility_avg": 0.85,
-      "headline_count": 1,
-      "headlines_used": [
-        {
-          "title": "Goldline Pharmaceutical IPO fully subscribed in 1st hour of bidding: Check GMP, subscription status,",
-          "source": "LiveMint Markets",
-          "raw_score": 0.0,
-          "weighted": 0.0
-        }
-      ],
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
       "news_score": 0.0,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
