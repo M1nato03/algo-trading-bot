@@ -15,3 +15,17 @@ archive/*.csv
 *.joblib
 *.pkl
 *.bin
+
+# Logs and temporary outputs
+*.log
+daily_run_log.txt
+bear_error*.txt
+dip_buyer_log.txt
+
+# State backups
+*.bak
+*.pre_restore_*
+
+# Generated reports may be ignored selectively after deciding which research artifacts should be versioned.
+# reports/
+# !reports/.gitkeep
