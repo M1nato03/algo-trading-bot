@@ -347,6 +347,77 @@ def upsert_equity_snapshot(path, snapshot):
     return ordered
 
 
+def _report_name(path):
+    """Short display path for dashboard warnings."""
+    try:
+        return os.path.relpath(path, BASE)
+    except Exception:
+        return str(path)
+
+
+def safe_read_csv(path):
+    """Read a report CSV without crashing the dashboard."""
+    if not os.path.exists(path):
+        return pd.DataFrame(), f"Missing report file: {_report_name(path)}"
+    try:
+        return pd.read_csv(path), None
+    except Exception as exc:
+        return pd.DataFrame(), f"Could not read {_report_name(path)}: {exc}"
+
+
+def safe_read_text(path):
+    """Read a markdown/text report without crashing the dashboard."""
+    if not os.path.exists(path):
+        return "", f"Missing report file: {_report_name(path)}"
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read(), None
+    except Exception as exc:
+        return "", f"Could not read {_report_name(path)}: {exc}"
+
+
+def count_rows_containing(df, columns, patterns):
+    """Count rows where any selected column contains one of the patterns."""
+    if df is None or df.empty:
+        return 0
+    selected = [col for col in columns if col in df.columns]
+    if not selected:
+        selected = list(df.columns)
+    if not selected:
+        return 0
+    combined = df[selected].astype(str).agg(" ".join, axis=1).str.upper()
+    pattern = "|".join(patterns)
+    return int(combined.str.contains(pattern, regex=True, na=False).sum())
+
+
+def count_open_shadow_positions(df):
+    """Count open research shadow positions while tolerating schema drift."""
+    if df is None or df.empty:
+        return 0
+    if "status" in df.columns:
+        return int(df["status"].astype(str).str.upper().eq("OPEN").sum())
+    return len(df)
+
+
+def data_quality_counts(df):
+    """Return PASS/WARN/FAIL counts from the data-quality summary report."""
+    if df is None or df.empty:
+        return 0, 0, 0
+    latest = df.iloc[-1]
+    if {"pass_count", "warn_count", "fail_count"}.issubset(df.columns):
+        return (
+            int(safe_float(latest.get("pass_count"))),
+            int(safe_float(latest.get("warn_count"))),
+            int(safe_float(latest.get("fail_count"))),
+        )
+    text = df.astype(str).agg(" ".join, axis=1).str.upper()
+    return (
+        int(text.str.contains("PASS", na=False).sum()),
+        int(text.str.contains("WARN", na=False).sum()),
+        int(text.str.contains("FAIL", na=False).sum()),
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # LOAD ALL DATA
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -363,6 +434,7 @@ market_notes   = load_json(os.path.join(BASE, "market_notes.json"))
 portfolio_sum  = load_json(os.path.join(BASE, "portfolio_summary.json"))
 pool_a_ai_sheet = load_json(os.path.join(BASE, "archive", "pool_a_daily_trade_sheet.json"))
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
+DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
 # Derived values
 now_ist = datetime.now(IST)
@@ -486,15 +558,23 @@ snapshot_date = (
     or dip_status.get("last_scan")
     or now_ist.date().isoformat()
 )
-equity_snapshots = upsert_equity_snapshot(EQUITY_HISTORY_FILE, {
-    "date": snapshot_date,
-    "pool_a_equity": round(safe_float(pool_a_equity), 2),
-    "pool_b_equity": round(safe_float(pool_b_equity), 2),
-    "total_equity": round(safe_float(total_equity), 2),
-    "total_start": round(safe_float(total_start), 2),
-    "generated_at": now_ist.isoformat(),
-    "source": "dashboard_mark_to_market",
-})
+if DASHBOARD_WRITE_SNAPSHOT:
+    equity_snapshots = upsert_equity_snapshot(EQUITY_HISTORY_FILE, {
+        "date": snapshot_date,
+        "pool_a_equity": round(safe_float(pool_a_equity), 2),
+        "pool_b_equity": round(safe_float(pool_b_equity), 2),
+        "total_equity": round(safe_float(total_equity), 2),
+        "total_start": round(safe_float(total_start), 2),
+        "generated_at": now_ist.isoformat(),
+        "source": "dashboard_mark_to_market",
+    })
+else:
+    equity_history = load_json(EQUITY_HISTORY_FILE)
+    equity_snapshots = (
+        equity_history.get("snapshots", [])
+        if isinstance(equity_history, dict)
+        else []
+    )
 
 # Portfolio summary fallback from pre-computed file
 ps_return = portfolio_sum.get("total_return_pct", total_pnl_pct)
@@ -640,9 +720,10 @@ with c3:
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
     "📈 Performance", "💼 Holdings", "🐻 Pool B Dip Buyer",
-    "🧠 Sentiment", "⚙️ System Health", "🤖 ML & Macro"
+    "🧠 Sentiment", "⚙️ System Health", "🤖 ML & Macro",
+    "Research Lab"
 ])
 
 # ─── Plotly defaults ─────────────────────────────────────────────────────────
@@ -1531,6 +1612,291 @@ with tab6:
         else:
             st.warning("Macro regime files not found. Run extended data pipeline Part B & C.")
 
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 7 — RESEARCH LAB (READ-ONLY)
+# ═══════════════════════════════════════════════════════════════════════════════
+with tab7:
+    st.markdown("#### Research Lab")
+    st.caption(
+        "Read-only research telemetry. This tab only reads existing report files; "
+        "it does not run scanners, place orders, or update production state."
+    )
+
+    breakout_dir = os.path.join(BASE, "reports", "breakout_shadow_tracking")
+    review_dir = os.path.join(BASE, "reports", "breakout_reviews")
+    fundamental_dir = os.path.join(BASE, "reports", "fundamental_scorecard")
+    data_quality_dir = os.path.join(BASE, "reports", "data_quality")
+
+    breakout_daily_report, breakout_daily_err = safe_read_text(
+        os.path.join(breakout_dir, "breakout_daily_run_report.md")
+    )
+    breakout_today_df, breakout_today_err = safe_read_csv(
+        os.path.join(breakout_dir, "breakout_shadow_today.csv")
+    )
+    trade_plans_df, trade_plans_err = safe_read_csv(
+        os.path.join(breakout_dir, "breakout_trade_plans.csv")
+    )
+    shadow_positions_df, shadow_positions_err = safe_read_csv(
+        os.path.join(breakout_dir, "breakout_shadow_positions.csv")
+    )
+    review_today_report, review_today_err = safe_read_text(
+        os.path.join(review_dir, "breakout_review_today.md")
+    )
+    review_summary_df, review_summary_err = safe_read_csv(
+        os.path.join(review_dir, "breakout_review_summary.csv")
+    )
+    scorecard_v2_path = os.path.join(
+        fundamental_dir, "fundamental_scorecard_v2_breakout_candidates.csv"
+    )
+    scorecard_v1_path = os.path.join(
+        fundamental_dir, "fundamental_scorecard_breakout_candidates.csv"
+    )
+    fundamental_scores_df, fundamental_scores_err = safe_read_csv(scorecard_v2_path)
+    scorecard_source = "Fundamental Scorecard v2"
+    scorecard_notice = None
+    if fundamental_scores_err:
+        fallback_df, fallback_err = safe_read_csv(scorecard_v1_path)
+        if fallback_err:
+            fundamental_scores_df = pd.DataFrame()
+            fundamental_scores_err = (
+                f"{fundamental_scores_err}; fallback unavailable: {fallback_err}"
+            )
+            scorecard_source = "Unavailable"
+        else:
+            fundamental_scores_df = fallback_df
+            fundamental_scores_err = None
+            scorecard_source = "Fundamental Scorecard v1 fallback"
+            scorecard_notice = (
+                "Fundamental Scorecard v2 candidate file is missing; showing v1 fallback."
+            )
+    data_quality_report, data_quality_report_err = safe_read_text(
+        os.path.join(data_quality_dir, "data_quality_report.md")
+    )
+    data_quality_summary_df, data_quality_summary_err = safe_read_csv(
+        os.path.join(data_quality_dir, "data_quality_summary.csv")
+    )
+
+    report_warnings = [
+        err for err in [
+            breakout_daily_err, breakout_today_err, trade_plans_err,
+            shadow_positions_err, review_today_err, review_summary_err,
+            fundamental_scores_err, data_quality_report_err,
+            data_quality_summary_err,
+        ]
+        if err
+    ]
+    for warning in report_warnings:
+        st.warning(warning)
+    if scorecard_notice:
+        st.info(scorecard_notice)
+
+    def build_candidate_decisions(trade_df, score_df):
+        """Merge technical breakout plan state with scorecard recommendation state."""
+        tech_cols = ["ticker", "breakout_status", "action"]
+        if trade_df is not None and not trade_df.empty and "ticker" in trade_df.columns:
+            tech = trade_df[[col for col in tech_cols if col in trade_df.columns]].copy()
+        else:
+            tech = pd.DataFrame(columns=["ticker"])
+
+        score_cols = [
+            "ticker", "breakout_status", "breakout_action", "final_blended_score",
+            "grade", "recommendation", "key_strengths", "key_risks",
+        ]
+        if score_df is not None and not score_df.empty and "ticker" in score_df.columns:
+            scores = score_df[[col for col in score_cols if col in score_df.columns]].copy()
+        else:
+            scores = pd.DataFrame(columns=["ticker"])
+
+        if tech.empty and scores.empty:
+            return pd.DataFrame(columns=[
+                "ticker", "breakout_status", "action", "final_blended_score",
+                "grade", "recommendation", "key_strengths", "key_risks",
+            ])
+
+        merged = pd.merge(tech, scores, on="ticker", how="outer", suffixes=("", "_score"))
+
+        if "breakout_status_score" in merged.columns:
+            merged["breakout_status"] = merged.get("breakout_status", "").fillna(
+                merged["breakout_status_score"]
+            )
+        if "action" not in merged.columns:
+            merged["action"] = ""
+        if "breakout_action" in merged.columns:
+            merged["action"] = merged["action"].fillna(merged["breakout_action"])
+            merged.loc[merged["action"].astype(str).str.strip().eq(""), "action"] = (
+                merged["breakout_action"]
+            )
+
+        for col in [
+            "ticker", "breakout_status", "action", "final_blended_score",
+            "grade", "recommendation", "key_strengths", "key_risks",
+        ]:
+            if col not in merged.columns:
+                merged[col] = ""
+
+        merged["ticker"] = merged["ticker"].astype(str).str.upper()
+        merged["action"] = merged["action"].fillna("").astype(str)
+        merged["breakout_status"] = merged["breakout_status"].fillna("").astype(str)
+        merged["recommendation"] = merged["recommendation"].fillna("DATA_INSUFFICIENT").astype(str)
+        merged["final_blended_score"] = pd.to_numeric(
+            merged["final_blended_score"], errors="coerce"
+        ).round(1)
+
+        display_cols = [
+            "ticker", "breakout_status", "action", "final_blended_score",
+            "grade", "recommendation", "key_strengths", "key_risks",
+        ]
+        return merged[display_cols].sort_values(
+            by=["action", "final_blended_score", "ticker"],
+            ascending=[True, False, True],
+            na_position="last",
+        ).reset_index(drop=True)
+
+    def recommendation_style(value):
+        label = str(value).upper()
+        if label == "FUNDAMENTALLY_OK":
+            return "color: #3FB950; font-weight: 700;"
+        if label == "WATCH_WITH_CAUTION":
+            return "color: #D29922; font-weight: 700;"
+        if label == "AVOID_FUNDAMENTAL_RISK":
+            return "color: #F85149; font-weight: 700;"
+        if label == "DATA_INSUFFICIENT":
+            return "color: #8B949E; font-weight: 700;"
+        return ""
+
+    def render_decision_table(title, df, empty_message):
+        st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+        if df is None or df.empty:
+            st.info(empty_message)
+            return
+        if hasattr(df.style, "map"):
+            styled = df.style.map(recommendation_style, subset=["recommendation"])
+        else:
+            styled = df.style.applymap(recommendation_style, subset=["recommendation"])
+        if "final_blended_score" in df.columns:
+            styled = styled.format({"final_blended_score": "{:.1f}"}, na_rep="N/A")
+        st.dataframe(styled, use_container_width=True, hide_index=True)
+
+    candidate_decisions_df = build_candidate_decisions(
+        trade_plans_df,
+        fundamental_scores_df,
+    )
+    action_state = candidate_decisions_df["action"].astype(str).str.upper()
+    recommendation_state = candidate_decisions_df["recommendation"].astype(str).str.upper()
+
+    candidates_today = len(candidate_decisions_df)
+    watch_count = int(action_state.eq("WATCH").sum())
+    ready_count = int(action_state.eq("READY_IF_TRIGGERED").sum())
+    fundamentally_ok_count = int(recommendation_state.eq("FUNDAMENTALLY_OK").sum())
+    fundamental_block_count = int(
+        recommendation_state.isin(["AVOID_FUNDAMENTAL_RISK", "DATA_INSUFFICIENT"]).sum()
+    )
+    open_shadow_count = count_open_shadow_positions(shadow_positions_df)
+    dq_pass, dq_warn, dq_fail = data_quality_counts(data_quality_summary_df)
+
+    st.markdown('<div class="section-title">Research Summary</div>', unsafe_allow_html=True)
+    st.caption(f"Scorecard source: {scorecard_source}")
+    lab_cols = st.columns(7)
+    with lab_cols[0]:
+        st.metric("Total Candidates", candidates_today)
+    with lab_cols[1]:
+        st.metric("WATCH Candidates", watch_count)
+    with lab_cols[2]:
+        st.metric("READY_IF_TRIGGERED", ready_count)
+    with lab_cols[3]:
+        st.metric("Fundamentally OK", fundamentally_ok_count)
+    with lab_cols[4]:
+        st.metric("Fundamental Blocks", fundamental_block_count)
+    with lab_cols[5]:
+        st.metric("Open Shadow Positions", open_shadow_count)
+    with lab_cols[6]:
+        st.metric("Data Quality FAIL", dq_fail)
+
+    st.markdown("""
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 6px 0;font-family:'JetBrains Mono',monospace;font-size:0.78rem;">
+        <span style="color:#3FB950;">● FUNDAMENTALLY_OK</span>
+        <span style="color:#D29922;">● WATCH_WITH_CAUTION</span>
+        <span style="color:#F85149;">● AVOID_FUNDAMENTAL_RISK</span>
+        <span style="color:#8B949E;">● DATA_INSUFFICIENT</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    render_decision_table(
+        "Today's Candidate Decisions",
+        candidate_decisions_df,
+        "No candidate decision rows available yet.",
+    )
+
+    active_watchlist_df = candidate_decisions_df[
+        action_state.eq("WATCH")
+        | recommendation_state.eq("WATCH_WITH_CAUTION")
+    ].copy()
+    render_decision_table(
+        "Active Watchlist",
+        active_watchlist_df,
+        "No active watchlist candidates today.",
+    )
+
+    technically_ready_blocked_df = candidate_decisions_df[
+        action_state.eq("READY_IF_TRIGGERED")
+        & recommendation_state.isin(["AVOID_FUNDAMENTAL_RISK", "DATA_INSUFFICIENT"])
+    ].copy()
+    render_decision_table(
+        "Technically Ready but Fundamentally Blocked",
+        technically_ready_blocked_df,
+        "No technically ready candidates are fundamentally blocked today.",
+    )
+
+    def render_report_table(title, df, empty_message):
+        st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+        if df is None or df.empty:
+            st.info(empty_message)
+            return
+        st.dataframe(df, use_container_width=True, hide_index=True)
+
+    render_report_table(
+        "Shadow Positions",
+        shadow_positions_df,
+        "No open shadow positions in the current report.",
+    )
+
+    with st.expander("Breakout Shadow Candidates Today", expanded=False):
+        if breakout_today_df.empty:
+            st.info("No shadow candidates available yet.")
+        else:
+            st.dataframe(breakout_today_df, use_container_width=True, hide_index=True)
+
+    with st.expander("Breakout Review Summary", expanded=False):
+        if review_summary_df.empty:
+            st.info("No breakout review summary available yet.")
+        else:
+            st.dataframe(review_summary_df, use_container_width=True, hide_index=True)
+
+    st.markdown('<div class="section-title">Data Quality</div>', unsafe_allow_html=True)
+    if data_quality_summary_df.empty:
+        st.info("No data quality summary available yet.")
+    else:
+        st.dataframe(data_quality_summary_df, use_container_width=True, hide_index=True)
+
+    st.markdown('<div class="section-title">Breakout Daily Run Report</div>', unsafe_allow_html=True)
+    if breakout_daily_report:
+        st.markdown(breakout_daily_report)
+    else:
+        st.info("Breakout daily run report is not available yet.")
+
+    st.markdown('<div class="section-title">Breakout Review Today</div>', unsafe_allow_html=True)
+    if review_today_report:
+        st.markdown(review_today_report)
+    else:
+        st.info("Breakout review report is not available yet.")
+
+    st.markdown('<div class="section-title">Data Quality Report</div>', unsafe_allow_html=True)
+    if data_quality_report:
+        st.markdown(data_quality_report)
+    else:
+        st.info("Data quality report is not available yet.")
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 4 — SIDEBAR: MANUAL OVERRIDES
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1548,6 +1914,9 @@ with st.sidebar:
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    snapshot_status = "enabled" if DASHBOARD_WRITE_SNAPSHOT else "disabled"
+    st.caption(f"Dashboard write snapshot: {snapshot_status}")
 
     st.markdown("---")
 
