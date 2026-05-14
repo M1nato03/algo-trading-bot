@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-05-13 09:52:21",
-  "total_trades": 70,
+  "generated_at": "2026-05-14 09:52:32",
+  "total_trades": 78,
   "open_trades": 4,
-  "closed_trades": 66,
+  "closed_trades": 74,
   "win_rate_pct": 100.0,
-  "winners": 66,
+  "winners": 74,
   "losers": 0,
-  "total_realized_pnl": 175841.95,
-  "total_return_pct": 35.17,
-  "avg_pnl_per_trade": 2664.27,
-  "avg_pnl_pct": 13.78,
-  "avg_holding_days": 15.1,
-  "gross_profit": 175841.95,
+  "total_realized_pnl": 196510.19,
+  "total_return_pct": 39.3,
+  "avg_pnl_per_trade": 2655.54,
+  "avg_pnl_pct": 13.74,
+  "avg_holding_days": 15.3,
+  "gross_profit": 196510.19,
   "gross_loss": 0.0,
   "profit_factor": 9999.0,
-  "total_capital_deployed": 1364303.17,
+  "total_capital_deployed": 1520372.09,
   "current_deployed": 77437.85,
   "tranche_frequency": {
-    "T1": 70,
+    "T1": 78,
     "T2": 0,
     "T3": 0
   },
   "exit_reason_breakdown": {
-    "SMA200_MEAN_REVERSION": 66
+    "SMA200_MEAN_REVERSION": 74
   },
   "best_trade": {
     "trade_id": "PB014",
