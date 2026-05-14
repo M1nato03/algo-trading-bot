@@ -1,0 +1,9 @@
+symbol,yf_symbol,company_name,decision_bucket,eligibility_stage,intended_use,strategy_context,source_batch,approved_for_production,approved_for_live,notes
+HAL,HAL.NS,Hindustan Aeronautics Limited,MOMENTUM,PAPER_ELIGIBLE_CANDIDATE,PAPER_OBSERVATION,Defence momentum / breakout research,BATCH_1_UNIVERSE_REVIEW,NO,NO,Valuation caution; paper first
+NMDC,NMDC.NS,NMDC Limited,MOMENTUM,PAPER_ELIGIBLE_CANDIDATE,PAPER_OBSERVATION,PSU commodity momentum / valuation support,BATCH_1_UNIVERSE_REVIEW,NO,NO,Commodity cyclicality risk
+OFSS,OFSS.NS,Oracle Financial Services Software Limited,MOMENTUM,PAPER_ELIGIBLE_CANDIDATE,PAPER_OBSERVATION,IT / financial software momentum,BATCH_1_UNIVERSE_REVIEW,NO,NO,Valuation high; paper first
+ZYDUSLIFE,ZYDUSLIFE.NS,Zydus Lifesciences Limited,MOMENTUM,APPROVED_CANDIDATE_AFTER_CHART_REVIEW,FINAL_CHART_REVIEW_REQUIRED,Healthcare momentum,BATCH_1_UNIVERSE_REVIEW,NO,NO,Do not promote until final manual chart review
+IGL,IGL.NS,Indraprastha Gas Limited,POOL_B_RESEARCH,POOL_B_RESEARCH_CANDIDATE,RESEARCH_ONLY,Mean reversion / Pool B-style research,BATCH_1_UNIVERSE_REVIEW,NO,NO,Below SMA200 / drawdown structure
+IEX,IEX.NS,Indian Energy Exchange Limited,RESEARCH_ONLY,RESEARCH_ONLY,RESEARCH_ONLY,Platform/exchange-style special valuation research,BATCH_1_UNIVERSE_REVIEW,NO,NO,Regulatory and valuation special case
+MRF,MRF.NS,MRF Limited,RESEARCH_ONLY,RESEARCH_ONLY,RESEARCH_ONLY,High-price/account-sizing research,BATCH_1_UNIVERSE_REVIEW,NO,NO,High ticket price; sizing practicality issue
+CONCOR,CONCOR.NS,Container Corporation of India Limited,WATCH_ONLY,WATCH_ONLY,WATCH_ONLY,Railway/logistics thematic watch,BATCH_1_UNIVERSE_REVIEW,NO,NO,Fundamental/valuation concerns

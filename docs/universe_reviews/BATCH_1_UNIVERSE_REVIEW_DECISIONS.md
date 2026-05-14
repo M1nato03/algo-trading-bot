@@ -25,6 +25,8 @@ The following local reports and tools were utilized to generate these decisions:
 | **MRF** | `RESEARCH_ONLY` | Fairly priced but high ticket price and account sizing practicality issue. |
 | **CONCOR** | `WATCH_ONLY` | Railway/logistics theme, above SMA200 but fundamental/valuation concerns. |
 
+**Note:** These Batch 1 candidates have been copied into `config/research_universe_candidates.csv` for research/paper-only observation as per the [Research Universe Candidate Policy](docs/universe_reviews/RESEARCH_UNIVERSE_CANDIDATE_POLICY.md).
+
 ## 4. Decision Buckets
 
 - **Momentum / Paper Candidates**: HAL, NMDC, OFSS
