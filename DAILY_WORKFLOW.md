@@ -13,6 +13,24 @@ cd E:\Python\python_youtube\project
 python research\run_breakout_research_daily.py
 ```
 
+### Research Pipeline Chain (9 steps)
+The runner executes these scripts in order:
+```
+1. research/corporate_action_data_guard.py --max-symbols 200   ← Pre-flight safety guard
+2. research/breakout_shadow_tracker.py
+3. research/breakout_trade_plan_generator.py
+4. research/fundamental_scorecard_v2.py --max-symbols 200
+5. research/valuation_reverse_dcf_mvp.py --max-symbols 200
+6. research/breakout_shadow_position_tracker.py
+7. research/breakout_review_agent.py
+8. research/market_regime_critic_agent.py
+9. research/data_quality_agent.py                              ← Validates all prior output
+```
+
+> [!NOTE]
+> Step 1 (Corporate Action Guard) runs as a non-mutating pre-flight audit only.
+> It does NOT affect Pool A or Pool B execution logic in any way.
+
 ## 2. Automated Execution (Batch File)
 The script `run_breakout_daily.bat` is configured to run the pipeline with all safety gates armed (`TRADING_MODE=paper`, `LIVE_TRADING_ENABLED=false`).
 
@@ -71,6 +89,8 @@ After the scheduled runs complete, use the [DAILY_REVIEW_CHECKLIST.md](file:///e
 - **Primary Report:** [breakout_daily_run_report.md](file:///E:/Python/python_youtube/project/reports/breakout_shadow_tracking/breakout_daily_run_report.md)
 - **Candidate Journal:** [breakout_candidate_journal.csv](file:///E:/Python/python_youtube/project/reports/breakout_reviews/breakout_candidate_journal.csv)
 - **Scorecard v2:** [fundamental_scorecard_v2.csv](file:///E:/Python/python_youtube/project/reports/fundamental_scorecard/fundamental_scorecard_v2.csv)
+- **Data Integrity Guard:** [corporate_action_data_guard_report.md](file:///E:/Python/python_youtube/project/reports/data_integrity/corporate_action_data_guard_report.md)
+- **Manual Review Queue:** [symbol_manual_review_queue.csv](file:///E:/Python/python_youtube/project/reports/data_integrity/symbol_manual_review_queue.csv)
 - **Data Health:** [data_quality_report.md](file:///E:/Python/python_youtube/project/reports/data_quality/data_quality_report.md)
 - **Sentiment Scores:** `sentiment_scores.json`
 - **Portfolio History:** `daily_prices.json`

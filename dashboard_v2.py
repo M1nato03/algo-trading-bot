@@ -1628,6 +1628,7 @@ with tab7:
     fundamental_dir = os.path.join(BASE, "reports", "fundamental_scorecard")
     data_quality_dir = os.path.join(BASE, "reports", "data_quality")
     valuation_dir = os.path.join(BASE, "reports", "valuation_model")
+    data_integrity_dir = os.path.join(BASE, "reports", "data_integrity")
 
     breakout_daily_report, breakout_daily_err = safe_read_text(
         os.path.join(breakout_dir, "breakout_daily_run_report.md")
@@ -1686,6 +1687,15 @@ with tab7:
     valuation_report, valuation_report_err = safe_read_text(
         os.path.join(valuation_dir, "valuation_reverse_dcf_report.md")
     )
+    guard_snapshot_df, guard_snapshot_err = safe_read_csv(
+        os.path.join(data_integrity_dir, "corporate_action_data_guard_snapshot.csv")
+    )
+    guard_review_queue_df, guard_review_queue_err = safe_read_csv(
+        os.path.join(data_integrity_dir, "symbol_manual_review_queue.csv")
+    )
+    guard_report, guard_report_err = safe_read_text(
+        os.path.join(data_integrity_dir, "corporate_action_data_guard_report.md")
+    )
 
     report_warnings = [
         err for err in [
@@ -1693,6 +1703,7 @@ with tab7:
             shadow_positions_err, review_today_err, review_summary_err,
             review_journal_err, fundamental_scores_err, data_quality_report_err,
             data_quality_summary_err, valuation_snapshot_err, valuation_report_err,
+            guard_snapshot_err, guard_review_queue_err, guard_report_err,
         ]
         if err
     ]
@@ -2120,6 +2131,59 @@ with tab7:
         st.markdown(data_quality_report)
     else:
         st.info("Data quality report is not available yet.")
+
+    # ── Corporate Action & Data Integrity Guard (read-only) ──────────────────
+    st.markdown('<div class="section-title">🛡️ Corporate Action & Data Integrity Guard</div>', unsafe_allow_html=True)
+    st.caption(
+        "Research-only. Identifies data anomalies, unadjusted corporate actions, and bad OHLC that could "
+        "cause false Pool B / breakout signals. Does not affect live trading."
+    )
+
+    if guard_snapshot_df is not None and not guard_snapshot_df.empty and "guard_state" in guard_snapshot_df.columns:
+        guard_state_counts = guard_snapshot_df["guard_state"].value_counts().to_dict()
+        blocks_now = len(
+            guard_snapshot_df[
+                guard_snapshot_df.get("recommended_action", pd.Series(dtype=str)) == "BLOCK_NEW_ENTRIES"
+                if "recommended_action" in guard_snapshot_df.columns
+                else pd.Series(False, index=guard_snapshot_df.index)
+            ]
+        )
+
+        guard_metric_cols = st.columns(6)
+        with guard_metric_cols[0]:
+            st.metric("DATA_OK", int(guard_state_counts.get("DATA_OK", 0)))
+        with guard_metric_cols[1]:
+            st.metric("DATA_WARNING", int(guard_state_counts.get("DATA_WARNING", 0)))
+        with guard_metric_cols[2]:
+            st.metric("CORP_ACTION", int(guard_state_counts.get("CORPORATE_ACTION_RECENT", 0)))
+        with guard_metric_cols[3]:
+            st.metric("ADJ_UNVERIFIED", int(guard_state_counts.get("ADJUSTMENT_UNVERIFIED", 0)))
+        with guard_metric_cols[4]:
+            st.metric("BAD_OHLC", int(guard_state_counts.get("BAD_OHLC", 0)))
+        with guard_metric_cols[5]:
+            st.metric("BLOCK_NEW_ENTRIES", int(guard_state_counts.get("BLOCK_NEW_ENTRIES", 0)),
+                      delta=None if blocks_now == 0 else f"{blocks_now} blocked",
+                      delta_color="inverse")
+
+        if blocks_now > 0:
+            st.error(
+                f"⛔ {blocks_now} symbol(s) have BLOCK_NEW_ENTRIES status. "
+                "Do not trust affected symbols for new Pool B/breakout entries until reviewed."
+            )
+
+        if guard_review_queue_df is not None and not guard_review_queue_df.empty:
+            st.markdown("**Manual Review Queue**")
+            st.dataframe(guard_review_queue_df, use_container_width=True, hide_index=True)
+        else:
+            st.success("✅ No symbols in manual review queue.")
+
+        with st.expander("Corporate Action Guard Report", expanded=False):
+            if guard_report:
+                st.markdown(guard_report)
+            else:
+                st.info("Guard markdown report is not available yet.")
+    else:
+        st.info("Corporate Action & Data Integrity Guard report not yet generated. Run `python research/corporate_action_data_guard.py --max-symbols 200` first.")
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 4 — SIDEBAR: MANUAL OVERRIDES

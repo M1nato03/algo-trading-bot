@@ -18,7 +18,7 @@ def classify_decision(action, fund_rec):
     else:
         return "DATA_INSUFFICIENT"
 
-def generate_review_note(ticker, status, action, fund_score, fund_grade, fund_rec, decision, entry_trigger, risk_note, val_class="", val_score="", val_growth="", val_source=""):
+def generate_review_note(ticker, status, action, fund_score, fund_grade, fund_rec, decision, entry_trigger, risk_note, val_class="", val_score="", val_growth="", val_source="", guard_state="", guard_action=""):
     note = f"Technical: {status} -> {action}. "
     
     if pd.isna(fund_score) or fund_score == "":
@@ -43,6 +43,19 @@ def generate_review_note(ticker, status, action, fund_score, fund_grade, fund_re
             v_note = f"Valuation: {val_class}."
             
         note += f"Valuation [{val_score}]: {v_note} "
+        
+    if guard_state:
+        if guard_state == "DATA_OK":
+            g_note = "clean"
+        elif guard_state == "CORPORATE_ACTION_RECENT":
+            g_note = "watch adjustment / verify chart"
+        elif guard_state == "BLOCK_NEW_ENTRIES":
+            g_note = "warning only for now"
+        elif guard_state == "ADJUSTMENT_UNVERIFIED":
+            g_note = "manual review required"
+        else:
+            g_note = guard_state
+        note += f"Guard: {g_note}. "
         
     if decision == "TECHNICAL_READY_BUT_FUNDAMENTAL_BLOCK":
         note += "Blocked from shadow position due to fundamental risk."
@@ -101,6 +114,18 @@ def run_review_agent():
     val_file = os.path.join("reports", "valuation_model", "valuation_reverse_dcf_snapshot.csv")
     if os.path.exists(val_file):
         df_val = pd.read_csv(val_file)
+
+    df_guard = pd.DataFrame()
+    guard_file = os.path.join("reports", "data_integrity", "corporate_action_data_guard_snapshot.csv")
+    if os.path.exists(guard_file):
+        df_guard = pd.read_csv(guard_file)
+        # Normalise ticker: strip .NS/.BO so it matches bare symbols in trade plans
+        if not df_guard.empty and 'ticker' in df_guard.columns:
+            df_guard['_ticker_bare'] = (
+                df_guard['ticker'].str.upper()
+                .str.replace(r'\.(NS|BO)$', '', regex=True)
+                .str.strip()
+            )
             
     today_str = datetime.date.today().isoformat()
     journal_records = []
@@ -131,6 +156,15 @@ def run_review_agent():
                 v_score = v_row.iloc[0].get('valuation_risk_score', "")
                 v_growth = v_row.iloc[0].get('implied_growth_base', "")
                 v_source = v_row.iloc[0].get('cashflow_source', "")
+
+        g_state, g_action = "", ""
+        if not df_guard.empty and '_ticker_bare' in df_guard.columns:
+            # Match bare symbol (MCX) against normalised guard ticker (stripped of .NS/.BO)
+            sym_upper = str(sym).upper().strip()
+            g_row = df_guard[df_guard['_ticker_bare'] == sym_upper]
+            if not g_row.empty:
+                g_state = g_row.iloc[0].get('guard_state', "")
+                g_action = g_row.iloc[0].get('recommended_action', "")
                 
         decision = classify_decision(action, f_rec)
         next_cond = get_next_condition(decision, trigger)
@@ -140,7 +174,7 @@ def run_review_agent():
             
         review_note = generate_review_note(
             sym, b_status, action, f_score, f_grade, f_rec, decision, trigger, r_note,
-            v_class, v_score, v_growth, v_source
+            v_class, v_score, v_growth, v_source, g_state, g_action
         )
         
         record = {
@@ -155,6 +189,8 @@ def run_review_agent():
             'valuation_risk_score': v_score,
             'implied_growth_base': v_growth,
             'cashflow_source': v_source,
+            'guard_state': g_state,
+            'guard_recommended_action': g_action,
             'decision_outcome': decision,
             'next_condition': next_cond,
             'risk_notes': r_note,

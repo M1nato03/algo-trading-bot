@@ -40,7 +40,10 @@ def run_data_quality_agent():
         "volatility_diagnostics": {"path": os.path.join("reports", "market_regime", "volatility_diagnostics.csv"), "core": True},
         "daily_run_report": {"path": os.path.join("reports", "breakout_shadow_tracking", "breakout_daily_run_report.md"), "core": True},
         "valuation_snapshot": {"path": os.path.join("reports", "valuation_model", "valuation_reverse_dcf_snapshot.csv"), "core": True},
-        "valuation_report": {"path": os.path.join("reports", "valuation_model", "valuation_reverse_dcf_report.md"), "core": True}
+        "valuation_report": {"path": os.path.join("reports", "valuation_model", "valuation_reverse_dcf_report.md"), "core": True},
+        "guard_snapshot": {"path": os.path.join("reports", "data_integrity", "corporate_action_data_guard_snapshot.csv"), "core": True},
+        "guard_report": {"path": os.path.join("reports", "data_integrity", "corporate_action_data_guard_report.md"), "core": True},
+        "guard_review_queue": {"path": os.path.join("reports", "data_integrity", "symbol_manual_review_queue.csv"), "core": False}
     }
 
     skipped_files = [
@@ -56,7 +59,8 @@ def run_data_quality_agent():
         "fund_candidates_v2": ['ticker', 'sector', 'industry', 'universe_relative_score', 'sector_relative_score', 'final_blended_score', 'grade', 'recommendation'],
         "journal": ['date', 'ticker', 'breakout_status', 'technical_action', 'fundamental_score', 'fundamental_grade', 'fundamental_recommendation', 'decision_outcome', 'next_condition', 'risk_notes', 'review_note'],
         "volatility_diagnostics": ['volatility_state', 'realized_vol20', 'realized_vol60', 'vol20_vol60_ratio', 'vol_acceleration', 'atr_percentile_252d', 'clustering_score'],
-        "valuation_snapshot": ['ticker', 'valuation_classification', 'valuation_risk_score', 'implied_growth_base', 'cashflow_source', 'marketCap']
+        "valuation_snapshot": ['ticker', 'valuation_classification', 'valuation_risk_score', 'implied_growth_base', 'cashflow_source', 'marketCap'],
+        "guard_snapshot": ['ticker', 'guard_state', 'recommended_action', 'manual_review_required', 'issue_type', 'latest_close', 'one_day_return_pct', 'corporate_action_detected']
     }
     
     # A. File Existence & Freshness
@@ -292,6 +296,61 @@ def run_data_quality_agent():
 
         check_numeric_between(df, "valuation_risk_score", 0, 100, "Sanity_Valuation_Risk_Score_Bounds", allow_missing=True)
         check_numeric_between(df, "implied_growth_base", -50, 100, "Sanity_Valuation_Implied_Growth_Bounds", allow_missing=True)
+
+    if "guard_snapshot" in data_cache:
+        df = data_cache["guard_snapshot"]
+        valid_guard_states = {
+            'DATA_OK',
+            'DATA_WARNING',
+            'CORPORATE_ACTION_RECENT',
+            'ADJUSTMENT_UNVERIFIED',
+            'BAD_OHLC',
+            'MANUAL_REVIEW_REQUIRED',
+            'BLOCK_NEW_ENTRIES'
+        }
+        if 'guard_state' in df.columns:
+            states = set(df['guard_state'].dropna().astype(str))
+            invalid = states - valid_guard_states
+            if invalid:
+                add_check(results, "Sanity_Guard_State", "FAIL", "HIGH", f"Invalid guard states found: {invalid}")
+            else:
+                add_check(results, "Sanity_Guard_State", "PASS", "LOW", "All guard states valid.")
+
+        valid_rec_actions = {
+            'ALLOW',
+            'WATCH',
+            'BLOCK_NEW_ENTRIES',
+            'MANUAL_REVIEW',
+            'DATA_INSUFFICIENT'
+        }
+        if 'recommended_action' in df.columns:
+            actions = set(df['recommended_action'].dropna().astype(str))
+            invalid = actions - valid_rec_actions
+            if invalid:
+                add_check(results, "Sanity_Guard_RecAction", "FAIL", "HIGH", f"Invalid recommended actions found: {invalid}")
+            else:
+                add_check(results, "Sanity_Guard_RecAction", "PASS", "LOW", "All recommended actions valid.")
+                
+        check_numeric_min(df, "latest_close", 0.0001, "Sanity_Guard_Latest_Close_GT_0", allow_missing=True)
+        
+        if 'recommended_action' in df.columns and 'guard_state' in df.columns:
+            blocks = df[df['recommended_action'] == 'BLOCK_NEW_ENTRIES']
+            if not blocks.empty:
+                add_check(results, "Guard_Blocks_Detected", "WARN", "HIGH", f"{len(blocks)} symbols blocked for new entries.")
+            else:
+                add_check(results, "Guard_Blocks_Detected", "PASS", "LOW", "No symbols blocked.")
+                
+            bad_ohlc = df[df['guard_state'] == 'BAD_OHLC']
+            if not bad_ohlc.empty:
+                add_check(results, "Guard_Bad_OHLC", "FAIL", "HIGH", f"{len(bad_ohlc)} symbols have BAD_OHLC state.")
+            else:
+                add_check(results, "Guard_Bad_OHLC", "PASS", "LOW", "No BAD_OHLC symbols.")
+                
+            adj_unv = df[df['guard_state'] == 'ADJUSTMENT_UNVERIFIED']
+            if not adj_unv.empty:
+                add_check(results, "Guard_Adj_Unverified", "WARN", "MEDIUM", f"{len(adj_unv)} symbols have ADJUSTMENT_UNVERIFIED state.")
+            else:
+                add_check(results, "Guard_Adj_Unverified", "PASS", "LOW", "No ADJUSTMENT_UNVERIFIED symbols.")
 
     # E. Skipped Symbol Monitoring
     skip_records = []

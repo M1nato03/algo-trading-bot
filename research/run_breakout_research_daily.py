@@ -83,6 +83,7 @@ def generate_daily_runner():
     print("-" * 80)
 
     scripts = [
+        os.path.join("research", "corporate_action_data_guard.py") + " --max-symbols 200",
         os.path.join("research", "breakout_shadow_tracker.py"),
         os.path.join("research", "breakout_trade_plan_generator.py"),
         os.path.join("research", "fundamental_scorecard_v2.py") + " --max-symbols 200",
@@ -210,6 +211,30 @@ def generate_daily_runner():
         except:
             pass
 
+    # 9. Corporate Action / Data Guard
+    guard_csv = os.path.join("reports", "data_integrity", "corporate_action_data_guard_snapshot.csv")
+    guard_counts = {}
+    blocks_count = 0
+    df_guard = pd.DataFrame()
+    if os.path.exists(guard_csv):
+        try:
+            df_guard = pd.read_csv(guard_csv)
+            if not df_guard.empty and 'guard_state' in df_guard.columns:
+                guard_counts = df_guard['guard_state'].value_counts().to_dict()
+                blocks_count = len(df_guard[df_guard['recommended_action'] == 'BLOCK_NEW_ENTRIES'])
+        except:
+            pass
+            
+    review_queue_csv = os.path.join("reports", "data_integrity", "symbol_manual_review_queue.csv")
+    manual_review_symbols = []
+    if os.path.exists(review_queue_csv):
+        try:
+            df_review = pd.read_csv(review_queue_csv)
+            if not df_review.empty and 'ticker' in df_review.columns:
+                manual_review_symbols = df_review['ticker'].tolist()
+        except:
+            pass
+
     # Generate Markdown Report
     report_md = f"""# Breakout Daily Run Report
 **Generated on:** {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
@@ -319,6 +344,23 @@ def generate_daily_runner():
         reasonable = val_counts.get("UNDERVALUED_OR_REASONABLE", 0)
         report_md += f"\n- EXTREME growth expectation names: {extreme}\n"
         report_md += f"- UNDERVALUED_OR_REASONABLE names: {reasonable}\n"
+
+    if not df_guard.empty:
+        report_md += f"\n## Corporate Action & Data Integrity Guard\n"
+        if guard_counts:
+            for k, v in guard_counts.items():
+                report_md += f"- **{k}**: {v}\n"
+        
+        report_md += f"\n- **BLOCK_NEW_ENTRIES Count**: {blocks_count}\n"
+        
+        if manual_review_symbols:
+            report_md += f"- **Manual Review Queue**: {', '.join(manual_review_symbols)}\n"
+        else:
+            report_md += f"- **Manual Review Queue**: None\n"
+            
+        if blocks_count > 0:
+            report_md += "\n> [!CAUTION]\n"
+            report_md += "> **Do not trust affected symbols for new Pool B/breakout entries until reviewed.**\n"
 
     if not df_dq_summary.empty:
 

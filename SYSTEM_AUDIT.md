@@ -175,6 +175,7 @@ Current behavior:
 
 - See `MULTI_MODEL_ARCHITECTURE.md` for the comprehensive definition of model families, their interactions, and the system-wide execution roadmap.
 - See `VALUATION_MODEL_DESIGN.md` for the MVP design of the Reverse DCF valuation filter layer.
+- See `CORPORATE_ACTION_DATA_GUARD_DESIGN.md` for the Corporate Action & Data Integrity Guard — now fully integrated into the daily pre-flight chain (Step 1 of 9). It runs as a research-only audit via `research/corporate_action_data_guard.py` and does NOT affect production Pool A/B execution. Guard states are surfaced in the Research Lab tab of `dashboard_v2.py` and recorded in the breakout review journal.
 - See `AI_AGENT_ARCHITECTURE.md` for the overarching philosophy, safety boundaries, current agents (like the Breakout Review Agent), and future agent roadmap.
 
 ## Pool B Exit Mode Configuration
