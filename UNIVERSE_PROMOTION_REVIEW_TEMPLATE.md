@@ -70,3 +70,7 @@ Immediately **REJECT** or **HOLD** if:
 ## 9. Next Recommended Task
 **Create `research/universe_promotion_review_sheet.py`**:
 This script will automate the creation of a blank review CSV from `universe_theme_shortlist.csv` to `reports/universe_audit/universe_promotion_review_sheet.csv`, pre-filling technical metrics to save time during manual review.
+
+## 10. Historical Review Records
+Completed reviews are stored in `docs/universe_reviews/`.
+For an example of a completed batch review, see: [BATCH_1_UNIVERSE_REVIEW_DECISIONS.md](docs/universe_reviews/BATCH_1_UNIVERSE_REVIEW_DECISIONS.md)
