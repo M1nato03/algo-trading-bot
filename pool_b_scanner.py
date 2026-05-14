@@ -227,6 +227,68 @@ def _fresh_portfolio():
         "scan_count":         0,
     }
 
+def _open_position_tickers(portfolio):
+    positions = portfolio.get("positions", {})
+    return {
+        ticker
+        for ticker, pos in positions.items()
+        if isinstance(pos, dict) and pos.get("total_shares", 0) > 0
+    }
+
+
+def _has_sell_after(portfolio, ticker, entry_date):
+    for trade in portfolio.get("trade_history", []):
+        if trade.get("ticker") != ticker or trade.get("action") != "SELL":
+            continue
+        sell_date = str(trade.get("date") or "")
+        if not entry_date or sell_date >= str(entry_date):
+            return True
+    return False
+
+
+def _backup_has_unclosed_positions(primary, backup):
+    primary_open = _open_position_tickers(primary)
+    backup_open = _open_position_tickers(backup)
+    missing = backup_open - primary_open
+    if not missing:
+        return False, []
+
+    suspicious = []
+    backup_positions = backup.get("positions", {})
+    backup_trades = backup.get("trade_history", [])
+    for ticker in sorted(missing):
+        entry_date = backup_positions.get(ticker, {}).get("entry_date")
+        has_backup_buy = any(
+            trade.get("ticker") == ticker and trade.get("action") == "BUY"
+            for trade in backup_trades
+        )
+        if has_backup_buy and not _has_sell_after(primary, ticker, entry_date):
+            suspicious.append(ticker)
+    return bool(suspicious), suspicious
+
+
+def _load_backup_if_primary_lost_positions(primary):
+    backup = TRADES_FILE + ".bak"
+    if not os.path.exists(backup):
+        return None
+    try:
+        backup_data = safe_load_json(backup, None, create_if_missing=False)
+        if not isinstance(backup_data, dict):
+            return None
+    except ValueError:
+        return None
+
+    should_restore, missing = _backup_has_unclosed_positions(primary, backup_data)
+    if should_restore:
+        log(
+            "SAFETY: primary Pool B state is missing unclosed backup position(s): "
+            + ", ".join(missing)
+            + ". Loading backup instead.",
+            "",
+        )
+        return backup_data
+    return None
+
 
 def load_portfolio():
     backup = TRADES_FILE + ".bak"
@@ -248,6 +310,11 @@ def load_portfolio():
                             return _fresh_portfolio()
                     except ValueError:
                         pass
+
+                if path == TRADES_FILE:
+                    recovered = _load_backup_if_primary_lost_positions(data)
+                    if recovered:
+                        return recovered
 
                 if path == backup:
                     log("⚠️  Primary trades file corrupt — loaded from backup", "")
@@ -438,16 +505,52 @@ def get_atr14(df):
     return float(val) if pd.notna(val) else None
 
 
+def _latest_close_from_df(df):
+    if df is None or df.empty:
+        return None
+    df = _fix_columns(df.copy())
+    if "Close" not in df.columns:
+        return None
+    close = pd.to_numeric(df["Close"], errors="coerce").dropna()
+    if close.empty:
+        return None
+    price = float(close.iloc[-1])
+    return price if price > 0 else None
+
+
 def get_live_price(ticker):
-    """Quick 5-day fetch to get the latest closing price only."""
+    """
+    Fetch the freshest mark-to-market price available.
+    Intraday/quote data is preferred for dashboard MTM; daily close is only a
+    final fallback so restored states do not display stale previous-day prices.
+    """
     try:
-        df = yf.download(ticker, period="5d", auto_adjust=True, progress=False)
-        df = _fix_columns(df)
-        df.dropna(inplace=True)
-        if not df.empty:
-            return float(df["Close"].iloc[-1])
+        yf_ticker = yf.Ticker(ticker)
+        fast_info = getattr(yf_ticker, "fast_info", {}) or {}
+        for key in ("last_price", "regular_market_price", "lastPrice", "regularMarketPrice"):
+            price = _safe_float(fast_info.get(key), 0.0)
+            if price > 0:
+                return price
     except Exception:
         pass
+
+    for interval in ("1m", "2m", "5m", "15m"):
+        try:
+            df = yf.Ticker(ticker).history(period="1d", interval=interval, auto_adjust=True)
+            price = _latest_close_from_df(df)
+            if price:
+                return price
+        except Exception:
+            pass
+
+    for interval in ("5m", "15m", "1d"):
+        try:
+            df = yf.download(ticker, period="5d", interval=interval, auto_adjust=True, progress=False)
+            price = _latest_close_from_df(df)
+            if price:
+                return price
+        except Exception:
+            pass
     return None
 
 
@@ -480,15 +583,17 @@ def _position_price_snapshot(ticker, pos):
     if df is not None and not df.empty:
         indicators = get_indicators(df)
         if indicators:
-            current_price, sma200, rsi, dist = indicators
+            daily_close, sma200, rsi, _ = indicators
+            current_price = daily_close
         else:
             try:
                 current_price = float(df["Close"].iloc[-1])
             except Exception:
                 current_price = None
 
-    if current_price is None:
-        current_price = get_live_price(ticker)
+    live_price = get_live_price(ticker)
+    if live_price and live_price > 0:
+        current_price = live_price
     if current_price is None or current_price <= 0:
         current_price = stored_price if stored_price > 0 else avg_entry
 
@@ -496,8 +601,7 @@ def _position_price_snapshot(ticker, pos):
         sma200 = _safe_float(pos.get("sma200"), avg_entry)
     if rsi is None:
         rsi = _safe_float(pos.get("rsi"), 50.0)
-    if dist is None:
-        dist = ((current_price - sma200) / sma200 * 100) if sma200 > 0 else 0.0
+    dist = ((current_price - sma200) / sma200 * 100) if sma200 > 0 else 0.0
 
     return {
         "current_price": float(current_price),
@@ -1484,7 +1588,7 @@ def process_entries(portfolio, universe, today_str):
 # ─────────────────────────────────────────────────────────────────────────────
 # 11. Export dip_buyer_status.json  (for the Streamlit dashboard)
 # ─────────────────────────────────────────────────────────────────────────────
-def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str):
+def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=True):
     """
     Write a fresh dip_buyer_status.json that the dashboard reads.
     Schema matches exactly what dashboard.py Section 3 expects:
@@ -1497,6 +1601,11 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
       }
     """
     # ── Compute current equity = cash + mark-to-market positions ─────────────
+    if sync_prices:
+        synced, _ = sync_open_position_prices(portfolio)
+        if synced:
+            log(f"Price sync complete: {synced} open position(s) marked to market")
+
     mtm_value = 0.0
     positions_data = []
 
@@ -1644,7 +1753,7 @@ def refresh_pool_b_prices():
     nifty_sma = _safe_float(previous_status.get("nifty_sma200"), 0.0)
     nifty_gap = _safe_float(previous_status.get("nifty_gap_pct"), 0.0)
 
-    export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+    export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
 
     try:
         from pool_b_history import rebuild_from_scanner_data, run_analytics as _analytics
@@ -1723,7 +1832,7 @@ def run_scan():
             synced, _ = sync_open_position_prices(portfolio)
             log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
-            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
 
         print(f"\n✅ BULL regime scan complete | Exits: {n_exited}")
         with open(LOG_FILE, "a", encoding="utf-8") as f:
@@ -1753,7 +1862,7 @@ def run_scan():
             synced, _ = sync_open_position_prices(portfolio)
             log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
-            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+            export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
         return
     log(f"Universe: {len(universe)} stocks loaded (NIFTY 200 target)")
 
@@ -1783,7 +1892,7 @@ def run_scan():
         print("\n📊 DRY RUN: Dashboard status export skipped.")
     else:
         print("\n📊 Exporting dashboard status...")
-        export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+        export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
 
     # ── Step 7: Summary ───────────────────────────────────────────────────────
     open_count = _count_open_positions(portfolio)
