@@ -1627,6 +1627,7 @@ with tab7:
     review_dir = os.path.join(BASE, "reports", "breakout_reviews")
     fundamental_dir = os.path.join(BASE, "reports", "fundamental_scorecard")
     data_quality_dir = os.path.join(BASE, "reports", "data_quality")
+    valuation_dir = os.path.join(BASE, "reports", "valuation_model")
 
     breakout_daily_report, breakout_daily_err = safe_read_text(
         os.path.join(breakout_dir, "breakout_daily_run_report.md")
@@ -1645,6 +1646,9 @@ with tab7:
     )
     review_summary_df, review_summary_err = safe_read_csv(
         os.path.join(review_dir, "breakout_review_summary.csv")
+    )
+    review_journal_df, review_journal_err = safe_read_csv(
+        os.path.join(review_dir, "breakout_candidate_journal.csv")
     )
     scorecard_v2_path = os.path.join(
         fundamental_dir, "fundamental_scorecard_v2_breakout_candidates.csv"
@@ -1676,13 +1680,19 @@ with tab7:
     data_quality_summary_df, data_quality_summary_err = safe_read_csv(
         os.path.join(data_quality_dir, "data_quality_summary.csv")
     )
+    valuation_snapshot_df, valuation_snapshot_err = safe_read_csv(
+        os.path.join(valuation_dir, "valuation_reverse_dcf_snapshot.csv")
+    )
+    valuation_report, valuation_report_err = safe_read_text(
+        os.path.join(valuation_dir, "valuation_reverse_dcf_report.md")
+    )
 
     report_warnings = [
         err for err in [
             breakout_daily_err, breakout_today_err, trade_plans_err,
             shadow_positions_err, review_today_err, review_summary_err,
-            fundamental_scores_err, data_quality_report_err,
-            data_quality_summary_err,
+            review_journal_err, fundamental_scores_err, data_quality_report_err,
+            data_quality_summary_err, valuation_snapshot_err, valuation_report_err,
         ]
         if err
     ]
@@ -1691,13 +1701,17 @@ with tab7:
     if scorecard_notice:
         st.info(scorecard_notice)
 
-    def build_candidate_decisions(trade_df, score_df):
+    def lab_ticker_key(value):
+        return str(value).upper().replace(".NS", "").replace(".BO", "").strip()
+
+    def build_candidate_decisions(trade_df, score_df, journal_df, valuation_df):
         """Merge technical breakout plan state with scorecard recommendation state."""
         tech_cols = ["ticker", "breakout_status", "action"]
         if trade_df is not None and not trade_df.empty and "ticker" in trade_df.columns:
             tech = trade_df[[col for col in tech_cols if col in trade_df.columns]].copy()
+            tech["ticker_key"] = tech["ticker"].map(lab_ticker_key)
         else:
-            tech = pd.DataFrame(columns=["ticker"])
+            tech = pd.DataFrame(columns=["ticker", "ticker_key"])
 
         score_cols = [
             "ticker", "breakout_status", "breakout_action", "final_blended_score",
@@ -1705,16 +1719,27 @@ with tab7:
         ]
         if score_df is not None and not score_df.empty and "ticker" in score_df.columns:
             scores = score_df[[col for col in score_cols if col in score_df.columns]].copy()
+            scores["ticker_key"] = scores["ticker"].map(lab_ticker_key)
         else:
-            scores = pd.DataFrame(columns=["ticker"])
+            scores = pd.DataFrame(columns=["ticker", "ticker_key"])
 
         if tech.empty and scores.empty:
             return pd.DataFrame(columns=[
                 "ticker", "breakout_status", "action", "final_blended_score",
                 "grade", "recommendation", "key_strengths", "key_risks",
+                "valuation_classification", "valuation_risk_score",
+                "implied_growth_base", "cashflow_source",
             ])
 
-        merged = pd.merge(tech, scores, on="ticker", how="outer", suffixes=("", "_score"))
+        merged = pd.merge(
+            tech,
+            scores,
+            on="ticker_key",
+            how="outer",
+            suffixes=("", "_score"),
+        )
+        if "ticker_score" in merged.columns:
+            merged["ticker"] = merged.get("ticker", "").fillna(merged["ticker_score"])
 
         if "breakout_status_score" in merged.columns:
             merged["breakout_status"] = merged.get("breakout_status", "").fillna(
@@ -1728,9 +1753,56 @@ with tab7:
                 merged["breakout_action"]
             )
 
+        valuation_cols = [
+            "ticker", "valuation_classification", "valuation_risk_score",
+            "implied_growth_base", "cashflow_source",
+        ]
+        if journal_df is not None and not journal_df.empty and "ticker" in journal_df.columns:
+            journal_val = journal_df[[col for col in valuation_cols if col in journal_df.columns]].copy()
+            if "date" in journal_df.columns:
+                journal_val["date"] = pd.to_datetime(journal_df["date"], errors="coerce")
+                journal_val = journal_val.sort_values("date").drop(columns=["date"])
+            journal_val["ticker_key"] = journal_val["ticker"].map(lab_ticker_key)
+            journal_val = journal_val.drop_duplicates("ticker_key", keep="last")
+            merged = pd.merge(
+                merged,
+                journal_val.drop(columns=["ticker"], errors="ignore"),
+                on="ticker_key",
+                how="left",
+                suffixes=("", "_journal"),
+            )
+
+        if valuation_df is not None and not valuation_df.empty and "ticker" in valuation_df.columns:
+            valuation_cols = [
+                "ticker", "valuation_classification", "valuation_risk_score",
+                "implied_growth_base", "cashflow_source",
+            ]
+            val_context = valuation_df[[col for col in valuation_cols if col in valuation_df.columns]].copy()
+            val_context["ticker_key"] = val_context["ticker"].map(lab_ticker_key)
+            val_context = val_context.drop_duplicates("ticker_key", keep="last")
+            merged = pd.merge(
+                merged,
+                val_context.drop(columns=["ticker"], errors="ignore"),
+                on="ticker_key",
+                how="left",
+                suffixes=("", "_valuation"),
+            )
+            for col in [
+                "valuation_classification", "valuation_risk_score",
+                "implied_growth_base", "cashflow_source",
+            ]:
+                fallback_col = f"{col}_valuation"
+                if fallback_col in merged.columns:
+                    if col not in merged.columns:
+                        merged[col] = merged[fallback_col]
+                    else:
+                        merged[col] = merged[col].replace("", np.nan).fillna(merged[fallback_col])
+
         for col in [
             "ticker", "breakout_status", "action", "final_blended_score",
             "grade", "recommendation", "key_strengths", "key_risks",
+            "valuation_classification", "valuation_risk_score",
+            "implied_growth_base", "cashflow_source",
         ]:
             if col not in merged.columns:
                 merged[col] = ""
@@ -1742,10 +1814,18 @@ with tab7:
         merged["final_blended_score"] = pd.to_numeric(
             merged["final_blended_score"], errors="coerce"
         ).round(1)
+        merged["valuation_risk_score"] = pd.to_numeric(
+            merged["valuation_risk_score"], errors="coerce"
+        )
+        merged["implied_growth_base"] = pd.to_numeric(
+            merged["implied_growth_base"], errors="coerce"
+        )
 
         display_cols = [
             "ticker", "breakout_status", "action", "final_blended_score",
             "grade", "recommendation", "key_strengths", "key_risks",
+            "valuation_classification", "valuation_risk_score",
+            "implied_growth_base", "cashflow_source",
         ]
         return merged[display_cols].sort_values(
             by=["action", "final_blended_score", "ticker"],
@@ -1774,13 +1854,22 @@ with tab7:
             styled = df.style.map(recommendation_style, subset=["recommendation"])
         else:
             styled = df.style.applymap(recommendation_style, subset=["recommendation"])
+        formatters = {}
         if "final_blended_score" in df.columns:
-            styled = styled.format({"final_blended_score": "{:.1f}"}, na_rep="N/A")
+            formatters["final_blended_score"] = "{:.1f}"
+        if "valuation_risk_score" in df.columns:
+            formatters["valuation_risk_score"] = "{:.0f}"
+        if "implied_growth_base" in df.columns:
+            formatters["implied_growth_base"] = "{:.2f}%"
+        if formatters:
+            styled = styled.format(formatters, na_rep="N/A")
         st.dataframe(styled, use_container_width=True, hide_index=True)
 
     candidate_decisions_df = build_candidate_decisions(
         trade_plans_df,
         fundamental_scores_df,
+        review_journal_df,
+        valuation_snapshot_df,
     )
     action_state = candidate_decisions_df["action"].astype(str).str.upper()
     recommendation_state = candidate_decisions_df["recommendation"].astype(str).str.upper()
@@ -1847,6 +1936,141 @@ with tab7:
         technically_ready_blocked_df,
         "No technically ready candidates are fundamentally blocked today.",
     )
+
+    def valuation_style(value):
+        label = str(value).upper()
+        if label == "UNDERVALUED_OR_REASONABLE":
+            return "color: #3FB950; font-weight: 700;"
+        if label == "FAIRLY_PRICED":
+            return "color: #58A6FF; font-weight: 700;"
+        if label == "GROWTH_EXPECTATION_HIGH":
+            return "color: #D29922; font-weight: 700;"
+        if label == "GROWTH_EXPECTATION_EXTREME":
+            return "color: #F85149; font-weight: 700;"
+        if label in {"NOT_APPLICABLE_FINANCIALS", "DATA_INSUFFICIENT"}:
+            return "color: #8B949E; font-weight: 700;"
+        return ""
+
+    def format_valuation_snapshot(df):
+        cols = [
+            "ticker", "sector", "industry", "valuation_classification",
+            "valuation_risk_score", "implied_growth_base", "cashflow_source",
+            "cashflow_yield_pct",
+        ]
+        if df is None or df.empty:
+            return pd.DataFrame(columns=cols)
+        out = df[[col for col in cols if col in df.columns]].copy()
+        for col in cols:
+            if col not in out.columns:
+                out[col] = np.nan
+        out["valuation_risk_score"] = pd.to_numeric(out["valuation_risk_score"], errors="coerce")
+        out["implied_growth_base"] = pd.to_numeric(out["implied_growth_base"], errors="coerce")
+        out["cashflow_yield_pct"] = pd.to_numeric(out["cashflow_yield_pct"], errors="coerce")
+        return out[cols]
+
+    def render_valuation_table(title, df, empty_message):
+        st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+        if df is None or df.empty:
+            st.info(empty_message)
+            return
+        if hasattr(df.style, "map"):
+            styled = df.style.map(
+                valuation_style,
+                subset=["valuation_classification"],
+            )
+        else:
+            styled = df.style.applymap(
+                valuation_style,
+                subset=["valuation_classification"],
+            )
+        styled = styled.format({
+            "valuation_risk_score": "{:.0f}",
+            "implied_growth_base": "{:.2f}%",
+            "cashflow_yield_pct": "{:.2f}%",
+        }, na_rep="N/A")
+        st.dataframe(styled, use_container_width=True, hide_index=True)
+
+    valuation_display_df = format_valuation_snapshot(valuation_snapshot_df)
+    valuation_class_state = (
+        valuation_display_df["valuation_classification"].fillna("").astype(str).str.upper()
+        if not valuation_display_df.empty
+        else pd.Series(dtype=str)
+    )
+
+    st.markdown('<div class="section-title">Valuation / Reverse DCF</div>', unsafe_allow_html=True)
+    st.caption("Reverse DCF is context only. It is not a hard gate and does not trigger execution.")
+
+    val_cols = st.columns(6)
+    valuation_counts = valuation_class_state.value_counts().to_dict()
+    with val_cols[0]:
+        st.metric(
+            "UNDERVALUED_OR_REASONABLE",
+            int(valuation_counts.get("UNDERVALUED_OR_REASONABLE", 0)),
+        )
+    with val_cols[1]:
+        st.metric("FAIRLY_PRICED", int(valuation_counts.get("FAIRLY_PRICED", 0)))
+    with val_cols[2]:
+        st.metric(
+            "GROWTH_EXPECTATION_HIGH",
+            int(valuation_counts.get("GROWTH_EXPECTATION_HIGH", 0)),
+        )
+    with val_cols[3]:
+        st.metric(
+            "GROWTH_EXPECTATION_EXTREME",
+            int(valuation_counts.get("GROWTH_EXPECTATION_EXTREME", 0)),
+        )
+    with val_cols[4]:
+        st.metric(
+            "NOT_APPLICABLE_FINANCIALS",
+            int(valuation_counts.get("NOT_APPLICABLE_FINANCIALS", 0)),
+        )
+    with val_cols[5]:
+        st.metric("DATA_INSUFFICIENT", int(valuation_counts.get("DATA_INSUFFICIENT", 0)))
+
+    render_valuation_table(
+        "Reverse DCF Snapshot",
+        valuation_display_df,
+        "No Reverse DCF snapshot rows available yet.",
+    )
+
+    if valuation_display_df.empty:
+        reasonable_df = valuation_display_df.copy()
+        aggressive_df = valuation_display_df.copy()
+    else:
+        reasonable_df = valuation_display_df[
+            valuation_class_state.eq("UNDERVALUED_OR_REASONABLE")
+        ].sort_values(
+            by=["valuation_risk_score", "implied_growth_base", "ticker"],
+            ascending=[False, True, True],
+            na_position="last",
+        ).head(20)
+        aggressive_df = valuation_display_df[
+            valuation_class_state.isin(["GROWTH_EXPECTATION_HIGH", "GROWTH_EXPECTATION_EXTREME"])
+        ].sort_values(
+            by=["implied_growth_base", "ticker"],
+            ascending=[False, True],
+            na_position="last",
+        ).head(20)
+
+    val_left, val_right = st.columns(2)
+    with val_left:
+        render_valuation_table(
+            "Most Reasonable Valuations",
+            reasonable_df,
+            "No undervalued/reasonable valuations in the current snapshot.",
+        )
+    with val_right:
+        render_valuation_table(
+            "Highest Growth Expectations",
+            aggressive_df,
+            "No high/extreme implied growth expectations in the current snapshot.",
+        )
+
+    with st.expander("Reverse DCF Report", expanded=False):
+        if valuation_report:
+            st.markdown(valuation_report)
+        else:
+            st.info("Reverse DCF markdown report is not available yet.")
 
     def render_report_table(title, df, empty_message):
         st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)

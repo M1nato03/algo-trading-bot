@@ -1,0 +1,14 @@
+{
+  "regime": "BULL",
+  "is_bull": true,
+  "is_bear": false,
+  "nifty": 0.0,
+  "sma200": 0.0,
+  "gap_pct": 0.0,
+  "timestamp": null,
+  "source": "manual",
+  "pending_regime": null,
+  "confirmation_count": 0,
+  "regime_changed": false,
+  "warning": null
+}

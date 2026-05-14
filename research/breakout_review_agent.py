@@ -18,13 +18,31 @@ def classify_decision(action, fund_rec):
     else:
         return "DATA_INSUFFICIENT"
 
-def generate_review_note(ticker, status, action, fund_score, fund_grade, fund_rec, decision, entry_trigger, risk_note):
+def generate_review_note(ticker, status, action, fund_score, fund_grade, fund_rec, decision, entry_trigger, risk_note, val_class="", val_score="", val_growth="", val_source=""):
     note = f"Technical: {status} -> {action}. "
     
     if pd.isna(fund_score) or fund_score == "":
         note += "Fundamental: N/A. "
     else:
         note += f"Fundamental: Grade {fund_grade} ({fund_score:.1f}) -> {fund_rec}. "
+        
+    if val_class:
+        if val_class == "UNDERVALUED_OR_REASONABLE":
+            v_note = f"Valuation support ({val_growth}% implied growth via {val_source})."
+        elif val_class == "FAIRLY_PRICED":
+            v_note = f"Valuation acceptable ({val_growth}% implied growth via {val_source})."
+        elif val_class == "GROWTH_EXPECTATION_HIGH":
+            v_note = f"Valuation caution ({val_growth}% implied growth via {val_source})."
+        elif val_class == "GROWTH_EXPECTATION_EXTREME":
+            v_note = f"High expectation risk ({val_growth}% implied growth via {val_source})."
+        elif val_class == "DATA_INSUFFICIENT":
+            v_note = "Valuation unknown (data insufficient)."
+        elif val_class == "NOT_APPLICABLE_FINANCIALS":
+            v_note = "Use sector-specific valuation later."
+        else:
+            v_note = f"Valuation: {val_class}."
+            
+        note += f"Valuation [{val_score}]: {v_note} "
         
     if decision == "TECHNICAL_READY_BUT_FUNDAMENTAL_BLOCK":
         note += "Blocked from shadow position due to fundamental risk."
@@ -78,6 +96,11 @@ def run_review_agent():
         df_pos = pd.read_csv(pos_file)
         if not df_pos.empty and 'status' in df_pos.columns:
             open_pos_count = len(df_pos[df_pos['status'] == 'OPEN'])
+
+    df_val = pd.DataFrame()
+    val_file = os.path.join("reports", "valuation_model", "valuation_reverse_dcf_snapshot.csv")
+    if os.path.exists(val_file):
+        df_val = pd.read_csv(val_file)
             
     today_str = datetime.date.today().isoformat()
     journal_records = []
@@ -99,6 +122,15 @@ def run_review_agent():
                 f_score = f_row.iloc[0].get('final_blended_score', f_row.iloc[0].get('final_fundamental_score', ""))
                 f_grade = f_row.iloc[0].get('grade', "")
                 f_rec = f_row.iloc[0].get('recommendation', "DATA_INSUFFICIENT")
+
+        v_class, v_score, v_growth, v_source = "", "", "", ""
+        if not df_val.empty and 'ticker' in df_val.columns:
+            v_row = df_val[df_val['ticker'] == sym]
+            if not v_row.empty:
+                v_class = v_row.iloc[0].get('valuation_classification', "")
+                v_score = v_row.iloc[0].get('valuation_risk_score', "")
+                v_growth = v_row.iloc[0].get('implied_growth_base', "")
+                v_source = v_row.iloc[0].get('cashflow_source', "")
                 
         decision = classify_decision(action, f_rec)
         next_cond = get_next_condition(decision, trigger)
@@ -107,7 +139,8 @@ def run_review_agent():
             f_score = float(f_score)
             
         review_note = generate_review_note(
-            sym, b_status, action, f_score, f_grade, f_rec, decision, trigger, r_note
+            sym, b_status, action, f_score, f_grade, f_rec, decision, trigger, r_note,
+            v_class, v_score, v_growth, v_source
         )
         
         record = {
@@ -118,6 +151,10 @@ def run_review_agent():
             'fundamental_score': f_score,
             'fundamental_grade': f_grade,
             'fundamental_recommendation': f_rec,
+            'valuation_classification': v_class,
+            'valuation_risk_score': v_score,
+            'implied_growth_base': v_growth,
+            'cashflow_source': v_source,
             'decision_outcome': decision,
             'next_condition': next_cond,
             'risk_notes': r_note,

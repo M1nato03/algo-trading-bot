@@ -1,5 +1,5 @@
 {
-  "current_equity": 500000.0,
+  "current_equity": 512870.8,
   "cash": 179684.60331597898,
   "positions": {
     "AMBUJACEM.NS": {
@@ -15,7 +15,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-04-09",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 438.4,
+      "market_value": 20166.4,
+      "unrealized_pnl": 193.2,
+      "unrealized_pnl_pct": 0.97,
+      "sma200": 530.82,
+      "rsi": 46.57,
+      "dist_to_sma200_pct": -17.41,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BAJAJFINSV.NS": {
       "name": "BAJAJFINSV",
@@ -30,7 +38,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-04-09",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 1728.9,
+      "market_value": 19017.9,
+      "unrealized_pnl": -409.2,
+      "unrealized_pnl_pct": -2.11,
+      "sma200": 1966.53,
+      "rsi": 40.33,
+      "dist_to_sma200_pct": -12.08,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BAJAJHLDNG.NS": {
       "name": "BAJAJHLDNG",
@@ -45,7 +61,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-04-09",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 10025.0,
+      "market_value": 20050.0,
+      "unrealized_pnl": 245.0,
+      "unrealized_pnl_pct": 1.24,
+      "sma200": 11589.75,
+      "rsi": 43.68,
+      "dist_to_sma200_pct": -13.5,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BPCL.NS": {
       "name": "BPCL",
@@ -60,7 +84,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-05-11",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 297.1,
+      "market_value": 55557.7,
+      "unrealized_pnl": 495.55,
+      "unrealized_pnl_pct": 0.9,
+      "sma200": 330.22,
+      "rsi": 45.35,
+      "dist_to_sma200_pct": -10.03,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BHARTIARTL.NS": {
       "name": "BHARTIARTL",
@@ -75,7 +107,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-05-11",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 1789.2,
+      "market_value": 55465.2,
+      "unrealized_pnl": 911.4,
+      "unrealized_pnl_pct": 1.67,
+      "sma200": 1959.57,
+      "rsi": 42.75,
+      "dist_to_sma200_pct": -8.69,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BLUESTARCO.NS": {
       "name": "BLUESTARCO",
@@ -90,7 +130,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-05-11",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 1630.6,
+      "market_value": 53809.8,
+      "unrealized_pnl": -1006.5,
+      "unrealized_pnl_pct": -1.84,
+      "sma200": 1828.76,
+      "rsi": 35.41,
+      "dist_to_sma200_pct": -10.84,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "BRITANNIA.NS": {
       "name": "BRITANNIA",
@@ -105,7 +153,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-05-11",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 5336.0,
+      "market_value": 53360.0,
+      "unrealized_pnl": -745.0,
+      "unrealized_pnl_pct": -1.38,
+      "sma200": 5846.47,
+      "rsi": 33.58,
+      "dist_to_sma200_pct": -8.73,
+      "last_price_sync": "2026-05-13 16:43:08"
     },
     "CIPLA.NS": {
       "name": "CIPLA",
@@ -120,7 +176,15 @@
       "shares_t2": 0,
       "shares_t3": 0,
       "entry_date": "2026-05-11",
-      "days_above_sma": 0
+      "days_above_sma": 0,
+      "current_price": 1327.6,
+      "market_value": 55759.2,
+      "unrealized_pnl": 953.4,
+      "unrealized_pnl_pct": 1.74,
+      "sma200": 1440.94,
+      "rsi": 56.6,
+      "dist_to_sma200_pct": -7.87,
+      "last_price_sync": "2026-05-13 16:43:08"
     }
   },
   "trade_history": [
@@ -392,5 +456,6 @@
   ],
   "last_scan": "2026-05-11",
   "scan_count": 26,
-  "vault_balance": 50000.0
+  "vault_balance": 50000.0,
+  "last_price_sync": "2026-05-13 16:43:08"
 }

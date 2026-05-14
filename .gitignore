@@ -21,11 +21,18 @@ archive/*.csv
 daily_run_log.txt
 bear_error*.txt
 dip_buyer_log.txt
+dip_buyer_log_*.txt
+
+# State and Runtime files
+*.json
+!*.example.json
+*.session
+*.session-journal
 
 # State backups
 *.bak
 *.pre_restore_*
 
-# Generated reports may be ignored selectively after deciding which research artifacts should be versioned.
-# reports/
-# !reports/.gitkeep
+# Research reports and outputs
+reports/
+!reports/.gitkeep

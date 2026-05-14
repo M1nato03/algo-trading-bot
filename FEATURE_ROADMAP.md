@@ -2,7 +2,7 @@
 
 Generated: 2026-05-11
 
-This document is planning-only. It does not change production trading logic, live/paper behavior, ML models, entry rules, exit rules, or broker routing.
+This document is planning-only. It does not change production trading logic, live/paper behavior, ML models, entry rules, exit rules, or broker routing. For a high-level view of how different models interact, see `MULTI_MODEL_ARCHITECTURE.md`.
 
 ## Source Check
 
@@ -149,8 +149,8 @@ These features improve filters, reporting, and medium-horizon confidence, but sh
 
 | Feature | Status |
 |---|---|
-| DCF valuation model | missing |
-| Reverse DCF | missing |
+| DCF valuation model | missing (See VALUATION_MODEL_DESIGN.md) |
+| Reverse DCF | missing (See VALUATION_MODEL_DESIGN.md) |
 | Comparable company analysis | missing |
 | 3-statement quality model | partial |
 | LBO-style survivability model | missing |

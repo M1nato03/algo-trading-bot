@@ -76,6 +76,9 @@ def generate_daily_runner():
     print("=" * 80)
     print(" 🚀 Breakout Research Daily Runner — Research Only")
     print("=" * 80)
+    print("=" * 80)
+    print(" 🚀 Breakout Research Daily Runner — Research Only")
+    print("=" * 80)
     print("Warning: This script does NOT mutate production state or place orders.")
     print("-" * 80)
 
@@ -83,6 +86,7 @@ def generate_daily_runner():
         os.path.join("research", "breakout_shadow_tracker.py"),
         os.path.join("research", "breakout_trade_plan_generator.py"),
         os.path.join("research", "fundamental_scorecard_v2.py") + " --max-symbols 200",
+        os.path.join("research", "valuation_reverse_dcf_mvp.py") + " --max-symbols 200",
         os.path.join("research", "breakout_shadow_position_tracker.py"),
         os.path.join("research", "breakout_review_agent.py"),
         os.path.join("research", "market_regime_critic_agent.py"),
@@ -191,6 +195,21 @@ def generate_daily_runner():
         except:
             pass
 
+    # 8. Valuation / Reverse DCF MVP
+    val_csv = os.path.join("reports", "valuation_model", "valuation_reverse_dcf_snapshot.csv")
+    val_counts = {}
+    cf_counts = {}
+    df_val = pd.DataFrame()
+    if os.path.exists(val_csv):
+        try:
+            df_val = pd.read_csv(val_csv)
+            if not df_val.empty and 'valuation_classification' in df_val.columns:
+                val_counts = df_val['valuation_classification'].value_counts().to_dict()
+            if not df_val.empty and 'cashflow_source' in df_val.columns:
+                cf_counts = df_val['cashflow_source'].value_counts().to_dict()
+        except:
+            pass
+
     # Generate Markdown Report
     report_md = f"""# Breakout Daily Run Report
 **Generated on:** {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
@@ -281,12 +300,27 @@ def generate_daily_runner():
         report_md += f"- **Volatility Clustering Score:** {rc_row.get('clustering_score', 'UNKNOWN')}\n"
         report_md += f"- **Volatility Interpretation:** {interpret_volatility_state(rc_row)}\n"
 
+    if not df_val.empty:
+        report_md += f"\n## Valuation / Reverse DCF Summary\n"
+        report_md += "> [!NOTE]\n"
+        report_md += "> Valuation is context-only, not a hard gate. It indicates implied expectations.\n\n"
+        
+        report_md += "### Valuation Classifications\n"
+        if val_counts:
+            for k, v in val_counts.items():
+                report_md += f"- **{k}**: {v}\n"
+        
+        report_md += "\n### Cashflow Sources\n"
+        if cf_counts:
+            for k, v in cf_counts.items():
+                report_md += f"- **{k}**: {v}\n"
+        
+        extreme = val_counts.get("GROWTH_EXPECTATION_EXTREME", 0)
+        reasonable = val_counts.get("UNDERVALUED_OR_REASONABLE", 0)
+        report_md += f"\n- EXTREME growth expectation names: {extreme}\n"
+        report_md += f"- UNDERVALUED_OR_REASONABLE names: {reasonable}\n"
+
     if not df_dq_summary.empty:
-        dq_row = df_dq_summary.iloc[-1]
-        report_md += f"\n## Data Quality Summary\n"
-        report_md += f"- **PASS:** {dq_row.get('pass_count', 0)}\n"
-        report_md += f"- **WARN:** {dq_row.get('warn_count', 0)}\n"
-        report_md += f"- **FAIL:** {dq_row.get('fail_count', 0)}\n"
 
         if high_sev_issues:
             report_md += f"- **High Severity Issues:** {', '.join(high_sev_issues)}\n"

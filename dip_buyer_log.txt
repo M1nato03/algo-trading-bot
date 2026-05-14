@@ -883,3 +883,80 @@ POOL B SCANNER — 2026-05-12 01:15:29 IST
   DRY RUN: skipped portfolio save.
 Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
   ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹5.08 L | Open: 8/8
+  ✅ Status exported → E:\Python\python_youtube\project\dip_buyer_status.json | Equity: ₹5.13 L | Open: 8/8
+
+======================================================================
+POOL B SCANNER — 2026-05-13 17:03:52 IST
+======================================================================
+  DRY RUN active: scanning with an in-memory portfolio copy only.
+  Portfolio loaded | Cash: ₹1.80 L | Vault: ₹50,000.00 | Open positions: 8
+  NIFTY: ₹23,403 | SMA200: ₹25,049 | Gap: -6.57% | 🔴 BEAR
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹438.40 | SMA: ₹530.82 (-17.4%) | RSI: 46.6 | Days above SMA: 0 | P&L est: +1.0%
+    📊 HOLD BAJAJFINSV: ₹1,728.90 | SMA: ₹1,966.53 (-12.1%) | RSI: 40.3 | Days above SMA: 0 | P&L est: -2.1%
+    📊 HOLD BAJAJHLDNG: ₹10,025.00 | SMA: ₹11,589.75 (-13.5%) | RSI: 43.7 | Days above SMA: 0 | P&L est: +1.2%
+    📊 HOLD BPCL: ₹297.10 | SMA: ₹330.22 (-10.0%) | RSI: 45.4 | Days above SMA: 0 | P&L est: +0.9%
+    📊 HOLD BHARTIARTL: ₹1,789.20 | SMA: ₹1,959.57 (-8.7%) | RSI: 42.8 | Days above SMA: 0 | P&L est: +1.7%
+    📊 HOLD BLUESTARCO: ₹1,630.60 | SMA: ₹1,828.76 (-10.8%) | RSI: 35.4 | Days above SMA: 0 | P&L est: -1.8%
+    📊 HOLD BRITANNIA: ₹5,336.00 | SMA: ₹5,846.47 (-8.7%) | RSI: 33.6 | Days above SMA: 0 | P&L est: -1.4%
+    📊 HOLD CIPLA: ₹1,327.60 | SMA: ₹1,440.94 (-7.9%) | RSI: 56.6 | Days above SMA: 0 | P&L est: +1.7%
+  Exit check complete: 0 position(s) closed
+  Skipped 4 invalid universe symbol(s): DUMMYVEDL1.NS (dummy placeholder), DUMMYVEDL2.NS (dummy placeholder), DUMMYVEDL3.NS (dummy placeholder), DUMMYVEDL4.NS (dummy placeholder)
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  Skipped 8 invalid/no-data symbol(s): GROWW.NS (missing/insufficient market data), ICICIAMC.NS (missing/insufficient market data), LGEINDIA.NS (missing/insufficient market data), LTM.NS (missing/insufficient market data), LENSKART.NS (missing/insufficient market data), TATACAP.NS (missing/insufficient market data), TMCV.NS (missing/insufficient market data), TMPV.NS (missing/insufficient market data)
+  Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.
+  Candidate ranking: scanned 200 symbols, eligible candidates=67
+  Top ranked Pool B candidates:
+    #01 BLUESTARCO T2 | dist -10.8% | RSI 35.4
+    #02 VEDL T1 | dist -41.1% | RSI 26.8
+    #03 KPITTECH T1 | dist -32.1% | RSI 42.8
+    #04 SWIGGY T1 | dist -30.6% | RSI 34.0
+    #05 NAUKRI T1 | dist -25.3% | RSI 32.9
+    #06 KALYANKJIL T1 | dist -23.8% | RSI 30.0
+    #07 INFY T1 | dist -22.5% | RSI 30.4
+    #08 HCLTECH T1 | dist -21.5% | RSI 26.0
+    #09 TATAELXSI T1 | dist -21.5% | RSI 36.3
+    #10 TCS T1 | dist -21.3% | RSI 28.4
+    ⛔ SKIP BLUESTARCO T2: trade value ₹1,630.60 below minimum meaningful value ₹5,000.00
+    ℹ️  Skipped 66 new candidates — all 8 slots occupied: VEDL, KPITTECH, SWIGGY, NAUKRI, KALYANKJIL (+61 more)
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  DRY RUN: skipped portfolio save.
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-05-13 22:37:19 IST
+======================================================================
+  DRY RUN active: scanning with an in-memory portfolio copy only.
+  Portfolio loaded | Cash: ₹1.80 L | Vault: ₹50,000.00 | Open positions: 8
+  NIFTY: ₹23,403 | SMA200: ₹25,049 | Gap: -6.57% | 🔴 BEAR
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹438.40 | SMA: ₹530.82 (-17.4%) | RSI: 46.6 | Days above SMA: 0 | P&L est: +1.0%
+    📊 HOLD BAJAJFINSV: ₹1,728.90 | SMA: ₹1,966.53 (-12.1%) | RSI: 40.3 | Days above SMA: 0 | P&L est: -2.1%
+    📊 HOLD BAJAJHLDNG: ₹10,025.00 | SMA: ₹11,589.75 (-13.5%) | RSI: 43.7 | Days above SMA: 0 | P&L est: +1.2%
+    📊 HOLD BPCL: ₹297.10 | SMA: ₹330.22 (-10.0%) | RSI: 45.4 | Days above SMA: 0 | P&L est: +0.9%
+    📊 HOLD BHARTIARTL: ₹1,789.20 | SMA: ₹1,959.57 (-8.7%) | RSI: 42.8 | Days above SMA: 0 | P&L est: +1.7%
+    📊 HOLD BLUESTARCO: ₹1,630.60 | SMA: ₹1,828.76 (-10.8%) | RSI: 35.4 | Days above SMA: 0 | P&L est: -1.8%
+    📊 HOLD BRITANNIA: ₹5,336.00 | SMA: ₹5,846.47 (-8.7%) | RSI: 33.6 | Days above SMA: 0 | P&L est: -1.4%
+    📊 HOLD CIPLA: ₹1,327.60 | SMA: ₹1,440.94 (-7.9%) | RSI: 56.6 | Days above SMA: 0 | P&L est: +1.7%
+  Exit check complete: 0 position(s) closed
+  Skipped 4 invalid universe symbol(s): DUMMYVEDL1.NS (dummy placeholder), DUMMYVEDL2.NS (dummy placeholder), DUMMYVEDL3.NS (dummy placeholder), DUMMYVEDL4.NS (dummy placeholder)
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  Skipped 8 invalid/no-data symbol(s): GROWW.NS (missing/insufficient market data), ICICIAMC.NS (missing/insufficient market data), LGEINDIA.NS (missing/insufficient market data), LTM.NS (missing/insufficient market data), LENSKART.NS (missing/insufficient market data), TATACAP.NS (missing/insufficient market data), TMCV.NS (missing/insufficient market data), TMPV.NS (missing/insufficient market data)
+  Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.
+  Candidate ranking: scanned 200 symbols, eligible candidates=67
+  Top ranked Pool B candidates:
+    #01 BLUESTARCO T2 | dist -10.8% | RSI 35.4
+    #02 VEDL T1 | dist -41.1% | RSI 26.8
+    #03 KPITTECH T1 | dist -32.1% | RSI 42.8
+    #04 SWIGGY T1 | dist -30.6% | RSI 34.0
+    #05 NAUKRI T1 | dist -25.3% | RSI 32.9
+    #06 KALYANKJIL T1 | dist -23.8% | RSI 30.0
+    #07 INFY T1 | dist -22.5% | RSI 30.4
+    #08 HCLTECH T1 | dist -21.5% | RSI 26.0
+    #09 TATAELXSI T1 | dist -21.5% | RSI 36.3
+    #10 TCS T1 | dist -21.3% | RSI 28.4
+    ⛔ SKIP BLUESTARCO T2: trade value ₹1,630.60 below minimum meaningful value ₹5,000.00
+    ℹ️  Skipped 66 new candidates — all 8 slots occupied: VEDL, KPITTECH, SWIGGY, NAUKRI, KALYANKJIL (+61 more)
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  DRY RUN: skipped portfolio save.
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8

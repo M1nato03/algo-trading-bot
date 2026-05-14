@@ -171,8 +171,10 @@ Current behavior:
 - See `RESEARCH_PAPER_PIPELINE.md` for the framework used to translate quant literature into practical system upgrades.
 - See `RESEARCH_INDEX.md` for the prioritized list of academic papers mapped to system actions.
 
-## AI Agent Architecture
+## System Architecture
 
+- See `MULTI_MODEL_ARCHITECTURE.md` for the comprehensive definition of model families, their interactions, and the system-wide execution roadmap.
+- See `VALUATION_MODEL_DESIGN.md` for the MVP design of the Reverse DCF valuation filter layer.
 - See `AI_AGENT_ARCHITECTURE.md` for the overarching philosophy, safety boundaries, current agents (like the Breakout Review Agent), and future agent roadmap.
 
 ## Pool B Exit Mode Configuration

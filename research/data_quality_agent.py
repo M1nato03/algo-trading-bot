@@ -38,13 +38,16 @@ def run_data_quality_agent():
         "journal": {"path": os.path.join("reports", "breakout_reviews", "breakout_candidate_journal.csv"), "core": False},
         "journal_summary": {"path": os.path.join("reports", "breakout_reviews", "breakout_review_summary.csv"), "core": False},
         "volatility_diagnostics": {"path": os.path.join("reports", "market_regime", "volatility_diagnostics.csv"), "core": True},
-        "daily_run_report": {"path": os.path.join("reports", "breakout_shadow_tracking", "breakout_daily_run_report.md"), "core": True}
+        "daily_run_report": {"path": os.path.join("reports", "breakout_shadow_tracking", "breakout_daily_run_report.md"), "core": True},
+        "valuation_snapshot": {"path": os.path.join("reports", "valuation_model", "valuation_reverse_dcf_snapshot.csv"), "core": True},
+        "valuation_report": {"path": os.path.join("reports", "valuation_model", "valuation_reverse_dcf_report.md"), "core": True}
     }
 
     skipped_files = [
         os.path.join("reports", "breakout_shadow_tracking", "skipped_symbols.csv"),
         os.path.join("reports", "fundamental_scorecard", "skipped_symbols.csv"),
-        os.path.join("reports", "breakout_robustness_ex", "skipped_symbols.csv") # Used in robustness script
+        os.path.join("reports", "breakout_robustness_ex", "skipped_symbols.csv"), # Used in robustness script
+        os.path.join("reports", "valuation_model", "skipped_symbols.csv")
     ]
     
     req_cols = {
@@ -52,7 +55,8 @@ def run_data_quality_agent():
         "trade_plans": ['ticker', 'breakout_status', 'action', 'entry_trigger', 'position_risk_note'],
         "fund_candidates_v2": ['ticker', 'sector', 'industry', 'universe_relative_score', 'sector_relative_score', 'final_blended_score', 'grade', 'recommendation'],
         "journal": ['date', 'ticker', 'breakout_status', 'technical_action', 'fundamental_score', 'fundamental_grade', 'fundamental_recommendation', 'decision_outcome', 'next_condition', 'risk_notes', 'review_note'],
-        "volatility_diagnostics": ['volatility_state', 'realized_vol20', 'realized_vol60', 'vol20_vol60_ratio', 'vol_acceleration', 'atr_percentile_252d', 'clustering_score']
+        "volatility_diagnostics": ['volatility_state', 'realized_vol20', 'realized_vol60', 'vol20_vol60_ratio', 'vol_acceleration', 'atr_percentile_252d', 'clustering_score'],
+        "valuation_snapshot": ['ticker', 'valuation_classification', 'valuation_risk_score', 'implied_growth_base', 'cashflow_source', 'marketCap']
     }
     
     # A. File Existence & Freshness
@@ -267,6 +271,27 @@ def run_data_quality_agent():
             "Sanity_ATRPercentile252D_Bounds",
             allow_missing=True,
         )
+
+    if "valuation_snapshot" in data_cache:
+        df = data_cache["valuation_snapshot"]
+        valid_val_states = {
+            'UNDERVALUED_OR_REASONABLE',
+            'FAIRLY_PRICED',
+            'GROWTH_EXPECTATION_HIGH',
+            'GROWTH_EXPECTATION_EXTREME',
+            'DATA_INSUFFICIENT',
+            'NOT_APPLICABLE_FINANCIALS'
+        }
+        if 'valuation_classification' in df.columns:
+            states = set(df['valuation_classification'].dropna().astype(str))
+            invalid = states - valid_val_states
+            if invalid:
+                add_check(results, "Sanity_Valuation_Class", "FAIL", "HIGH", f"Invalid valuation classifications found: {invalid}")
+            else:
+                add_check(results, "Sanity_Valuation_Class", "PASS", "LOW", "All valuation classifications valid.")
+
+        check_numeric_between(df, "valuation_risk_score", 0, 100, "Sanity_Valuation_Risk_Score_Bounds", allow_missing=True)
+        check_numeric_between(df, "implied_growth_base", -50, 100, "Sanity_Valuation_Implied_Growth_Bounds", allow_missing=True)
 
     # E. Skipped Symbol Monitoring
     skip_records = []
