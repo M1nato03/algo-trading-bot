@@ -98,7 +98,34 @@ We will introduce this iteratively through research environments before touching
 - Do NOT use the Emergency Vault casually for sector dips.
 - Do NOT implement production changes without verified research evidence from the shadow pipeline.
 
-## 12. Next Coding Task
-**Recommended First Step:**
-Create `research/sector_breadth_diagnostics.py`.
-This script should solely focus on parsing the universe, grouping by sector, and calculating the core breadth and price metrics (e.g., % below SMA200, median RSI) to determine the current state of each sector without placing any trades.
+## 12. Prerequisite: Universe Expansion
+
+> [!IMPORTANT]
+> Pool B sector-level activation **cannot be safely enabled** until the universe expansion review is complete.
+
+Sector activation requires a minimum of **5 Tier A or Tier B symbols** mapped to each target sector. The current universe (`approved_universe.json`, 78 symbols) has critical gaps:
+
+| Sector Theme | Current Coverage | Required for Activation |
+|-------------|-----------------|------------------------|
+| Defence | BEL only | HAL, BDL, MTAR, GRSE, COCHINSHIP |
+| Railways | IRCTC only | IRFC, RVNL, RAILTEL, CONCOR |
+| EMS / Electronics | DIXON only | KAYNES, AMBER, SYRMA, others |
+| Renewable Energy | SUZLON, WAAREEENER, NTPC (partial) | SJVN, JSWENERGY, CESC |
+| Capital Goods | LT only | SIEMENS, ABB, THERMAX, BHEL, CUMMINSIND |
+
+**Action required before enabling sector activation:**
+1. Complete `UNIVERSE_EXPANSION_REVIEW_DESIGN.md` (✅ done)
+2. Build `research/universe_coverage_audit.py` (🔲 next)
+3. Complete manual review of Tier B/C candidates (🔲 planned)
+4. Assign sector/theme tags to approved Tier A/B symbols (🔲 planned)
+5. Only then enable shadow sector breadth monitoring per sector (🔲 planned)
+
+See `UNIVERSE_EXPANSION_REVIEW_DESIGN.md` for the full tier system, inclusion checks, and phased rollout plan.
+
+## 13. Next Coding Task
+
+**Two tasks — in order:**
+
+1. **First:** `research/universe_coverage_audit.py` — builds the Tier A/B/C/D classification for an expanded candidate list and generates sector/theme coverage maps. This is the prerequisite for sector activation.
+
+2. **Second:** `research/sector_breadth_diagnostics.py` — parses the universe by sector, calculates breadth and price metrics (% below SMA200, median RSI) to determine current sector state. Can only run reliably after step 1 provides ≥ 5 symbols per sector.

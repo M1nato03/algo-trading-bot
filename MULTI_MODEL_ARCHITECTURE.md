@@ -100,9 +100,17 @@ Data (Price, Fundamentals, Sentiment)
 ---
 
 ## Near-Term Roadmap
-1. **Observation (Ongoing):** Monitor Breakout Shadow and Sector Breadth diagnostics for a minimum of 7-10 trading sessions.
-2. **Data Integrity Guard:** Implement `research/corporate_action_data_guard.py` as an audit script.
-3. **Valuation MVP:** Build a Valuation/Reverse DCF tool to identify "implied growth" on top-ranked candidates.
-3. **Sector Refinement:** Optimize the `SECTOR_DIP_ACTIVE` thresholds based on historical sector-drawdown behavior.
-4. **Journaling:** Implement the post-trade journaling agent once shadow positions provide sufficient sample data.
-5. **Dashboard Integration:** Surface path-dependent volatility and sector activation states in `dashboard_v2.py`.
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Monitor Breakout Shadow & Sector Breadth diagnostics for 7–10 sessions | 🔄 Ongoing |
+| 2 | Data Integrity Guard (`research/corporate_action_data_guard.py`) | ✅ Complete — Step 1 of daily pre-flight chain |
+| 3 | Valuation / Reverse DCF MVP (`research/valuation_reverse_dcf_mvp.py`) | ✅ Complete — integrated into pipeline |
+| 4 | **Universe Expansion & Sector Coverage Review** | ✅ Designed — `UNIVERSE_EXPANSION_REVIEW_DESIGN.md`; next: `research/universe_coverage_audit.py` |
+| 5 | Sector Refinement: `SECTOR_DIP_ACTIVE` threshold optimisation | 🔲 Requires expanded universe coverage first |
+| 6 | Post-trade journaling agent | 🔲 Pending sufficient shadow position sample data |
+| 7 | Dashboard: surface path-dependent volatility & sector activation states | 🔲 Planned |
+
+> [!NOTE]
+> Universe Expansion (item 4) is a **prerequisite** for Pool B sector-level activation (item 5).
+> No sector activation can be safely enabled until the expanded universe has ≥ 5 Tier A/B verified symbols per sector.

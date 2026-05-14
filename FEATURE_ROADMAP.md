@@ -245,6 +245,22 @@ Near action:
 1. Implement the standardized turnover/cost metrics helper for all research backtests.
 2. Integrate path-dependent volatility into the Market Regime Critic Agent.
 
+## Universe Expansion & Sector Coverage
+
+**Priority: P1** — prerequisite for Pool B sector-level activation.
+
+| Task | Status | Notes |
+|------|--------|-------|
+| Universe Expansion Review Design | ✅ complete | `UNIVERSE_EXPANSION_REVIEW_DESIGN.md` |
+| Universe tier system (A/B/C/D) | ✅ designed | Defined in design doc |
+| `research/universe_coverage_audit.py` | 🔲 next | Scans NIFTY 500 + thematic candidates against inclusion checks |
+| Manual review of Tier B/C candidates | 🔲 planned | Output: `universe_candidates_to_review.csv` |
+| Sector/theme tag assignment | 🔲 planned | Required for Pool B sector-level activation |
+| Expanded universe research-only mode | 🔲 planned | Phase 4 of rollout |
+| Tier B paper trading eligibility | 🔲 future | Phase 5 — after sufficient research evidence |
+
+See `UNIVERSE_EXPANSION_REVIEW_DESIGN.md` for full design, tier definitions, and safety rules.
+
 ## Data-Source Concerns
 
 Known concerns before implementation:
