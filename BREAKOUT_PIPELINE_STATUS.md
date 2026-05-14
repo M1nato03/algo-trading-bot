@@ -27,27 +27,52 @@ All components reside in the `research/` directory:
    - Scans the NIFTY 200 universe daily for stocks approaching or breaking out of the 252D high.
 3. `breakout_trade_plan_generator.py`
    - Classifies candidates (e.g., `CLEAN_BREAKOUT`, `FAILED_INTRADAY_BREAKOUT`) and assigns actionable trade plans.
-4. `fundamental_scorecard.py`
-   - Evaluates the fundamental strength of candidates based on current snapshot data (Valuation, Profitability, Growth, Balance Sheet). Generates a fundamental score and grade.
+4. `fundamental_scorecard_v2.py`
+   - Evaluates the fundamental strength of candidates based on current snapshot data (Valuation, Profitability, Growth, Balance Sheet). Generates a blended score using **Sector-Relative (60%)** and Universe-Relative (40%) ranking.
 5. `breakout_shadow_position_tracker.py`
-   - Acts as the hypothetical ledger. Opens shadow positions strictly gated by both technical trigger confirmation and fundamental recommendation (`FUNDAMENTALLY_OK` or `WATCH_WITH_CAUTION`). Manages trailing stops.
-6. `run_breakout_research_daily.py`
-   - The master daily orchestrator. Runs scripts 2-5 sequentially and compiles a summary report.
+   - Acts as the hypothetical ledger. Opens shadow positions strictly gated by both technical trigger confirmation and v2 fundamental recommendation. Fallback to v1 if v2 is missing.
+6. `breakout_review_agent.py`
+   - Generates qualitative, technical + fundamental analysis for tracking and journaling candidates.
+7. `market_regime_critic_agent.py`
+   - Independent, diagnostic tool evaluating market breadth, NIFTY trends, and P1 path-dependent volatility diagnostics to provide an objective "critic label" of the current market regime.
+   - Emits `volatility_diagnostics.csv` plus summary fields such as `volatility_state`, realized-volatility ratios, ATR percentile, and clustering score.
+8. `data_quality_agent.py`
+   - Runs final integrity checks and anomaly detection on the newly generated datasets to guarantee workflow health.
+9. `run_breakout_research_daily.py`
+   - The master daily orchestrator. Runs scripts 2-8 sequentially and compiles a summary report.
 
 ## Output Artifacts
 Located in `reports/breakout_shadow_tracking/` and `reports/fundamental_scorecard/`:
 - `breakout_shadow_today.csv`
 - `breakout_trade_plans.csv`
-- `fundamental_scorecard_breakout_candidates.csv`
+- `fundamental_scorecard_v2_breakout_candidates.csv`
+- `sector_metric_summary.csv`
 - `breakout_shadow_positions.csv` (Open hypothetical positions)
 - `breakout_shadow_position_history.csv` (Closed hypothetical positions)
+- `breakout_review_summary.csv` (in reports/breakout_reviews)
+- `market_regime_critic_summary.csv` (in reports/market_regime)
+- `volatility_diagnostics.csv` (in reports/market_regime)
+- `data_quality_summary.csv` (in reports/data_quality)
 - `breakout_daily_run_report.md` (Daily compiled summary)
+
+## Market Regime Critic Volatility Diagnostics
+
+The research pipeline now includes P1 path-dependent volatility diagnostics from the Market Regime Critic. The daily run report surfaces:
+
+- `volatility_state`
+- `vol20_vol60_ratio`
+- `vol_acceleration`
+- `atr_percentile_252d`
+- `clustering_score`
+
+These diagnostics are research-only context. They do not change production Pool A, Pool B, or regime execution behavior.
 
 ## Example: MCX
 - **Technical Status:** `FAILED_INTRADAY_BREAKOUT`
 - **Action:** `WATCH`
-- **Fundamental Score:** 75.5
-- **Fundamental Grade:** A
+- **Fundamental Score (v2 Blended):** 70.9
+- **Fundamental Grade:** B
+- **Sector-Relative Score:** 67.7
 - **Current Position:** No shadow position opened (awaiting technical trigger confirmation).
 
 ## Daily Automation Command

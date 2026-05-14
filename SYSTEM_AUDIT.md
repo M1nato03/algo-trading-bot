@@ -16,7 +16,7 @@ Scope: Stabilization pass only. This audit documents the current runnable system
 | `state_validator.py` | State consistency validation | Validates Pool A/Pool B state before trading and writes timestamped validation reports. |
 | `execution_router.py` | Order-routing shim | Always dummy-logs orders. Live broker routing is now blocked unless `TRADING_MODE=live` and `LIVE_TRADING_ENABLED=true`. |
 | `kite_executor.py` | Zerodha Kite broker hook | Lazy-authenticated broker wrapper. Defaults to simulation unless live mode is explicitly armed. |
-| `dashboard_v2.py` | Streamlit operational dashboard | Reads JSON state/status files. It should be launched with `streamlit run dashboard_v2.py`. |
+| `dashboard_v2.py` | Streamlit operational dashboard | Reads JSON state/status/report files. It is read-only by default; snapshot writes require `DASHBOARD_WRITE_SNAPSHOT=true`. |
 | `quant_dashboard.py` | Presentation dashboard | Streamlit + Plotly dashboard for walk-forward outputs and shadow NLP logs. |
 | `health_check.py` | Smoke-test validator | Checks dependencies, folders, JSON state, env loading, and safe imports. Does not place trades. |
 
@@ -30,6 +30,8 @@ Scope: Stabilization pass only. This audit documents the current runnable system
 | `sentiment_engine.py` | NLP risk analyst. Intended for shadow-mode risk annotations, not execution vetoes. |
 | `universe_sync.py` | Reconciles official Nifty 50 constituents with `approved_universe.json`. |
 | `promote_pending.py` | Validates pending symbols and promotes them into `approved_universe.json`. |
+| `fundamental_scorecard_v2.py` | Sector-relative quality scorer for breakout research. |
+| `market_regime_critic_agent.py` | Diagnostic agent that independently evaluates regime via breadth & NIFTY trends. |
 
 ## Archive / Experimental Area
 
@@ -166,7 +168,12 @@ Current behavior:
 - A full standalone shadow tracking pipeline for Price Action Breakouts (Config 466) has been implemented in the `research/` directory.
 - It is strictly read-only for production trading state and operates independently of Pool A and Pool B.
 - See `BREAKOUT_PIPELINE_STATUS.md` for a full overview of the rules, scripts, tracking artifacts, the Fundamental Scorecard MVP integration, and daily runner commands.
+- See `RESEARCH_PAPER_PIPELINE.md` for the framework used to translate quant literature into practical system upgrades.
+- See `RESEARCH_INDEX.md` for the prioritized list of academic papers mapped to system actions.
 
+## AI Agent Architecture
+
+- See `AI_AGENT_ARCHITECTURE.md` for the overarching philosophy, safety boundaries, current agents (like the Breakout Review Agent), and future agent roadmap.
 
 ## Pool B Exit Mode Configuration
 
@@ -226,6 +233,13 @@ Use this order for the current paper-mode system:
 5. `streamlit run dashboard_v2.py`
 
 `health_check.py` is read-only for trading and does not place orders. `paper_trader.py` and `pool_b_scanner.py` are paper-mode execution scripts and can mutate local JSON state files and dummy broker logs.
+
+Dashboard safety note:
+
+- `dashboard_v2.py` is read-only by default for trading state.
+- It reads existing `equity_history.json` snapshots for charts.
+- It does not write a new dashboard equity snapshot unless `DASHBOARD_WRITE_SNAPSHOT=true` is set intentionally before launch.
+- Leave `DASHBOARD_WRITE_SNAPSHOT=false` or unset for normal viewing.
 
 ## Current Paper Mode Behavior
 

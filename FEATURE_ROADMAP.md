@@ -228,6 +228,21 @@ Near action:
 3. Treat HMM, clustering, HRP, and ensemble models as research layers only.
 4. Build agent observability before agent autonomy.
 
+### P4: Research Paper Pipeline & Academic Translation
+
+These features focus on translating quantitative finance literature into testable system upgrades. See [RESEARCH_INDEX.md](file:///e:/Python/python_youtube/project/RESEARCH_INDEX.md) for the active index.
+
+| Feature | Status | Priority |
+|---|---|---|
+| Standardized Turnover Metrics (Jensen et al.) | missing | P0 |
+| Cost-Adjusted Profit Factor | missing | P0 |
+| Path-Dependent Volatility Diagnostics (Zumbach) | missing | P1 |
+| Sector-Level Volatility Clustering | missing | P1 |
+
+Near action:
+1. Implement the standardized turnover/cost metrics helper for all research backtests.
+2. Integrate path-dependent volatility into the Market Regime Critic Agent.
+
 ## Data-Source Concerns
 
 Known concerns before implementation:
