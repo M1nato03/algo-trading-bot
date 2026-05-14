@@ -607,6 +607,146 @@ Based on the grid ranking, is the breakout configuration better than previous st
     print(f"  ├── skipped_symbols.csv")
     print(f"  └── breakout_robustness_report.md")
 
+    # ── Retrofit: Standardized Backtest Metrics (P0) ──
+    print("\nComputing standardized metrics for top configurations...")
+    if not trades_df.empty and best_config is not None:
+        try:
+            # Ensure we can import from research package regardless of execution directory
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            project_dir = os.path.dirname(current_dir)
+            if project_dir not in sys.path:
+                sys.path.append(project_dir)
+                
+            from research.standardized_backtest_metrics import summarize_backtest_metrics
+
+
+            
+            std_report_md = f"# Breakout Robustness Standardized Metrics\n"
+            std_report_md += f"**Generated on:** {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
+            
+            champion_config_id = best_config['Config_ID']
+            initial_capital = 1000000
+            
+            top_10_config_ids = top_10['Config_ID'].tolist()
+            if 466 not in top_10_config_ids and not trades_df[trades_df['Config_ID'] == 466].empty:
+                top_10_config_ids.append(466)
+                
+            std_metrics_rows = []
+            
+            for cid in top_10_config_ids:
+                cfg_trades = trades_df[trades_df['Config_ID'] == cid].copy()
+                if cfg_trades.empty:
+                    continue
+                    
+                cfg_trades.rename(columns={
+                    'PnL_Pct': 'return_pct',
+                    'Holding_Days': 'holding_days',
+                    'Exit_Reason': 'exit_reason',
+                    'Symbol': 'ticker'
+                }, inplace=True)
+                
+                # Assume 5% allocation per trade for turnover approx
+                cfg_trades['trade_value'] = initial_capital * 0.05
+                
+                summary = summarize_backtest_metrics(cfg_trades, initial_capital=initial_capital)
+                
+                b = summary.get('basic', {})
+                w = summary.get('whipsaw', {})
+                t = summary.get('turnover', {})
+                
+                cs_scenarios = summary.get('cost_sensitivity', {}).get('scenarios', [])
+                def get_cs_pf(cost, slip):
+                    for s in cs_scenarios:
+                        if s['cost_bps'] == cost and s['slippage_bps'] == slip:
+                            return s['net_profit_factor']
+                    return 0.0
+                def get_cs_decay(cost, slip):
+                    for s in cs_scenarios:
+                        if s['cost_bps'] == cost and s['slippage_bps'] == slip:
+                            return s['return_decay_vs_zero_cost']
+                    return 0.0
+                    
+                std_metrics_rows.append({
+                    'Config_ID': cid,
+                    'Trade_Count': b.get('trade_count', 0),
+                    'Unique_Symbols': b.get('unique_symbols', 0),
+                    'Win_Rate_Pct': round(b.get('win_rate_pct', 0), 2),
+                    'Avg_Return_Pct': round(b.get('avg_return_pct', 0), 2),
+                    'Median_Return_Pct': round(b.get('median_return_pct', 0), 2),
+                    'Profit_Factor': round(b.get('profit_factor', 0), 2),
+                    'Avg_Holding_Days': round(b.get('avg_holding_days', 0), 1),
+                    'Median_Holding_Days': round(b.get('median_holding_days', 0), 1),
+                    'Trades_Per_Symbol': round(b.get('trades_per_symbol', 0), 2),
+                    'Est_Turnover_Ratio': round(t.get('estimated_turnover_ratio', 0) or 0, 2),
+                    'Whipsaw_Rate_Pct': round(w.get('whipsaw_rate_pct', 0), 2),
+                    'Avg_Return_Whipsaw': round(w.get('avg_return_whipsaw_trades', 0), 2),
+                    'Avg_Return_NonWhipsaw': round(w.get('avg_return_non_whipsaw_trades', 0), 2),
+                    'PF_0_0': round(get_cs_pf(0, 0), 2),
+                    'PF_10_10': round(get_cs_pf(10, 10), 2),
+                    'PF_20_10': round(get_cs_pf(20, 10), 2),
+                    'PF_50_25': round(get_cs_pf(50, 25), 2),
+                    'Return_Decay_20_10': round(get_cs_decay(20, 10), 2)
+                })
+                
+                # Output specific info for Champion or Config 466
+                if cid == champion_config_id or cid == 466:
+                    is_champion = " (Champion)" if cid == champion_config_id else ""
+                    is_466 = " (Config 466)" if cid == 466 else ""
+                    std_report_md += f"## Config {cid}{is_champion}{is_466}\n"
+                    
+                    std_report_md += "### Standardized Analysis Questions\n"
+                    
+                    pf_20_10 = get_cs_pf(20, 10)
+                    pf_base = get_cs_pf(0, 0)
+                    still_good = "Yes" if pf_20_10 > 1.2 else "No"
+                    std_report_md += f"**1. Does it still look good after cost stress?** {still_good} (PF goes from {pf_base:.2f} to {pf_20_10:.2f})\n\n"
+                    
+                    turnover = t.get('estimated_turnover_ratio') or 0
+                    turn_eval = "Heavy" if turnover > 50 else "Reasonably Selective"
+                    std_report_md += f"**2. Is it turnover-heavy or reasonably selective?** {turn_eval} (Est. Ratio: {turnover:.2f})\n\n"
+                    
+                    hold_win = b.get('avg_holding_days_winners', 0)
+                    hold_loss = b.get('avg_holding_days_losers', 0)
+                    conc = "Long holds" if hold_win > 20 else "Frequent short trades"
+                    std_report_md += f"**3. Are profits concentrated in long holds or frequent short trades?** {conc} (Avg Win Hold: {hold_win:.1f}d vs Loss Hold: {hold_loss:.1f}d)\n\n"
+                    
+                    whipsaw_rate = w.get('whipsaw_rate_pct', 0)
+                    ws_eval = "Acceptable" if whipsaw_rate < 30 else "High"
+                    std_report_md += f"**4. Does whipsaw risk remain acceptable?** {ws_eval} (Rate: {whipsaw_rate:.2f}%)\n\n"
+                    
+                    recom = "Yes, maintains edge" if pf_20_10 > 1.2 and whipsaw_rate < 40 else "No, edge degrades under friction"
+                    std_report_md += f"**5. Does the standardized metric view change the recommendation?** {recom}\n\n"
+                    
+                    if cid == champion_config_id or (cid == 466 and champion_config_id != 466):
+                        prefix = "top_config" if cid == champion_config_id else f"config_{cid}"
+                        cs_df = pd.DataFrame(cs_scenarios)
+                        cs_df.to_csv(os.path.join(out_dir, f"breakout_robustness_{prefix}_cost_sensitivity.csv"), index=False)
+                        
+                        er_dict = summary.get('exit_reasons', {}).get('exit_reason_breakdown', {})
+                        er_list = [{'Exit_Reason': k, **v} for k, v in er_dict.items()]
+                        er_df = pd.DataFrame(er_list)
+                        er_df.to_csv(os.path.join(out_dir, f"breakout_robustness_{prefix}_exit_breakdown.csv"), index=False)
+
+            if std_metrics_rows:
+                std_metrics_df = pd.DataFrame(std_metrics_rows)
+                std_metrics_df.to_csv(os.path.join(out_dir, "breakout_robustness_standardized_metrics.csv"), index=False)
+                
+                std_report_md += "## Top Configurations Metrics Summary\n"
+                std_report_md += std_metrics_df.to_markdown(index=False)
+                
+                with open(os.path.join(out_dir, "breakout_robustness_standardized_metrics.md"), "w", encoding="utf-8") as f:
+                    f.write(std_report_md)
+                    
+                print("  ├── breakout_robustness_standardized_metrics.md")
+                print("  ├── breakout_robustness_standardized_metrics.csv")
+                print("  ├── breakout_robustness_top_config_cost_sensitivity.csv")
+                print("  └── breakout_robustness_top_config_exit_breakdown.csv")
+                
+        except ImportError as e:
+            print(f"Failed to load standardized metrics helper: {e}")
+        except Exception as e:
+            print(f"Failed to generate standardized metrics: {e}")
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Breakout Robustness Research Grid")
     parser.add_argument("--max-symbols", type=int, default=50, help="Max symbols from NIFTY 200 universe")

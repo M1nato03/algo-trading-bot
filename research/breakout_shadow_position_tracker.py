@@ -32,7 +32,8 @@ def run_shadow_position_tracker():
     positions_file = os.path.join(out_dir, "breakout_shadow_positions.csv")
     history_file = os.path.join(out_dir, "breakout_shadow_position_history.csv")
     trade_plans_file = os.path.join(out_dir, "breakout_trade_plans.csv")
-    fund_scorecard_file = os.path.join("reports", "fundamental_scorecard", "fundamental_scorecard_breakout_candidates.csv")
+    fund_scorecard_v2 = os.path.join("reports", "fundamental_scorecard", "fundamental_scorecard_v2_breakout_candidates.csv")
+    fund_scorecard_v1 = os.path.join("reports", "fundamental_scorecard", "fundamental_scorecard_breakout_candidates.csv")
     
     os.makedirs(out_dir, exist_ok=True)
     
@@ -43,12 +44,16 @@ def run_shadow_position_tracker():
         
     df_plans = pd.read_csv(trade_plans_file)
     
-    # 1.5 Load fundamental scorecard
+    # 1.5 Load fundamental scorecard (Prefer v2, fallback to v1)
     df_fund = pd.DataFrame()
-    if os.path.exists(fund_scorecard_file):
-        df_fund = pd.read_csv(fund_scorecard_file)
+    if os.path.exists(fund_scorecard_v2):
+        df_fund = pd.read_csv(fund_scorecard_v2)
+        print(f"Using Fundamental Scorecard v2 (Sector-Relative).")
+    elif os.path.exists(fund_scorecard_v1):
+        df_fund = pd.read_csv(fund_scorecard_v1)
+        print(f"⚠️ Warning: Fundamental Scorecard v2 missing. Falling back to v1 MVP.")
     else:
-        print(f"⚠️ Warning: Fundamental scorecard not found at {fund_scorecard_file}.")
+        print(f"⚠️ Warning: No fundamental scorecard found.")
         print("Proceeding with conservative default: no new shadow positions will be opened without fundamental OK.")
         
     # 2. Load open positions
