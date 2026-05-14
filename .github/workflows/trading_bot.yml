@@ -60,46 +60,17 @@ jobs:
         if: success()
         run: python -c "from archive.pool_a_daily_scanner_api import run_daily_scanner; run_daily_scanner()"
 
-      # 8. Save the JSON results and push them back to your repo
-      - name: Commit and push updated JSONs
-        run: |
-          git config --global user.name 'GitHub Action Bot'
-          git config --global user.email 'action@github.com'
-          # Commit only known runtime outputs. Pool B state files are kept
-          # together so the slot source and dashboard exports cannot drift.
-          for path in \
-            archive/pool_a_daily_trade_sheet.json \
-            approved_universe.json \
-            dip_buyer_log.txt \
-            dip_buyer_status.json \
-            dip_buyer_trades.json \
-            fear_greed.json \
-            manipulation_blacklist.json \
-            master_regime.json \
-            model_insights.json \
-            monthly_report.json \
-            news_cache.json \
-            paper_trades.json \
-            paper_trades.json.bak \
-            paper_trading_log.txt \
-            pending_universe.json \
-            pool_b_analytics.json \
-            pool_b_history.json \
-            regime_features.json \
-            regime_signal.json \
-            sentiment_scores.json \
-            social_sentiment.json \
-            validation_report_*.json; do
-            [ -e "$path" ] || continue
-            git add "$path"
-          done
-          if git diff --cached --quiet; then
-            echo "No runtime changes to commit."
-            exit 0
-          fi
-          git commit -m "Automated paper trading update"
-          git pull --rebase origin main
-          git push
+      # 8. Save runtime evidence without committing live state back into git
+      - name: Upload runtime outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trading-runtime-${{ github.run_id }}
+          if-no-files-found: ignore
+          path: |
+            *.json
+            *.txt
+            archive/pool_a_daily_trade_sheet.json
 
       - name: Keepalive Workflow
         uses: gautamkrishnar/keepalive-workflow@v2
