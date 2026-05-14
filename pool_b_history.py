@@ -210,7 +210,7 @@ def log_exit(ticker: str, exit_price: float, exit_reason: str,
 # 4. REBUILD FROM dip_buyer_trades.json  (back-fill existing data)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def rebuild_from_scanner_data():
+def _rebuild_from_scanner_data_legacy():
     """
     Read dip_buyer_trades.json (the scanner's flat trade_history list) and
     reconstruct pool_b_history.json with proper trade IDs and status.
@@ -325,6 +325,131 @@ def rebuild_from_scanner_data():
 # ═══════════════════════════════════════════════════════════════════════════════
 # 5. PERFORMANCE ANALYTICS ENGINE
 # ═══════════════════════════════════════════════════════════════════════════════
+
+def rebuild_from_scanner_data():
+    """
+    Rebuild pool_b_history.json from dip_buyer_trades.json.
+
+    dip_buyer_trades.json is the scanner source of truth. This function
+    rebuilds the derived history from scratch so stale OPEN records and
+    duplicate rows cannot survive from an older sync.
+    """
+    print("\nRebuilding pool_b_history.json from dip_buyer_trades.json...")
+
+    raw = _load_json(TRADES_FILE)
+    flat_history = raw.get("trade_history", [])
+    open_positions = raw.get("positions", {})
+    open_position_tickers = {
+        ticker
+        for ticker, pos in open_positions.items()
+        if isinstance(pos, dict) and pos.get("total_shares", 0) > 0
+    }
+
+    history = {"trades": [], "last_updated": None}
+
+    def _parse_date(value):
+        try:
+            return datetime.strptime(str(value), "%Y-%m-%d").date()
+        except Exception:
+            return None
+
+    def _symbol_keys(record):
+        return {
+            str(record.get("symbol", "")).upper(),
+            str(record.get("ticker", "")).replace(".NS", "").replace(".BO", "").upper(),
+        }
+
+    sell_records_by_key = defaultdict(list)
+    for sell in flat_history:
+        if sell.get("action") != "SELL":
+            continue
+        for key in _symbol_keys(sell):
+            if key:
+                sell_records_by_key[key].append(sell)
+
+    for sells in sell_records_by_key.values():
+        sells.sort(key=lambda t: _parse_date(t.get("date")) or date.min)
+
+    def _matching_sell(buy):
+        buy_date = _parse_date(buy.get("date"))
+        candidates = []
+        seen = set()
+        for key in _symbol_keys(buy):
+            for sell in sell_records_by_key.get(key, []):
+                marker = (
+                    sell.get("symbol"),
+                    sell.get("ticker"),
+                    sell.get("date"),
+                    sell.get("exit_price"),
+                )
+                if marker not in seen:
+                    seen.add(marker)
+                    candidates.append(sell)
+
+        for sell in candidates:
+            sell_date = _parse_date(sell.get("date"))
+            if not buy_date or not sell_date or sell_date >= buy_date:
+                return sell
+        return None
+
+    buy_records = [t for t in flat_history if t.get("action") == "BUY"]
+
+    for idx, buy in enumerate(buy_records, start=1):
+        sym = buy.get("symbol", "")
+        ticker = buy.get("ticker", sym + ".NS")
+        tranche = f"T{buy.get('tranche', 1)}"
+        entry_date = buy.get("date", "")
+        shares = buy.get("shares", 0)
+        entry_price = buy.get("entry_price", 0.0)
+        capital_deployed = buy.get("cost_incl_comm", shares * entry_price)
+
+        sell = _matching_sell(buy)
+        if sell:
+            status = "CLOSED"
+            exit_date = sell.get("date")
+            exit_price = sell.get("exit_price", 0.0)
+            exit_reason = sell.get("reason", "UNKNOWN")
+            pnl = sell.get("pnl", None)
+            pnl_pct = sell.get("pnl_pct", None)
+            try:
+                entry_dt = datetime.strptime(entry_date, "%Y-%m-%d").date()
+                exit_dt = datetime.strptime(exit_date, "%Y-%m-%d").date()
+                holding_days = (exit_dt - entry_dt).days
+            except Exception:
+                holding_days = None
+        else:
+            is_open = ticker in open_position_tickers
+            status = "OPEN" if is_open else "CLOSED_UNKNOWN"
+            exit_date = None
+            exit_price = None
+            exit_reason = None if is_open else "NOT_IN_CURRENT_POSITIONS"
+            pnl = None
+            pnl_pct = None
+            holding_days = None
+
+        history["trades"].append({
+            "trade_id": f"PB{idx:03d}",
+            "symbol": sym,
+            "ticker": ticker,
+            "entry_date": entry_date,
+            "entry_price": round(entry_price, 2),
+            "tranche": tranche,
+            "shares": shares,
+            "capital_deployed": round(capital_deployed, 2),
+            "exit_date": exit_date,
+            "exit_price": exit_price,
+            "exit_reason": exit_reason,
+            "pnl": round(pnl, 2) if pnl is not None else None,
+            "pnl_pct": round(pnl_pct, 2) if pnl_pct is not None else None,
+            "holding_days": holding_days,
+            "status": status,
+        })
+
+    history["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    _save_json(HISTORY_FILE, history)
+    print(f"  Rebuilt {len(history['trades'])} records from scanner source.")
+    return history
+
 
 def compute_analytics(history: dict = None) -> dict:
     """

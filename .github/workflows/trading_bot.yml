@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write # Allows the bot to save files back to your repo
 
+concurrency:
+  group: daily-paper-trading-bot-main
+  cancel-in-progress: false
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
@@ -24,11 +28,10 @@ jobs:
           python-version: '3.11'
 
       # 3. Install your libraries
-      #    Note: torch is intentionally excluded (Option B) — FinBERT runs
-      #    locally on your machine at 3:30 PM. CI falls back to Gemini API.
+      #    FinBERT needs torch; Gemini remains the numeric fallback if model load fails.
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 transformers xgboost flask flask-cors
+          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 torch transformers xgboost flask flask-cors
 
       # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
       #    continue-on-error: sentiment failure must NEVER block pool_b_scanner
@@ -62,9 +65,40 @@ jobs:
         run: |
           git config --global user.name 'GitHub Action Bot'
           git config --global user.email 'action@github.com'
-          git add *.json *.txt archive/pool_a_daily_trade_sheet.json
-          # If there are no changes, it safely exits without crashing
-          git commit -m "Automated paper trading update" || exit 0
+          # Commit only known runtime outputs. Pool B state files are kept
+          # together so the slot source and dashboard exports cannot drift.
+          for path in \
+            archive/pool_a_daily_trade_sheet.json \
+            approved_universe.json \
+            dip_buyer_log.txt \
+            dip_buyer_status.json \
+            dip_buyer_trades.json \
+            fear_greed.json \
+            manipulation_blacklist.json \
+            master_regime.json \
+            model_insights.json \
+            monthly_report.json \
+            news_cache.json \
+            paper_trades.json \
+            paper_trades.json.bak \
+            paper_trading_log.txt \
+            pending_universe.json \
+            pool_b_analytics.json \
+            pool_b_history.json \
+            regime_features.json \
+            regime_signal.json \
+            sentiment_scores.json \
+            social_sentiment.json \
+            validation_report_*.json; do
+            [ -e "$path" ] || continue
+            git add "$path"
+          done
+          if git diff --cached --quiet; then
+            echo "No runtime changes to commit."
+            exit 0
+          fi
+          git commit -m "Automated paper trading update"
+          git pull --rebase origin main
           git push
 
       - name: Keepalive Workflow

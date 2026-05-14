@@ -23,6 +23,8 @@ class StateValidator:
         self.base_path = Path(base_path)
         self.pool_a_file = self.base_path / "paper_trades.json"
         self.pool_b_file = self.base_path / "dip_buyer_trades.json"
+        self.pool_b_status_file = self.base_path / "dip_buyer_status.json"
+        self.pool_b_analytics_file = self.base_path / "pool_b_analytics.json"
         
     def load_state_files(self) -> Dict[str, dict]:
         """Load all state files with error handling"""
@@ -63,12 +65,18 @@ class StateValidator:
         # Positions are in 'positions' (dict) or 'trade_history' (list)
         positions = state.get("positions", {})
         
-        # Calculate deployed capital from open positions
+        # Calculate deployed capital and mark-to-market value from open positions
         deployed_capital = 0.0
+        market_value = 0.0
         for ticker, pos in positions.items():
             shares = int(pos.get("shares", pos.get("total_shares", 0)))
             price = float(pos.get("entry_price", pos.get("avg_entry", 0)))
+            current_price = float(pos.get("current_price", price) or price)
             deployed_capital += (shares * price)
+            pos_market_value = pos.get("market_value")
+            if pos_market_value in (None, 0):
+                pos_market_value = shares * current_price
+            market_value += float(pos_market_value or 0)
         
         # Calculate realized P&L from trade history
         trade_history = state.get("trade_history", [])
@@ -79,7 +87,7 @@ class StateValidator:
         
         # Validation: total_capital should roughly equal cash + deployed
         # Note: In Pool B, current_equity often lags until next rebalance
-        expected_total = cash_balance + deployed_capital
+        expected_total = cash_balance + (market_value if market_value > 0 else deployed_capital)
         
         if total_capital == 0:
             total_capital = expected_total
@@ -98,6 +106,7 @@ class StateValidator:
             "total_capital": total_capital,
             "cash_balance": cash_balance,
             "deployed_capital": deployed_capital,
+            "market_value": market_value,
             "realized_pnl": realized_pnl,
             "calculated_total": expected_total,
             "variance": variance,
@@ -192,6 +201,60 @@ class StateValidator:
             "vault_valid": vault_valid,
             "is_depleted": vault_balance <= 0
         }
+
+    def validate_pool_b_sync_state(self, state: dict) -> Dict[str, any]:
+        """
+        Check derived Pool B dashboard files against dip_buyer_trades.json.
+
+        This is a warning-level sync check. Trading should not be blocked if
+        the source-of-truth accounting is valid, but the warning makes stale
+        dashboard/runtime files visible in Actions logs.
+        """
+        positions = state.get("positions", {})
+        source_symbols = sorted(
+            ticker
+            for ticker, pos in positions.items()
+            if isinstance(pos, dict) and pos.get("total_shares", 0) > 0
+        )
+        source_count = len(source_symbols)
+
+        warnings = []
+        status_open = None
+        status_symbols = []
+        analytics_open = None
+
+        if self.pool_b_status_file.exists():
+            status = safe_load_json(self.pool_b_status_file, {}, create_if_missing=False)
+            status_open = int(status.get("open_positions", 0) or 0)
+            status_symbols = sorted(
+                pos.get("ticker", "")
+                for pos in status.get("positions", [])
+                if isinstance(pos, dict) and pos.get("ticker")
+            )
+            if status_open != source_count:
+                warnings.append(
+                    f"Pool B status open_positions={status_open}, source positions={source_count}"
+                )
+            if status_symbols and status_symbols != source_symbols:
+                warnings.append("Pool B status symbols differ from dip_buyer_trades.json")
+
+        if self.pool_b_analytics_file.exists():
+            analytics = safe_load_json(self.pool_b_analytics_file, {}, create_if_missing=False)
+            analytics_open = int(analytics.get("open_trades", 0) or 0)
+            if analytics_open != source_count:
+                warnings.append(
+                    f"Pool B analytics open_trades={analytics_open}, source positions={source_count}"
+                )
+
+        return {
+            "source_open_positions": source_count,
+            "status_open_positions": status_open,
+            "analytics_open_trades": analytics_open,
+            "source_symbols": source_symbols,
+            "status_symbols": status_symbols,
+            "warnings": warnings,
+            "is_valid": True,
+        }
     
     def _generate_vault_warning(self, vault_balance: float, t3_positions: List[dict]) -> Optional[str]:
         """Generate contextual warnings for vault state"""
@@ -234,6 +297,11 @@ class StateValidator:
             
             vault_validation = self.validate_emergency_vault(states["Pool B"])
             report["validations"]["pool_b_vault"] = vault_validation
+
+            pool_b_sync = self.validate_pool_b_sync_state(states["Pool B"])
+            report["validations"]["pool_b_sync"] = pool_b_sync
+            if pool_b_sync.get("warnings"):
+                report["warnings"].extend(pool_b_sync["warnings"])
             
             orphaned_b = self.detect_orphaned_trades(states["Pool B"], "Pool B")
             if orphaned_b:

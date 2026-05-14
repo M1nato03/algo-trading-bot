@@ -128,6 +128,23 @@ ACTION_TO_LEGACY_SCORE = {
     "REDUCE_POSITION_SIZE": -0.35,
     "HUMAN_REVIEW_REQUIRED": -0.15,
 }
+ALLOWED_SENTIMENT_LABELS = {"positive", "negative", "neutral"}
+ALLOWED_SCORE_RISK_ACTIONS = {"NO_ACTION", "ANNOTATE_ONLY", "CAUTION", "BLOCK", "HUMAN_REVIEW_REQUIRED"}
+RISK_ACTION_ALIASES = {
+    "NONE": "NO_ACTION",
+    "NO ACTION": "NO_ACTION",
+    "WARN": "CAUTION",
+    "WARNING": "CAUTION",
+    "REDUCE_POSITION_SIZE": "CAUTION",
+    "BLOCK_NEW_BUY": "BLOCK",
+}
+RISK_ACTION_TO_SCORE = {
+    "NO_ACTION": 0.0,
+    "ANNOTATE_ONLY": 0.15,
+    "CAUTION": 0.55,
+    "BLOCK": 0.9,
+    "HUMAN_REVIEW_REQUIRED": 0.65,
+}
 
 
 def _load_finbert():
@@ -177,6 +194,27 @@ def _score_headline_finbert(text: str) -> float:
 
     Model output classes (standard FinBERT): [negative, neutral, positive]
     """
+    return _score_headline_finbert_detail(text)["score"]
+
+
+def _clamp_float(value, low: float = -1.0, high: float = 1.0, default: float = 0.0) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        parsed = default
+    return max(low, min(high, parsed))
+
+
+def _sentiment_label_from_score(score: float) -> str:
+    if score > 0.1:
+        return "positive"
+    if score < -0.1:
+        return "negative"
+    return "neutral"
+
+
+def _score_headline_finbert_detail(text: str) -> dict:
+    """Return FinBERT numeric sentiment plus dashboard-friendly metadata."""
     import torch
 
     inputs = _finbert_tokenizer(
@@ -196,9 +234,23 @@ def _score_headline_finbert(text: str) -> float:
     p_neutral  = probs[0][1].item()
     p_positive = probs[0][2].item()
 
-    # Continuous score: P(positive) - P(negative)
-    score = p_positive - p_negative
-    return round(score, 4)
+    score = round(p_positive - p_negative, 4)
+    label = _sentiment_label_from_score(score)
+    confidence = {
+        "positive": p_positive,
+        "negative": p_negative,
+        "neutral": p_neutral,
+    }[label]
+
+    return {
+        "label": label,
+        "score": score,
+        "confidence": round(confidence, 4),
+        "reason": "FinBERT numeric sentiment score.",
+        "risk_action": "NO_ACTION",
+        "risk_score": 0.0,
+        "model": "FinBERT-India-v1",
+    }
 
 
 def _fallback_risk_analysis(ticker: str, reason: str) -> dict:
@@ -349,12 +401,132 @@ Headline/Text: {text}
 
 def _score_headline_gemini(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> float:
     """
-    Legacy numeric fallback backed by the structured risk analyst.
-    The LLM never emits sentiment labels or trade commands; its allowed risk
-    action is mapped to a conservative numeric score for old callers.
+    Legacy numeric fallback backed by a true sentiment scorer.
+    Risk action is still produced for rich callers, but it no longer decides
+    whether sentiment is zero.
     """
-    analysis = analyze_headline_risk(text, ticker=ticker, source=source)
-    return ACTION_TO_LEGACY_SCORE.get(analysis.get("action_allowed"), 0.0)
+    analysis = analyze_headline_sentiment(text, ticker=ticker, source=source)
+    return analysis["score"]
+
+
+def _normalize_score_risk_action(value) -> str:
+    action = str(value or "NO_ACTION").strip().upper()
+    action = RISK_ACTION_ALIASES.get(action, action)
+    if action not in ALLOWED_SCORE_RISK_ACTIONS:
+        action = "HUMAN_REVIEW_REQUIRED"
+    return action
+
+
+def _normalize_sentiment_analysis(payload: dict, ticker: str) -> dict:
+    """Validate Gemini sentiment output without letting risk flatten sentiment."""
+    score = round(_clamp_float(payload.get("score"), -1.0, 1.0, 0.0), 4)
+    label = str(payload.get("label") or _sentiment_label_from_score(score)).strip().lower()
+    if label not in ALLOWED_SENTIMENT_LABELS:
+        label = _sentiment_label_from_score(score)
+
+    confidence = round(_clamp_float(payload.get("confidence"), 0.0, 1.0, 0.5), 4)
+    risk_action = _normalize_score_risk_action(payload.get("risk_action"))
+    risk_default = RISK_ACTION_TO_SCORE.get(risk_action, 0.0)
+    risk_score = round(_clamp_float(payload.get("risk_score"), 0.0, 1.0, risk_default), 4)
+    reason = str(payload.get("reason") or "Gemini numeric sentiment fallback.").strip()
+
+    return {
+        "label": label,
+        "score": score,
+        "confidence": confidence,
+        "reason": reason[:240],
+        "risk_action": risk_action,
+        "risk_score": risk_score,
+        "model": "Gemini-2.0-flash sentiment fallback",
+        "ticker": (ticker or "UNKNOWN").upper(),
+    }
+
+
+def _fallback_sentiment_analysis(ticker: str, reason: str) -> dict:
+    return {
+        "label": "neutral",
+        "score": 0.0,
+        "confidence": 0.0,
+        "reason": reason[:240],
+        "risk_action": "HUMAN_REVIEW_REQUIRED",
+        "risk_score": RISK_ACTION_TO_SCORE["HUMAN_REVIEW_REQUIRED"],
+        "model": "fallback-neutral",
+        "ticker": (ticker or "UNKNOWN").upper(),
+    }
+
+
+def analyze_headline_sentiment(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> dict:
+    """
+    Gemini numeric sentiment fallback.
+
+    This is separate from analyze_headline_risk(): sentiment answers
+    bullish/bearish/neutral; risk answers dangerous enough to gate.
+    """
+    clean_ticker = (ticker or "UNKNOWN").upper().replace(".NS", "").replace(".BO", "")
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        return _fallback_sentiment_analysis(clean_ticker, "Gemini API key missing; numeric fallback unavailable.")
+
+    prompt = f"""
+You are an Indian equities sentiment scorer for Quant Sniper v8.
+Score the headline for ticker {clean_ticker}.
+
+Return ONLY valid JSON. Do not use markdown. Do not include comments.
+The JSON object must contain exactly these keys:
+{{
+  "label": "positive | negative | neutral",
+  "score": "float from -1.0 to 1.0",
+  "confidence": "float from 0.0 to 1.0",
+  "reason": "brief explanation",
+  "risk_action": "NO_ACTION | ANNOTATE_ONLY | CAUTION | BLOCK | HUMAN_REVIEW_REQUIRED",
+  "risk_score": "float from 0.0 to 1.0"
+}}
+
+Scoring rules:
+1. Score sentiment, not trade action.
+2. Positive scores mean the text is likely bullish for {clean_ticker}; negative scores mean likely bearish.
+3. If {clean_ticker} is only incidental or entity relevance is weak, use label neutral, score near 0.0, and lower confidence.
+4. Good orders, profit growth, sales growth, margin expansion, upgrades, approvals, or strong guidance should be positive.
+5. Profit decline, weak sales, margin pressure, downgrades, debt stress, investigations, defaults, or regulatory trouble should be negative.
+6. risk_action is a separate safety annotation. Do not set sentiment score to 0.0 only because risk_action is NO_ACTION.
+7. Use BLOCK only for severe risk events such as fraud, default, auditor resignation, SEBI ban, or major regulatory action.
+
+Source: {source}
+Headline/Text: {text}
+""".strip()
+
+    try:
+        import google.generativeai as genai
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel("gemini-2.0-flash")
+
+        try:
+            response = model.generate_content(
+                prompt,
+                generation_config={
+                    "temperature": 0.0,
+                    "response_mime_type": "application/json",
+                },
+            )
+        except TypeError:
+            response = model.generate_content(prompt)
+
+        payload = _extract_json_object(response.text)
+        return _normalize_sentiment_analysis(payload, clean_ticker)
+
+    except Exception as exc:
+        return _fallback_sentiment_analysis(clean_ticker, f"Gemini sentiment parse failed: {exc}")
+
+
+def score_headline_detail(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> dict:
+    """Public rich API: numeric sentiment plus separate risk metadata."""
+    if _load_finbert():
+        try:
+            return _score_headline_finbert_detail(text)
+        except Exception as e:
+            print(f"    ⚠️ FinBERT scoring failed: {e}, trying Gemini sentiment fallback")
+            return analyze_headline_sentiment(text, ticker=ticker, source=source)
+    return analyze_headline_sentiment(text, ticker=ticker, source=source)
 
 def score_headline(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> float:
     """
@@ -707,7 +879,10 @@ def compute_stock_sentiment(stock_name: str, headlines: list) -> dict:
     """
     if not headlines:
         return {"raw": 0.0, "weighted": 0.0, "credibility_avg": 0.0,
-                "headline_count": 0, "headlines_used": []}
+                "headline_count": 0, "headlines_used": [],
+                "sentiment_score": 0.0, "sentiment_label": "neutral",
+                "sentiment_confidence": 0.0, "risk_action": "NO_ACTION",
+                "risk_score": 0.0}
 
     scores = []
     headlines_used = []
@@ -721,38 +896,62 @@ def compute_stock_sentiment(stock_name: str, headlines: list) -> dict:
         if relevance < 0.2:
             continue
 
-        # Score the headline
-        raw_score = score_headline(title, ticker=stock_name, source=source)
+        # Score sentiment and keep risk as separate metadata.
+        analysis = score_headline_detail(title, ticker=stock_name, source=source)
+        raw_score = analysis.get("score", 0.0)
+        confidence = analysis.get("confidence", 0.0)
         credibility = get_credibility(source)
 
         # Final weighted score for this headline
-        weighted = raw_score * credibility * relevance
+        weighted = raw_score * confidence * credibility * relevance
 
         scores.append({
             "raw": raw_score,
+            "confidence": confidence,
             "credibility": credibility,
             "relevance": relevance,
             "weighted": weighted,
+            "label": analysis.get("label", "neutral"),
+            "risk_action": analysis.get("risk_action", "NO_ACTION"),
+            "risk_score": analysis.get("risk_score", 0.0),
         })
         headlines_used.append({
             "title": title[:100],
             "source": source,
             "raw_score": round(raw_score, 3),
+            "sentiment_label": analysis.get("label", "neutral"),
+            "sentiment_confidence": round(confidence, 3),
             "weighted": round(weighted, 3),
+            "risk_action": analysis.get("risk_action", "NO_ACTION"),
+            "risk_score": round(analysis.get("risk_score", 0.0), 3),
+            "reason": analysis.get("reason", "")[:140],
         })
 
     if not scores:
         return {"raw": 0.0, "weighted": 0.0, "credibility_avg": 0.0,
-                "headline_count": 0, "headlines_used": []}
+                "headline_count": 0, "headlines_used": [],
+                "sentiment_score": 0.0, "sentiment_label": "neutral",
+                "sentiment_confidence": 0.0, "risk_action": "NO_ACTION",
+                "risk_score": 0.0}
 
     avg_raw = sum(s["raw"] for s in scores) / len(scores)
     avg_weighted = sum(s["weighted"] for s in scores) / len(scores)
     avg_cred = sum(s["credibility"] for s in scores) / len(scores)
+    avg_confidence = sum(s["confidence"] for s in scores) / len(scores)
+    max_risk = max(s["risk_score"] for s in scores)
+    risk_action = max(scores, key=lambda s: s["risk_score"]).get("risk_action", "NO_ACTION")
+    sentiment_label = _sentiment_label_from_score(avg_raw)
 
     return {
         "raw": round(avg_raw, 4),
+        "sentiment_score": round(avg_raw, 4),
+        "sentiment_label": sentiment_label,
+        "sentiment_confidence": round(avg_confidence, 4),
         "weighted": round(avg_weighted, 4),
+        "weighted_sentiment": round(avg_weighted, 4),
         "credibility_avg": round(avg_cred, 2),
+        "risk_action": risk_action,
+        "risk_score": round(max_risk, 4),
         "headline_count": len(scores),
         "headlines_used": headlines_used[:5],   # top 5 for display
     }

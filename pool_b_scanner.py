@@ -454,6 +454,98 @@ def get_live_price(ticker):
 # ─────────────────────────────────────────────────────────────────────────────
 # 6. Tranche Entry Condition Logic
 # ─────────────────────────────────────────────────────────────────────────────
+def _safe_float(value, default=0.0):
+    try:
+        if value is None:
+            return default
+        return float(value)
+    except Exception:
+        return default
+
+
+def _position_price_snapshot(ticker, pos):
+    """
+    Return latest price/indicator data for one open Pool B position.
+    Falls back to the last stored current_price before using avg_entry.
+    """
+    avg_entry = _safe_float(pos.get("avg_entry"), 0.0)
+    stored_price = _safe_float(pos.get("current_price"), 0.0)
+
+    current_price = None
+    sma200 = None
+    rsi = None
+    dist = None
+
+    df = get_stock_df(ticker)
+    if df is not None and not df.empty:
+        indicators = get_indicators(df)
+        if indicators:
+            current_price, sma200, rsi, dist = indicators
+        else:
+            try:
+                current_price = float(df["Close"].iloc[-1])
+            except Exception:
+                current_price = None
+
+    if current_price is None:
+        current_price = get_live_price(ticker)
+    if current_price is None or current_price <= 0:
+        current_price = stored_price if stored_price > 0 else avg_entry
+
+    if sma200 is None or sma200 <= 0:
+        sma200 = _safe_float(pos.get("sma200"), avg_entry)
+    if rsi is None:
+        rsi = _safe_float(pos.get("rsi"), 50.0)
+    if dist is None:
+        dist = ((current_price - sma200) / sma200 * 100) if sma200 > 0 else 0.0
+
+    return {
+        "current_price": float(current_price),
+        "sma200": float(sma200),
+        "rsi": float(rsi),
+        "dist_to_sma200_pct": float(dist),
+    }
+
+
+def sync_open_position_prices(portfolio):
+    """
+    Mark open Pool B positions to latest available market prices.
+    Updates dip_buyer_trades.json-compatible fields in memory.
+    """
+    mtm_value = 0.0
+    synced = 0
+    sync_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    for ticker, pos in portfolio.get("positions", {}).items():
+        shares = int(pos.get("total_shares", 0) or 0)
+        if shares <= 0:
+            continue
+
+        snapshot = _position_price_snapshot(ticker, pos)
+        current_price = snapshot["current_price"]
+        avg_entry = _safe_float(pos.get("avg_entry"), current_price)
+        invested = _safe_float(pos.get("total_cost"), avg_entry * shares)
+        market_value = current_price * shares
+        unrealized_pnl = market_value - invested
+        unrealized_pnl_pct = (unrealized_pnl / invested * 100) if invested > 0 else 0.0
+
+        pos["current_price"] = round(current_price, 2)
+        pos["market_value"] = round(market_value, 2)
+        pos["unrealized_pnl"] = round(unrealized_pnl, 2)
+        pos["unrealized_pnl_pct"] = round(unrealized_pnl_pct, 2)
+        pos["sma200"] = round(snapshot["sma200"], 2)
+        pos["rsi"] = round(snapshot["rsi"], 2)
+        pos["dist_to_sma200_pct"] = round(snapshot["dist_to_sma200_pct"], 2)
+        pos["last_price_sync"] = sync_time
+
+        mtm_value += market_value
+        synced += 1
+
+    portfolio["current_equity"] = round(portfolio.get("cash", 0.0) + mtm_value, 2)
+    portfolio["last_price_sync"] = sync_time
+    return synced, mtm_value
+
+
 def check_tranche_conditions(close, sma200, rsi):
     """
     Evaluate which tranches (if any) have their entry conditions met.
@@ -1413,20 +1505,21 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
         if pos.get("total_shares", 0) <= 0:
             continue
 
-        # Fetch latest price for mark-to-market
-        current_price = get_live_price(ticker) or pos.get("avg_entry", 0.0)
-        avg_entry     = pos.get("avg_entry", current_price)
-        shares        = pos.get("total_shares", 0)
-        mtm_value    += current_price * shares
+        # Use the persisted price sync first; fall back to a live lookup only if missing.
+        avg_entry = pos.get("avg_entry", 0.0)
+        current_price = pos.get("current_price") or get_live_price(ticker) or avg_entry
+        shares = pos.get("total_shares", 0)
+        market_value = current_price * shares
+        invested_value = pos.get("total_cost", avg_entry * shares)
+        unrealized_pnl = market_value - invested_value
+        unrealized_pnl_pct = (unrealized_pnl / invested_value * 100) if invested_value else 0.0
+        mtm_value += market_value
 
-        # Recompute SMA + RSI from stored data if available
-        df = get_stock_df(ticker)
-        if df is not None and get_indicators(df):
-            _, sma200, rsi, dist = get_indicators(df)
-        else:
-            sma200 = avg_entry  # fallback
-            rsi    = 50.0
-            dist   = 0.0
+        sma200 = pos.get("sma200") or avg_entry
+        rsi = pos.get("rsi", 50.0)
+        dist = pos.get("dist_to_sma200_pct")
+        if dist is None:
+            dist = ((current_price - sma200) / sma200 * 100) if sma200 else 0.0
 
         sl_price  = avg_entry * (1 - STOP_LOSS_PCT)
         dist_sl   = round((current_price - sl_price) / sl_price * 100, 2)
@@ -1437,6 +1530,9 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
             "avg_entry":           round(avg_entry, 2),
             "current_price":       round(current_price, 2),
             "total_shares":        shares,
+            "market_value":         round(market_value, 2),
+            "unrealized_pnl":       round(unrealized_pnl, 2),
+            "unrealized_pnl_pct":   round(unrealized_pnl_pct, 2),
             "dist_to_sma200_pct":  round(dist, 2),
             "rsi":                 round(rsi, 2),
             "dist_sl_pct":         dist_sl,
@@ -1531,6 +1627,36 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
 # ─────────────────────────────────────────────────────────────────────────────
 # 12. Main Scanner Loop
 # ─────────────────────────────────────────────────────────────────────────────
+def refresh_pool_b_prices():
+    """
+    Refresh only Pool B mark-to-market prices and dashboard exports.
+    No entry or exit logic is executed.
+    """
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    portfolio = load_portfolio()
+    synced, _ = sync_open_position_prices(portfolio)
+    save_portfolio(portfolio)
+
+    previous_status = safe_load_json(STATUS_FILE, {}, create_if_missing=False)
+    regime = str(previous_status.get("regime", "BULL")).upper()
+    is_bear = regime == "BEAR"
+    nifty_close = _safe_float(previous_status.get("nifty_close"), 0.0)
+    nifty_sma = _safe_float(previous_status.get("nifty_sma200"), 0.0)
+    nifty_gap = _safe_float(previous_status.get("nifty_gap_pct"), 0.0)
+
+    export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
+
+    try:
+        from pool_b_history import rebuild_from_scanner_data, run_analytics as _analytics
+        rebuild_from_scanner_data()
+        _analytics()
+    except Exception as e:
+        log(f"History analytics failed during price refresh (non-fatal): {e}")
+
+    print(f"Price sync complete: {synced} open Pool B position(s) refreshed.")
+    print(f"Current equity: {fmt_inr(portfolio.get('current_equity', 0.0))}")
+
+
 def run_scan():
     """
     Full Pool B scan pipeline.  Run this daily at 15:20 (3:20 PM IST) to capture the closing candle.
@@ -1594,6 +1720,8 @@ def run_scan():
         if POOL_B_DRY_RUN:
             log("DRY RUN: skipped portfolio save and status export.")
         else:
+            synced, _ = sync_open_position_prices(portfolio)
+            log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
             export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
 
@@ -1622,6 +1750,8 @@ def run_scan():
         if POOL_B_DRY_RUN:
             log("DRY RUN: skipped portfolio save and status export.")
         else:
+            synced, _ = sync_open_position_prices(portfolio)
+            log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
             export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str)
         return
@@ -1643,6 +1773,8 @@ def run_scan():
     if POOL_B_DRY_RUN:
         log("DRY RUN: skipped portfolio save.")
     else:
+        synced, _ = sync_open_position_prices(portfolio)
+        log(f"Price sync complete: {synced} open position(s) marked to market")
         save_portfolio(portfolio)
         log(f"Portfolio saved → {TRADES_FILE}")
 
@@ -1787,11 +1919,18 @@ if __name__ == "__main__":
         action="store_true",
         help="Run the scanner but do NOT save portfolio state (read-only test)",
     )
+    parser.add_argument(
+        "--sync-prices",
+        action="store_true",
+        help="Refresh open position prices and dashboard exports only",
+    )
     args = parser.parse_args()
 
     if args.schedule:
         # Register the scheduled task then exit
         register_scheduler()
+    elif args.sync_prices:
+        refresh_pool_b_prices()
     else:
         if args.dry_run:
             print("⚠️  DRY-RUN MODE: no writes to dip_buyer_trades.json")
