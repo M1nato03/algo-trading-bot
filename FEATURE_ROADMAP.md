@@ -173,6 +173,7 @@ These features improve filters, reporting, and medium-horizon confidence, but sh
 | Regime labels | partial |
 | Post-trade outcome tags | missing |
 | Risk warnings | partial |
+| Corporate Action Data Guard | missing (See CORPORATE_ACTION_DATA_GUARD_DESIGN.md) |
 
 Near action:
 
@@ -180,6 +181,7 @@ Near action:
 2. Prioritize quality and survivability filters for Pool B after exit evidence.
 3. Keep NLP/event features in shadow mode until a point-in-time event-study dataset exists.
 4. Improve dashboards with evidence surfaces: equity curve, benchmark, probability heatmap, and reason logs.
+5. Create `research/corporate_action_data_guard.py` as a research-only audit script.
 
 ### P3: Advanced AI/ML, Broker, Agent, And Future Strategy Work
 

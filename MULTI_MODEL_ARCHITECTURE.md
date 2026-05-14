@@ -84,11 +84,11 @@ Data (Price, Fundamentals, Sentiment)
 ### 8. Data Quality / Infrastructure Model
 **Role:** Ensure the integrity and freshness of the underlying data pipeline.
 - **Inputs:** File timestamps, data completeness checks, error logs.
-- **Outputs:** Data Quality Grade, Fail-safe alerts.
+- **Outputs:** Data Quality Grade, Fail-safe alerts, Data Guard states.
 - **Current Status:** `Data Quality Agent` and automated diagnostic runners operational.
-- **Risks:** Silent failures if threshold-based checks are too loose.
-- **Can affect execution:** **Infrastructure Guardrail**.
-- **Future:** Stale data detection improvements and real-time fail-safe alerts.
+- **Risks:** Silent failures if threshold-based checks are too loose; unadjusted corporate actions causing fake signals.
+- **Can affect execution:** **Infrastructure Guardrail** (Planned for execution blocking).
+- **Future:** `corporate_action_data_guard.py` for automated split/action detection, stale data detection improvements, and real-time fail-safe alerts.
 
 ---
 
@@ -101,7 +101,8 @@ Data (Price, Fundamentals, Sentiment)
 
 ## Near-Term Roadmap
 1. **Observation (Ongoing):** Monitor Breakout Shadow and Sector Breadth diagnostics for a minimum of 7-10 trading sessions.
-2. **Valuation MVP:** Build a Valuation/Reverse DCF tool to identify "implied growth" on top-ranked candidates.
+2. **Data Integrity Guard:** Implement `research/corporate_action_data_guard.py` as an audit script.
+3. **Valuation MVP:** Build a Valuation/Reverse DCF tool to identify "implied growth" on top-ranked candidates.
 3. **Sector Refinement:** Optimize the `SECTOR_DIP_ACTIVE` thresholds based on historical sector-drawdown behavior.
 4. **Journaling:** Implement the post-trade journaling agent once shadow positions provide sufficient sample data.
 5. **Dashboard Integration:** Surface path-dependent volatility and sector activation states in `dashboard_v2.py`.
