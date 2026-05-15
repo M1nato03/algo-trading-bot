@@ -99,29 +99,44 @@ def load_sector_metrics() -> pd.DataFrame:
     missing, an empty DataFrame is returned and the script continues.
     """
     base = Path(__file__).parents[1] / "reports" / "sector_rotation"
-    # Expected filenames – we only need a minimal set for the state rules
-    files = {
-        "leadership_rotation": "sector_rotation_backtest.csv",
-        "pct_positive_60d": "sector_rotation_scores.csv",
-        "pct_above_sma": "sector_rotation_failure_diagnostics.csv",
-    }
     dfs = []
-    for col, fname in files.items():
-        p = base / fname
-        if p.is_file():
-            try:
-                tmp = pd.read_csv(p, parse_dates=["Date"])
-                # Standardise column name – expect a column matching the key
-                # If not present, skip.
-                if col in tmp.columns:
-                    tmp = tmp[["Date", col]].rename(columns={col: col})
-                    dfs.append(tmp)
-                elif "value" in tmp.columns:
-                    tmp = tmp[["Date", "value"]].rename(columns={"value": col})
-                    dfs.append(tmp)
-            except Exception:
-                # Silently ignore corrupted files – they are optional.
-                continue
+    
+    # 1. pct_positive_60d
+    p_scores = base / "sector_rotation_scores.csv"
+    if p_scores.is_file():
+        try:
+            scores = pd.read_csv(p_scores, parse_dates=["score_date"])
+            if "sector_return_60d" in scores.columns:
+                scores["is_pos"] = scores["sector_return_60d"] > 0
+                pct_pos = scores.groupby("score_date")["is_pos"].mean() * 100
+                tmp = pct_pos.reset_index().rename(columns={"score_date": "Date", "is_pos": "pct_positive_60d"})
+                dfs.append(tmp)
+        except Exception:
+            pass
+
+    # 2. pct_above_sma (failed breakout warning)
+    p_fail = base / "sector_rotation_failure_diagnostics.csv"
+    if p_fail.is_file():
+        try:
+            diag = pd.read_csv(p_fail, parse_dates=["score_date"])
+            if "pct_above_sma50" in diag.columns:
+                pct_above = diag.groupby("score_date")["pct_above_sma50"].mean()
+                tmp = pct_above.reset_index().rename(columns={"score_date": "Date", "pct_above_sma50": "pct_above_sma"})
+                dfs.append(tmp)
+        except Exception:
+            pass
+            
+    # 3. leadership_rotation
+    p_rot = base / "sector_rotation_backtest.csv"
+    if p_rot.is_file():
+        try:
+            rot = pd.read_csv(p_rot, parse_dates=["Date"])
+            if "leadership_rotation" in rot.columns:
+                tmp = rot[["Date", "leadership_rotation"]]
+                dfs.append(tmp)
+        except Exception:
+            pass
+
     if not dfs:
         return pd.DataFrame()
     # Merge on Date
@@ -132,15 +147,18 @@ def load_sector_metrics() -> pd.DataFrame:
     return merged
 
 
-def classify_state(row: pd.Series) -> str:
+def classify_state(row: pd.Series) -> pd.Series:
     """Apply draft state rules to a single row of the combined dataframe.
-    Returns one of the four state identifiers.
+    Returns a Series containing the state identifier and the defensive chop score.
     """
     # Helper flags
     above_sma50 = row.get("above_sma50", False)
     above_sma200 = row.get("above_sma200", False)
     vol_ratio = row.get("vol_ratio", np.nan)
-    # Trend regimes (derived but kept simple for classification)
+    return_20d = row.get("return_20d", 0)
+    return_60d = row.get("return_60d", 0)
+    
+    # Trend regimes
     if above_sma200 and above_sma50:
         trend = "BULL_TREND"
     elif above_sma200 and not above_sma50:
@@ -158,26 +176,51 @@ def classify_state(row: pd.Series) -> str:
     else:
         vol_regime = "HIGH_VOL"
 
-    # Optional sector metrics – default to safe values if missing
-    rotation_count = row.get("leadership_rotation", 0)
-    pct_positive = row.get("pct_positive_60d", 100)  # assume healthy if missing
+    # Chop score calculation
+    chop_score = 0
+    if above_sma200 and not above_sma50:
+        chop_score += 25
+    if return_20d < 0:
+        chop_score += 15
+    if return_60d < 3:
+        chop_score += 10
+    if pd.notna(vol_ratio) and 0.95 <= vol_ratio <= 1.25:
+        chop_score += 15
+    if trend == "WEAK_BULL":
+        chop_score += 20
+        
+    rotation_count = row.get("leadership_rotation", np.nan)
+    if pd.notna(rotation_count) and rotation_count > 2:
+        chop_score += 15
+        
+    pct_positive = row.get("pct_positive_60d", np.nan)
+    if pd.notna(pct_positive) and pct_positive < 50:
+        chop_score += 10
+        
+    pct_above = row.get("pct_above_sma", np.nan)
+    if pd.notna(pct_above) and pct_above < 50:
+        chop_score += 20
+        
+    chop_score = min(100, chop_score)
 
     # Apply draft state rules (ordered by priority)
     # NO_NEW_ENTRIES – most restrictive
     if (not above_sma200) and vol_regime == "HIGH_VOL":
-        return "NO_NEW_ENTRIES"
+        state = "NO_NEW_ENTRIES"
     # DEFENSIVE_CASH
-    if above_sma200 and not above_sma50 and vol_regime in ("NORMAL_VOL", "HIGH_VOL"):
-        if rotation_count > 2 or pct_positive < 50:
-            return "DEFENSIVE_CASH"
+    elif chop_score >= 60 and trend != "BULL_TREND":
+        state = "DEFENSIVE_CASH"
     # REDUCED_EXPOSURE
-    if above_sma200 and not above_sma50:
-        return "REDUCED_EXPOSURE"
+    elif above_sma200 and not above_sma50:
+        state = "REDUCED_EXPOSURE"
     # NORMAL_RISK_ON – default when bullish and volatility modest
-    if above_sma50 and above_sma200 and vol_regime in ("LOW_VOL_COOLDOWN", "NORMAL_VOL"):
-        return "NORMAL_RISK_ON"
+    elif above_sma50 and above_sma200 and vol_regime in ("LOW_VOL_COOLDOWN", "NORMAL_VOL"):
+        state = "NORMAL_RISK_ON"
     # Fallback – treat as reduced exposure
-    return "REDUCED_EXPOSURE"
+    else:
+        state = "REDUCED_EXPOSURE"
+        
+    return pd.Series([state, chop_score], index=["state", "defensive_chop_score"])
 
 
 def exposure_cap(state: str) -> int:
@@ -200,17 +243,19 @@ def run_state_history(start_year: int, end_year: int, price_source: str = "auto"
     # Load optional sector metrics and merge
     sector = load_sector_metrics()
     if not sector.empty:
-        sector = sector.rename(columns={c: c for c in sector.columns if c != "Date"})
         nifty = pd.merge(nifty, sector, on="Date", how="left")
+    
     # Classify each row
-    nifty["state"] = nifty.apply(classify_state, axis=1)
+    res = nifty.apply(classify_state, axis=1)
+    nifty["state"] = res["state"]
+    nifty["defensive_chop_score"] = res["defensive_chop_score"]
     nifty["exposure_cap"] = nifty["state"].map(exposure_cap)
     # Output directory
     out_dir = Path(__file__).parents[1] / "reports" / "defensive_cash"
     out_dir.mkdir(parents=True, exist_ok=True)
     # Save CSV
     csv_path = out_dir / "defensive_cash_state_history.csv"
-    nifty[["Date", "state", "exposure_cap"]].to_csv(csv_path, index=False)
+    nifty[["Date", "state", "defensive_chop_score", "exposure_cap"]].to_csv(csv_path, index=False)
     # Build markdown report
     report_path = out_dir / "defensive_cash_state_report.md"
     generate_report(nifty, start_year, end_year, report_path)
@@ -221,11 +266,19 @@ def run_state_history(start_year: int, end_year: int, price_source: str = "auto"
 def generate_report(df: pd.DataFrame, start_year: int, end_year: int, out_path: Path):
     total_days = len(df)
     state_counts = df["state"].value_counts().to_dict()
-    # Year‑by‑year breakdown
+    
+    # Year-by-year breakdown
     yearly = df.groupby(df["Date"].dt.year)["state"].value_counts().unstack(fill_value=0)
-    # 2022 specific
-    df_2022 = df[df["Date"].dt.year == 2022]
-    dist_2022 = df_2022["state"].value_counts().to_dict()
+    # 2022 and 2023 specific
+    dist_2022 = df[df["Date"].dt.year == 2022]["state"].value_counts().to_dict()
+    dist_2023 = df[df["Date"].dt.year == 2023]["state"].value_counts().to_dict()
+    
+    # Defensive Chop Score Calibration
+    avg_chop_by_year = df.groupby(df["Date"].dt.year)["defensive_chop_score"].mean().round(2)
+    avg_chop_2022 = avg_chop_by_year.get(2022, 0)
+    top_10_chop = df.nlargest(10, "defensive_chop_score")[["Date", "defensive_chop_score", "state"]].copy()
+    top_10_chop["Date"] = top_10_chop["Date"].dt.strftime("%Y-%m-%d")
+
     # Example dates (first occurrence per state)
     examples = {}
     for st in ["NORMAL_RISK_ON", "REDUCED_EXPOSURE", "DEFENSIVE_CASH", "NO_NEW_ENTRIES"]:
@@ -236,13 +289,13 @@ def generate_report(df: pd.DataFrame, start_year: int, end_year: int, out_path: 
             examples[st] = "-"
     # Markdown composition
     md = [
-        "# Defensive Cash Allocation – State Classification Report",
-        "\n**Purpose**: Produce a research‑only classification of market regimes to\n" +
+        "# Defensive Cash Allocation - State Classification Report",
+        "\n**Purpose**: Produce a research-only classification of market regimes to",
         "support a defensive exposure overlay. No production code or live trading is affected.\n",
         "## Methodology",
         "* Load NIFTY (^NSEI) OHLCV data (local cache or yfinance).",
-        "* Compute SMA‑50, SMA‑200, 20‑day/60‑day returns, realized vol20/vol60 and their ratio.",
-        "* Optional sector‑leadership metrics are merged when available.",
+        "* Compute SMA-50, SMA-200, 20-day/60-day returns, realized vol20/vol60 and their ratio.",
+        "* Optional sector-leadership metrics are merged when available.",
         "* Apply draft rules (see source) to assign one of four states and an exposure cap.",
         "\n## Summary Statistics",
         f"- Total classified days: **{total_days}**",
@@ -250,11 +303,27 @@ def generate_report(df: pd.DataFrame, start_year: int, end_year: int, out_path: 
     ]
     for st, cnt in state_counts.items():
         md.append(f"  - {st}: {cnt}")
-    md.append("\n## Year‑by‑Year Distribution")
+    md.append("\n## Year-by-Year Distribution")
     md.append(yearly.to_markdown())
     md.append("\n## 2022 Distribution")
     for st, cnt in dist_2022.items():
         md.append(f"- {st}: {cnt}")
+    md.append("\n## 2023 Distribution")
+    for st, cnt in dist_2023.items():
+        md.append(f"- {st}: {cnt}")
+        
+    md.extend([
+        "\n## Defensive Chop Score Calibration",
+        f"- **2022 Average Chop Score**: {avg_chop_2022}",
+        "\n### Average Chop Score by Year",
+        avg_chop_by_year.to_frame("Avg Chop Score").to_markdown(),
+        "\n### Top 10 Highest Chop-Score Dates",
+        top_10_chop.to_markdown(index=False)
+    ])
+    
+    if state_counts.get("DEFENSIVE_CASH", 0) == 0:
+        md.append("\n> **WARNING**: DEFENSIVE_CASH state is still 0. Chop score calibration may need adjustment.")
+
     md.append("\n## Example Dates (first occurrence per state)")
     for st, date in examples.items():
         md.append(f"- {st}: {date}")
