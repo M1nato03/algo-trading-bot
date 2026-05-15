@@ -23,15 +23,16 @@
 
 ## 3. Why the baseline sector‑rotation model failed
 - The baseline sector‑rotation model selects sectors purely on **relative strength** without any volatility guard.
-- During 2022 the **lead‑ership rotated** quickly, causing the model to flip exposure each month and suffer drawdowns when a newly‑chosen sector stalled.
+- During 2022 the **leadership rotated** quickly, causing the model to flip exposure each month and suffer drawdowns when a newly‑chosen sector stalled.
+- **Failure-Diagnostics Result:** Plain sector rotation is not enough to solve 2022. It frequently "chased" unstable sector rebounds in Technology and Real Estate, leading to a -7.06% return (vs +4.41% for NIFTY).
 - No **defensive filter** prevented exposure to high‑volatility sectors that underperformed the benchmark.
 
 ---
 
 ## 4. Why the LOW‑VOL sector‑rotation helped
-- Adding a **low‑volatility filter** removed the most unstable sectors from the rotation basket.
-- The filtered variant reduced turnover and limited exposure to choppy, high‑vol sectors, cutting the 2022 excess loss from ‑11 % to roughly **‑4.7 %**.
-- While it still under‑performed NIFTY, the drawdown was markedly lower and the strategy behaved more like a **defensive allocation**.
+- Adding a **low‑volatility filter** (`LOW_VOL_SECTOR_FILTER`) removed the most unstable sectors from the rotation basket.
+- The filtered variant reduced **churn** and limited exposure to choppy, high‑vol sectors, cutting the 2022 excess loss from ‑11 % to roughly **‑4.7 %** (Return: -0.31%).
+- While it significantly reduced the damage and lowered the drawdown, it still did not beat NIFTY, proving that sector selection alone cannot overcome a hostile index grind.
 
 ---
 
@@ -52,7 +53,7 @@
 ---
 
 ## 7. What model to build later
-- **Defensive cash / low‑vol allocation model** – a rule‑based overlay that shifts capital to cash or low‑vol sectors when the warning signs appear.
+- **Defensive cash / low‑vol allocation model** – **Priority research direction.** A rule‑based overlay that shifts capital to cash or low‑vol sectors when the warning signs appear.
 - **Sector‑leadership persistence filter** – quantify how long a sector stays on‑top; only allocate if the persistence metric exceeds a threshold (e.g., 30 days).
 
 ---

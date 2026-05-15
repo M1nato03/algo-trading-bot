@@ -198,7 +198,19 @@ Proposed handoff:
 4. Test whether sector rotation reduces Config 466 bad-year drag.
 5. Later combine model allocation rules.
 
-## Final Recommendation
+## 11. Sector Rotation Failure-Diagnostics Result
 
-Build the Sector Rotation / Relative Strength experiment first. It is the cleanest complement to Config 466 because it attacks the exact 2022 failure mode: choppy index behavior, rotating leadership, missed sector winners, and too many low-quality individual breakout attempts.
+The initial Sector Rotation / Relative Strength experiment was tested against the 2022 "choppy" period with the following results:
+
+- **Baseline Sector Rotation (2022):** -7.06% (NIFTY: +4.41%)
+- **Full-Period Return:** 177.46% (NIFTY: 69.80%)
+
+### Diagnostic Findings:
+- **Rebound Chasing:** Baseline sector rotation failed in 2022 because it frequently "chased" unstable sector rebounds in Technology and Real Estate, which had the highest failed selection counts.
+- **Low-Vol Mitigation:** The `LOW_VOL_SECTOR_FILTER` variant improved 2022 performance to **-0.31%**. While this significantly reduced the drawdown compared to the baseline, it still lagged the NIFTY benchmark.
+- **Conclusion:** Pure sector rotation, even with volatility filtering, is insufficient to solve the 2022-style chop. This evidence shifts research priority toward a **Defensive Cash Allocation Model** to actively throttle exposure when stable leadership is absent.
+
+## 12. Final Recommendation
+
+Build the Sector Rotation / Relative Strength experiment first as a baseline, but prioritize the **Defensive Cash Allocation Model** as the primary risk-mitigation layer. The 2022 forensics prove that when broad leadership fails, "staying in the game" through cash preservation is superior to searching for rotation alpha.
 

@@ -12,7 +12,11 @@ Design a defensive allocation overlay for **choppy weak‑bull** market regimes 
 ## 2. Core Idea
 - The market is **not bearish enough** for the Pool B dip‑buyer to be activated (e.g., NIFTY < SMA200 is false).
 - The market is **not clean enough** for high‑confidence breakouts or sector‑rotation (e.g., NIFTY > SMA50 / SMA200 but volatility is moderate and sector leadership is rotating).
-- In this gray zone we **scale back exposure** and **avoid new entries** until a clearer risk‑on/‑off signal emerges.
+- **Evidence from Sector Rotation Failure Diagnostics:**
+    - Baseline sector rotation in 2022 returned -7.06% vs NIFTY's +4.41%.
+    - Even with a `LOW_VOL_SECTOR_FILTER`, the model only reached -0.31%, still lagging the benchmark.
+    - These results prove that sector selection alone cannot fix a choppy "sideways-grind" market.
+- In this gray zone we **scale back exposure** and **avoid new entries** until a clearer risk‑on/‑off signal emerges. **Defensive allocation is now prioritized** over searching for rotation alpha in these regimes.
 
 ---
 
