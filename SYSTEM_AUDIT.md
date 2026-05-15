@@ -46,6 +46,14 @@ Examples:
 
 Root-level strategy experiments such as `momentum_rotation_*`, `mean_reversion_*`, `bear_dip_buyer_v*`, and single-stock backtests appear historical/experimental unless called by the workflow.
 
+## Strategy Research Dossiers
+
+Research dossiers summarize evidence for strategy candidates without changing production behavior.
+
+| Dossier | Status | Notes |
+|---|---|---|
+| `docs/strategy_dossiers/CONFIG_466_BREAKOUT_DOSSIER.md` | Research / shadow / paper-only candidate | Config 466 breakout signal is strong, but production readiness is explicitly `No`; regime-filtered variants need further validation. |
+
 ## JSON State Files
 
 | File | Purpose |

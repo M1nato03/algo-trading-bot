@@ -32,9 +32,20 @@ Data (Price, Fundamentals, Sentiment)
 - **Inputs:** 252D High, Volume Multiplier, Trend (SMA alignment).
 - **Outputs:** Breakout entry signals, exit target plans.
 - **Current Status:** Config 466 optimized. Shadow tracking and trade plan generator operational.
+- **Strategy Dossier:** `docs/strategy_dossiers/CONFIG_466_BREAKOUT_DOSSIER.md`
+- **Complementary Design:** `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
 - **Risks:** Whipsaws in choppy markets; chasing late-stage momentum.
 - **Can affect execution:** **Shadow-only** (Requires forward-test evidence).
 - **Future:** Multi-day forward testing and automated production migration criteria.
+
+### 2A. Sector Rotation / Relative Strength Complement
+**Role:** Complement Config 466 during choppy weak-bull environments where benchmark leadership rotates and individual 52-week breakouts fail.
+- **Inputs:** Sector breadth, sector 20D/60D/120D momentum, sector SMA distance, sector volatility state, liquidity/data guards.
+- **Outputs:** Top ranked sectors, sector exposure suggestion, research-only sector watchlist.
+- **Current Status:** Designed only. See `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`.
+- **Risks:** Sector leadership whipsaw, overfitting to 2022, stale sector mappings.
+- **Can affect execution:** **Research Only**.
+- **Future:** Build `research/sector_rotation_relative_strength_experiment.py` and test 2022 first.
 
 ### 3. Fundamental Quality Model
 **Role:** Provide a defensive gate to exclude technically attractive but fundamentally deteriorating stocks.

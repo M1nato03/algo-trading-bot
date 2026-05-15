@@ -69,6 +69,17 @@ Current active/stabilized pieces:
 
 Production logic remains unchanged by this roadmap.
 
+## Strategy Dossiers
+
+Detailed research evidence for promoted strategy candidates is tracked under `docs/strategy_dossiers/`.
+
+- Config 466 breakout dossier: `docs/strategy_dossiers/CONFIG_466_BREAKOUT_DOSSIER.md`
+  - Current verdict: strong signal quality, promising with regime filters, not production-ready.
+  - Recommended mode: research / shadow / paper-only.
+- Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
+  - Current verdict: build Sector Rotation / Relative Strength research first.
+  - Recommended mode: documentation / research-only.
+
 ## Feature Implementation Order
 
 ### P0: Current Stability And Pool B Exit Experiments
@@ -110,6 +121,12 @@ Near action:
 ### P1: Technical Research And Pool B Historical Backtest
 
 These features support Supertrend/price-action research and proper Pool B exit evidence.
+
+New research priority from Config 466 losing-year forensics:
+
+- Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
+- Initial outputs should live under `reports/sector_rotation/`.
+- This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
 
 | Feature | Status |
 |---|---|
