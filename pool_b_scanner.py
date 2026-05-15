@@ -1,7 +1,7 @@
 """
 pool_b_scanner.py — Pool B: Bear Market Dip Buyer (Live Scanner)
 ═══════════════════════════════════════════════════════════════════
-Runs daily Mon-Fri at 15:20 (3:20 PM IST) to capture Daily Close.
+Runs daily Mon-Fri at 16:05 (4:05 PM IST) after NSE close.
 Independent from pool_a (paper_trader.py).
 
 WHAT IT DOES (every run):
@@ -1768,7 +1768,7 @@ def refresh_pool_b_prices():
 
 def run_scan():
     """
-    Full Pool B scan pipeline.  Run this daily at 15:20 (3:20 PM IST) to capture the closing candle.
+    Full Pool B scan pipeline. Run this daily at 16:05 IST after the closing candle settles.
     """
     today_str = datetime.now().strftime("%Y-%m-%d")
     now_str   = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1958,7 +1958,7 @@ def run_scan():
 def register_scheduler():
     """
     Register AlgoTrader_PoolB_Scanner in Windows Task Scheduler.
-    Runs Mon-Fri at 15:20 (3:20 PM) to capture the daily close actively.
+    Runs Mon-Fri at 16:05 (4:05 PM) after NSE close.
     Must be run once with Administrator privileges.
     """
     import subprocess
@@ -1975,7 +1975,7 @@ def register_scheduler():
         "/tr",  f'"{python_exe}" "{script_path}"',
         "/sc",  "WEEKLY",
         "/d",   "MON,TUE,WED,THU,FRI",
-        "/st",  "15:20",
+        "/st",  "16:05",
         "/sd",  datetime.now().strftime("%d/%m/%Y"),
         "/f",               # force-overwrite if task already exists
         "/rl",  "HIGHEST",  # run with highest privileges
@@ -1985,7 +1985,7 @@ def register_scheduler():
     print(f"   Task name : {task_name}")
     print(f"   Script    : {script_path}")
     print(f"   Python    : {python_exe}")
-    print(f"   Schedule  : Mon-Fri at 15:20 (3:20 PM IST)")
+    print(f"   Schedule  : Mon-Fri at 16:05 (4:05 PM IST)")
 
     result = subprocess.run(cmd, capture_output=True, text=True)
 
