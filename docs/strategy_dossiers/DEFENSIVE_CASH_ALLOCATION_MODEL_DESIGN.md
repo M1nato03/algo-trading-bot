@@ -59,6 +59,8 @@ Design a defensive allocation overlay for **choppy weak‑bull** market regimes 
 ---
 
 ## 7. Next Implementation Task
+See the detailed implementation spec: `docs/strategy_dossiers/DEFENSIVE_CASH_ALLOCATION_EXPERIMENT_SPEC.md`.
+
 Create a research‑only experiment script:
 ```
 research/defensive_cash_allocation_experiment.py

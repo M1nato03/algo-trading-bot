@@ -127,6 +127,7 @@ New research priority from Config 466 losing-year forensics:
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
 - **Sector Rotation Experiment Verdict (2026-05-15):** Research prototype done. Baseline sector rotation failed the 2022 diagnostic (Return: -7.06% vs NIFTY: +4.41%) due to chasing unstable rebounds. `LOW_VOL_SECTOR_FILTER` variant improved 2022 to -0.31% but still did not beat NIFTY.
 - **Next Research Priority:** `research/defensive_cash_allocation_experiment.py`. The 2022 forensics prove that when broad leadership fails, cash preservation is the superior risk-mitigation layer.
+- **Status (2026-05-15):** Detailed implementation spec created: `docs/strategy_dossiers/DEFENSIVE_CASH_ALLOCATION_EXPERIMENT_SPEC.md`. Implementation is next.
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
 
 | Feature | Status |
