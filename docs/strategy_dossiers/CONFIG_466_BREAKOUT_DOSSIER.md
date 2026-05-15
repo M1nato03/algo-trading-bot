@@ -181,4 +181,4 @@ Draft only. Do not implement yet.
 
 The 2022 losing-year forensics indicate that Config 466 should not be forced to solve every market environment. The preferred complement is a Sector Rotation / Relative Strength model for `CHOPPY_WEAK_BULL` conditions where NIFTY is often above SMA200 but leadership rotates and individual breakouts fail.
 
-See: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`.
+See: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md` and `docs/strategy_dossiers/2022_CHOPPY_MARKET_FAILURE_PLAYBOOK.md`.

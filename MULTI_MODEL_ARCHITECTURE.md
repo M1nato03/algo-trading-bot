@@ -125,3 +125,4 @@ Data (Price, Fundamentals, Sentiment)
 > [!NOTE]
 > Universe Expansion (item 4) is a **prerequisite** for Pool B sector-level activation (item 5).
 > No sector activation can be safely enabled until the expanded universe has ≥ 5 Tier A/B verified symbols per sector.
+**Decision Matrix:** `docs/strategy_dossiers/MULTI_MODEL_DECISION_MATRIX.md` – mapping market regimes to preferred research models.
