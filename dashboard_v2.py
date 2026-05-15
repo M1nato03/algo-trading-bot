@@ -27,6 +27,10 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 import streamlit as st
 import pytz
+try:
+    import yfinance as yf
+except Exception:
+    yf = None
 
 from runtime_utils import configure_utf8, safe_load_json, safe_write_json
 
@@ -347,6 +351,18 @@ def upsert_equity_snapshot(path, snapshot):
     return ordered
 
 
+def merge_equity_snapshot_rows(snapshots, snapshot):
+    """Merge today's live dashboard snapshot into an in-memory snapshot list."""
+    by_date = {
+        str(row.get("date")): row
+        for row in snapshots
+        if isinstance(row, dict) and row.get("date")
+    }
+    if isinstance(snapshot, dict) and snapshot.get("date"):
+        by_date[str(snapshot["date"])] = snapshot
+    return [by_date[d] for d in sorted(by_date)]
+
+
 def _report_name(path):
     """Short display path for dashboard warnings."""
     try:
@@ -456,6 +472,115 @@ market_open = now_ist.weekday() < 5 and (
 # SECTION 1 — HEADER BAR
 # ═══════════════════════════════════════════════════════════════════════════════
 
+def _latest_close_from_df(df):
+    if df is None or df.empty or "Close" not in df.columns:
+        return None
+    close = pd.to_numeric(df["Close"], errors="coerce").dropna()
+    if close.empty:
+        return None
+    price = safe_float(close.iloc[-1])
+    return price if price > 0 else None
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def dashboard_live_price(ticker):
+    """Fetch a fresh dashboard quote without trusting persisted JSON."""
+    if yf is None or not ticker:
+        return None
+
+    try:
+        yf_ticker = yf.Ticker(ticker)
+        fast_info = getattr(yf_ticker, "fast_info", {}) or {}
+        for key in ("lastPrice", "last_price", "regularMarketPrice", "regular_market_price"):
+            try:
+                price = safe_float(fast_info.get(key))
+            except Exception:
+                price = 0
+            if price > 0:
+                return price
+    except Exception:
+        pass
+
+    for interval in ("1m", "2m", "5m", "15m"):
+        try:
+            df = yf.Ticker(ticker).history(period="1d", interval=interval, auto_adjust=True)
+            price = _latest_close_from_df(df)
+            if price:
+                return price
+        except Exception:
+            pass
+
+    try:
+        df = yf.download(ticker, period="5d", interval="1d", auto_adjust=True, progress=False)
+        price = _latest_close_from_df(df)
+        if price:
+            return price
+    except Exception:
+        pass
+
+    return None
+
+
+def _set_slot_price(slot, label_prefix, value):
+    for key in list(slot.keys()):
+        if str(key).startswith(label_prefix):
+            slot[key] = round(value, 2)
+            return
+
+
+def apply_pool_b_live_price_overlay(status):
+    """
+    Overlay fresh quotes on Pool B dashboard data.
+    This fixes stale GitHub JSON snapshots without mutating the ledger.
+    """
+    positions = status.get("positions", [])
+    if not positions:
+        return status, 0
+
+    refreshed = 0
+    mtm_value = 0.0
+    positions_by_symbol = {}
+
+    for pos in positions:
+        ticker = pos.get("ticker")
+        live_price = dashboard_live_price(ticker)
+        old_current = safe_float(pos.get("current_price"))
+        current = live_price if live_price and live_price > 0 else old_current
+        shares = int(safe_float(pos.get("total_shares")))
+        invested = safe_float(pos.get("avg_entry")) * shares
+        market_value = current * shares
+        pnl = market_value - invested
+        pnl_pct = (pnl / invested * 100) if invested > 0 else 0
+
+        if live_price and abs(live_price - old_current) >= 0.01:
+            refreshed += 1
+
+        pos["current_price"] = round(current, 2)
+        pos["market_value"] = round(market_value, 2)
+        pos["unrealized_pnl"] = round(pnl, 2)
+        pos["unrealized_pnl_pct"] = round(pnl_pct, 2)
+        mtm_value += market_value
+
+        symbol = str(pos.get("symbol") or ticker or "").replace(".NS", "").replace(".BO", "")
+        positions_by_symbol[symbol.upper()] = pos
+
+    for slot in status.get("slots", []):
+        symbol = str(slot.get("Symbol", "")).upper()
+        pos = positions_by_symbol.get(symbol)
+        if not pos:
+            continue
+        _set_slot_price(slot, "Entry", safe_float(pos.get("avg_entry")))
+        _set_slot_price(slot, "Current", safe_float(pos.get("current_price")))
+
+    cash = safe_float(status.get("cash"))
+    start = safe_float(status.get("starting_capital"), 500000)
+    status["current_equity"] = round(cash + mtm_value, 2)
+    status["total_return_pct"] = round((status["current_equity"] - start) / start * 100, 2) if start else 0
+    status["dashboard_price_source"] = "live_yfinance_overlay" if refreshed else "saved_snapshot"
+    status["dashboard_price_checked_at"] = now_ist.isoformat()
+    return status, refreshed
+
+
 regime_badge = (
     '<span class="badge badge-bull">🟢 BULL</span>' if is_bull
     else '<span class="badge badge-bear">🔴 BEAR</span>'
@@ -512,7 +637,14 @@ pool_a_ai_by_ticker = {
 }
 
 def pool_a_current_price(sym, pos):
-    """Return scanner current price when available, else entry price fallback."""
+    """Return a fresh quote when available, else scanner/current JSON fallback."""
+    symbol = str(sym).upper()
+    quote_candidates = [symbol] if "." in symbol else [f"{symbol}.NS", symbol]
+    for quote_ticker in quote_candidates:
+        live_price = dashboard_live_price(quote_ticker)
+        if live_price and live_price > 0:
+            return live_price
+
     live = pool_a_ai_by_ticker.get(str(sym).upper(), {})
     price = live.get("current_price", pos.get("current_price", 0))
     try:
@@ -535,7 +667,12 @@ try:
     pool_a_sheet_equity = float(pool_a_sheet_equity)
 except (TypeError, ValueError):
     pool_a_sheet_equity = 0
-pool_a_equity = pool_a_sheet_equity if pool_a_sheet_equity > 0 else pool_a_cash + pool_a_live_value
+pool_a_live_equity = pool_a_cash + pool_a_live_value
+pool_a_equity = pool_a_live_equity if pool_a_positions else pool_a_sheet_equity
+if pool_a_equity <= 0:
+    pool_a_equity = pool_a_sheet_equity if pool_a_sheet_equity > 0 else pool_a_live_equity
+
+dip_status, pool_b_live_refreshed = apply_pool_b_live_price_overlay(dip_status)
 
 # Pool B value
 pool_b_equity = dip_status.get("current_equity", 500000)
@@ -552,22 +689,21 @@ total_start = pool_a_start + pool_b_start
 total_pnl = total_equity - total_start
 total_pnl_pct = (total_pnl / total_start) * 100 if total_start else 0
 
-snapshot_date = (
-    pool_a_ai_sheet.get("as_of_date")
-    or pool_a_ai_sheet.get("date")
-    or dip_status.get("last_scan")
-    or now_ist.date().isoformat()
-)
+snapshot_date = now_ist.date().isoformat()
+latest_equity_snapshot = {
+    "date": snapshot_date,
+    "pool_a_equity": round(safe_float(pool_a_equity), 2),
+    "pool_b_equity": round(safe_float(pool_b_equity), 2),
+    "total_equity": round(safe_float(total_equity), 2),
+    "total_start": round(safe_float(total_start), 2),
+    "generated_at": now_ist.isoformat(),
+    "source": "dashboard_live_mark_to_market",
+    "pool_a_source_date": pool_a_ai_sheet.get("as_of_date") or pool_a_ai_sheet.get("date"),
+    "pool_b_source_date": dip_status.get("last_scan"),
+    "pool_b_price_source": dip_status.get("dashboard_price_source", "saved_snapshot"),
+}
 if DASHBOARD_WRITE_SNAPSHOT:
-    equity_snapshots = upsert_equity_snapshot(EQUITY_HISTORY_FILE, {
-        "date": snapshot_date,
-        "pool_a_equity": round(safe_float(pool_a_equity), 2),
-        "pool_b_equity": round(safe_float(pool_b_equity), 2),
-        "total_equity": round(safe_float(total_equity), 2),
-        "total_start": round(safe_float(total_start), 2),
-        "generated_at": now_ist.isoformat(),
-        "source": "dashboard_mark_to_market",
-    })
+    equity_snapshots = upsert_equity_snapshot(EQUITY_HISTORY_FILE, latest_equity_snapshot)
 else:
     equity_history = load_json(EQUITY_HISTORY_FILE)
     equity_snapshots = (
@@ -575,6 +711,7 @@ else:
         if isinstance(equity_history, dict)
         else []
     )
+equity_snapshots = merge_equity_snapshot_rows(equity_snapshots, latest_equity_snapshot)
 
 # Portfolio summary fallback from pre-computed file
 ps_return = portfolio_sum.get("total_return_pct", total_pnl_pct)
@@ -754,9 +891,9 @@ with tab1:
         row for row in equity_snapshots
         if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
     ]
-    # A tiny snapshot ledger (1-2 points) makes the chart look flat and misleading.
-    # Use it as the primary curve only after it has enough daily history.
-    if len(equity_rows) >= 12:
+    # Use marked-to-market snapshots as the primary curve once there are at least
+    # two points, because realized P&L history ignores open-position movement.
+    if len(equity_rows) >= 2:
         eq_df = pd.DataFrame(equity_rows)
         eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
         eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
@@ -809,6 +946,22 @@ with tab1:
                     equity_series.loc[snap_date] = snap_equity
             equity_series = equity_series.sort_index()
             equity_series = equity_series.groupby(level=0).last()
+
+    live_snapshot_date = pd.to_datetime(snapshot_date, errors="coerce")
+    live_snapshot_equity = safe_float(latest_equity_snapshot.get("total_equity"))
+    if pd.notna(live_snapshot_date) and live_snapshot_equity > 0:
+        if equity_series is None or equity_series.empty:
+            equity_series = pd.Series({live_snapshot_date: live_snapshot_equity})
+        else:
+            equity_series.loc[live_snapshot_date] = live_snapshot_equity
+            equity_series = equity_series.sort_index()
+            equity_series = equity_series.groupby(level=0).last()
+            dense_dates = pd.date_range(
+                start=equity_series.index.min(),
+                end=equity_series.index.max(),
+                freq="D",
+            )
+            equity_series = equity_series.reindex(dense_dates).ffill()
 
     if equity_series is not None and not equity_series.empty:
         dd_series = ((equity_series - equity_series.cummax()) / equity_series.cummax() * 100)
@@ -1132,11 +1285,12 @@ with tab3:
                     </div>
                     """, unsafe_allow_html=True)
 
-    # Pool B equity curve from trade history
+    # Pool B equity curve from trade history plus today's live mark-to-market.
     st.markdown('<div class="section-title" style="margin-top:24px;">Pool B Equity Curve</div>',
                 unsafe_allow_html=True)
 
     sells_b = [t for t in pool_b_history if t.get("action") == "SELL" and t.get("pnl")]
+    equity_b_series = None
     if sells_b:
         # Build dense daily timeline for Pool B (same technique as Tab 1)
         pnl_b_by_date = {}
@@ -1158,6 +1312,29 @@ with tab3:
         cum_b_series = pd.Series(sparse_b).reindex(all_dates_b).ffill().fillna(0)
         equity_b_series = cum_b_series + pool_b_start
 
+    pool_b_snapshot_date = pd.to_datetime(snapshot_date, errors="coerce")
+    pool_b_current_equity = safe_float(pool_b_equity, pool_b_start)
+    if pd.notna(pool_b_snapshot_date) and pool_b_current_equity > 0:
+        if equity_b_series is None or equity_b_series.empty:
+            history_dates = [
+                pd.to_datetime(t.get("date"), errors="coerce")
+                for t in pool_b_history
+                if t.get("date")
+            ]
+            valid_history_dates = [d for d in history_dates if pd.notna(d)]
+            start_b = min(valid_history_dates) if valid_history_dates else pool_b_snapshot_date
+            equity_b_series = pd.Series({start_b: pool_b_start})
+        equity_b_series.loc[pool_b_snapshot_date] = pool_b_current_equity
+        equity_b_series = equity_b_series.sort_index()
+        equity_b_series = equity_b_series.groupby(level=0).last()
+        all_dates_b = pd.date_range(
+            start=equity_b_series.index.min(),
+            end=equity_b_series.index.max(),
+            freq="D",
+        )
+        equity_b_series = equity_b_series.reindex(all_dates_b).ffill()
+
+    if equity_b_series is not None and not equity_b_series.empty:
         fig_b = go.Figure()
         # Invisible baseline FIRST for tonexty fill
         fig_b.add_trace(go.Scatter(
@@ -1189,7 +1366,7 @@ with tab3:
                            spikedash="dot", range=[eqb_min - eqb_pad, eqb_max + eqb_pad])
         st.plotly_chart(fig_b, use_container_width=True, config={"displayModeBar": False})
     else:
-        st.info("No closed Pool B trades yet.")
+        st.info("No Pool B equity data yet.")
 
     # Trade history table
     st.markdown('<div class="section-title" style="margin-top:20px;">Trade History</div>',
