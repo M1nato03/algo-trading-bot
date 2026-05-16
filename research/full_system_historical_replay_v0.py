@@ -42,6 +42,7 @@ DEFENSIVE_STATE = REPORTS / "defensive_cash" / "defensive_cash_state_history.csv
 DEFENSIVE_RESULTS = REPORTS / "defensive_cash" / "defensive_cash_overlay_results.csv"
 DEFENSIVE_YEARLY = REPORTS / "defensive_cash" / "defensive_cash_overlay_yearly.csv"
 SECTOR_BACKTEST = REPORTS / "sector_rotation" / "sector_rotation_backtest.csv"
+SECTOR_EQUITY_CURVE = REPORTS / "sector_rotation" / "sector_rotation_equity_curve.csv"
 SECTOR_SWEEP = REPORTS / "sector_rotation" / "sector_rotation_variant_sweep.csv"
 SECTOR_TRADES = REPORTS / "sector_rotation" / "sector_rotation_trades.csv"
 
@@ -191,6 +192,13 @@ def classify_source_file(path: Path) -> dict[str, Any]:
     elif path in {DEFENSIVE_YEARLY, WALK_FORWARD_YEARLY}:
         row["quality"] = "YEARLY_APPROX"
         row["notes"] = "Yearly metrics only; useful for audit, not daily plotting."
+    elif path == SECTOR_EQUITY_CURVE:
+        if {"date", "low_vol_sector_filter"}.issubset(cols):
+            row["quality"] = "MONTHLY_TRUE"
+            row["notes"] = "Contains monthly sector rotation equity curves, including LOW_VOL_SECTOR_FILTER."
+        else:
+            row["quality"] = "UNUSABLE_FOR_CURVE"
+            row["notes"] = "Missing date or LOW_VOL_SECTOR_FILTER column."
     elif path == SECTOR_BACKTEST:
         if has_monthly_curve_columns(df):
             row["quality"] = "MONTHLY_TRUE"
@@ -303,6 +311,19 @@ def load_or_download_benchmark(symbol: str, cache_path: Path, display_name: str)
 
 
 def load_sector_rotation_curve() -> CurveLoadResult:
+    curve_df = read_csv_safe(SECTOR_EQUITY_CURVE, parse_dates=["date"])
+    if not curve_df.empty and {"date", "LOW_VOL_SECTOR_FILTER"}.issubset(curve_df.columns):
+        curve_df = normalize_date_index(curve_df, "date")
+        curve = normalize_curve(curve_df["LOW_VOL_SECTOR_FILTER"])
+        if not curve.empty:
+            return CurveLoadResult(
+                "LOW_VOL_SECTOR_ROTATION",
+                curve,
+                "MONTHLY_TRUE",
+                str(SECTOR_EQUITY_CURVE),
+                "Monthly LOW_VOL_SECTOR_FILTER curve loaded from sector_rotation_equity_curve.csv.",
+            )
+
     for path in (SECTOR_BACKTEST, SECTOR_TRADES):
         df = read_csv_safe(path)
         if df.empty:
@@ -314,7 +335,7 @@ def load_sector_rotation_curve() -> CurveLoadResult:
         "LOW_VOL_SECTOR_ROTATION",
         None,
         "UNUSABLE_FOR_CURVE",
-        f"{SECTOR_BACKTEST}; {SECTOR_TRADES}",
+        f"{SECTOR_EQUITY_CURVE}; {SECTOR_BACKTEST}; {SECTOR_TRADES}",
         "No monthly return/equity curve could be reconstructed. Aggregate sweep metrics were intentionally excluded.",
     )
 
@@ -743,6 +764,7 @@ def run_historical_replay() -> None:
         DEFENSIVE_STATE,
         DEFENSIVE_RESULTS,
         DEFENSIVE_YEARLY,
+        SECTOR_EQUITY_CURVE,
         SECTOR_BACKTEST,
         SECTOR_SWEEP,
         SECTOR_TRADES,
