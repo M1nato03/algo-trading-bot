@@ -420,6 +420,139 @@ def combine_full_system(c466: pd.Series, sector: pd.Series | None) -> CurveLoadR
     )
 
 
+def blend_c466_sector_curve(c466: pd.Series, sector: pd.Series, sector_weight: float) -> pd.Series:
+    common_index = c466.index.union(sector.index).sort_values()
+    common_index = common_index[
+        (common_index >= max(c466.index.min(), sector.index.min()))
+        & (common_index <= min(c466.index.max(), sector.index.max()))
+    ]
+    if common_index.empty:
+        return pd.Series(dtype=float)
+
+    c466_aligned = c466.reindex(common_index).ffill()
+    sector_aligned = sector.reindex(common_index).ffill()
+    aligned = pd.concat([c466_aligned.rename("c466"), sector_aligned.rename("sector")], axis=1).dropna()
+    if aligned.empty:
+        return pd.Series(dtype=float)
+    c_weight = 1.0 - sector_weight
+    blended = c_weight * normalize_curve(aligned["c466"]) + sector_weight * normalize_curve(aligned["sector"])
+    return normalize_curve(blended)
+
+
+def yearly_returns_for_series(name: str, curve: pd.Series) -> pd.Series:
+    clean = pd.to_numeric(curve, errors="coerce").dropna()
+    if clean.empty:
+        return pd.Series(dtype=float, name=name)
+    values: dict[int, float] = {}
+    for year, group in clean.groupby(clean.index.year):
+        if len(group) >= 2 and group.iloc[0] != 0:
+            values[int(year)] = float((group.iloc[-1] / group.iloc[0] - 1.0) * 100.0)
+    return pd.Series(values, name=name)
+
+
+def total_return_pct(curve: pd.Series) -> float:
+    clean = pd.to_numeric(curve, errors="coerce").dropna()
+    if len(clean) < 2 or clean.iloc[0] == 0:
+        return np.nan
+    return float((clean.iloc[-1] / clean.iloc[0] - 1.0) * 100.0)
+
+
+def build_allocation_sweep(
+    c466: pd.Series,
+    sector: pd.Series | None,
+    nifty: pd.Series | None,
+    gold: pd.Series | None,
+    exposure: pd.Series,
+) -> tuple[pd.DataFrame, dict[str, str]]:
+    if sector is None or sector.empty:
+        return pd.DataFrame(), {"status": "BLOCKED", "reason": "Sector rotation curve unavailable."}
+
+    rows: list[dict[str, Any]] = []
+    for sector_pct in range(0, 101, 10):
+        sector_weight = sector_pct / 100.0
+        c466_pct = 100 - sector_pct
+        curve = blend_c466_sector_curve(c466, sector, sector_weight)
+        if curve.empty:
+            continue
+
+        yearly = yearly_returns_for_series("blend", curve)
+        benchmark_yearly_nifty = yearly_returns_for_series("nifty", nifty.reindex(curve.index).ffill()) if nifty is not None else pd.Series(dtype=float)
+        benchmark_yearly_gold = yearly_returns_for_series("gold", gold.reindex(curve.index).ffill()) if gold is not None else pd.Series(dtype=float)
+        dd = drawdown_from_curve(curve)
+        total_return = total_return_pct(curve)
+        max_dd = float(dd.min()) if not dd.empty else np.nan
+        rd_score = total_return / abs(max_dd) if max_dd and not pd.isna(max_dd) else np.nan
+
+        nifty_curve = normalize_curve(nifty.reindex(curve.index).ffill().dropna()) if nifty is not None else pd.Series(dtype=float)
+        gold_curve = normalize_curve(gold.reindex(curve.index).ffill().dropna()) if gold is not None else pd.Series(dtype=float)
+        nifty_total = total_return_pct(nifty_curve) if not nifty_curve.empty else np.nan
+        gold_total = total_return_pct(gold_curve) if not gold_curve.empty else np.nan
+        years_beating_nifty = int((yearly > benchmark_yearly_nifty.reindex(yearly.index)).sum()) if not benchmark_yearly_nifty.empty else 0
+        years_beating_gold = int((yearly > benchmark_yearly_gold.reindex(yearly.index)).sum()) if not benchmark_yearly_gold.empty else 0
+
+        exp = pd.to_numeric(exposure.reindex(curve.index).ffill(), errors="coerce").dropna()
+        avg_c466_exposure = float(exp.mean()) if not exp.empty else 100.0
+        average_exposure = (c466_pct / 100.0) * avg_c466_exposure + sector_weight * 100.0
+
+        rows.append({
+            "blend": f"{c466_pct}_C466_{sector_pct}_SECTOR",
+            "c466_allocation_pct": c466_pct,
+            "sector_allocation_pct": sector_pct,
+            "total_return_pct": round(total_return, 2),
+            "cagr_pct": round(float(cagr_from_series(curve)), 2) if not pd.isna(cagr_from_series(curve)) else np.nan,
+            "max_drawdown_pct": round(max_dd, 2),
+            "return_drawdown_score": round(rd_score, 3) if not pd.isna(rd_score) else np.nan,
+            "return_2022_pct": round(float(yearly.get(2022, np.nan)), 2) if not pd.isna(yearly.get(2022, np.nan)) else np.nan,
+            "return_2023_pct": round(float(yearly.get(2023, np.nan)), 2) if not pd.isna(yearly.get(2023, np.nan)) else np.nan,
+            "return_2024_pct": round(float(yearly.get(2024, np.nan)), 2) if not pd.isna(yearly.get(2024, np.nan)) else np.nan,
+            "return_2025_pct": round(float(yearly.get(2025, np.nan)), 2) if not pd.isna(yearly.get(2025, np.nan)) else np.nan,
+            "years_beating_nifty": years_beating_nifty,
+            "years_beating_gold": years_beating_gold,
+            "excess_return_vs_nifty_pct": round(total_return - nifty_total, 2) if not pd.isna(nifty_total) else np.nan,
+            "excess_return_vs_gold_pct": round(total_return - gold_total, 2) if not pd.isna(gold_total) else np.nan,
+            "average_exposure_pct": round(average_exposure, 2),
+        })
+
+    sweep = pd.DataFrame(rows)
+    if sweep.empty:
+        return sweep, {"status": "BLOCKED", "reason": "No aligned blend curves could be built."}
+
+    best_total = sweep.sort_values("total_return_pct", ascending=False).iloc[0]["blend"]
+    best_rd = sweep.sort_values("return_drawdown_score", ascending=False).iloc[0]["blend"]
+    best_nifty = sweep.sort_values("excess_return_vs_nifty_pct", ascending=False).iloc[0]["blend"]
+    best_2022 = sweep.sort_values("return_2022_pct", ascending=False).iloc[0]["blend"]
+    lower_dd_than_nifty = False
+    beats_nifty_lower_dd = sweep[(sweep["excess_return_vs_nifty_pct"] > 0) & (sweep["max_drawdown_pct"] > -17.23)]
+    if not beats_nifty_lower_dd.empty:
+        lower_dd_than_nifty = True
+    recommended = (
+        beats_nifty_lower_dd.sort_values("return_drawdown_score", ascending=False).iloc[0]["blend"]
+        if lower_dd_than_nifty
+        else best_rd
+    )
+    diagnostics = {
+        "status": "VALID",
+        "best_total_return_blend": str(best_total),
+        "best_drawdown_adjusted_blend": str(best_rd),
+        "best_nifty_relative_blend": str(best_nifty),
+        "best_2022_defensive_blend": str(best_2022),
+        "recommended_candidate_blend": str(recommended),
+        "beats_nifty_with_lower_drawdown": str(lower_dd_than_nifty),
+        "beats_gold": str((sweep["excess_return_vs_gold_pct"] > 0).any()),
+    }
+    return sweep, diagnostics
+
+
+def cagr_from_series(curve: pd.Series) -> float:
+    clean = pd.to_numeric(curve, errors="coerce").dropna()
+    if len(clean) < 2 or clean.iloc[0] <= 0:
+        return np.nan
+    years = annualized_years(clean.index)
+    if years <= 0:
+        return np.nan
+    return float(((clean.iloc[-1] / clean.iloc[0]) ** (1.0 / years) - 1.0) * 100.0)
+
+
 def align_curves(curve_results: list[CurveLoadResult]) -> pd.DataFrame:
     valid = [c for c in curve_results if c.curve is not None and not c.curve.empty]
     if not valid:
@@ -523,6 +656,35 @@ def plot_state_timeline(exposure: pd.Series, out_path: Path) -> None:
         plt.close()
         return
     write_simple_line_png(exposure.to_frame("exposure_cap"), out_path)
+
+
+def plot_allocation_sweep(sweep: pd.DataFrame, out_path: Path) -> None:
+    if sweep.empty:
+        return
+    if HAS_MATPLOTLIB and plt is not None:
+        fig, ax1 = plt.subplots(figsize=(13, 7))
+        x = sweep["sector_allocation_pct"]
+        ax1.plot(x, sweep["total_return_pct"], color="#1f77b4", marker="o", label="Total return")
+        ax1.set_xlabel("Sector allocation (%)")
+        ax1.set_ylabel("Total return (%)", color="#1f77b4")
+        ax1.tick_params(axis="y", labelcolor="#1f77b4")
+        ax1.grid(True, alpha=0.25)
+
+        ax2 = ax1.twinx()
+        ax2.plot(x, sweep["max_drawdown_pct"], color="#d62728", marker="s", label="Max drawdown")
+        ax2.set_ylabel("Max drawdown (%)", color="#d62728")
+        ax2.tick_params(axis="y", labelcolor="#d62728")
+
+        plt.title("Full System Allocation Sweep: C466 Defensive vs Low-Vol Sector")
+        fig.tight_layout()
+        plt.savefig(out_path, dpi=150)
+        plt.close()
+        return
+
+    fallback = sweep.set_index("sector_allocation_pct")[["total_return_pct", "max_drawdown_pct"]].copy()
+    fallback["max_drawdown_abs_pct"] = fallback["max_drawdown_pct"].abs()
+    fallback = fallback.drop(columns=["max_drawdown_pct"])
+    write_simple_line_png(fallback, out_path)
 
 
 def write_simple_line_png(df: pd.DataFrame, out_path: Path, width: int = 1400, height: int = 760) -> None:
@@ -635,6 +797,70 @@ def validate_chart(path: Path, curves: pd.DataFrame | None = None) -> dict[str, 
     }
 
 
+def write_allocation_sweep_report(
+    sweep: pd.DataFrame,
+    diagnostics: dict[str, str],
+    out_path: Path,
+) -> None:
+    if sweep.empty:
+        out_path.write_text(
+            "# Full System Allocation Sweep\n\n"
+            "Allocation sweep is blocked because the required C466/Sector curves could not be aligned.\n\n"
+            "> Research-only disclaimer: no production state was modified.\n",
+            encoding="utf-8",
+        )
+        return
+
+    baseline = sweep[sweep["blend"] == "70_C466_30_SECTOR"]
+    baseline_text = markdown_table(baseline) if not baseline.empty else "_70/30 baseline not found._"
+    best_total = sweep[sweep["blend"] == diagnostics.get("best_total_return_blend", "")]
+    best_rd = sweep[sweep["blend"] == diagnostics.get("best_drawdown_adjusted_blend", "")]
+    best_nifty = sweep[sweep["blend"] == diagnostics.get("best_nifty_relative_blend", "")]
+    best_2022 = sweep[sweep["blend"] == diagnostics.get("best_2022_defensive_blend", "")]
+    recommended = sweep[sweep["blend"] == diagnostics.get("recommended_candidate_blend", "")]
+
+    lines = [
+        "# Full System Allocation Sweep",
+        "",
+        "## 1. Purpose",
+        "Test capital allocation between `C466_DEFENSIVE_OVERLAY` and `LOW_VOL_SECTOR_FILTER` using real aligned curves.",
+        "",
+        "## 2. Current 70/30 Baseline Result",
+        baseline_text,
+        "",
+        "## 3. Allocation Sweep Table",
+        markdown_table(sweep),
+        "",
+        "## 4. Best Total Return Blend",
+        markdown_table(best_total),
+        "",
+        "## 5. Best Drawdown-Adjusted Blend",
+        markdown_table(best_rd),
+        "",
+        "## 6. Best NIFTY-Relative Blend",
+        markdown_table(best_nifty),
+        "",
+        "## 7. Best 2022 Defensive Blend",
+        markdown_table(best_2022),
+        "",
+        "## 8. Recommended Candidate Blend",
+        markdown_table(recommended),
+        "",
+        "## 9. Tradeoff Explanation",
+        "- More C466 generally means smoother equity and lower drawdown, but lower return.",
+        "- More Sector Rotation generally increases return potential, but accepts larger drawdowns.",
+        "- The recommended candidate is selected from blends that beat NIFTY with lower drawdown when available; otherwise it uses the best return/drawdown score.",
+        "",
+        "## 10. Benchmark Questions",
+        f"- Any blend beats NIFTY with lower drawdown? **{diagnostics.get('beats_nifty_with_lower_drawdown', 'False')}**",
+        f"- Any blend competes with/beats Gold? **{diagnostics.get('beats_gold', 'False')}**",
+        "",
+        "## 11. Research-Only Disclaimer",
+        "This report is research/backtest reporting only. It does not place orders, call broker routing, mutate production JSON state, or alter Pool A/Pool B execution.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def write_markdown_report(
     audit: pd.DataFrame,
     summary: pd.DataFrame,
@@ -642,6 +868,8 @@ def write_markdown_report(
     chart_validation: pd.DataFrame,
     full_result: CurveLoadResult,
     trust_level: str,
+    allocation_sweep: pd.DataFrame,
+    allocation_diagnostics: dict[str, str],
     out_path: Path,
 ) -> None:
     full_valid = full_result.curve is not None and not full_result.curve.empty
@@ -665,6 +893,11 @@ def write_markdown_report(
         f"**Trust level:** {trust_level}",
         "",
         "This replay uses only plotted curves for summary metrics. Aggregate-only strategy metrics are audited but excluded from the equity curve math.",
+        "",
+        "## Why v0.1 Was Incomplete",
+        "Full System Replay v0.1 was a valid curve-based replay of C466 Defensive Overlay, Low-Vol Sector Rotation, NIFTY, and Gold, but it was not a true full-system replay. It did not include Pool B, which is the system's bear/correction dip-buying component. Therefore v0.1 should be interpreted as a partial momentum/sector replay, not the complete multi-model architecture.",
+        "",
+        "A true v0.2 replay must include a Pool B historical curve before it claims to represent the whole system. Any Pool B curve built from current exit-experiment files is replayable only with assumptions because those files are research simulations, not live production history and not true daily mark-to-market state.",
         "",
         "## Input Source Audit Table",
         markdown_table(audit),
@@ -692,6 +925,16 @@ def write_markdown_report(
         f"- Reason: {full_result.notes}",
         f"- Variants included in plotted CSV: {available_cols}",
         "",
+        "## Allocation Sweep",
+        f"- Status: {allocation_diagnostics.get('status', 'UNKNOWN')}",
+        f"- Best total return blend: {allocation_diagnostics.get('best_total_return_blend', 'N/A')}",
+        f"- Best drawdown-adjusted blend: {allocation_diagnostics.get('best_drawdown_adjusted_blend', 'N/A')}",
+        f"- Best NIFTY-relative blend: {allocation_diagnostics.get('best_nifty_relative_blend', 'N/A')}",
+        f"- Best 2022 defensive blend: {allocation_diagnostics.get('best_2022_defensive_blend', 'N/A')}",
+        f"- Recommended candidate blend: {allocation_diagnostics.get('recommended_candidate_blend', 'N/A')}",
+        "",
+        markdown_table(allocation_sweep),
+        "",
         "## Chart Validation",
         markdown_table(chart_validation),
         "",
@@ -712,7 +955,12 @@ def write_markdown_report(
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_html_report(trust_level: str, full_result: CurveLoadResult, out_path: Path) -> None:
+def write_html_report(
+    trust_level: str,
+    full_result: CurveLoadResult,
+    allocation_diagnostics: dict[str, str],
+    out_path: Path,
+) -> None:
     status = "VALID" if full_result.curve is not None and not full_result.curve.empty else "BLOCKED"
     html = f"""<!doctype html>
 <html lang="en">
@@ -731,10 +979,13 @@ def write_html_report(trust_level: str, full_result: CurveLoadResult, out_path: 
   <p><strong>Status:</strong> <span class="badge">{status}</span></p>
   <p><strong>Trust level:</strong> <span class="badge">{trust_level}</span></p>
   <p>{full_result.notes}</p>
+  <p><strong>Recommended allocation candidate:</strong> <span class="badge">{allocation_diagnostics.get('recommended_candidate_blend', 'N/A')}</span></p>
   <h2>Equity Curve</h2>
   <img src="full_system_equity_curve.png" alt="Full system equity curve">
   <h2>Drawdown Curve</h2>
   <img src="full_system_drawdown_curve.png" alt="Full system drawdown curve">
+  <h2>Allocation Sweep</h2>
+  <img src="full_system_allocation_sweep.png" alt="Allocation sweep chart">
   <h2>State Timeline</h2>
   <img src="full_system_state_timeline.png" alt="Defensive state timeline">
   <p><em>Research-only. No live trading, broker routing, or production state mutation.</em></p>
@@ -800,6 +1051,13 @@ def run_historical_replay() -> None:
             raise ValueError("Invalid replay: FULL_SYSTEM_V0_1 equals C466_DEFENSIVE_OVERLAY for all rows.")
 
     drawdowns = build_drawdown_frame(curves)
+    allocation_sweep, allocation_diagnostics = build_allocation_sweep(
+        c466=c466_defensive.curve,
+        sector=sector_rotation.curve,
+        nifty=nifty.curve,
+        gold=gold.curve,
+        exposure=exposure,
+    )
     summary_rows = []
     for item in curve_results:
         if item.curve is not None and item.name in curves.columns:
@@ -829,16 +1087,24 @@ def run_historical_replay() -> None:
     drawdowns.to_csv(OUTPUT_DIR / "full_system_drawdown.csv")
     summary.to_csv(OUTPUT_DIR / "full_system_summary.csv", index=False)
     yearly.to_csv(OUTPUT_DIR / "full_system_yearly_returns.csv", index=False)
+    allocation_sweep.to_csv(OUTPUT_DIR / "full_system_allocation_sweep.csv", index=False)
 
     plot_equity(curves, OUTPUT_DIR / "full_system_equity_curve.png")
     plot_drawdown(drawdowns, OUTPUT_DIR / "full_system_drawdown_curve.png")
     plot_state_timeline(exposure.reindex(curves.index).ffill().fillna(100.0), OUTPUT_DIR / "full_system_state_timeline.png")
+    plot_allocation_sweep(allocation_sweep, OUTPUT_DIR / "full_system_allocation_sweep.png")
+    write_allocation_sweep_report(
+        allocation_sweep,
+        allocation_diagnostics,
+        OUTPUT_DIR / "full_system_allocation_sweep_report.md",
+    )
 
     chart_validation = pd.DataFrame(
         [
             validate_chart(OUTPUT_DIR / "full_system_equity_curve.png", curves),
             validate_chart(OUTPUT_DIR / "full_system_drawdown_curve.png", drawdowns),
             validate_chart(OUTPUT_DIR / "full_system_state_timeline.png", exposure.to_frame()),
+            validate_chart(OUTPUT_DIR / "full_system_allocation_sweep.png", allocation_sweep),
         ]
     )
 
@@ -850,9 +1116,11 @@ def run_historical_replay() -> None:
         chart_validation=chart_validation,
         full_result=full_system,
         trust_level=trust_level,
+        allocation_sweep=allocation_sweep,
+        allocation_diagnostics=allocation_diagnostics,
         out_path=OUTPUT_DIR / "full_system_replay_report.md",
     )
-    write_html_report(trust_level, full_system, OUTPUT_DIR / "full_system_replay_report.html")
+    write_html_report(trust_level, full_system, allocation_diagnostics, OUTPUT_DIR / "full_system_replay_report.html")
 
     print("=" * 72)
     print(" Quant Sniper v8 - Full System Historical Replay v0.1")
@@ -875,6 +1143,15 @@ def run_historical_replay() -> None:
                 f"max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%"
             )
     print("-" * 72)
+    if not allocation_sweep.empty:
+        print("Allocation sweep:")
+        print(f"  Best total return      : {allocation_diagnostics.get('best_total_return_blend')}")
+        print(f"  Best return/drawdown   : {allocation_diagnostics.get('best_drawdown_adjusted_blend')}")
+        print(f"  Best NIFTY-relative    : {allocation_diagnostics.get('best_nifty_relative_blend')}")
+        print(f"  Recommended candidate  : {allocation_diagnostics.get('recommended_candidate_blend')}")
+        print(f"  Beats NIFTY lower DD   : {allocation_diagnostics.get('beats_nifty_with_lower_drawdown')}")
+        print(f"  Beats Gold             : {allocation_diagnostics.get('beats_gold')}")
+        print("-" * 72)
     print("Chart validation:")
     for _, row in chart_validation.iterrows():
         print(f"  {row['file']}: {row['size_bytes']} bytes, >10KB={row['size_gt_10kb']}")
