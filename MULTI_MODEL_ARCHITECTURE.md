@@ -25,9 +25,10 @@ Data (Price, Fundamentals, Sentiment)
 - **Definition:** Pool A Champion is the best proven bull/momentum engine. It is **not automatically C466**.
 - **Evidence Standard:** A challenger must beat the old walk-forward engine on the same 2017-2026 battlefield with identical costs, benchmark, drawdown, and trade reporting.
 - **Strategy Dossier:** `docs/strategy_dossiers/POOL_A_CHAMPION_PRESERVATION_PLAN.md`
+- **Integration Design:** `docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
 - **Preserve:** ranked probability entries, SMA200-aware probability gates, ATR risk sizing, max position/capital caps, volume veto, hard TP/SL/time exits, and walk-forward discipline.
 - **Can affect execution:** **Paper/Champion Reference** until a challenger is promoted by evidence.
-- **Future:** Build `research/pool_a_champion_comparison.py` to compare old champion vs C466 and C466 + old-style gates.
+- **Future:** Build `research/old_pool_a_champion_adapter.py` so the old champion can emit a normalized research-only interface before any router integration.
 
 ### 1. Pool B Dip-Buying Model
 **Role:** Accumulate fundamentally strong, oversold stocks during broad market or sector-specific weakness.

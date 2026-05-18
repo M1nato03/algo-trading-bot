@@ -79,6 +79,9 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
 - Pool A Champion preservation plan: `docs/strategy_dossiers/POOL_A_CHAMPION_PRESERVATION_PLAN.md`
   - Current verdict: old walk-forward engine remains the Pool A Champion until C466 or another challenger beats it on the same 2017-2026 battlefield.
   - Recommended mode: preserve old edge, then run champion/challenger comparison.
+- Old Pool A Champion integration design: `docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
+  - Current verdict: integrate the old champion through a research-only adapter interface before any router or dashboard execution changes.
+  - Recommended next script: `research/old_pool_a_champion_adapter.py`.
 - Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
@@ -92,6 +95,7 @@ These features protect the current paper system and support the next evidence-ba
 | Feature | Status | Why It Is P0 |
 |---|---|---|
 | Pool A Champion preservation / old edge migration | missing | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
+| Old Pool A Champion adapter interface | missing | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
 | Pool A defensive Gold/Debt rotation | existing | Core capital-preservation behavior. |
 | Pool A XGBoost 20-day scanner | partial | New Pool A candidate engine; needs stability before execution. |
@@ -118,11 +122,12 @@ These features protect the current paper system and support the next evidence-ba
 Near action:
 
 1. Preserve the old walk-forward Pool A engine as champion until beaten on identical 2017-2026 evidence.
-2. Build `research/pool_a_champion_comparison.py` to compare old champion vs C466 / C466 + old-style gates.
-3. Keep production Pool B exit unchanged.
-4. Build the historical Pool B exit backtest next.
-5. Make Pool A trade-sheet dashboard display accurate live value.
-6. Keep all work paper/dry-run unless explicitly approved.
+2. Use `research/pool_a_champion_comparison.py` to keep old champion vs C466 promotion evidence honest.
+3. Build `research/old_pool_a_champion_adapter.py` as a research-only normalized interface for old champion decisions.
+4. Keep production Pool B exit unchanged.
+5. Build the historical Pool B exit backtest next.
+6. Make Pool A trade-sheet dashboard display accurate live value.
+7. Keep all work paper/dry-run unless explicitly approved.
 
 ### P1: Technical Research And Pool B Historical Backtest
 

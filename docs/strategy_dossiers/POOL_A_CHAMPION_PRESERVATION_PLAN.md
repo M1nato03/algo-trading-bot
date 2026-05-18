@@ -208,6 +208,23 @@ C466 is a serious challenger, but it must earn promotion. The new multi-model ar
 
 The next implementation task is:
 
-**Build `research/pool_a_champion_comparison.py`.**
+**Build `research/old_pool_a_champion_adapter.py`.**
+
+## 10. Integration Design
+
+The follow-up integration contract is defined in:
+
+`docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
+
+Key integration principle:
+
+- The router decides capital sleeve allocation.
+- The Pool A Champion decides individual equity entries.
+- The router must not force Pool A trades when the champion's probability, liquidity, or risk gates reject candidates.
+- Unused risky allocation should flow to the defensive sleeve or other approved protection layer.
+
+The required future adapter is:
+
+`research/old_pool_a_champion_adapter.py`
 
 > Research/documentation only. This plan does not place orders, call broker routing, mutate production JSON state, modify Pool A/Pool B execution, or change `approved_universe.json`.
