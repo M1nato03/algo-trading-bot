@@ -18,6 +18,17 @@ Data (Price, Fundamentals, Sentiment)
 
 ## Model Families
 
+### 0. Pool A Champion / Bull-Momentum Engine
+**Role:** Allocate Pool A risk capital to the best proven bull/momentum engine.
+- **Current Champion:** Old Quant Sniper v8 walk-forward engine.
+- **Current Challenger:** Config 466 breakout engine and any C466 variants.
+- **Definition:** Pool A Champion is the best proven bull/momentum engine. It is **not automatically C466**.
+- **Evidence Standard:** A challenger must beat the old walk-forward engine on the same 2017-2026 battlefield with identical costs, benchmark, drawdown, and trade reporting.
+- **Strategy Dossier:** `docs/strategy_dossiers/POOL_A_CHAMPION_PRESERVATION_PLAN.md`
+- **Preserve:** ranked probability entries, SMA200-aware probability gates, ATR risk sizing, max position/capital caps, volume veto, hard TP/SL/time exits, and walk-forward discipline.
+- **Can affect execution:** **Paper/Champion Reference** until a challenger is promoted by evidence.
+- **Future:** Build `research/pool_a_champion_comparison.py` to compare old champion vs C466 and C466 + old-style gates.
+
 ### 1. Pool B Dip-Buying Model
 **Role:** Accumulate fundamentally strong, oversold stocks during broad market or sector-specific weakness.
 - **Inputs:** Broad market regime, sector breadth, stock-level distance from SMA200, RSI.
