@@ -82,6 +82,9 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
 - Old Pool A Champion integration design: `docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
   - Current verdict: integrate the old champion through a research-only adapter interface before any router or dashboard execution changes.
   - Recommended next script: `research/old_pool_a_champion_adapter.py`.
+- Strategy Health Monitor and Router Governance design: `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`
+  - Current verdict: the project now has enough engines that router governance must become explicit.
+  - Recommended next script: `research/strategy_health_monitor.py`.
 - Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
@@ -94,6 +97,7 @@ These features protect the current paper system and support the next evidence-ba
 
 | Feature | Status | Why It Is P0 |
 |---|---|---|
+| Strategy health monitor / router governance | missing | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
 | Pool A Champion preservation / old edge migration | missing | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
 | Old Pool A Champion adapter interface | missing | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
@@ -122,12 +126,13 @@ These features protect the current paper system and support the next evidence-ba
 Near action:
 
 1. Preserve the old walk-forward Pool A engine as champion until beaten on identical 2017-2026 evidence.
-2. Use `research/pool_a_champion_comparison.py` to keep old champion vs C466 promotion evidence honest.
-3. Build `research/old_pool_a_champion_adapter.py` as a research-only normalized interface for old champion decisions.
-4. Keep production Pool B exit unchanged.
-5. Build the historical Pool B exit backtest next.
-6. Make Pool A trade-sheet dashboard display accurate live value.
-7. Keep all work paper/dry-run unless explicitly approved.
+2. Build `research/strategy_health_monitor.py` so router allocation can depend on explicit engine health states rather than ad hoc confidence.
+3. Use `research/pool_a_champion_comparison.py` to keep old champion vs C466 promotion evidence honest.
+4. Build `research/old_pool_a_champion_adapter.py` as a research-only normalized interface for old champion decisions.
+5. Keep production Pool B exit unchanged.
+6. Build the historical Pool B exit backtest next.
+7. Make Pool A trade-sheet dashboard display accurate live value.
+8. Keep all work paper/dry-run unless explicitly approved.
 
 ### P1: Technical Research And Pool B Historical Backtest
 
