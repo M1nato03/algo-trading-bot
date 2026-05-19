@@ -48,6 +48,10 @@ SECTOR_SWEEP = REPORTS / "sector_rotation" / "sector_rotation_variant_sweep.csv"
 SECTOR_TRADES = REPORTS / "sector_rotation" / "sector_rotation_trades.csv"
 POOL_B_PRODUCTION_CURVE = REPORTS / "pool_b_production_replay" / "pool_b_production_equity_curve.csv"
 POOL_B_PRODUCTION_SUMMARY = REPORTS / "pool_b_production_replay" / "pool_b_production_summary.csv"
+OLD_POOL_A_CHAMPION_CURVE = (
+    REPORTS / "pool_a_champion_adapter" / "old_pool_a_champion_replay_equity_curve.csv"
+)
+V03_EQUITY_CURVE = OUTPUT_DIR / "full_system_v0_3_equity_curve.csv"
 
 NIFTY_CACHE = OUTPUT_DIR / "nifty_benchmark_cache.csv"
 GOLD_CACHE = OUTPUT_DIR / "gold_benchmark_cache.csv"
@@ -69,6 +73,13 @@ V03_COMPONENT_RENAME = {
 
 ROUTER_COMPONENTS = [
     "C466_DEFENSIVE_ONLY",
+    "LOW_VOL_SECTOR_ONLY",
+    "POOL_B_RECOVERY_ONLY",
+    "DEFENSIVE_SLEEVE_BUY_HOLD",
+]
+
+V04_ROUTER_COMPONENTS = [
+    "OLD_POOL_A_CHAMPION_ONLY",
     "LOW_VOL_SECTOR_ONLY",
     "POOL_B_RECOVERY_ONLY",
     "DEFENSIVE_SLEEVE_BUY_HOLD",
@@ -475,6 +486,62 @@ def load_pool_b_recovery_curve() -> tuple[CurveLoadResult, pd.Series]:
     )
 
 
+def load_old_pool_a_champion_curve() -> CurveLoadResult:
+    df = read_csv_safe(OLD_POOL_A_CHAMPION_CURVE, parse_dates=["Date"])
+    if df.empty or "Date" not in df.columns:
+        return CurveLoadResult(
+            "OLD_POOL_A_CHAMPION_EXACT_REPLAY",
+            None,
+            "UNUSABLE_FOR_CURVE",
+            str(OLD_POOL_A_CHAMPION_CURVE),
+            "Missing exact Old Pool A Champion replay equity curve.",
+        )
+
+    df = normalize_date_index(df, "Date")
+    equity_col = next(
+        (col for col in ["Total_Equity", "total_equity", "equity", "portfolio_equity"] if col in df.columns),
+        None,
+    )
+    if equity_col is None:
+        return CurveLoadResult(
+            "OLD_POOL_A_CHAMPION_EXACT_REPLAY",
+            None,
+            "UNUSABLE_FOR_CURVE",
+            str(OLD_POOL_A_CHAMPION_CURVE),
+            "Old Pool A curve missing Total_Equity/equity column.",
+        )
+
+    curve = normalize_curve(df[equity_col])
+    return CurveLoadResult(
+        "OLD_POOL_A_CHAMPION_EXACT_REPLAY",
+        curve,
+        "DAILY_TRUE_EXACT_REPLAY",
+        str(OLD_POOL_A_CHAMPION_CURVE),
+        "Exact replay of old Pool A Champion from OOS signals and archived walk-forward behavior.",
+    )
+
+
+def load_previous_v03_router_curve() -> CurveLoadResult:
+    df = read_csv_safe(V03_EQUITY_CURVE, parse_dates=["Date"])
+    if df.empty or "Date" not in df.columns or "FULL_SYSTEM_V0_3_ROUTER" not in df.columns:
+        return CurveLoadResult(
+            "PREVIOUS_V0_3_ROUTER",
+            None,
+            "OPTIONAL_UNAVAILABLE",
+            str(V03_EQUITY_CURVE),
+            "Previous v0.3 router curve unavailable; optional comparison skipped.",
+        )
+    df = normalize_date_index(df, "Date")
+    curve = normalize_curve(df["FULL_SYSTEM_V0_3_ROUTER"])
+    return CurveLoadResult(
+        "PREVIOUS_V0_3_ROUTER",
+        curve,
+        "MIXED_FREQUENCY_RESEARCH_REPLAY",
+        str(V03_EQUITY_CURVE),
+        "Prior v0.3 router retained for comparison only.",
+    )
+
+
 def detect_bharat_bond_ticker() -> tuple[str, str]:
     candidates: list[tuple[str, str]] = []
 
@@ -728,6 +795,102 @@ def build_v03_router_curves(
         "FULL_SYSTEM_V0_3_ROUTER": allocation["exposure_pct"].reindex(output.index).ffill(),
     }
     return output, allocation, exposure_map
+
+
+def state_weights_v04(state: str) -> dict[str, float]:
+    mapping = {
+        "NORMAL_RISK_ON": {
+            "OLD_POOL_A_CHAMPION_ONLY": 0.70,
+            "LOW_VOL_SECTOR_ONLY": 0.20,
+            "POOL_B_RECOVERY_ONLY": 0.00,
+            "DEFENSIVE_SLEEVE_BUY_HOLD": 0.10,
+            "cash": 0.00,
+        },
+        "REDUCED_EXPOSURE": {
+            "OLD_POOL_A_CHAMPION_ONLY": 0.40,
+            "LOW_VOL_SECTOR_ONLY": 0.10,
+            "POOL_B_RECOVERY_ONLY": 0.20,
+            "DEFENSIVE_SLEEVE_BUY_HOLD": 0.30,
+            "cash": 0.00,
+        },
+        "DEFENSIVE_CASH": {
+            "OLD_POOL_A_CHAMPION_ONLY": 0.00,
+            "LOW_VOL_SECTOR_ONLY": 0.10,
+            "POOL_B_RECOVERY_ONLY": 0.20,
+            "DEFENSIVE_SLEEVE_BUY_HOLD": 0.70,
+            "cash": 0.00,
+        },
+        "NO_NEW_ENTRIES": {
+            "OLD_POOL_A_CHAMPION_ONLY": 0.00,
+            "LOW_VOL_SECTOR_ONLY": 0.00,
+            "POOL_B_RECOVERY_ONLY": 0.00,
+            "DEFENSIVE_SLEEVE_BUY_HOLD": 1.00,
+            "cash": 0.00,
+        },
+    }
+    return mapping.get(str(state), mapping["NORMAL_RISK_ON"])
+
+
+def build_v04_router_curves(
+    components: pd.DataFrame,
+    states: pd.DataFrame,
+    previous_v03: CurveLoadResult | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
+    returns = components.pct_change().fillna(0.0)
+    state_series, applied_state = build_applied_state_series(states, components.index)
+
+    allocation_rows: list[dict[str, Any]] = []
+    router_ret: list[float] = []
+    for date, state in applied_state.items():
+        weights = state_weights_v04(str(state))
+        daily_return = sum(
+            weights.get(component, 0.0) * returns.loc[date, component]
+            for component in V04_ROUTER_COMPONENTS
+        )
+        router_ret.append(float(daily_return))
+        allocation_rows.append(
+            {
+                "Date": date,
+                "state": str(state_series.loc[date]),
+                "applied_state": str(state),
+                "old_pool_a_weight": weights["OLD_POOL_A_CHAMPION_ONLY"],
+                "low_vol_sector_weight": weights["LOW_VOL_SECTOR_ONLY"],
+                "pool_b_weight": weights["POOL_B_RECOVERY_ONLY"],
+                "defensive_sleeve_weight": weights["DEFENSIVE_SLEEVE_BUY_HOLD"],
+                "cash_weight": weights["cash"],
+                "exposure_pct": (1.0 - weights["cash"]) * 100.0,
+            }
+        )
+
+    output = pd.DataFrame(index=components.index)
+    output["NIFTY_BUY_HOLD"] = normalize_curve(components["NIFTY_BUY_HOLD"])
+    output["GOLD_BUY_HOLD"] = normalize_curve(components["GOLD_BUY_HOLD"])
+    output["DEFENSIVE_SLEEVE_BUY_HOLD"] = normalize_curve(components["DEFENSIVE_SLEEVE_BUY_HOLD"])
+    output["OLD_POOL_A_CHAMPION_ONLY"] = normalize_curve(components["OLD_POOL_A_CHAMPION_ONLY"])
+    output["POOL_B_RECOVERY_ONLY"] = normalize_curve(components["POOL_B_RECOVERY_ONLY"])
+    output["LOW_VOL_SECTOR_ONLY"] = normalize_curve(components["LOW_VOL_SECTOR_ONLY"])
+    output["STATIC_50_OLD_POOL_A_50_POOL_B"] = curve_from_weighted_returns(
+        0.50 * returns["OLD_POOL_A_CHAMPION_ONLY"] + 0.50 * returns["POOL_B_RECOVERY_ONLY"]
+    )
+    output["STATIC_40_OLD_POOL_A_30_POOL_B_30_DEFENSIVE"] = curve_from_weighted_returns(
+        0.40 * returns["OLD_POOL_A_CHAMPION_ONLY"]
+        + 0.30 * returns["POOL_B_RECOVERY_ONLY"]
+        + 0.30 * returns["DEFENSIVE_SLEEVE_BUY_HOLD"]
+    )
+    output["FULL_SYSTEM_V0_4_ROUTER"] = curve_from_weighted_returns(
+        pd.Series(router_ret, index=components.index)
+    )
+
+    if previous_v03 is not None and previous_v03.curve is not None and not previous_v03.curve.empty:
+        v03 = normalize_curve(previous_v03.curve).reindex(output.index).ffill()
+        v03[(output.index < previous_v03.curve.index.min()) | (output.index > previous_v03.curve.index.max())] = np.nan
+        if not v03.dropna().empty:
+            output["PREVIOUS_V0_3_ROUTER"] = normalize_curve(v03)
+
+    allocation = pd.DataFrame(allocation_rows).set_index("Date")
+    exposure_map = {col: pd.Series(100.0, index=output.index) for col in output.columns}
+    exposure_map["FULL_SYSTEM_V0_4_ROUTER"] = allocation["exposure_pct"].reindex(output.index).ffill()
+    return output.dropna(how="all"), allocation, exposure_map
 
 
 def router_weight(c466: float, sector: float, pool_b: float, sleeve: float, cash: float = 0.0) -> dict[str, float]:
@@ -1434,6 +1597,191 @@ def write_v03_report(
         "- Create a daily sector rotation curve if possible.",
         "- Add point-in-time fundamentals/valuation discipline.",
         "- Extend the backtest further if clean historical data allows.",
+        "",
+        "> Research-only disclaimer: this script does not place orders, call execution_router, mutate production JSON state, or change Pool A/Pool B logic.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_v04_html(
+    trust_level: str,
+    summary: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    router = summary[summary["variant"] == "FULL_SYSTEM_V0_4_ROUTER"]
+    router_line = ""
+    if not router.empty:
+        row = router.iloc[0]
+        router_line = f"Return {row['total_return_pct']}%, Max DD {row['max_drawdown_pct']}%"
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Full System Historical Replay v0.4</title>
+  <style>
+    body {{ font-family: Arial, sans-serif; margin: 28px; line-height: 1.45; color: #1f2933; }}
+    h1, h2 {{ color: #0f172a; }}
+    .badge {{ display: inline-block; padding: 4px 10px; border-radius: 12px; background: #eef2ff; }}
+    img {{ max-width: 100%; border: 1px solid #d9e2ec; margin: 12px 0 28px; }}
+  </style>
+</head>
+<body>
+  <h1>Full System Historical Replay v0.4</h1>
+  <p><strong>Status:</strong> <span class="badge">Research replay</span></p>
+  <p><strong>Trust level:</strong> <span class="badge">{trust_level}</span></p>
+  <p><strong>Router:</strong> {router_line}</p>
+  <h2>Equity Curve</h2>
+  <img src="full_system_v0_4_equity_curve.png" alt="Full system v0.4 equity curve">
+  <h2>Drawdown Curve</h2>
+  <img src="full_system_v0_4_drawdown_curve.png" alt="Full system v0.4 drawdown curve">
+  <h2>State Timeline</h2>
+  <img src="full_system_v0_4_state_timeline.png" alt="Full system v0.4 state timeline">
+  <p><em>Research-only. No live trading, broker routing, or production state mutation.</em></p>
+</body>
+</html>
+"""
+    out_path.write_text(html, encoding="utf-8")
+
+
+def write_v04_report(
+    audit: pd.DataFrame,
+    agent_audit: pd.DataFrame,
+    curves: pd.DataFrame,
+    summary: pd.DataFrame,
+    yearly: pd.DataFrame,
+    chart_validation: pd.DataFrame,
+    allocation: pd.DataFrame,
+    trust_level: str,
+    common_start: pd.Timestamp,
+    common_end: pd.Timestamp,
+    out_path: Path,
+) -> None:
+    router = summary[summary["variant"] == "FULL_SYSTEM_V0_4_ROUTER"]
+    nifty = summary[summary["variant"] == "NIFTY_BUY_HOLD"]
+    gold = summary[summary["variant"] == "GOLD_BUY_HOLD"]
+    sleeve = summary[summary["variant"] == "DEFENSIVE_SLEEVE_BUY_HOLD"]
+    old_pool = summary[summary["variant"] == "OLD_POOL_A_CHAMPION_ONLY"]
+    previous = summary[summary["variant"] == "PREVIOUS_V0_3_ROUTER"]
+    router_row = router.iloc[0].to_dict() if not router.empty else {}
+    nifty_row = nifty.iloc[0].to_dict() if not nifty.empty else {}
+    gold_row = gold.iloc[0].to_dict() if not gold.empty else {}
+    sleeve_row = sleeve.iloc[0].to_dict() if not sleeve.empty else {}
+    old_row = old_pool.iloc[0].to_dict() if not old_pool.empty else {}
+    previous_row = previous.iloc[0].to_dict() if not previous.empty else {}
+
+    beats = {
+        "NIFTY": bool(router_row and router_row.get("excess_return_vs_nifty_pct", np.nan) > 0),
+        "Gold": bool(router_row and router_row.get("excess_return_vs_gold_pct", np.nan) > 0),
+        "Defensive Sleeve": bool(router_row and router_row.get("excess_return_vs_defensive_sleeve_pct", np.nan) > 0),
+        "Old Pool A": bool(
+            router_row
+            and old_row
+            and router_row.get("total_return_pct", np.nan) > old_row.get("total_return_pct", np.nan)
+        ),
+    }
+    v03_delta = (
+        router_row.get("total_return_pct", np.nan) - previous_row.get("total_return_pct", np.nan)
+        if router_row and previous_row
+        else np.nan
+    )
+    v03_common_line = "Previous v0.3 router unavailable for direct overlap comparison."
+    if {"FULL_SYSTEM_V0_4_ROUTER", "PREVIOUS_V0_3_ROUTER"}.issubset(curves.columns):
+        overlap = curves[["FULL_SYSTEM_V0_4_ROUTER", "PREVIOUS_V0_3_ROUTER"]].dropna()
+        if not overlap.empty:
+            overlap_returns = (overlap.iloc[-1] / overlap.iloc[0] - 1.0) * 100.0
+            overlap_gap = overlap_returns["FULL_SYSTEM_V0_4_ROUTER"] - overlap_returns["PREVIOUS_V0_3_ROUTER"]
+            v03_common_line = (
+                f"Direct overlap period: **{overlap.index.min().strftime('%Y-%m-%d')} to "
+                f"{overlap.index.max().strftime('%Y-%m-%d')}**. "
+                f"v0.4 return on that overlap: **{overlap_returns['FULL_SYSTEM_V0_4_ROUTER']:.2f}%**. "
+                f"v0.3 return: **{overlap_returns['PREVIOUS_V0_3_ROUTER']:.2f}%**. "
+                f"Overlap gap: **{overlap_gap:.2f}%**."
+            )
+    state_counts = allocation["applied_state"].value_counts().rename_axis("state").reset_index(name="days") if not allocation.empty else pd.DataFrame()
+
+    lines = [
+        "# Full System Historical Replay v0.4",
+        "",
+        "## 1. Executive Verdict",
+        f"FULL_SYSTEM_V0_4_ROUTER is a mixed-frequency research replay with trust level **{trust_level}**.",
+        f"Router total return: **{router_row.get('total_return_pct', 'N/A')}%**. Router max drawdown: **{router_row.get('max_drawdown_pct', 'N/A')}%**.",
+        "",
+        "## 2. What Changed From v0.3",
+        "v0.4 replaces C466 as the primary Pool A sleeve with `OLD_POOL_A_CHAMPION_EXACT_REPLAY`. C466 remains a challenger/satellite outside this router because the old champion replay now matches the original walk-forward record exactly.",
+        "",
+        "## 3. Why Replacing C466 Matters",
+        "The old Pool A Champion preserves the proven edge: ranked probability entries, SMA200-aware probability thresholds, ATR risk sizing, volume veto, max position/capital caps, and hard TP/SL/time exits. This is now the correct Pool A research sleeve for full-system replay.",
+        "",
+        "## 4. Input Source Audit Table",
+        markdown_table(audit),
+        "",
+        "## 5. Actual Common Period",
+        f"Common valid component period: **{common_start.strftime('%Y-%m-%d')} to {common_end.strftime('%Y-%m-%d')}**. No early history was faked.",
+        "",
+        "## 6. Router Rules",
+        "- NORMAL_RISK_ON: 70% Old Pool A Champion, 20% Low-Vol Sector, 10% Defensive Sleeve.",
+        "- REDUCED_EXPOSURE: 40% Old Pool A Champion, 20% Pool B Recovery, 10% Low-Vol Sector, 30% Defensive Sleeve.",
+        "- DEFENSIVE_CASH: 20% Pool B Recovery, 10% Low-Vol Sector, 70% Defensive Sleeve.",
+        "- NO_NEW_ENTRIES: 100% Defensive Sleeve.",
+        "- The router applies the prior-day defensive state to reduce same-day lookahead risk.",
+        "",
+        "## 7. Variant Summary Table",
+        markdown_table(summary),
+        "",
+        "## 8. Yearly Returns Table",
+        markdown_table(yearly),
+        "",
+        "## 9. 2022 Analysis",
+        f"Router 2022 return: **{router_row.get('return_2022_pct', 'N/A')}%**. Old Pool A 2022 return: **{old_row.get('return_2022_pct', 'N/A')}%**. Pool B and the defensive sleeve are included specifically to help weak-bull/correction years.",
+        "",
+        "## 10. 2023 Upside Retention",
+        f"Router 2023 return: **{router_row.get('return_2023_pct', 'N/A')}%**. Old Pool A 2023 return: **{old_row.get('return_2023_pct', 'N/A')}%**.",
+        "",
+        "## 11. Drawdown Analysis",
+        f"Router max drawdown: **{router_row.get('max_drawdown_pct', 'N/A')}%**. Old Pool A max drawdown: **{old_row.get('max_drawdown_pct', 'N/A')}%**. NIFTY max drawdown: **{nifty_row.get('max_drawdown_pct', 'N/A')}%**.",
+        "",
+        "## 12. Benchmark Comparisons",
+        f"Beats NIFTY: **{beats['NIFTY']}**. Beats Gold: **{beats['Gold']}**. Beats Defensive Sleeve: **{beats['Defensive Sleeve']}**. Beats Old Pool A alone: **{beats['Old Pool A']}**.",
+        "",
+        "## 13. Defensive Sleeve Comparison",
+        f"Defensive Sleeve total return: **{sleeve_row.get('total_return_pct', 'N/A')}%**. Defensive Sleeve max drawdown: **{sleeve_row.get('max_drawdown_pct', 'N/A')}%**.",
+        "",
+        "## 14. v0.3 Comparison",
+        f"Previous v0.3 router total return on its available span: **{previous_row.get('total_return_pct', 'N/A')}%**. Full-span v0.4 minus available-span v0.3 return gap: **{round(v03_delta, 2) if not pd.isna(v03_delta) else 'N/A'}%**.",
+        v03_common_line,
+        "",
+        "## 15. Component Contribution Interpretation",
+        "Old Pool A supplies the proven probability-ranked momentum sleeve. Pool B adds bear/correction mean reversion. Low-Vol Sector Rotation adds monthly choppy-market leadership exposure. The Gold/Bharat Bond defensive sleeve replaces idle cash during defensive states.",
+        "",
+        "## 16. Agents and Guardrails in This Replay",
+        "The agent/guardrail treatment from v0.3 is retained: deterministic price-derived regime/volatility components can be replayed or approximated; current fundamentals, Reverse DCF, sentiment, and LLM review are annotation-only or excluded from returns to avoid lookahead bias.",
+        "",
+        markdown_table(agent_audit),
+        "",
+        "## 17. Defensive State Mix",
+        markdown_table(state_counts),
+        "",
+        "## 18. State Allocation Sample",
+        markdown_table(allocation.reset_index().tail(20)),
+        "",
+        "## 19. Chart Validation",
+        markdown_table(chart_validation),
+        "",
+        "## 20. Limitations",
+        "- Mixed frequency remains: Old Pool A and Pool B are daily curves; Low-Vol Sector Rotation is monthly true and forward-filled.",
+        "- Pool B is research-grade and still needs production certification.",
+        "- Benchmark and ETF curves use adjusted-price research assumptions; dividends are not explicitly booked unless embedded in the source data.",
+        "- No point-in-time fundamentals or valuation are used.",
+        "- LLM/news agents are excluded from historical returns.",
+        "",
+        "## 21. Trust Level",
+        f"**{trust_level}**. HIGH is not allowed here because the replay mixes daily and monthly component curves and Pool B is research-grade.",
+        "",
+        "## 22. Next Tasks",
+        "- Run a v0.4 router sweep using Old Pool A Champion.",
+        "- Test defensive sleeve allocation variations.",
+        "- Certify Pool B production replay.",
+        "- Create a daily sector rotation curve.",
         "",
         "> Research-only disclaimer: this script does not place orders, call execution_router, mutate production JSON state, or change Pool A/Pool B logic.",
     ]
@@ -2279,6 +2627,199 @@ def run_historical_replay_v03(start_year: int = DEFAULT_START_YEAR, end_year: in
     print("=" * 72)
 
 
+def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: int = DEFAULT_END_YEAR) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    set_replay_window(start_year, end_year)
+
+    old_pool_a = load_old_pool_a_champion_curve()
+    if old_pool_a.curve is None or old_pool_a.curve.empty:
+        raise ValueError("Cannot build v0.4: exact Old Pool A Champion replay curve is missing or unusable.")
+
+    old_pool_a_component = CurveLoadResult(
+        "OLD_POOL_A_CHAMPION_ONLY",
+        old_pool_a.curve,
+        old_pool_a.quality,
+        old_pool_a.source,
+        old_pool_a.notes,
+    )
+    sector_rotation = load_sector_rotation_curve()
+    sector_component = CurveLoadResult(
+        "LOW_VOL_SECTOR_ONLY",
+        sector_rotation.curve,
+        sector_rotation.quality,
+        sector_rotation.source,
+        sector_rotation.notes,
+    )
+    pool_b_recovery, pool_b_exposure = load_pool_b_recovery_curve()
+    pool_b_component = CurveLoadResult(
+        "POOL_B_RECOVERY_ONLY",
+        pool_b_recovery.curve,
+        pool_b_recovery.quality,
+        pool_b_recovery.source,
+        pool_b_recovery.notes,
+    )
+    nifty = load_or_download_benchmark("^NSEI", NIFTY_CACHE, "NIFTY_BUY_HOLD")
+    gold = load_or_download_benchmark("GOLDBEES.NS", GOLD_CACHE, "GOLD_BUY_HOLD")
+    bharat_bond = load_bharat_bond_curve()
+    defensive_sleeve = build_defensive_sleeve_curve(gold, bharat_bond)
+    previous_v03 = load_previous_v03_router_curve()
+
+    audit_results = [
+        nifty,
+        gold,
+        bharat_bond,
+        defensive_sleeve,
+        old_pool_a,
+        sector_rotation,
+        pool_b_recovery,
+        previous_v03,
+    ]
+    audit = source_audit_v03(audit_results)
+    agent_audit = build_agent_audit_v03()
+    if "included_in_v0_3" in agent_audit.columns:
+        agent_audit = agent_audit.rename(columns={"included_in_v0_3": "included_in_v0_4"})
+
+    component_results = [
+        nifty,
+        gold,
+        defensive_sleeve,
+        old_pool_a_component,
+        sector_component,
+        pool_b_component,
+    ]
+    components = common_component_frame(component_results)
+    components = components[(components.index >= START_DATE) & (components.index <= END_DATE)].dropna()
+    if components.empty:
+        raise ValueError("Cannot build v0.4: aligned component frame is empty.")
+
+    defensive_states = load_defensive_states()
+    curves, allocation, exposure_map = build_v04_router_curves(
+        components=components,
+        states=defensive_states,
+        previous_v03=previous_v03,
+    )
+    curves = curves.dropna(how="all")
+    drawdowns = build_drawdown_frame(curves)
+    summary = build_v03_summary(curves, exposure_map)
+    quality_map = {
+        "NIFTY_BUY_HOLD": "DAILY_TRUE",
+        "GOLD_BUY_HOLD": "DAILY_TRUE",
+        "DEFENSIVE_SLEEVE_BUY_HOLD": defensive_sleeve.quality,
+        "OLD_POOL_A_CHAMPION_ONLY": "DAILY_TRUE_EXACT_REPLAY",
+        "POOL_B_RECOVERY_ONLY": "DAILY_TRUE_RESEARCH_REPLAY",
+        "LOW_VOL_SECTOR_ONLY": "MONTHLY_TRUE",
+        "STATIC_50_OLD_POOL_A_50_POOL_B": "MIXED_DAILY_RESEARCH_REPLAY",
+        "STATIC_40_OLD_POOL_A_30_POOL_B_30_DEFENSIVE": "MIXED_DAILY_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_4_ROUTER": "MIXED_FREQUENCY_RESEARCH_REPLAY",
+        "PREVIOUS_V0_3_ROUTER": "MIXED_FREQUENCY_RESEARCH_REPLAY",
+    }
+    summary.insert(1, "data_quality", summary["variant"].map(quality_map).fillna("UNKNOWN"))
+    yearly = yearly_returns_from_curves(curves)
+
+    curves.index.name = "Date"
+    drawdowns.index.name = "Date"
+    allocation.index.name = "Date"
+    curves.to_csv(OUTPUT_DIR / "full_system_v0_4_equity_curve.csv")
+    drawdowns.to_csv(OUTPUT_DIR / "full_system_v0_4_drawdown.csv")
+    allocation.to_csv(OUTPUT_DIR / "full_system_v0_4_state_allocation.csv")
+    yearly.to_csv(OUTPUT_DIR / "full_system_v0_4_yearly_returns.csv", index=False)
+    summary.to_csv(OUTPUT_DIR / "full_system_v0_4_summary.csv", index=False)
+
+    equity_cols = [
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+        "DEFENSIVE_SLEEVE_BUY_HOLD",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "POOL_B_RECOVERY_ONLY",
+        "LOW_VOL_SECTOR_ONLY",
+        "PREVIOUS_V0_3_ROUTER",
+    ]
+    drawdown_cols = [
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+        "DEFENSIVE_SLEEVE_BUY_HOLD",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "POOL_B_RECOVERY_ONLY",
+    ]
+    equity_plot = curves[[col for col in equity_cols if col in curves.columns]]
+    drawdown_plot = drawdowns[[col for col in drawdown_cols if col in drawdowns.columns]]
+
+    plot_equity(
+        equity_plot,
+        OUTPUT_DIR / "full_system_v0_4_equity_curve.png",
+        "Full System Historical Replay v0.4 - Equity Curves",
+    )
+    plot_drawdown(
+        drawdown_plot,
+        OUTPUT_DIR / "full_system_v0_4_drawdown_curve.png",
+        "Full System Historical Replay v0.4 - Drawdown",
+    )
+    plot_state_timeline_v03(allocation, OUTPUT_DIR / "full_system_v0_4_state_timeline.png")
+
+    chart_validation = pd.DataFrame(
+        [
+            validate_chart(OUTPUT_DIR / "full_system_v0_4_equity_curve.png", equity_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_4_drawdown_curve.png", drawdown_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_4_state_timeline.png", allocation),
+        ]
+    )
+
+    trust_level = "MEDIUM"
+    if any(audit["quality"].astype(str).str.contains("UNUSABLE|BLOCKED|PARTIAL", regex=True)):
+        trust_level = "LOW"
+    elif sector_rotation.quality == "MONTHLY_TRUE":
+        trust_level = "MEDIUM"
+
+    write_v04_report(
+        audit=audit,
+        agent_audit=agent_audit,
+        curves=curves,
+        summary=summary,
+        yearly=yearly,
+        chart_validation=chart_validation,
+        allocation=allocation,
+        trust_level=trust_level,
+        common_start=curves.index.min(),
+        common_end=curves.index.max(),
+        out_path=OUTPUT_DIR / "full_system_v0_4_report.md",
+    )
+    write_v04_html(trust_level, summary, OUTPUT_DIR / "full_system_v0_4_report.html")
+
+    print("=" * 72)
+    print(" Quant Sniper v8 - Full System Historical Replay v0.4")
+    print("=" * 72)
+    print(f"Common period: {curves.index.min().strftime('%Y-%m-%d')} to {curves.index.max().strftime('%Y-%m-%d')}")
+    print("Variants tested:")
+    for col in curves.columns:
+        print(f"  {col:48s} rows={curves[col].dropna().shape[0]}")
+    print("-" * 72)
+    for name in [
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+        "DEFENSIVE_SLEEVE_BUY_HOLD",
+        "PREVIOUS_V0_3_ROUTER",
+    ]:
+        row = summary[summary["variant"] == name]
+        if row.empty:
+            print(f"{name:48s}: unavailable")
+            continue
+        print(
+            f"{name:48s}: return={row.iloc[0]['total_return_pct']:>7.2f}% "
+            f"max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%"
+        )
+    print("-" * 72)
+    print("Chart validation:")
+    for _, row in chart_validation.iterrows():
+        print(f"  {row['file']}: {row['size_bytes']} bytes, >10KB={row['size_gt_10kb']}")
+    print(f"Trust level: {trust_level}")
+    print(f"Output dir : {OUTPUT_DIR}")
+    print("=" * 72)
+
+
 def run_historical_replay() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -2438,7 +2979,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Research-only Full System Historical Replay builder.")
     parser.add_argument(
         "--version",
-        choices=["v0.1", "v0.3"],
+        choices=["v0.1", "v0.3", "v0.4"],
         default="v0.3",
         help="Replay version to generate. Default v0.3 includes Pool B research replay.",
     )
@@ -2462,5 +3003,7 @@ if __name__ == "__main__":
     if args.version == "v0.1":
         set_replay_window(args.start_year, args.end_year)
         run_historical_replay()
-    else:
+    elif args.version == "v0.3":
         run_historical_replay_v03(start_year=args.start_year, end_year=args.end_year)
+    else:
+        run_historical_replay_v04(start_year=args.start_year, end_year=args.end_year)

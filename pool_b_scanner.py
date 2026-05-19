@@ -116,6 +116,34 @@ except ImportError:
     def _hist_on_sell(*a, **kw): pass        # no-op
     def _hist_run_analytics(): pass          # no-op
 
+try:
+    from pool_b_swing_low_guard import (
+        SwingLowGuardConfig,
+        config_from_env as _swing_low_config_from_env,
+        evaluate_swing_low_guard,
+        next_add_tranche_for_position,
+    )
+    _SWING_LOW_GUARD_OK = True
+except ImportError:
+    _SWING_LOW_GUARD_OK = False
+    SwingLowGuardConfig = None
+
+    def _swing_low_config_from_env():
+        return None
+
+    def evaluate_swing_low_guard(*a, **kw):
+        return {
+            "guard_enabled": False,
+            "shadow_mode": True,
+            "structure_state": "UNAVAILABLE",
+            "would_block_add": False,
+            "enforced_block": False,
+            "reason": "GUARD_MODULE_UNAVAILABLE",
+        }
+
+    def next_add_tranche_for_position(position):
+        return None
+
 # ─── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR    = os.path.dirname(os.path.abspath(__file__))
 UNIVERSE_FILE = os.path.join(SCRIPT_DIR, "approved_universe.json")
@@ -177,6 +205,19 @@ def get_pool_b_exit_mode():
 
 
 POOL_B_EXIT_MODE = get_pool_b_exit_mode()
+
+
+POOL_B_SWING_LOW_CONFIG = _swing_low_config_from_env()
+POOL_B_SWING_LOW_GUARD_ENABLED = bool(
+    getattr(POOL_B_SWING_LOW_CONFIG, "enabled", False)
+)
+POOL_B_SWING_LOW_SHADOW_MODE = bool(
+    getattr(POOL_B_SWING_LOW_CONFIG, "shadow_mode", True)
+)
+POOL_B_SWING_LOW_PIVOT_N = int(getattr(POOL_B_SWING_LOW_CONFIG, "pivot_n", 2))
+POOL_B_SWING_LOW_ATR_BUFFER = float(getattr(POOL_B_SWING_LOW_CONFIG, "atr_buffer", 0.5))
+POOL_B_SWING_LOW_CONFIRM_CLOSES = int(getattr(POOL_B_SWING_LOW_CONFIG, "confirm_closes", 2))
+SWING_LOW_SHADOW_BLOCKED_ADDS = []
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -503,6 +544,46 @@ def get_atr14(df):
     atr = tr.rolling(ATR_PERIOD).mean()
     val = atr.iloc[-1]
     return float(val) if pd.notna(val) else None
+
+
+def _swing_low_guard_status(df, pos=None, target_tranche=None):
+    """Return shadow swing-low guard state. Pure calculation; no state writes."""
+    if not _SWING_LOW_GUARD_OK or POOL_B_SWING_LOW_CONFIG is None:
+        return evaluate_swing_low_guard(df, pos, target_tranche, None)
+    return evaluate_swing_low_guard(df, pos, target_tranche, POOL_B_SWING_LOW_CONFIG)
+
+
+def _swing_low_guard_candidate_note(candidate):
+    guard = candidate.get("swing_low_guard") or {}
+    state = guard.get("structure_state", "UNKNOWN")
+    stop = guard.get("structural_stop")
+    below = guard.get("consecutive_closes_below_stop", 0)
+    would_block = bool(guard.get("would_block_add"))
+    block_text = "would block add" if would_block else "no add block"
+    if stop is None:
+        return f"structure {state} | {block_text}"
+    return f"structure {state} | stop {fmt_inr(stop)} | below closes {below} | {block_text}"
+
+
+def _record_swing_low_shadow_block(candidate, guard, rank=None):
+    tranche = int(candidate.get("target_tranche", 0))
+    if tranche not in {2, 3} or not guard.get("would_block_add"):
+        return
+    entry = {
+        "rank": rank,
+        "ticker": candidate.get("ticker"),
+        "symbol": candidate.get("name"),
+        "tranche": tranche,
+        "structure_state": guard.get("structure_state"),
+        "latest_swing_low": guard.get("latest_swing_low"),
+        "structural_stop": guard.get("structural_stop"),
+        "consecutive_closes_below_stop": guard.get("consecutive_closes_below_stop", 0),
+        "reason": guard.get("reason"),
+        "shadow_mode": POOL_B_SWING_LOW_SHADOW_MODE,
+        "enforced_block": bool(guard.get("enforced_block")),
+    }
+    if entry not in SWING_LOW_SHADOW_BLOCKED_ADDS:
+        SWING_LOW_SHADOW_BLOCKED_ADDS.append(entry)
 
 
 def _latest_close_from_df(df):
@@ -1441,6 +1522,9 @@ def process_entries(portfolio, universe, today_str):
       - T2 uses leftover SLOT_BUDGET (after T1 spend); vault is ring-fenced.
       - T3 uses the Emergency Vault exclusively.
     """
+    global SWING_LOW_SHADOW_BLOCKED_ADDS
+    SWING_LOW_SHADOW_BLOCKED_ADDS = []
+
     prospective_buys = []
     invalid_or_missing = []
 
@@ -1486,6 +1570,7 @@ def process_entries(portfolio, universe, today_str):
                 target_tranche = None
 
             if target_tranche:
+                swing_low_guard = _swing_low_guard_status(df, pos, target_tranche)
                 prospective_buys.append({
                     "ticker": ticker,
                     "name": name,
@@ -1495,6 +1580,7 @@ def process_entries(portfolio, universe, today_str):
                     "dist": dist,
                     "triggered": triggered,
                     "target_tranche": target_tranche,
+                    "swing_low_guard": swing_low_guard,
                 })
         except Exception as e:
             print(f"   ⚠️ Skipping {ticker} due to error: {e}")
@@ -1511,6 +1597,14 @@ def process_entries(portfolio, universe, today_str):
 
     # Shadow Mode: NLP/LLM risk filter is observational only.
     log("Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.")
+    log(
+        "Swing-low guard: "
+        f"enabled={POOL_B_SWING_LOW_GUARD_ENABLED} "
+        f"shadow_mode={POOL_B_SWING_LOW_SHADOW_MODE} "
+        f"pivot_n={POOL_B_SWING_LOW_PIVOT_N} "
+        f"atr_buffer={POOL_B_SWING_LOW_ATR_BUFFER} "
+        f"confirm_closes={POOL_B_SWING_LOW_CONFIRM_CLOSES}"
+    )
     ranked_buys = rank_pool_b_candidates(prospective_buys)
 
     log(f"Candidate ranking: scanned {len(universe)} symbols, eligible candidates={len(ranked_buys)}")
@@ -1519,7 +1613,8 @@ def process_entries(portfolio, universe, today_str):
         log(
             f"  #{idx:02d} {candidate['name']} "
             f"T{candidate['target_tranche']} | dist {candidate['dist']:+.1f}% | "
-            f"RSI {candidate['rsi']:.1f}"
+            f"RSI {candidate['rsi']:.1f} | "
+            f"{_swing_low_guard_candidate_note(candidate)}"
         )
 
     # ── Execute Approved Trades (pre-validated, slot-aware) ───────────────────
@@ -1547,6 +1642,22 @@ def process_entries(portfolio, universe, today_str):
             continue
 
         # ── Pre-trade validation (capital + minimum quantity) ─────────────────
+        swing_guard = p.get("swing_low_guard") or {}
+        if tranche in {2, 3} and swing_guard.get("would_block_add"):
+            _record_swing_low_shadow_block(p, swing_guard, rank=rank)
+            log(
+                f"  SHADOW SWING-LOW GATE: {name} T{tranche} "
+                f"would be blocked | state={swing_guard.get('structure_state')} | "
+                f"stop={fmt_inr(swing_guard.get('structural_stop'))} | "
+                f"below_closes={swing_guard.get('consecutive_closes_below_stop', 0)}"
+            )
+            if swing_guard.get("enforced_block"):
+                log(
+                    f"  BLOCKED BY SWING-LOW GUARD: {name} T{tranche} "
+                    "(enforcement flag enabled; shadow mode off)"
+                )
+                continue
+
         valid, skip_reason, std_cash, vault_cash = _validate_buy(portfolio, ticker, name, tranche, close)
         if not valid:
             if rank <= 10:
@@ -1632,6 +1743,9 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
 
         sl_price  = avg_entry * (1 - STOP_LOSS_PCT)
         dist_sl   = round((current_price - sl_price) / sl_price * 100, 2)
+        next_add_tranche = next_add_tranche_for_position(pos)
+        swing_guard_df = get_stock_df(ticker)
+        swing_guard = _swing_low_guard_status(swing_guard_df, pos, next_add_tranche)
 
         positions_data.append({
             "symbol":              name,
@@ -1648,6 +1762,15 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
             "t1":                  pos.get("t1", False),
             "t2":                  pos.get("t2", False),
             "t3":                  pos.get("t3", False),
+            "swing_low_guard":     swing_guard,
+            "latest_swing_low":    swing_guard.get("latest_swing_low"),
+            "latest_swing_low_date": swing_guard.get("latest_swing_low_date"),
+            "structural_stop":     swing_guard.get("structural_stop"),
+            "atr_buffer_used":     swing_guard.get("atr_buffer"),
+            "consecutive_closes_below_stop": swing_guard.get("consecutive_closes_below_stop", 0),
+            "structure_state":     swing_guard.get("structure_state"),
+            "would_block_add":     bool(swing_guard.get("would_block_add")),
+            "tranche_affected":    swing_guard.get("affected_tranche"),
         })
 
     current_equity = portfolio["cash"] + mtm_value
@@ -1666,6 +1789,9 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
                 "Dist to 200-SMA":  p["dist_to_sma200_pct"],
                 "RSI":               p["rsi"],
                 "Dist to SL (28%)":  p["dist_sl_pct"],
+                "Structure":         p.get("structure_state"),
+                "Would Block Add":   p.get("would_block_add"),
+                "Add Tranche":       p.get("tranche_affected"),
                 "T1":                p["t1"],
                 "T2":                p["t2"],
                 "T3":                p["t3"],
@@ -1679,6 +1805,9 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
                 "Dist to 200-SMA":  None,
                 "RSI":               None,
                 "Dist to SL (28%)":  None,
+                "Structure":         None,
+                "Would Block Add":   False,
+                "Add Tranche":       None,
                 "T1":                False,
                 "T2":                False,
                 "T3":                False,
@@ -1723,6 +1852,16 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
         "max_positions":     MAX_POSITIONS,
         "total_pnl":         round(total_pnl, 2),
         "win_rate_pct":      round(win_rate, 2),
+        "swing_low_guard": {
+            "module_available": _SWING_LOW_GUARD_OK,
+            "enabled": POOL_B_SWING_LOW_GUARD_ENABLED,
+            "shadow_mode": POOL_B_SWING_LOW_SHADOW_MODE,
+            "pivot_n": POOL_B_SWING_LOW_PIVOT_N,
+            "atr_buffer": POOL_B_SWING_LOW_ATR_BUFFER,
+            "confirm_closes": POOL_B_SWING_LOW_CONFIRM_CLOSES,
+            "blocked_add_candidate_count": len(SWING_LOW_SHADOW_BLOCKED_ADDS),
+            "blocked_add_candidates": SWING_LOW_SHADOW_BLOCKED_ADDS,
+        },
         "positions":         positions_data,       # list — used by dashboard Section 3
         "slots":             dashboard_slots,       # 8-slot grid
     }
@@ -1788,6 +1927,14 @@ def run_scan():
     if POOL_B_DRY_RUN:
         print("   Mode:              DRY RUN (no JSON state writes, no dummy broker logs)")
     print(f"   Exit mode:         {POOL_B_EXIT_MODE}")
+    print(
+        "   Swing-low guard:   "
+        f"enabled={POOL_B_SWING_LOW_GUARD_ENABLED}, "
+        f"shadow={POOL_B_SWING_LOW_SHADOW_MODE}, "
+        f"N={POOL_B_SWING_LOW_PIVOT_N}, "
+        f"ATR buffer={POOL_B_SWING_LOW_ATR_BUFFER}, "
+        f"confirm={POOL_B_SWING_LOW_CONFIRM_CLOSES}"
+    )
     print("=" * 70)
 
     # ── Step 1: Load portfolio state ─────────────────────────────────────────

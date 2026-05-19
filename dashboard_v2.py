@@ -363,6 +363,246 @@ def merge_equity_snapshot_rows(snapshots, snapshot):
     return [by_date[d] for d in sorted(by_date)]
 
 
+def normalize_dashboard_ticker(symbol=None, ticker=None):
+    """Convert local symbols into Yahoo Finance tickers for dashboard valuation."""
+    raw = str(ticker or symbol or "").strip().upper()
+    if not raw:
+        return ""
+    return raw if "." in raw else f"{raw}.NS"
+
+
+def _trade_price(trade, action):
+    if action == "SELL":
+        return safe_float(
+            trade.get("exit_price")
+            or trade.get("price")
+            or trade.get("current_price")
+            or trade.get("avg_entry")
+            or trade.get("entry_price")
+        )
+    return safe_float(
+        trade.get("entry_price")
+        or trade.get("avg_entry")
+        or trade.get("price")
+        or trade.get("current_price")
+    )
+
+
+def _position_shares(position):
+    return int(safe_float(position.get("total_shares", position.get("shares", 0))))
+
+
+def _position_fallback_price(position):
+    return safe_float(
+        position.get("current_price")
+        or position.get("avg_entry")
+        or position.get("entry_price")
+    )
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def dashboard_daily_closes(ticker, start_date, end_date):
+    """Daily adjusted closes for mark-to-market equity curves."""
+    if yf is None or not ticker:
+        return pd.Series(dtype=float)
+
+    try:
+        start_dt = pd.to_datetime(start_date).date() - timedelta(days=7)
+        end_dt = pd.to_datetime(end_date).date() + timedelta(days=1)
+    except Exception:
+        return pd.Series(dtype=float)
+
+    try:
+        df = yf.download(
+            ticker,
+            start=start_dt.isoformat(),
+            end=end_dt.isoformat(),
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+        )
+    except Exception:
+        return pd.Series(dtype=float)
+
+    if df is None or df.empty or "Close" not in df.columns:
+        return pd.Series(dtype=float)
+
+    close = df["Close"]
+    if isinstance(close, pd.DataFrame):
+        close = close.iloc[:, 0]
+    close = pd.to_numeric(close, errors="coerce").dropna()
+    if close.empty:
+        return pd.Series(dtype=float)
+
+    idx = pd.to_datetime(close.index, errors="coerce")
+    try:
+        idx = idx.tz_localize(None)
+    except (TypeError, AttributeError):
+        try:
+            idx = idx.tz_convert(None)
+        except (TypeError, AttributeError):
+            pass
+    series = pd.Series(close.values, index=pd.to_datetime(idx).normalize())
+    return series.groupby(level=0).last().sort_index()
+
+
+def _price_on_or_before(series, day, fallback):
+    if series is None or series.empty:
+        return fallback
+    try:
+        eligible = series.loc[series.index <= day]
+    except Exception:
+        return fallback
+    if eligible.empty:
+        return fallback
+    price = safe_float(eligible.iloc[-1])
+    return price if price > 0 else fallback
+
+
+def build_mtm_equity_curve(starting_capital, trades, current_positions, current_equity, as_of_date):
+    """
+    Reconstruct equity from the actual trade ledger: cash + daily marked positions.
+    Sparse dashboard snapshots are only a fallback; this is the chart source of truth.
+    """
+    as_of = pd.to_datetime(as_of_date, errors="coerce")
+    if pd.isna(as_of):
+        as_of = pd.to_datetime(now_ist.date())
+    as_of = as_of.normalize()
+
+    txs = []
+    tickers = set()
+    fallback_prices = {}
+
+    for order, trade in enumerate(trades or []):
+        action = str(trade.get("action", "")).upper()
+        if action not in {"BUY", "SELL"}:
+            continue
+        trade_date = pd.to_datetime(trade.get("date"), errors="coerce")
+        if pd.isna(trade_date):
+            continue
+        ticker = normalize_dashboard_ticker(trade.get("symbol"), trade.get("ticker"))
+        shares = int(safe_float(trade.get("shares", trade.get("total_shares", 0))))
+        price = _trade_price(trade, action)
+        if not ticker or shares <= 0 or price <= 0:
+            continue
+        cost = safe_float(trade.get("cost_incl_comm"))
+        if cost <= 0 and action == "BUY":
+            cost = shares * price
+        txs.append({
+            "date": trade_date.normalize(),
+            "order": order,
+            "action": action,
+            "ticker": ticker,
+            "shares": shares,
+            "price": price,
+            "cost": cost,
+        })
+        tickers.add(ticker)
+        fallback_prices[ticker] = price
+
+    if isinstance(current_positions, dict):
+        for key, pos in current_positions.items():
+            if not isinstance(pos, dict):
+                continue
+            ticker = normalize_dashboard_ticker(key, pos.get("ticker"))
+            if ticker:
+                tickers.add(ticker)
+                fallback_prices[ticker] = _position_fallback_price(pos) or fallback_prices.get(ticker, 0)
+
+    live_equity = safe_float(current_equity)
+    if not txs and live_equity > 0:
+        return pd.Series({as_of: live_equity})
+    if not txs:
+        return pd.Series(dtype=float)
+
+    txs = sorted(txs, key=lambda item: (item["date"], item["order"]))
+    start = min(item["date"] for item in txs)
+    all_dates = pd.date_range(start=start, end=as_of, freq="D")
+    if all_dates.empty:
+        return pd.Series(dtype=float)
+
+    price_map = {
+        ticker: dashboard_daily_closes(ticker, start.date().isoformat(), as_of.date().isoformat())
+        for ticker in tickers
+    }
+    by_date = {}
+    for tx in txs:
+        by_date.setdefault(tx["date"], []).append(tx)
+
+    cash = safe_float(starting_capital)
+    holdings = {}
+    values = {}
+
+    for day in all_dates:
+        for tx in by_date.get(day.normalize(), []):
+            ticker = tx["ticker"]
+            shares = tx["shares"]
+            if tx["action"] == "BUY":
+                cash -= tx["cost"] if tx["cost"] > 0 else shares * tx["price"]
+                held = holdings.setdefault(ticker, {"shares": 0, "fallback": tx["price"]})
+                held["shares"] += shares
+                held["fallback"] = tx["price"]
+            else:
+                cash += shares * tx["price"]
+                held = holdings.setdefault(ticker, {"shares": 0, "fallback": tx["price"]})
+                held["shares"] = max(0, held["shares"] - shares)
+                held["fallback"] = tx["price"]
+
+        mtm = 0.0
+        for ticker, held in list(holdings.items()):
+            shares = int(held.get("shares", 0))
+            if shares <= 0:
+                continue
+            fallback = safe_float(held.get("fallback")) or fallback_prices.get(ticker, 0)
+            px = _price_on_or_before(price_map.get(ticker), day.normalize(), fallback)
+            mtm += shares * px
+
+        values[day.normalize()] = round(cash + mtm, 2)
+
+    curve = pd.Series(values).sort_index()
+    if live_equity > 0:
+        curve.loc[as_of] = round(live_equity, 2)
+        curve = curve.sort_index().groupby(level=0).last()
+    return curve
+
+
+def combine_equity_curves(pool_a_curve, pool_b_curve, live_total_equity, as_of_date):
+    curves = [
+        (pool_a_curve, pool_a_start),
+        (pool_b_curve, pool_b_start),
+    ]
+    valid = [curve for curve, _ in curves if isinstance(curve, pd.Series) and not curve.empty]
+    if not valid:
+        live_total = safe_float(live_total_equity)
+        if live_total > 0:
+            as_of = pd.to_datetime(as_of_date, errors="coerce")
+            as_of = as_of.normalize() if pd.notna(as_of) else pd.to_datetime(now_ist.date())
+            return pd.Series({as_of: live_total})
+        return pd.Series(dtype=float)
+
+    as_of = pd.to_datetime(as_of_date, errors="coerce")
+    if pd.isna(as_of):
+        as_of = max(curve.index.max() for curve in valid)
+    as_of = as_of.normalize()
+
+    start = min(curve.index.min() for curve in valid)
+    end = max(as_of, max(curve.index.max() for curve in valid))
+    all_dates = pd.date_range(start=start, end=end, freq="D")
+    total = pd.Series(0.0, index=all_dates)
+
+    for curve, start_value in curves:
+        if isinstance(curve, pd.Series) and not curve.empty:
+            total += curve.reindex(all_dates).ffill().fillna(start_value)
+        else:
+            total += safe_float(start_value)
+
+    live_total = safe_float(live_total_equity)
+    if live_total > 0:
+        total.loc[as_of] = round(live_total, 2)
+        total = total.sort_index().groupby(level=0).last()
+    return total
+
+
 def _report_name(path):
     """Short display path for dashboard warnings."""
     try:
@@ -713,6 +953,29 @@ else:
     )
 equity_snapshots = merge_equity_snapshot_rows(equity_snapshots, latest_equity_snapshot)
 
+pool_a_history = paper_trades.get("trade_history", [])
+pool_b_history = dip_trades.get("trade_history", [])
+pool_a_equity_curve = build_mtm_equity_curve(
+    pool_a_start,
+    pool_a_history,
+    pool_a_positions,
+    pool_a_equity,
+    snapshot_date,
+)
+pool_b_equity_curve = build_mtm_equity_curve(
+    pool_b_start,
+    pool_b_history,
+    dip_trades.get("positions", {}),
+    pool_b_equity,
+    snapshot_date,
+)
+portfolio_equity_curve = combine_equity_curves(
+    pool_a_equity_curve,
+    pool_b_equity_curve,
+    total_equity,
+    snapshot_date,
+)
+
 # Portfolio summary fallback from pre-computed file
 ps_return = portfolio_sum.get("total_return_pct", total_pnl_pct)
 
@@ -882,27 +1145,25 @@ PLOTLY_LAYOUT = dict(
 with tab1:
     st.markdown("#### Portfolio Equity vs NIFTY 50 Benchmark")
 
-    # Prefer marked-to-market snapshots; fall back to realized P&L if none exist.
-    pool_a_history = paper_trades.get("trade_history", [])
-    pool_b_history = dip_trades.get("trade_history", [])
-    equity_series = None
+    # Primary chart source: actual trade ledger reconstructed as cash + MTM positions.
+    equity_series = (
+        portfolio_equity_curve.copy()
+        if isinstance(portfolio_equity_curve, pd.Series)
+        else pd.Series(dtype=float)
+    )
 
-    equity_rows = [
-        row for row in equity_snapshots
-        if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
-    ]
-    # Use marked-to-market snapshots as the primary curve once there are at least
-    # two points, because realized P&L history ignores open-position movement.
-    if len(equity_rows) >= 2:
+    if equity_series.empty:
+        equity_rows = [
+            row for row in equity_snapshots
+            if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
+        ]
         eq_df = pd.DataFrame(equity_rows)
-        eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
-        eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
-        eq_df = eq_df.dropna(subset=["date", "total_equity"]).sort_values("date")
         if not eq_df.empty:
-            sparse_equity = pd.Series(eq_df["total_equity"].values, index=eq_df["date"])
-            if len(sparse_equity) == 1:
-                equity_series = sparse_equity
-            else:
+            eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
+            eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
+            eq_df = eq_df.dropna(subset=["date", "total_equity"]).sort_values("date")
+            if not eq_df.empty:
+                sparse_equity = pd.Series(eq_df["total_equity"].values, index=eq_df["date"])
                 all_dates = pd.date_range(
                     start=sparse_equity.index.min(),
                     end=sparse_equity.index.max(),
@@ -910,7 +1171,7 @@ with tab1:
                 )
                 equity_series = sparse_equity.reindex(all_dates).ffill()
 
-    if equity_series is None:
+    if equity_series.empty:
         pnl_by_date = {}
         for t in pool_a_history:
             d = t.get("date", "")
@@ -950,7 +1211,7 @@ with tab1:
     live_snapshot_date = pd.to_datetime(snapshot_date, errors="coerce")
     live_snapshot_equity = safe_float(latest_equity_snapshot.get("total_equity"))
     if pd.notna(live_snapshot_date) and live_snapshot_equity > 0:
-        if equity_series is None or equity_series.empty:
+        if equity_series.empty:
             equity_series = pd.Series({live_snapshot_date: live_snapshot_equity})
         else:
             equity_series.loc[live_snapshot_date] = live_snapshot_equity
@@ -1289,9 +1550,13 @@ with tab3:
     st.markdown('<div class="section-title" style="margin-top:24px;">Pool B Equity Curve</div>',
                 unsafe_allow_html=True)
 
+    equity_b_series = (
+        pool_b_equity_curve.copy()
+        if isinstance(pool_b_equity_curve, pd.Series)
+        else pd.Series(dtype=float)
+    )
     sells_b = [t for t in pool_b_history if t.get("action") == "SELL" and t.get("pnl")]
-    equity_b_series = None
-    if sells_b:
+    if equity_b_series.empty and sells_b:
         # Build dense daily timeline for Pool B (same technique as Tab 1)
         pnl_b_by_date = {}
         for t in sells_b:
@@ -1315,7 +1580,7 @@ with tab3:
     pool_b_snapshot_date = pd.to_datetime(snapshot_date, errors="coerce")
     pool_b_current_equity = safe_float(pool_b_equity, pool_b_start)
     if pd.notna(pool_b_snapshot_date) and pool_b_current_equity > 0:
-        if equity_b_series is None or equity_b_series.empty:
+        if equity_b_series.empty:
             history_dates = [
                 pd.to_datetime(t.get("date"), errors="coerce")
                 for t in pool_b_history
@@ -1334,7 +1599,7 @@ with tab3:
         )
         equity_b_series = equity_b_series.reindex(all_dates_b).ffill()
 
-    if equity_b_series is not None and not equity_b_series.empty:
+    if not equity_b_series.empty:
         fig_b = go.Figure()
         # Invisible baseline FIRST for tonexty fill
         fig_b.add_trace(go.Scatter(
