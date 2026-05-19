@@ -893,6 +893,177 @@ def build_v04_router_curves(
     return output.dropna(how="all"), allocation, exposure_map
 
 
+def v04_router_weight(
+    old_pool_a: float,
+    pool_b: float,
+    sector: float,
+    sleeve: float,
+    cash: float = 0.0,
+) -> dict[str, float]:
+    return {
+        "OLD_POOL_A_CHAMPION_ONLY": old_pool_a,
+        "POOL_B_RECOVERY_ONLY": pool_b,
+        "LOW_VOL_SECTOR_ONLY": sector,
+        "DEFENSIVE_SLEEVE_BUY_HOLD": sleeve,
+        "cash": cash,
+    }
+
+
+def v04_router_sweep_weight_tables() -> dict[str, dict[str, dict[str, float]]]:
+    states = ["NORMAL_RISK_ON", "REDUCED_EXPOSURE", "DEFENSIVE_CASH", "NO_NEW_ENTRIES"]
+    old_only = {state: v04_router_weight(1.0, 0.0, 0.0, 0.0) for state in states}
+    sleeve_only = {state: v04_router_weight(0.0, 0.0, 0.0, 1.0) for state in states}
+    old_defensive = {state: v04_router_weight(0.50, 0.0, 0.0, 0.50) for state in states}
+    old_poolb = {state: v04_router_weight(0.50, 0.50, 0.0, 0.0) for state in states}
+    return {
+        "CURRENT_V0_4_ROUTER": {state: state_weights_v04(state) for state in states},
+        "OLD_POOL_A_HEAVY": {
+            "NORMAL_RISK_ON": v04_router_weight(0.80, 0.00, 0.10, 0.10),
+            "REDUCED_EXPOSURE": v04_router_weight(0.50, 0.20, 0.00, 0.30),
+            "DEFENSIVE_CASH": v04_router_weight(0.00, 0.20, 0.00, 0.80),
+            "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+        },
+        "BALANCED_OLD_POOL_A_POOLB_DEFENSIVE": {
+            "NORMAL_RISK_ON": v04_router_weight(0.50, 0.20, 0.10, 0.20),
+            "REDUCED_EXPOSURE": v04_router_weight(0.30, 0.30, 0.00, 0.40),
+            "DEFENSIVE_CASH": v04_router_weight(0.00, 0.20, 0.00, 0.80),
+            "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+        },
+        "POOLB_HEAVY_IN_WEAK_MARKET": {
+            "NORMAL_RISK_ON": v04_router_weight(0.65, 0.15, 0.10, 0.10),
+            "REDUCED_EXPOSURE": v04_router_weight(0.20, 0.50, 0.00, 0.30),
+            "DEFENSIVE_CASH": v04_router_weight(0.00, 0.40, 0.00, 0.60),
+            "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+        },
+        "DEFENSIVE_SLEEVE_HEAVY": {
+            "NORMAL_RISK_ON": v04_router_weight(0.50, 0.00, 0.20, 0.30),
+            "REDUCED_EXPOSURE": v04_router_weight(0.20, 0.20, 0.00, 0.60),
+            "DEFENSIVE_CASH": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+            "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+        },
+        "LOW_VOL_SECTOR_ASSIST": {
+            "NORMAL_RISK_ON": v04_router_weight(0.60, 0.00, 0.30, 0.10),
+            "REDUCED_EXPOSURE": v04_router_weight(0.30, 0.20, 0.30, 0.20),
+            "DEFENSIVE_CASH": v04_router_weight(0.00, 0.00, 0.20, 0.80),
+            "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+        },
+        "OLD_POOL_A_ONLY_BENCHMARK": old_only,
+        "DEFENSIVE_SLEEVE_BENCHMARK": sleeve_only,
+        "STATIC_50_OLD_POOL_A_50_DEFENSIVE": old_defensive,
+        "STATIC_50_OLD_POOL_A_50_POOLB": old_poolb,
+    }
+
+
+def v04_router_allocation_table(
+    tables: dict[str, dict[str, dict[str, float]]]
+) -> pd.DataFrame:
+    rows: list[dict[str, Any]] = []
+    for variant, state_table in tables.items():
+        for state, weights in state_table.items():
+            rows.append(
+                {
+                    "variant": variant,
+                    "state": state,
+                    "old_pool_a_weight": weights.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                    "pool_b_weight": weights.get("POOL_B_RECOVERY_ONLY", 0.0),
+                    "low_vol_sector_weight": weights.get("LOW_VOL_SECTOR_ONLY", 0.0),
+                    "defensive_sleeve_weight": weights.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                    "cash_weight": weights.get("cash", 0.0),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def v04_router_curve_from_table(
+    returns: pd.DataFrame,
+    applied_state: pd.Series,
+    table: dict[str, dict[str, float]],
+) -> pd.Series:
+    daily_returns: list[float] = []
+    for date, state in applied_state.items():
+        weights = table.get(str(state), table["NORMAL_RISK_ON"])
+        daily_return = sum(weights.get(component, 0.0) * returns.loc[date, component] for component in V04_ROUTER_COMPONENTS)
+        daily_returns.append(float(daily_return))
+    return curve_from_weighted_returns(pd.Series(daily_returns, index=returns.index))
+
+
+def build_v04_router_sweep(components: pd.DataFrame, states: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    returns = components.pct_change().fillna(0.0)
+    _, applied_state = build_applied_state_series(states, components.index)
+    tables = v04_router_sweep_weight_tables()
+
+    sweep_curves = pd.DataFrame(index=components.index)
+    for variant, table in tables.items():
+        if variant == "OLD_POOL_A_ONLY_BENCHMARK":
+            sweep_curves[variant] = normalize_curve(components["OLD_POOL_A_CHAMPION_ONLY"])
+        elif variant == "DEFENSIVE_SLEEVE_BENCHMARK":
+            sweep_curves[variant] = normalize_curve(components["DEFENSIVE_SLEEVE_BUY_HOLD"])
+        elif variant == "STATIC_50_OLD_POOL_A_50_DEFENSIVE":
+            sweep_curves[variant] = curve_from_weighted_returns(
+                0.50 * returns["OLD_POOL_A_CHAMPION_ONLY"] + 0.50 * returns["DEFENSIVE_SLEEVE_BUY_HOLD"]
+            )
+        elif variant == "STATIC_50_OLD_POOL_A_50_POOLB":
+            sweep_curves[variant] = curve_from_weighted_returns(
+                0.50 * returns["OLD_POOL_A_CHAMPION_ONLY"] + 0.50 * returns["POOL_B_RECOVERY_ONLY"]
+            )
+        else:
+            sweep_curves[variant] = v04_router_curve_from_table(returns, applied_state, table)
+
+    benchmark_curves = pd.DataFrame(index=components.index)
+    benchmark_curves["NIFTY_BUY_HOLD"] = normalize_curve(components["NIFTY_BUY_HOLD"])
+    benchmark_curves["GOLD_BUY_HOLD"] = normalize_curve(components["GOLD_BUY_HOLD"])
+    benchmark_curves["DEFENSIVE_SLEEVE_BUY_HOLD"] = normalize_curve(components["DEFENSIVE_SLEEVE_BUY_HOLD"])
+    benchmark_curves["OLD_POOL_A_CHAMPION_ONLY"] = normalize_curve(components["OLD_POOL_A_CHAMPION_ONLY"])
+    comparison_curves = pd.concat([sweep_curves, benchmark_curves], axis=1).dropna(how="all")
+    yearly = yearly_returns_from_curves(comparison_curves).set_index("year")
+
+    nifty_total = total_return_pct(benchmark_curves["NIFTY_BUY_HOLD"])
+    gold_total = total_return_pct(benchmark_curves["GOLD_BUY_HOLD"])
+    sleeve_total = total_return_pct(benchmark_curves["DEFENSIVE_SLEEVE_BUY_HOLD"])
+    old_total = total_return_pct(benchmark_curves["OLD_POOL_A_CHAMPION_ONLY"])
+    nifty_dd = float(drawdown_from_curve(benchmark_curves["NIFTY_BUY_HOLD"].dropna()).min())
+    old_dd = float(drawdown_from_curve(benchmark_curves["OLD_POOL_A_CHAMPION_ONLY"].dropna()).min())
+
+    rows: list[dict[str, Any]] = []
+    for variant in sweep_curves.columns:
+        curve = sweep_curves[variant].dropna()
+        if curve.empty:
+            continue
+        total_return = total_return_pct(curve)
+        years = annualized_years(curve.index)
+        cagr = ((curve.iloc[-1] / curve.iloc[0]) ** (1.0 / years) - 1.0) * 100.0 if years > 0 else np.nan
+        drawdown = drawdown_from_curve(curve)
+        max_dd = float(drawdown.min())
+        year_values = yearly[variant].dropna() if variant in yearly.columns else pd.Series(dtype=float)
+        rows.append(
+            {
+                "variant": variant,
+                "total_return_pct": round(float(total_return), 2),
+                "cagr_pct": round(float(cagr), 2) if not pd.isna(cagr) else np.nan,
+                "max_drawdown_pct": round(max_dd, 2),
+                "return_drawdown_score": round(float(total_return) / abs(max_dd), 3) if max_dd < 0 else np.nan,
+                "return_2022_pct": round(float(yearly.loc[2022, variant]), 2) if 2022 in yearly.index else np.nan,
+                "return_2023_pct": round(float(yearly.loc[2023, variant]), 2) if 2023 in yearly.index else np.nan,
+                "return_2024_pct": round(float(yearly.loc[2024, variant]), 2) if 2024 in yearly.index else np.nan,
+                "return_2025_pct": round(float(yearly.loc[2025, variant]), 2) if 2025 in yearly.index else np.nan,
+                "worst_year_pct": round(float(year_values.min()), 2) if not year_values.empty else np.nan,
+                "best_year_pct": round(float(year_values.max()), 2) if not year_values.empty else np.nan,
+                "years_beating_nifty": count_years_beating(yearly, variant, "NIFTY_BUY_HOLD"),
+                "years_beating_gold": count_years_beating(yearly, variant, "GOLD_BUY_HOLD"),
+                "years_beating_defensive_sleeve": count_years_beating(yearly, variant, "DEFENSIVE_SLEEVE_BUY_HOLD"),
+                "years_beating_old_pool_a": count_years_beating(yearly, variant, "OLD_POOL_A_CHAMPION_ONLY"),
+                "excess_return_vs_nifty_pct": round(float(total_return - nifty_total), 2),
+                "excess_return_vs_gold_pct": round(float(total_return - gold_total), 2),
+                "excess_return_vs_defensive_sleeve_pct": round(float(total_return - sleeve_total), 2),
+                "excess_return_vs_old_pool_a_pct": round(float(total_return - old_total), 2),
+                "excess_drawdown_improvement_vs_old_pool_a_pct": round(float(max_dd - old_dd), 2),
+                "beats_old_pool_a_return_with_lower_drawdown": bool(total_return > old_total and max_dd > old_dd),
+                "beats_nifty_return_with_lower_drawdown": bool(total_return > nifty_total and max_dd > nifty_dd),
+            }
+        )
+    return pd.DataFrame(rows), v04_router_allocation_table(tables)
+
+
 def router_weight(c466: float, sector: float, pool_b: float, sleeve: float, cash: float = 0.0) -> dict[str, float]:
     return {
         "C466_DEFENSIVE_ONLY": c466,
@@ -1093,6 +1264,140 @@ def write_v03_router_sweep_report(sweep: pd.DataFrame, out_path: Path) -> None:
         "- This is research-only and does not alter production routing.",
         "",
         "> Research-only disclaimer: no orders are placed, no broker/execution modules are called, and no production JSON state is mutated.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def plot_v04_router_sweep(sweep: pd.DataFrame, out_path: Path) -> None:
+    if sweep.empty:
+        return
+    work = sweep.copy().reset_index(drop=True)
+    if HAS_MATPLOTLIB and plt is not None:
+        fig, ax1 = plt.subplots(figsize=(14, 7))
+        x = np.arange(len(work))
+        ax1.bar(x, work["total_return_pct"], color="#2563eb", alpha=0.78, label="Total return")
+        ax1.set_ylabel("Total return (%)", color="#2563eb")
+        ax1.tick_params(axis="y", labelcolor="#2563eb")
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(work["variant"], rotation=45, ha="right")
+        ax1.grid(True, axis="y", alpha=0.25)
+
+        ax2 = ax1.twinx()
+        ax2.plot(x, work["max_drawdown_pct"], color="#dc2626", marker="o", linewidth=2, label="Max drawdown")
+        ax2.set_ylabel("Max drawdown (%)", color="#dc2626")
+        ax2.tick_params(axis="y", labelcolor="#dc2626")
+        plt.title("Full System v0.4 Router Sweep - Return vs Drawdown")
+        fig.tight_layout()
+        plt.savefig(out_path, dpi=150)
+        plt.close()
+        return
+
+    fallback = work[["total_return_pct", "max_drawdown_pct"]].copy()
+    fallback["max_drawdown_abs_pct"] = fallback["max_drawdown_pct"].abs()
+    fallback = fallback.drop(columns=["max_drawdown_pct"])
+    write_simple_line_png(fallback, out_path)
+
+
+def write_v04_router_sweep_report(
+    sweep: pd.DataFrame,
+    allocation_table: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    if sweep.empty:
+        out_path.write_text(
+            "# Full System v0.4 Router Sweep\n\n_No sweep rows available._\n",
+            encoding="utf-8",
+        )
+        return
+
+    baseline = sweep[sweep["variant"] == "CURRENT_V0_4_ROUTER"]
+    router_candidates = sweep[
+        ~sweep["variant"].str.contains("BENCHMARK|STATIC", regex=True)
+    ].copy()
+    best_return = sweep.loc[sweep["total_return_pct"].idxmax()]
+    best_risk = sweep.loc[sweep["return_drawdown_score"].idxmax()]
+    old_beaters = sweep[sweep["beats_old_pool_a_return_with_lower_drawdown"] == True]  # noqa: E712
+    nifty_lower_dd = sweep[sweep["beats_nifty_return_with_lower_drawdown"] == True]  # noqa: E712
+    best_vs_old = (
+        old_beaters.loc[old_beaters["return_drawdown_score"].idxmax()]
+        if not old_beaters.empty
+        else sweep.loc[sweep["excess_return_vs_old_pool_a_pct"].idxmax()]
+    )
+    router_old_beaters = router_candidates[router_candidates["beats_old_pool_a_return_with_lower_drawdown"] == True]  # noqa: E712
+    if not router_old_beaters.empty:
+        recommended = router_old_beaters.loc[router_old_beaters["return_drawdown_score"].idxmax()]
+        recommendation = (
+            f"Recommended v0.5 router candidate: **{recommended['variant']}** because it beats Old Pool A "
+            "on total return while improving drawdown."
+        )
+    else:
+        recommended = router_candidates.loc[router_candidates["return_drawdown_score"].idxmax()]
+        recommendation = (
+            f"Recommended v0.5 router candidate: **{recommended['variant']}** as the best drawdown-adjusted "
+            "state router. No non-static state router beat Old Pool A return with lower drawdown in this sweep."
+        )
+
+    current_2022 = float(baseline.iloc[0]["return_2022_pct"]) if not baseline.empty else np.nan
+    poolb_variant = sweep[sweep["variant"] == "POOLB_HEAVY_IN_WEAK_MARKET"]
+    poolb_2022 = float(poolb_variant.iloc[0]["return_2022_pct"]) if not poolb_variant.empty else np.nan
+    defensive_variant = sweep[sweep["variant"] == "DEFENSIVE_SLEEVE_HEAVY"]
+    defensive_text = "Defensive sleeve comparison unavailable."
+    if not defensive_variant.empty and not baseline.empty:
+        defensive_text = (
+            f"DEFENSIVE_SLEEVE_HEAVY returned {defensive_variant.iloc[0]['total_return_pct']}% with "
+            f"{defensive_variant.iloc[0]['max_drawdown_pct']}% max DD versus CURRENT_V0_4_ROUTER at "
+            f"{baseline.iloc[0]['total_return_pct']}% / {baseline.iloc[0]['max_drawdown_pct']}%."
+        )
+
+    lines = [
+        "# Full System v0.4 Router Allocation Sweep",
+        "",
+        "## 1. Purpose",
+        "Test whether alternate allocation tables improve the Old Pool A Champion based full-system router without touching production trading logic.",
+        "",
+        "## 2. Current v0.4 Baseline",
+        markdown_table(baseline),
+        "",
+        "## 3. Variant Allocation Table",
+        markdown_table(allocation_table),
+        "",
+        "## 4. Sweep Results Table",
+        markdown_table(sweep),
+        "",
+        "## 5. Best Raw Return Variant",
+        markdown_table(pd.DataFrame([best_return])),
+        "",
+        "## 6. Best Drawdown-Adjusted Variant",
+        markdown_table(pd.DataFrame([best_risk])),
+        "",
+        "## 7. Best Variant vs Old Pool A",
+        markdown_table(pd.DataFrame([best_vs_old])),
+        "",
+        "## 8. Old Pool A Hurdle",
+        f"Variants beating Old Pool A return with lower drawdown: **{len(old_beaters)}**.",
+        "",
+        "## 9. NIFTY Lower-Drawdown Hurdle",
+        f"Variants beating NIFTY return with lower drawdown than NIFTY: **{len(nifty_lower_dd)}**.",
+        "",
+        "## 10. Defensive Sleeve Interpretation",
+        defensive_text,
+        "The defensive sleeve is useful as a drawdown dampener and crisis allocation, but heavy sleeve allocation can cap upside when Old Pool A is in a strong year.",
+        "",
+        "## 11. Pool B Weak-Market Interpretation",
+        f"CURRENT_V0_4_ROUTER 2022 return: **{current_2022:.2f}%**. POOLB_HEAVY_IN_WEAK_MARKET 2022 return: **{poolb_2022:.2f}%**.",
+        "Pool B exposure is valuable in weak markets when it improves 2022-style behavior without permanently crowding out Old Pool A.",
+        "",
+        "## 12. Recommended v0.5 Router Candidate",
+        recommendation,
+        "",
+        "## 13. Limitations",
+        "- This is still mixed frequency because Low-Vol Sector Rotation is monthly true.",
+        "- Pool B remains research-grade and not fully production-certified.",
+        "- The sweep tests allocation tables only; it does not change strategy entries/exits.",
+        "- Current fundamentals, valuation, sentiment, and LLM agents remain excluded from historical returns.",
+        "",
+        "## 14. Research-Only Disclaimer",
+        "No live trading is enabled. No orders are placed. No broker/execution modules are called. No production JSON state or approved universe file is mutated.",
     ]
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -2715,6 +3020,7 @@ def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: in
     }
     summary.insert(1, "data_quality", summary["variant"].map(quality_map).fillna("UNKNOWN"))
     yearly = yearly_returns_from_curves(curves)
+    router_sweep, router_sweep_allocations = build_v04_router_sweep(components, defensive_states)
 
     curves.index.name = "Date"
     drawdowns.index.name = "Date"
@@ -2724,6 +3030,12 @@ def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: in
     allocation.to_csv(OUTPUT_DIR / "full_system_v0_4_state_allocation.csv")
     yearly.to_csv(OUTPUT_DIR / "full_system_v0_4_yearly_returns.csv", index=False)
     summary.to_csv(OUTPUT_DIR / "full_system_v0_4_summary.csv", index=False)
+    router_sweep.to_csv(OUTPUT_DIR / "full_system_v0_4_router_sweep.csv", index=False)
+    write_v04_router_sweep_report(
+        router_sweep,
+        router_sweep_allocations,
+        OUTPUT_DIR / "full_system_v0_4_router_sweep_report.md",
+    )
 
     equity_cols = [
         "FULL_SYSTEM_V0_4_ROUTER",
@@ -2757,12 +3069,14 @@ def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: in
         "Full System Historical Replay v0.4 - Drawdown",
     )
     plot_state_timeline_v03(allocation, OUTPUT_DIR / "full_system_v0_4_state_timeline.png")
+    plot_v04_router_sweep(router_sweep, OUTPUT_DIR / "full_system_v0_4_router_sweep_return_dd.png")
 
     chart_validation = pd.DataFrame(
         [
             validate_chart(OUTPUT_DIR / "full_system_v0_4_equity_curve.png", equity_plot),
             validate_chart(OUTPUT_DIR / "full_system_v0_4_drawdown_curve.png", drawdown_plot),
             validate_chart(OUTPUT_DIR / "full_system_v0_4_state_timeline.png", allocation),
+            validate_chart(OUTPUT_DIR / "full_system_v0_4_router_sweep_return_dd.png", router_sweep),
         ]
     )
 
@@ -2811,6 +3125,20 @@ def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: in
             f"{name:48s}: return={row.iloc[0]['total_return_pct']:>7.2f}% "
             f"max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%"
         )
+    if not router_sweep.empty:
+        best_return = router_sweep.loc[router_sweep["total_return_pct"].idxmax()]
+        best_score = router_sweep.loc[router_sweep["return_drawdown_score"].idxmax()]
+        old_beaters = router_sweep[router_sweep["beats_old_pool_a_return_with_lower_drawdown"] == True]  # noqa: E712
+        print("-" * 72)
+        print(
+            f"Router sweep best return        : {best_return['variant']} "
+            f"({best_return['total_return_pct']:.2f}%, DD {best_return['max_drawdown_pct']:.2f}%)"
+        )
+        print(
+            f"Router sweep best return/DD     : {best_score['variant']} "
+            f"(score {best_score['return_drawdown_score']:.3f})"
+        )
+        print(f"Variants beating Old Pool A with lower DD: {len(old_beaters)}")
     print("-" * 72)
     print("Chart validation:")
     for _, row in chart_validation.iterrows():
