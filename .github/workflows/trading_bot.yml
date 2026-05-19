@@ -2,12 +2,12 @@ name: Daily Paper Trading Bot
 
 on:
   schedule:
-    # 10:35 AM UTC is 4:05 PM IST, after NSE close and price-data settlement.
-    - cron: '35 10 * * 1-5' # Runs Monday through Friday
+    # 9:50 AM UTC is exactly 3:20 PM IST.
+    - cron: '50 9 * * 1-5' # Runs Monday through Friday
   workflow_dispatch: # Adds a manual "Run" button on GitHub
 
 permissions:
-  contents: write # Allows the bot to save files back to your repo
+  contents: read
 
 concurrency:
   group: daily-paper-trading-bot-main
@@ -71,7 +71,3 @@ jobs:
             *.json
             *.txt
             archive/pool_a_daily_trade_sheet.json
-
-
-      - name: Keepalive Workflow
-        uses: gautamkrishnar/keepalive-workflow@v2
