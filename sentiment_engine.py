@@ -101,6 +101,8 @@ LOOKBACK_DAYS = 30
 _finbert_model = None
 _finbert_tokenizer = None
 _finbert_available = None   # None = not yet checked, True/False after check
+_rule_fallback_used = False
+_gemini_sentiment_disabled_reason = ""
 
 RISK_ANALYSIS_KEYS = [
     "ticker",
@@ -144,6 +146,72 @@ RISK_ACTION_TO_SCORE = {
     "CAUTION": 0.55,
     "BLOCK": 0.9,
     "HUMAN_REVIEW_REQUIRED": 0.65,
+}
+
+POSITIVE_SENTIMENT_TERMS = {
+    "surge": 0.45,
+    "rally": 0.42,
+    "gain": 0.35,
+    "gains": 0.35,
+    "green": 0.25,
+    "rise": 0.32,
+    "rises": 0.34,
+    "jumps": 0.45,
+    "soars": 0.55,
+    "beats": 0.45,
+    "beat": 0.4,
+    "strong": 0.35,
+    "growth": 0.35,
+    "profit rises": 0.55,
+    "profit jumps": 0.6,
+    "net profit": 0.28,
+    "record": 0.4,
+    "upgrade": 0.45,
+    "buy rating": 0.4,
+    "headroom": 0.28,
+    "positive": 0.32,
+    "approval": 0.35,
+    "approves": 0.35,
+    "order win": 0.45,
+    "wins order": 0.45,
+    "dividend": 0.22,
+    "bonus": 0.28,
+    "expansion": 0.28,
+    "awards": 0.24,
+}
+
+NEGATIVE_SENTIMENT_TERMS = {
+    "slump": -0.55,
+    "slumps": -0.55,
+    "fall": -0.35,
+    "falls": -0.38,
+    "drops": -0.42,
+    "decline": -0.36,
+    "declines": -0.38,
+    "dip": -0.25,
+    "dips": -0.28,
+    "profit dips": -0.55,
+    "loss": -0.48,
+    "weak": -0.4,
+    "miss": -0.38,
+    "downgrade": -0.5,
+    "cautious": -0.35,
+    "pressure": -0.32,
+    "headwinds": -0.28,
+    "outflows": -0.32,
+    "weigh": -0.3,
+    "weighs": -0.32,
+    "shutdown": -0.35,
+    "investigation": -0.65,
+    "fraud": -0.85,
+    "default": -0.85,
+    "sebi": -0.45,
+    "ban": -0.65,
+    "resignation": -0.5,
+    "debt stress": -0.75,
+    "losing streak": -0.3,
+    "fresh low": -0.42,
+    "excluded": -0.35,
 }
 
 
@@ -442,7 +510,57 @@ def _normalize_sentiment_analysis(payload: dict, ticker: str) -> dict:
     }
 
 
-def _fallback_sentiment_analysis(ticker: str, reason: str) -> dict:
+def _rule_based_sentiment_analysis(text: str, ticker: str, reason: str) -> dict:
+    """Deterministic numeric fallback when model/API scoring is unavailable."""
+    global _rule_fallback_used
+    _rule_fallback_used = True
+
+    clean_ticker = (ticker or "UNKNOWN").upper()
+    lowered = f" {text or ''} ".lower()
+    score = 0.0
+    matched_terms = []
+
+    for term, weight in POSITIVE_SENTIMENT_TERMS.items():
+        if term in lowered:
+            score += weight
+            matched_terms.append(term)
+
+    for term, weight in NEGATIVE_SENTIMENT_TERMS.items():
+        if term in lowered:
+            score += weight
+            matched_terms.append(term)
+
+    score = round(_clamp_float(score, -0.75, 0.75, 0.0), 4)
+    if matched_terms:
+        confidence = round(min(0.65, 0.35 + abs(score) * 0.35), 4)
+        rule_reason = f"Rule fallback matched: {', '.join(matched_terms[:5])}. {reason}"
+    else:
+        confidence = 0.2
+        rule_reason = f"Rule fallback found no directional terms. {reason}"
+
+    risk_action = "NO_ACTION"
+    risk_score = 0.0
+    severe_terms = {"fraud", "default", "investigation", "sebi", "ban", "resignation", "debt stress"}
+    if any(term in matched_terms for term in severe_terms):
+        risk_action = "CAUTION"
+        risk_score = RISK_ACTION_TO_SCORE["CAUTION"]
+
+    return {
+        "label": _sentiment_label_from_score(score),
+        "score": score,
+        "confidence": confidence,
+        "reason": rule_reason[:240],
+        "risk_action": risk_action,
+        "risk_score": risk_score,
+        "model": "rule-based headline fallback",
+        "ticker": clean_ticker,
+    }
+
+
+def _fallback_sentiment_analysis(ticker: str, reason: str, text: str = "") -> dict:
+    if text:
+        return _rule_based_sentiment_analysis(text, ticker, reason)
+
     return {
         "label": "neutral",
         "score": 0.0,
@@ -462,10 +580,15 @@ def analyze_headline_sentiment(text: str, ticker: str = "UNKNOWN", source: str =
     This is separate from analyze_headline_risk(): sentiment answers
     bullish/bearish/neutral; risk answers dangerous enough to gate.
     """
+    global _gemini_sentiment_disabled_reason
+
     clean_ticker = (ticker or "UNKNOWN").upper().replace(".NS", "").replace(".BO", "")
+    if _gemini_sentiment_disabled_reason:
+        return _fallback_sentiment_analysis(clean_ticker, _gemini_sentiment_disabled_reason, text)
+
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
-        return _fallback_sentiment_analysis(clean_ticker, "Gemini API key missing; numeric fallback unavailable.")
+        return _fallback_sentiment_analysis(clean_ticker, "Gemini API key missing.", text)
 
     prompt = f"""
 You are an Indian equities sentiment scorer for Quant Sniper v8.
@@ -515,7 +638,14 @@ Headline/Text: {text}
         return _normalize_sentiment_analysis(payload, clean_ticker)
 
     except Exception as exc:
-        return _fallback_sentiment_analysis(clean_ticker, f"Gemini sentiment parse failed: {exc}")
+        reason = f"Gemini sentiment parse failed: {exc}"
+        reason_l = reason.lower()
+        if "429" in reason_l or "quota" in reason_l or "rate limit" in reason_l:
+            _gemini_sentiment_disabled_reason = (
+                "Gemini sentiment disabled for this run after quota/rate-limit error."
+            )
+            reason = _gemini_sentiment_disabled_reason
+        return _fallback_sentiment_analysis(clean_ticker, reason, text)
 
 
 def score_headline_detail(text: str, ticker: str = "UNKNOWN", source: str = "unknown") -> dict:
@@ -846,6 +976,11 @@ def fetch_headlines(force_refresh: bool = False) -> list:
             seen.add(key)
             unique.append(h)
 
+    stale_cache = _load_news_cache()
+    if not unique and stale_cache:
+        print("  ⚠️ Fresh headline fetch returned 0 rows; using stale news_cache.json instead")
+        return stale_cache
+
     # ── Save cache ───────────────────────────────────────────────────────────
     cache_data = {
         "cached_at": datetime.now().isoformat(),
@@ -1023,7 +1158,15 @@ def compute_all_sentiment(stock_list: list, force_refresh: bool = False) -> dict
         "total_stocks": len(all_scores),
         "total_headlines": len(headlines),
         "social_stocks_loaded": len(social_scores),
-        "model": "FinBERT-India-v1" if _finbert_available else "Gemini-2.0-flash (fallback)",
+        "model": (
+            "FinBERT-India-v1"
+            if _finbert_available
+            else "rule-based headline fallback"
+            if _rule_fallback_used
+            else "Gemini-2.0-flash (fallback)"
+            if os.environ.get("GEMINI_API_KEY")
+            else "rule-based headline fallback"
+        ),
         "scores": all_scores,
     }
     with open(SENTIMENT_SCORES_FILE, "w", encoding="utf-8") as f:

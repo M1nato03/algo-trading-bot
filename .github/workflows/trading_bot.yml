@@ -31,7 +31,7 @@ jobs:
       #    FinBERT needs torch; Gemini remains the numeric fallback if model load fails.
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 torch transformers xgboost flask flask-cors
+          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 torch transformers xgboost flask flask-cors praw telethon
 
       # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
       #    continue-on-error: sentiment failure must NEVER block pool_b_scanner

@@ -461,8 +461,8 @@ def _price_on_or_before(series, day, fallback):
 
 def build_mtm_equity_curve(starting_capital, trades, current_positions, current_equity, as_of_date):
     """
-    Reconstruct equity from the actual trade ledger: cash + daily marked positions.
-    Sparse dashboard snapshots are only a fallback; this is the chart source of truth.
+    Reconstruct daily equity from the trade ledger for the portfolio chart.
+    Saved dashboard snapshots are only a fallback when this curve cannot be built.
     """
     as_of = pd.to_datetime(as_of_date, errors="coerce")
     if pd.isna(as_of):
@@ -1143,33 +1143,39 @@ PLOTLY_LAYOUT = dict(
 # TAB 1 — PORTFOLIO PERFORMANCE
 # ═══════════════════════════════════════════════════════════════════════════════
 with tab1:
-    st.markdown("#### Portfolio Equity vs NIFTY 50 Benchmark")
+    st.markdown("#### Portfolio Equity Curve")
 
-    # Primary chart source: actual trade ledger reconstructed as cash + MTM positions.
-    equity_series = (
-        portfolio_equity_curve.copy()
-        if isinstance(portfolio_equity_curve, pd.Series)
-        else pd.Series(dtype=float)
-    )
+    # Use the reconstructed trade-ledger curve for the full older history.
+    # Saved dashboard snapshots are fallback-only because recovered snapshots can be partial.
+    equity_rows = [
+        row for row in equity_snapshots
+        if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
+    ]
+    equity_series = pd.Series(dtype=float)
+    snapshot_series = pd.Series(dtype=float)
 
-    if equity_series.empty:
-        equity_rows = [
-            row for row in equity_snapshots
-            if isinstance(row, dict) and row.get("date") and safe_float(row.get("total_equity")) > 0
-        ]
-        eq_df = pd.DataFrame(equity_rows)
+    eq_df = pd.DataFrame(equity_rows)
+    if not eq_df.empty:
+        eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
+        eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
+        eq_df = eq_df.dropna(subset=["date", "total_equity"]).sort_values("date")
         if not eq_df.empty:
-            eq_df["date"] = pd.to_datetime(eq_df["date"], errors="coerce")
-            eq_df["total_equity"] = pd.to_numeric(eq_df["total_equity"], errors="coerce")
-            eq_df = eq_df.dropna(subset=["date", "total_equity"]).sort_values("date")
-            if not eq_df.empty:
-                sparse_equity = pd.Series(eq_df["total_equity"].values, index=eq_df["date"])
-                all_dates = pd.date_range(
-                    start=sparse_equity.index.min(),
-                    end=sparse_equity.index.max(),
-                    freq="D",
-                )
-                equity_series = sparse_equity.reindex(all_dates).ffill()
+            eq_df["date"] = eq_df["date"].dt.normalize()
+            sparse_equity = pd.Series(eq_df["total_equity"].values, index=eq_df["date"])
+            snapshot_series = sparse_equity.sort_index().groupby(level=0).last()
+
+    if isinstance(portfolio_equity_curve, pd.Series) and not portfolio_equity_curve.empty:
+        equity_series = pd.to_numeric(portfolio_equity_curve.copy(), errors="coerce").dropna()
+        equity_series = equity_series[equity_series > 0]
+        if not equity_series.empty:
+            equity_series.index = pd.to_datetime(equity_series.index, errors="coerce")
+            equity_series = equity_series[pd.notna(equity_series.index)]
+            if not equity_series.empty:
+                equity_series.index = equity_series.index.normalize()
+                equity_series = equity_series.sort_index().groupby(level=0).last()
+
+    if equity_series.empty and not snapshot_series.empty:
+        equity_series = snapshot_series.copy()
 
     if equity_series.empty:
         pnl_by_date = {}
@@ -1217,21 +1223,14 @@ with tab1:
             equity_series.loc[live_snapshot_date] = live_snapshot_equity
             equity_series = equity_series.sort_index()
             equity_series = equity_series.groupby(level=0).last()
-            dense_dates = pd.date_range(
-                start=equity_series.index.min(),
-                end=equity_series.index.max(),
-                freq="D",
-            )
-            equity_series = equity_series.reindex(dense_dates).ffill()
 
     if equity_series is not None and not equity_series.empty:
         dd_series = ((equity_series - equity_series.cummax()) / equity_series.cummax() * 100)
 
         fig_eq = make_subplots(
             rows=2, cols=1, shared_xaxes=True,
-            row_heights=[0.7, 0.3],
-            vertical_spacing=0.08,
-            subplot_titles=["Portfolio Equity (₹)", "Drawdown (%)"]
+            row_heights=[0.72, 0.28],
+            vertical_spacing=0.04,
         )
 
         # Invisible baseline FIRST (tonexty fills relative to previous trace)
@@ -1245,45 +1244,67 @@ with tab1:
         fig_eq.add_trace(go.Scatter(
             x=equity_series.index, y=equity_series.values,
             mode="lines",
-            name="Portfolio",
+            name="Portfolio Equity",
+            showlegend=False,
             line=dict(color="#58A6FF", width=2),
             fill="tonexty",
             fillcolor="rgba(88,166,255,0.12)",
-            hovertemplate="₹%{y:,.0f}<extra>Portfolio</extra>",
+            hovertemplate="Equity: ₹%{y:,.0f}<extra></extra>",
         ), row=1, col=1)
 
         # Starting capital reference line
         fig_eq.add_hline(y=total_start, line_dash="dot", line_color="#484F58",
-                         annotation_text="Starting Capital", row=1, col=1)
+                         annotation_text="Start", annotation_position="top left",
+                         row=1, col=1)
 
         # Drawdown area chart
         fig_eq.add_trace(go.Scatter(
             x=dd_series.index, y=dd_series.values,
             mode="lines",
-            name="Drawdown %",
+            name="Drawdown",
+            showlegend=False,
             line=dict(color="#F85149", width=1.5),
             fill="tozeroy",
             fillcolor="rgba(248,81,73,0.12)",
-            hovertemplate="%{y:.2f}%<extra>Drawdown</extra>",
+            hovertemplate="Drawdown: %{y:.2f}%<extra></extra>",
         ), row=2, col=1)
 
         # Tight Y-axis range so small gains are visible (not squashed at top)
-        eq_min = float(equity_series.min())
-        eq_max = float(equity_series.max())
+        y_all = equity_series.dropna()
+        eq_min = float(y_all.min())
+        eq_max = float(y_all.max())
         eq_pad = max((eq_max - eq_min) * 0.3, 5000)  # at least ₹5K padding
-        fig_eq.update_layout(
-            **PLOTLY_LAYOUT, height=480,
-            hoverlabel=dict(bgcolor="#161B22", font_size=11, font_family="JetBrains Mono"),
-        )
+        dd_min = float(dd_series.min())
+        dd_pad = max(abs(dd_min) * 0.15, 0.1)
+        equity_layout = {
+            **PLOTLY_LAYOUT,
+            "height": 520,
+            "margin": dict(l=86, r=44, t=18, b=44),
+            "showlegend": False,
+            "hoverlabel": dict(bgcolor="#161B22", font_size=11, font_family="JetBrains Mono"),
+        }
+        fig_eq.update_layout(**equity_layout)
         fig_eq.update_xaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
-                            spikedash="dot", spikemode="across")
+                            spikedash="dot", spikemode="across",
+                            showgrid=False, row=1, col=1)
+        fig_eq.update_xaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
+                            spikedash="dot", spikemode="across",
+                            tickformat="%d %b", row=2, col=1)
         fig_eq.update_yaxes(showspikes=True, spikecolor="#30363D", spikethickness=1,
-                            spikedash="dot", title_text="₹",
+                            spikedash="dot", title_text="Equity",
+                            title_standoff=12,
+                            automargin=True,
+                            separatethousands=True,
                             range=[eq_min - eq_pad, eq_max + eq_pad], row=1, col=1)
-        fig_eq.update_yaxes(title_text="%", row=2, col=1)
+        fig_eq.update_yaxes(title_text="Drawdown %",
+                            title_standoff=14,
+                            automargin=True,
+                            range=[dd_min - dd_pad, max(0.1, dd_pad)],
+                            zeroline=True, zerolinecolor="#30363D",
+                            row=2, col=1)
         st.plotly_chart(fig_eq, use_container_width=True, config={"displayModeBar": False})
     else:
-        st.info("📭 No realized P&L data yet — equity curve will appear after trades close.")
+        st.info("No equity snapshots yet - equity curve will appear after the dashboard records a portfolio snapshot.")
 
     # Summary metrics row
     mc1, mc2, mc3, mc4 = st.columns(4)
@@ -1749,10 +1770,45 @@ with tab4:
     if scores:
         st.markdown('<div class="section-title" style="margin-top:40px;">Per-Stock Sentiment Scores</div>',
                     unsafe_allow_html=True)
-        sorted_scores = sorted(scores.items(), key=lambda x: x[1].get("weighted", 0))
-        names = [s[0] for s in sorted_scores]
-        weighted = [s[1].get("weighted", 0) for s in sorted_scores]
+        updated_at = sentiment_data.get("updated_at", "")
+        try:
+            sentiment_age_hours = (
+                datetime.now() - pd.to_datetime(updated_at).to_pydatetime()
+            ).total_seconds() / 3600
+        except Exception:
+            sentiment_age_hours = None
+
+        model_name = sentiment_data.get("model", "unknown")
+        total_headlines = safe_float(sentiment_data.get("total_headlines"), 0)
+        st.caption(
+            f"Model: {model_name} | Headlines: {int(total_headlines)} | Updated: {updated_at or 'unknown'}"
+        )
+        if sentiment_age_hours is not None and sentiment_age_hours > 36:
+            st.warning(
+                f"Sentiment data is stale ({sentiment_age_hours:.0f}h old). "
+                "Run `python sentiment_engine.py --run` or re-run the daily workflow."
+            )
+
+        def sentiment_chart_value(row):
+            return safe_float(
+                row.get("total_score", row.get("weighted_sentiment", row.get("weighted", 0.0)))
+            )
+
+        sentiment_rows = [
+            (name, data, sentiment_chart_value(data))
+            for name, data in scores.items()
+            if isinstance(data, dict)
+        ]
+        sorted_scores = sorted(sentiment_rows, key=lambda item: item[2])
+        names = [item[0] for item in sorted_scores]
+        weighted = [item[2] for item in sorted_scores]
         colors = ["#F85149" if w < -0.1 else "#3FB950" if w > 0.1 else "#8B949E" for w in weighted]
+
+        if weighted and max(abs(w) for w in weighted) == 0:
+            st.warning(
+                "All sentiment scores are zero. The sentiment engine did not produce "
+                "numeric model scores in the latest run."
+            )
 
         fig_sent = go.Figure(go.Bar(
             x=weighted, y=names,
@@ -1761,14 +1817,27 @@ with tab4:
             text=[f"{w:+.3f}" for w in weighted],
             textposition="outside",
             textfont=dict(size=9, color="#8B949E", family="JetBrains Mono"),
-            hoverinfo="skip",
+            customdata=[
+                [
+                    item[1].get("headline_count", 0),
+                    item[1].get("sentiment_label", "neutral"),
+                    item[1].get("risk_action", "NO_ACTION"),
+                ]
+                for item in sorted_scores
+            ],
+            hovertemplate=(
+                "%{y}<br>Score: %{x:+.3f}<br>"
+                "Headlines: %{customdata[0]}<br>"
+                "Label: %{customdata[1]}<br>"
+                "Risk: %{customdata[2]}<extra></extra>"
+            ),
             cliponaxis=False,
         ))
         sent_layout = dict(PLOTLY_LAYOUT)
         sent_layout.update(
             height=max(280, len(names) * 30),
-            xaxis_title="Weighted Sentiment Score",
-            hovermode=False,
+            xaxis_title="Combined Sentiment Score",
+            hovermode="closest",
         )
         fig_sent.update_layout(sent_layout)
         st.plotly_chart(fig_sent, use_container_width=True, config={"displayModeBar": False})
