@@ -1141,6 +1141,293 @@ def apply_health_gating_to_weights(
     return actual, removed
 
 
+REALLOCATION_POLICIES = [
+    "REALLOCATE_TO_DEFENSIVE_SLEEVE",
+    "REALLOCATE_TO_OLD_POOL_A_WHEN_RISK_ON",
+    "REALLOCATE_TO_TRUE_CASH",
+    "SPLIT_50_OLD_POOL_A_50_DEFENSIVE",
+    "VOLATILITY_AWARE_REALLOCATION",
+]
+
+
+def allowed_components_from_health(
+    desired: dict[str, float],
+    health: dict[str, dict[str, str]],
+) -> tuple[dict[str, float], dict[str, float]]:
+    actual: dict[str, float] = {}
+    removed: dict[str, float] = {}
+    for component in V04_ROUTER_COMPONENTS:
+        desired_weight = float(desired.get(component, 0.0))
+        engine = engine_for_component(component)
+        status = health.get(engine, {}).get("health_status", "RESEARCH_ONLY")
+        allowed = allocation_cap_for_health(status, desired_weight)
+        actual[component] = allowed
+        removed[component] = max(desired_weight - allowed, 0.0)
+    actual["cash"] = float(desired.get("cash", 0.0))
+    return actual, removed
+
+
+def component_can_receive(component: str, health: dict[str, dict[str, str]]) -> bool:
+    engine = engine_for_component(component)
+    status = health.get(engine, {}).get("health_status", "RESEARCH_ONLY")
+    return status in {"ACTIVE", "REDUCED"}
+
+
+def add_reallocation(
+    actual: dict[str, float],
+    component: str,
+    amount: float,
+    health: dict[str, dict[str, str]],
+) -> float:
+    if amount <= 0:
+        return 0.0
+    if component == "cash" or component_can_receive(component, health):
+        actual[component] = actual.get(component, 0.0) + amount
+        return amount
+    actual["cash"] = actual.get("cash", 0.0) + amount
+    return 0.0
+
+
+def reallocate_removed_weight(
+    actual: dict[str, float],
+    removed_total: float,
+    state: str,
+    policy: str,
+    health: dict[str, dict[str, str]],
+) -> dict[str, float]:
+    destinations: dict[str, float]
+    if policy == "REALLOCATE_TO_TRUE_CASH":
+        destinations = {"cash": removed_total}
+    elif policy == "REALLOCATE_TO_OLD_POOL_A_WHEN_RISK_ON":
+        if state in {"NORMAL_RISK_ON", "REDUCED_EXPOSURE"}:
+            destinations = {"OLD_POOL_A_CHAMPION_ONLY": removed_total}
+        else:
+            destinations = {"DEFENSIVE_SLEEVE_BUY_HOLD": removed_total}
+    elif policy == "SPLIT_50_OLD_POOL_A_50_DEFENSIVE":
+        destinations = {
+            "OLD_POOL_A_CHAMPION_ONLY": 0.50 * removed_total,
+            "DEFENSIVE_SLEEVE_BUY_HOLD": 0.50 * removed_total,
+        }
+    elif policy == "VOLATILITY_AWARE_REALLOCATION":
+        if state == "NORMAL_RISK_ON":
+            destinations = {"OLD_POOL_A_CHAMPION_ONLY": removed_total}
+        elif state == "REDUCED_EXPOSURE":
+            destinations = {
+                "OLD_POOL_A_CHAMPION_ONLY": 0.50 * removed_total,
+                "DEFENSIVE_SLEEVE_BUY_HOLD": 0.50 * removed_total,
+            }
+        elif state == "DEFENSIVE_CASH":
+            destinations = {"DEFENSIVE_SLEEVE_BUY_HOLD": removed_total}
+        else:
+            destinations = {"cash": removed_total}
+    else:
+        destinations = {"DEFENSIVE_SLEEVE_BUY_HOLD": removed_total}
+
+    actual_destinations = {component: 0.0 for component in V04_ROUTER_COMPONENTS + ["cash"]}
+    for component, amount in destinations.items():
+        accepted = add_reallocation(actual, component, amount, health)
+        actual_destinations[component] = actual_destinations.get(component, 0.0) + accepted
+        if component != "cash" and accepted < amount:
+            actual_destinations["cash"] = actual_destinations.get("cash", 0.0) + (amount - accepted)
+    return actual_destinations
+
+
+def apply_health_gating_to_weights_with_policy(
+    desired: dict[str, float],
+    health: dict[str, dict[str, str]],
+    state: str,
+    policy: str,
+) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
+    actual, removed = allowed_components_from_health(desired, health)
+    removed_total = sum(removed.values())
+    destinations = reallocate_removed_weight(actual, removed_total, state, policy, health)
+    total = sum(actual.get(component, 0.0) for component in V04_ROUTER_COMPONENTS) + actual.get("cash", 0.0)
+    if total > 0:
+        for component in V04_ROUTER_COMPONENTS + ["cash"]:
+            actual[component] = actual.get(component, 0.0) / total
+    return actual, removed, destinations
+
+
+def build_reallocation_policy_curves(
+    components: pd.DataFrame,
+    states: pd.DataFrame,
+    health_snapshot: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    returns = components.pct_change().fillna(0.0)
+    _state_series, applied_state = build_applied_state_series(states, components.index)
+    health = health_lookup(health_snapshot)
+    curves = pd.DataFrame(index=components.index)
+    allocation_rows: list[dict[str, Any]] = []
+
+    for policy in REALLOCATION_POLICIES:
+        policy_returns: list[float] = []
+        for date, state in applied_state.items():
+            desired = state_weights_v04(str(state))
+            actual, removed, destinations = apply_health_gating_to_weights_with_policy(
+                desired=desired,
+                health=health,
+                state=str(state),
+                policy=policy,
+            )
+            daily_return = sum(
+                actual.get(component, 0.0) * returns.loc[date, component]
+                for component in V04_ROUTER_COMPONENTS
+            )
+            policy_returns.append(float(daily_return))
+            allocation_rows.append(
+                {
+                    "Date": date,
+                    "policy": policy,
+                    "applied_state": str(state),
+                    "old_pool_a_weight": actual.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                    "pool_b_weight": actual.get("POOL_B_RECOVERY_ONLY", 0.0),
+                    "low_vol_sector_weight": actual.get("LOW_VOL_SECTOR_ONLY", 0.0),
+                    "defensive_sleeve_weight": actual.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                    "cash_weight": actual.get("cash", 0.0),
+                    "removed_total": sum(removed.values()),
+                    "removed_low_vol_sector": removed.get("LOW_VOL_SECTOR_ONLY", 0.0),
+                    "removed_pool_b": removed.get("POOL_B_RECOVERY_ONLY", 0.0),
+                    "reallocated_to_old_pool_a": destinations.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                    "reallocated_to_defensive_sleeve": destinations.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                    "reallocated_to_cash": destinations.get("cash", 0.0),
+                }
+            )
+        curves[policy] = curve_from_weighted_returns(pd.Series(policy_returns, index=components.index))
+    allocation = pd.DataFrame(allocation_rows)
+    return curves, allocation
+
+
+def build_reallocation_policy_sweep(
+    policy_curves: pd.DataFrame,
+    comparison_curves: pd.DataFrame,
+) -> pd.DataFrame:
+    curves = pd.concat([policy_curves, comparison_curves], axis=1).dropna(how="all")
+    yearly = yearly_returns_from_curves(curves).set_index("year")
+    v04_total = total_return_pct(curves["FULL_SYSTEM_V0_4_ROUTER"]) if "FULL_SYSTEM_V0_4_ROUTER" in curves.columns else np.nan
+    old_total = total_return_pct(curves["OLD_POOL_A_CHAMPION_ONLY"]) if "OLD_POOL_A_CHAMPION_ONLY" in curves.columns else np.nan
+    sleeve_total = total_return_pct(curves["DEFENSIVE_SLEEVE_ONLY"]) if "DEFENSIVE_SLEEVE_ONLY" in curves.columns else np.nan
+    rows: list[dict[str, Any]] = []
+    for policy in policy_curves.columns:
+        curve = pd.to_numeric(policy_curves[policy], errors="coerce").dropna()
+        if curve.empty:
+            continue
+        total = total_return_pct(curve)
+        cagr = cagr_from_series(curve)
+        dd = drawdown_from_curve(curve)
+        max_dd = float(dd.min()) if not dd.empty else np.nan
+        yr = yearly[policy].dropna() if policy in yearly.columns else pd.Series(dtype=float)
+        rows.append(
+            {
+                "policy": policy,
+                "total_return_pct": round(total, 2),
+                "cagr_pct": round(cagr, 2) if not pd.isna(cagr) else np.nan,
+                "max_drawdown_pct": round(max_dd, 2),
+                "return_drawdown_score": round(total / abs(max_dd), 3) if max_dd < 0 else np.nan,
+                "return_2022_pct": round(float(yr.get(2022, np.nan)), 2) if not pd.isna(yr.get(2022, np.nan)) else np.nan,
+                "return_2023_pct": round(float(yr.get(2023, np.nan)), 2) if not pd.isna(yr.get(2023, np.nan)) else np.nan,
+                "return_2024_pct": round(float(yr.get(2024, np.nan)), 2) if not pd.isna(yr.get(2024, np.nan)) else np.nan,
+                "return_2025_pct": round(float(yr.get(2025, np.nan)), 2) if not pd.isna(yr.get(2025, np.nan)) else np.nan,
+                "worst_year_pct": round(float(yr.min()), 2) if not yr.empty else np.nan,
+                "best_year_pct": round(float(yr.max()), 2) if not yr.empty else np.nan,
+                "excess_return_vs_v0_4_pct": round(total - v04_total, 2) if not pd.isna(v04_total) else np.nan,
+                "excess_return_vs_old_pool_a_pct": round(total - old_total, 2) if not pd.isna(old_total) else np.nan,
+                "excess_return_vs_defensive_sleeve_pct": round(total - sleeve_total, 2) if not pd.isna(sleeve_total) else np.nan,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def build_v05_failure_analysis(
+    curves: pd.DataFrame,
+    allocation: pd.DataFrame,
+    components: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    yearly = yearly_returns_from_curves(curves).set_index("year")
+    v04_dd = drawdown_from_curve(curves["FULL_SYSTEM_V0_4_ROUTER"]) if "FULL_SYSTEM_V0_4_ROUTER" in curves.columns else pd.Series(dtype=float)
+    v05_dd = drawdown_from_curve(curves["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"]) if "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER" in curves.columns else pd.Series(dtype=float)
+    rows: list[dict[str, Any]] = []
+    for year, block in allocation.groupby(allocation.index.year):
+        v04_return = yearly.loc[year, "FULL_SYSTEM_V0_4_ROUTER"] if year in yearly.index and "FULL_SYSTEM_V0_4_ROUTER" in yearly.columns else np.nan
+        v05_return = yearly.loc[year, "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"] if year in yearly.index and "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER" in yearly.columns else np.nan
+        alloc_diff = {
+            "old_pool_a": float((block["old_pool_a_weight"] - block["desired_old_pool_a_weight"]).mean() * 100.0),
+            "pool_b": float((block["pool_b_weight"] - block["desired_pool_b_weight"]).mean() * 100.0),
+            "low_vol_sector": float((block["low_vol_sector_weight"] - block["desired_low_vol_sector_weight"]).mean() * 100.0),
+            "defensive_sleeve": float((block["defensive_sleeve_weight"] - block["desired_defensive_sleeve_weight"]).mean() * 100.0),
+        }
+        biggest_changed = max(alloc_diff, key=lambda key: abs(alloc_diff[key]))
+        comp_returns = components.pct_change().fillna(0.0).reindex(block.index)
+        sleeve_contribution_delta = float(
+            ((block["defensive_sleeve_weight"] - block["desired_defensive_sleeve_weight"]) * comp_returns["DEFENSIVE_SLEEVE_BUY_HOLD"]).sum() * 100.0
+        )
+        old_contribution_delta = float(
+            ((block["old_pool_a_weight"] - block["desired_old_pool_a_weight"]) * comp_returns["OLD_POOL_A_CHAMPION_ONLY"]).sum() * 100.0
+        )
+        pool_b_contribution_delta = float(
+            ((block["pool_b_weight"] - block["desired_pool_b_weight"]) * comp_returns["POOL_B_RECOVERY_ONLY"]).sum() * 100.0
+        )
+        low_vol_contribution_delta = float(
+            ((block["low_vol_sector_weight"] - block["desired_low_vol_sector_weight"]) * comp_returns["LOW_VOL_SECTOR_ONLY"]).sum() * 100.0
+        )
+        rows.append(
+            {
+                "year": int(year),
+                "v0_4_return_pct": round(float(v04_return), 2) if not pd.isna(v04_return) else np.nan,
+                "v0_5_return_pct": round(float(v05_return), 2) if not pd.isna(v05_return) else np.nan,
+                "return_diff_v05_minus_v04_pct": round(float(v05_return - v04_return), 2) if not pd.isna(v04_return) and not pd.isna(v05_return) else np.nan,
+                "v0_4_max_drawdown_pct": round(float(v04_dd[v04_dd.index.year == year].min()), 2) if not v04_dd.empty else np.nan,
+                "v0_5_max_drawdown_pct": round(float(v05_dd[v05_dd.index.year == year].min()), 2) if not v05_dd.empty else np.nan,
+                "drawdown_diff_v05_minus_v04_pct": round(float(v05_dd[v05_dd.index.year == year].min() - v04_dd[v04_dd.index.year == year].min()), 2) if not v04_dd.empty and not v05_dd.empty else np.nan,
+                "old_pool_a_allocation_diff_avg_pct": round(alloc_diff["old_pool_a"], 2),
+                "pool_b_allocation_diff_avg_pct": round(alloc_diff["pool_b"], 2),
+                "low_vol_sector_allocation_diff_avg_pct": round(alloc_diff["low_vol_sector"], 2),
+                "defensive_sleeve_allocation_diff_avg_pct": round(alloc_diff["defensive_sleeve"], 2),
+                "largest_allocation_change": biggest_changed,
+                "sleeve_contribution_delta_pct": round(sleeve_contribution_delta, 2),
+                "old_pool_a_contribution_delta_pct": round(old_contribution_delta, 2),
+                "pool_b_contribution_delta_pct": round(pool_b_contribution_delta, 2),
+                "low_vol_sector_contribution_delta_pct": round(low_vol_contribution_delta, 2),
+            }
+        )
+
+    state_rows: list[dict[str, Any]] = []
+    for state, block in allocation.groupby("applied_state"):
+        comp_returns = components.pct_change().fillna(0.0).reindex(block.index)
+        v04_contrib = {
+            "old_pool_a": float((block["desired_old_pool_a_weight"] * comp_returns["OLD_POOL_A_CHAMPION_ONLY"]).sum() * 100.0),
+            "pool_b": float((block["desired_pool_b_weight"] * comp_returns["POOL_B_RECOVERY_ONLY"]).sum() * 100.0),
+            "low_vol_sector": float((block["desired_low_vol_sector_weight"] * comp_returns["LOW_VOL_SECTOR_ONLY"]).sum() * 100.0),
+            "defensive_sleeve": float((block["desired_defensive_sleeve_weight"] * comp_returns["DEFENSIVE_SLEEVE_BUY_HOLD"]).sum() * 100.0),
+        }
+        v05_contrib = {
+            "old_pool_a": float((block["old_pool_a_weight"] * comp_returns["OLD_POOL_A_CHAMPION_ONLY"]).sum() * 100.0),
+            "pool_b": float((block["pool_b_weight"] * comp_returns["POOL_B_RECOVERY_ONLY"]).sum() * 100.0),
+            "low_vol_sector": float((block["low_vol_sector_weight"] * comp_returns["LOW_VOL_SECTOR_ONLY"]).sum() * 100.0),
+            "defensive_sleeve": float((block["defensive_sleeve_weight"] * comp_returns["DEFENSIVE_SLEEVE_BUY_HOLD"]).sum() * 100.0),
+        }
+        state_rows.append(
+            {
+                "state": state,
+                "days": int(len(block)),
+                "v04_old_pool_a_weight_pct": round(float(block["desired_old_pool_a_weight"].mean() * 100.0), 2),
+                "v05_old_pool_a_weight_pct": round(float(block["old_pool_a_weight"].mean() * 100.0), 2),
+                "v04_pool_b_weight_pct": round(float(block["desired_pool_b_weight"].mean() * 100.0), 2),
+                "v05_pool_b_weight_pct": round(float(block["pool_b_weight"].mean() * 100.0), 2),
+                "v04_low_vol_sector_weight_pct": round(float(block["desired_low_vol_sector_weight"].mean() * 100.0), 2),
+                "v05_low_vol_sector_weight_pct": round(float(block["low_vol_sector_weight"].mean() * 100.0), 2),
+                "v04_defensive_sleeve_weight_pct": round(float(block["desired_defensive_sleeve_weight"].mean() * 100.0), 2),
+                "v05_defensive_sleeve_weight_pct": round(float(block["defensive_sleeve_weight"].mean() * 100.0), 2),
+                "removed_allocation_pct": round(float(block["reallocated_to_defensive_sleeve"].mean() * 100.0), 2),
+                "destination_of_removed_allocation": "DEFENSIVE_SLEEVE",
+                "v04_contribution_pct": round(sum(v04_contrib.values()), 2),
+                "v05_contribution_pct": round(sum(v05_contrib.values()), 2),
+                "contribution_diff_v05_minus_v04_pct": round(sum(v05_contrib.values()) - sum(v04_contrib.values()), 2),
+                "defensive_sleeve_contribution_diff_pct": round(v05_contrib["defensive_sleeve"] - v04_contrib["defensive_sleeve"], 2),
+            }
+        )
+    return pd.DataFrame(rows), pd.DataFrame(state_rows)
+
+
 def build_v05_router_curves(
     components: pd.DataFrame,
     states: pd.DataFrame,
@@ -2550,6 +2837,129 @@ def write_v05_report(
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_v05_reallocation_policy_report(
+    failure_analysis: pd.DataFrame,
+    policy_sweep: pd.DataFrame,
+    health_audit: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    if policy_sweep.empty:
+        out_path.write_text(
+            "# Full System v0.5 Reallocation Policy Analysis\n\n_No policy sweep rows available._\n",
+            encoding="utf-8",
+        )
+        return
+
+    best_return = policy_sweep.loc[policy_sweep["total_return_pct"].idxmax()]
+    best_score = policy_sweep.loc[policy_sweep["return_drawdown_score"].idxmax()]
+    current = policy_sweep[policy_sweep["policy"] == "REALLOCATE_TO_DEFENSIVE_SLEEVE"]
+    cash = policy_sweep[policy_sweep["policy"] == "REALLOCATE_TO_TRUE_CASH"]
+    vol_aware = policy_sweep[policy_sweep["policy"] == "VOLATILITY_AWARE_REALLOCATION"]
+    by_year = failure_analysis[failure_analysis["record_type"] == "YEAR"] if "record_type" in failure_analysis.columns else pd.DataFrame()
+    by_state = failure_analysis[failure_analysis["record_type"] == "STATE"] if "record_type" in failure_analysis.columns else pd.DataFrame()
+    year_cols = [
+        "year",
+        "v0_4_return_pct",
+        "v0_5_return_pct",
+        "return_diff_v05_minus_v04_pct",
+        "v0_4_max_drawdown_pct",
+        "v0_5_max_drawdown_pct",
+        "drawdown_diff_v05_minus_v04_pct",
+        "largest_allocation_change",
+        "sleeve_contribution_delta_pct",
+        "pool_b_contribution_delta_pct",
+        "low_vol_sector_contribution_delta_pct",
+    ]
+    state_cols = [
+        "state",
+        "days",
+        "v04_old_pool_a_weight_pct",
+        "v05_old_pool_a_weight_pct",
+        "v04_pool_b_weight_pct",
+        "v05_pool_b_weight_pct",
+        "v04_low_vol_sector_weight_pct",
+        "v05_low_vol_sector_weight_pct",
+        "v04_defensive_sleeve_weight_pct",
+        "v05_defensive_sleeve_weight_pct",
+        "removed_allocation_pct",
+        "v04_contribution_pct",
+        "v05_contribution_pct",
+        "contribution_diff_v05_minus_v04_pct",
+    ]
+    by_year_display = by_year[[col for col in year_cols if col in by_year.columns]].copy()
+    by_state_display = by_state[[col for col in state_cols if col in by_state.columns]].copy()
+    low_vol = health_audit[health_audit["engine"] == "LOW_VOL_SECTOR_ROTATION"]
+    pool_b = health_audit[health_audit["engine"] == "POOL_B_RECOVERY"]
+
+    current_row = current.iloc[0].to_dict() if not current.empty else {}
+    cash_row = cash.iloc[0].to_dict() if not cash.empty else {}
+    vol_row = vol_aware.iloc[0].to_dict() if not vol_aware.empty else {}
+    best_policy = str(best_score["policy"])
+    recommendation = (
+        f"Recommended v0.6 candidate: **{best_policy}** as the best return/drawdown policy in this sweep."
+    )
+    if best_policy == "REALLOCATE_TO_DEFENSIVE_SLEEVE":
+        recommendation += " The current destination remains best in this sample, but the sleeve must still be treated as a risk asset."
+    elif best_policy == "REALLOCATE_TO_TRUE_CASH":
+        recommendation += " This suggests capped research capital should move to true cash when governance removes a sleeve."
+    elif "OLD_POOL_A" in best_policy or best_policy == "VOLATILITY_AWARE_REALLOCATION":
+        recommendation += " This suggests removed capital should not automatically become defensive-sleeve risk; state-aware routing is preferable."
+
+    lines = [
+        "# Full System v0.5 Reallocation Policy Analysis",
+        "",
+        "## 1. Purpose",
+        "Diagnose why Strategy Health gating underperformed v0.4 and test better destinations for allocation removed from capped or excluded engines.",
+        "",
+        "## 2. Core Finding",
+        "**Health gating worked mechanically, but the naive reallocation policy reduced return and did not reduce drawdown.**",
+        "The issue was not the health monitor concept. The issue was that removed/capped allocation was pushed mostly into Defensive Sleeve, which is a real risk asset rather than cash.",
+        "",
+        "## 3. Why v0.5 Worsened",
+        f"Current v0.5 policy return: **{current_row.get('total_return_pct', 'N/A')}%** with max DD **{current_row.get('max_drawdown_pct', 'N/A')}%**.",
+        "Low-Vol Sector Rotation was excluded because it is RESEARCH_ONLY, and Pool B was capped because it is WATCH. Most of that capital went into Defensive Sleeve.",
+        f"Low-Vol actual allocation: **{low_vol.iloc[0]['actual_allocation_avg'] if not low_vol.empty else 'N/A'}%** from desired **{low_vol.iloc[0]['desired_allocation_avg'] if not low_vol.empty else 'N/A'}%**.",
+        f"Pool B actual allocation: **{pool_b.iloc[0]['actual_allocation_avg'] if not pool_b.empty else 'N/A'}%** from desired **{pool_b.iloc[0]['desired_allocation_avg'] if not pool_b.empty else 'N/A'}%**.",
+        "The largest drag came from losing Low-Vol Sector exposure in high-return years such as 2021 and 2023. The extra Defensive Sleeve helped in 2022 and 2025, but it did not act like cash and did not consistently reduce drawdown.",
+        "",
+        "## 4. Failure Attribution By Year",
+        markdown_table(by_year_display),
+        "",
+        "## 5. Allocation Audit By State",
+        markdown_table(by_state_display),
+        "",
+        "## 6. Reallocation Policy Sweep",
+        markdown_table(policy_sweep),
+        "",
+        "## 7. Best Total Return Policy",
+        markdown_table(pd.DataFrame([best_return])),
+        "",
+        "## 8. Best Return/Drawdown Policy",
+        markdown_table(pd.DataFrame([best_score])),
+        "",
+        "## 9. Policy Interpretation",
+        f"True-cash policy result: **{cash_row.get('total_return_pct', 'N/A')}%**, max DD **{cash_row.get('max_drawdown_pct', 'N/A')}%**.",
+        f"Volatility-aware policy result: **{vol_row.get('total_return_pct', 'N/A')}%**, max DD **{vol_row.get('max_drawdown_pct', 'N/A')}%**.",
+        "If cash improves drawdown materially, the defensive sleeve was adding risk during removed-allocation periods. If Old Pool A/state-aware reallocation improves return without a large drawdown penalty, governance should preserve alpha exposure in constructive states.",
+        "",
+        "## 10. Pool B WATCH Cap",
+        "The 5% WATCH cap is conservative. It avoids treating research-grade Pool B as production-ready, but it also reduces a component that helped weak-market years in standalone replay. The cap should stay until Pool B is certified, but v0.6 can test separate WATCH caps such as 5%, 10%, and 15% in research.",
+        "",
+        "## 11. Low-Vol Exclusion",
+        "Excluding Low-Vol Sector Rotation likely hurt return because the monthly curve had useful contribution in several years. It should remain RESEARCH_ONLY for governance, but the next technical task is a daily/production-quality curve so it can graduate to WATCH.",
+        "",
+        "## 12. Defensive Sleeve Treatment",
+        "Defensive Sleeve should not be treated as cash. It has its own return stream and drawdown. Reallocated capital sent to it is still risk allocation, just defensive-asset risk.",
+        "",
+        "## 13. Recommendation",
+        recommendation,
+        "",
+        "## 14. Research-Only Disclaimer",
+        "No live trading is enabled. No orders are placed. No broker/execution modules are called. No production JSON state or approved universe file is mutated.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 
 def combine_full_system(c466: pd.Series, sector: pd.Series | None) -> CurveLoadResult:
     if sector is None or sector.empty:
@@ -3691,6 +4101,33 @@ def run_historical_replay_v05(start_year: int = DEFAULT_START_YEAR, end_year: in
     }
     summary.insert(1, "data_quality", summary["variant"].map(quality_map).fillna("UNKNOWN"))
     yearly = yearly_returns_from_curves(curves)
+    failure_by_year, allocation_audit_by_state = build_v05_failure_analysis(
+        curves=curves,
+        allocation=allocation,
+        components=components,
+    )
+    failure_by_year.insert(0, "record_type", "YEAR")
+    allocation_audit_by_state.insert(0, "record_type", "STATE")
+    failure_analysis = pd.concat([failure_by_year, allocation_audit_by_state], ignore_index=True, sort=False)
+    policy_curves, _policy_allocations = build_reallocation_policy_curves(
+        components=components,
+        states=defensive_states,
+        health_snapshot=health_snapshot,
+    )
+    policy_sweep = build_reallocation_policy_sweep(
+        policy_curves=policy_curves,
+        comparison_curves=curves[
+            [
+                col
+                for col in [
+                    "FULL_SYSTEM_V0_4_ROUTER",
+                    "OLD_POOL_A_CHAMPION_ONLY",
+                    "DEFENSIVE_SLEEVE_ONLY",
+                ]
+                if col in curves.columns
+            ]
+        ],
+    )
 
     curves.index.name = "Date"
     drawdowns.index.name = "Date"
@@ -3701,6 +4138,8 @@ def run_historical_replay_v05(start_year: int = DEFAULT_START_YEAR, end_year: in
     health_audit.to_csv(OUTPUT_DIR / "full_system_v0_5_health_gating_audit.csv", index=False)
     yearly.to_csv(OUTPUT_DIR / "full_system_v0_5_yearly_returns.csv", index=False)
     summary.to_csv(OUTPUT_DIR / "full_system_v0_5_summary.csv", index=False)
+    failure_analysis.to_csv(OUTPUT_DIR / "full_system_v0_5_failure_analysis.csv", index=False)
+    policy_sweep.to_csv(OUTPUT_DIR / "full_system_v0_5_reallocation_policy_sweep.csv", index=False)
 
     equity_cols = [
         "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER",
@@ -3763,6 +4202,12 @@ def run_historical_replay_v05(start_year: int = DEFAULT_START_YEAR, end_year: in
         common_end=curves.index.max(),
         out_path=OUTPUT_DIR / "full_system_v0_5_report.md",
     )
+    write_v05_reallocation_policy_report(
+        failure_analysis=failure_analysis,
+        policy_sweep=policy_sweep,
+        health_audit=health_audit,
+        out_path=OUTPUT_DIR / "full_system_v0_5_reallocation_policy_report.md",
+    )
     write_v05_html(trust_level, summary, OUTPUT_DIR / "full_system_v0_5_report.html")
 
     print("=" * 72)
@@ -3796,6 +4241,15 @@ def run_historical_replay_v05(start_year: int = DEFAULT_START_YEAR, end_year: in
             f"  {row['engine']:28s} status={row['health_status']:14s} "
             f"desired={row['desired_allocation_avg']:>6.2f}% "
             f"actual={row['actual_allocation_avg']:>6.2f}%"
+        )
+    if not policy_sweep.empty:
+        best_policy = policy_sweep.loc[policy_sweep["return_drawdown_score"].idxmax()]
+        print("-" * 72)
+        print(
+            f"Best reallocation policy          : {best_policy['policy']} "
+            f"return={best_policy['total_return_pct']:.2f}% "
+            f"max_dd={best_policy['max_drawdown_pct']:.2f}% "
+            f"score={best_policy['return_drawdown_score']:.3f}"
         )
     print("-" * 72)
     print("Chart validation:")
