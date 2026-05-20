@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Adds a manual "Run" button on GitHub
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: daily-paper-trading-bot-main
@@ -42,6 +42,17 @@ jobs:
         continue-on-error: true
 
       # 5. Run pre-flight state validation
+      - name: Verify persisted runtime state
+        run: |
+          missing=0
+          for path in paper_trades.json dip_buyer_trades.json dip_buyer_status.json archive/xgboost_meta_classifier.json; do
+            if [ ! -s "$path" ]; then
+              echo "::error file=$path::Required runtime file is missing from the checkout. Commit this file so the bot does not start from an empty/default state."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Pre-flight State Validation
         run: |
           echo "Running pre-flight state validation (Blocks only on CRITICAL accounting errors)..."
@@ -58,9 +69,14 @@ jobs:
       # 7. Run Pool A XGBoost daily scanner
       - name: Run Pool A Daily Scanner
         if: success()
-        run: python -c "from archive.pool_a_daily_scanner_api import run_daily_scanner; run_daily_scanner()"
+        run: |
+          if [ ! -s archive/xgboost_meta_classifier.json ]; then
+            echo "::warning file=archive/xgboost_meta_classifier.json::Pool A model is missing; skipping Pool A scanner so Pool B state can still persist."
+            exit 0
+          fi
+          python -c "from archive.pool_a_daily_scanner_api import run_daily_scanner; run_daily_scanner()"
 
-      # 8. Save runtime evidence without committing live state back into git
+      # 8. Save runtime evidence
       - name: Upload runtime outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,3 +87,23 @@ jobs:
             *.json
             *.txt
             archive/pool_a_daily_trade_sheet.json
+
+      # 9. Persist runtime state for the next scheduled run
+      - name: Commit runtime outputs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for path in *.json *.txt archive/pool_a_daily_trade_sheet.json; do
+            if [ -e "$path" ]; then
+              git add -f "$path"
+            fi
+          done
+
+          if git diff --cached --quiet; then
+            echo "No runtime changes to commit."
+          else
+            git commit -m "Automated paper trading update"
+            git push
+          fi

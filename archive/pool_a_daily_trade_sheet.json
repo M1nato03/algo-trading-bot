@@ -1,0 +1,255 @@
+{
+  "as_of_date": "2026-05-14",
+  "date": "2026-05-14",
+  "max_positions": 10,
+  "strategy": {
+    "name": "Quant Sniper v8 Pool A AI",
+    "horizon_days": 20,
+    "buy_threshold": 0.6,
+    "max_open_positions": 10,
+    "trade_risk_pct": 0.1,
+    "stop_atr_multiplier": 2.0,
+    "take_profit_atr_multiplier": 3.0
+  },
+  "portfolio_equity": 518000.72,
+  "open_positions": [
+    {
+      "ticker": "GOLDBEES",
+      "shares": 2795,
+      "entry_date": "2026-04-23",
+      "days_held": 21,
+      "entry_price": 125.22,
+      "current_price": 131.7,
+      "stop_loss_price": 121.09,
+      "take_profit_price": 131.41,
+      "unrealized_pnl": 18111.59,
+      "unrealized_pnl_pct": 0.0517
+    },
+    {
+      "ticker": "EBBETF0430",
+      "shares": 95,
+      "entry_date": "2026-04-23",
+      "days_held": 21,
+      "entry_price": 1574.36,
+      "current_price": 1572.17,
+      "stop_loss_price": 1543.62,
+      "take_profit_price": 1620.47,
+      "unrealized_pnl": -208.04,
+      "unrealized_pnl_pct": -0.0014
+    }
+  ],
+  "exit_orders_for_tomorrow": [
+    {
+      "ticker": "GOLDBEES",
+      "action": "SELL",
+      "exit_reason": "TAKE_PROFIT",
+      "shares": 2795,
+      "entry_price": 125.22,
+      "suggested_exit_price": 131.41,
+      "gross_pnl": 17303.03,
+      "estimated_friction": 1399.96,
+      "estimated_net_pnl": 15903.07
+    },
+    {
+      "ticker": "EBBETF0430",
+      "action": "SELL",
+      "exit_reason": "TIME_EXIT",
+      "shares": 95,
+      "entry_price": 1574.36,
+      "suggested_exit_price": 1572.17,
+      "gross_pnl": -208.04,
+      "estimated_friction": 598.26,
+      "estimated_net_pnl": -806.3
+    }
+  ],
+  "buy_orders_for_tomorrow": [
+    {
+      "ticker": "ITC",
+      "action": "BUY",
+      "probability": 0.9714,
+      "shares": 168,
+      "target_shares": 168,
+      "current_price": 307.2,
+      "entry_reference_price": 307.2,
+      "position_value": 51609.6,
+      "target_allocation": 51609.6,
+      "atr_14": 4.79,
+      "stop_loss_price": 297.62,
+      "take_profit_price": 321.57,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "ADANIPORTS",
+      "action": "BUY",
+      "probability": 0.9534,
+      "shares": 29,
+      "target_shares": 29,
+      "current_price": 1769.5,
+      "entry_reference_price": 1769.5,
+      "position_value": 51315.5,
+      "target_allocation": 51315.5,
+      "atr_14": 52.15,
+      "stop_loss_price": 1665.2,
+      "take_profit_price": 1925.95,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "HDFCBANK",
+      "action": "BUY",
+      "probability": 0.9291,
+      "shares": 67,
+      "target_shares": 67,
+      "current_price": 769.5,
+      "entry_reference_price": 769.5,
+      "position_value": 51556.5,
+      "target_allocation": 51556.5,
+      "atr_14": 15.83,
+      "stop_loss_price": 737.85,
+      "take_profit_price": 816.98,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "JIOFIN",
+      "action": "BUY",
+      "probability": 0.9283,
+      "shares": 221,
+      "target_shares": 221,
+      "current_price": 234.23,
+      "entry_reference_price": 234.23,
+      "position_value": 51764.83,
+      "target_allocation": 51764.83,
+      "atr_14": 6.87,
+      "stop_loss_price": 220.5,
+      "take_profit_price": 254.83,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "SUNPHARMA",
+      "action": "BUY",
+      "probability": 0.9051,
+      "shares": 27,
+      "target_shares": 27,
+      "current_price": 1864.1,
+      "entry_reference_price": 1864.1,
+      "position_value": 50330.7,
+      "target_allocation": 50330.7,
+      "atr_14": 46.39,
+      "stop_loss_price": 1771.33,
+      "take_profit_price": 2003.26,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "WIPRO",
+      "action": "BUY",
+      "probability": 0.8936,
+      "shares": 275,
+      "target_shares": 275,
+      "current_price": 188.1,
+      "entry_reference_price": 188.1,
+      "position_value": 51727.5,
+      "target_allocation": 51727.5,
+      "atr_14": 3.36,
+      "stop_loss_price": 181.38,
+      "take_profit_price": 198.18,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "INDIGO",
+      "action": "BUY",
+      "probability": 0.8653,
+      "shares": 12,
+      "target_shares": 12,
+      "current_price": 4275.2,
+      "entry_reference_price": 4275.2,
+      "position_value": 51302.4,
+      "target_allocation": 51302.4,
+      "atr_14": 145.07,
+      "stop_loss_price": 3985.06,
+      "take_profit_price": 4710.41,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "ETERNAL",
+      "action": "BUY",
+      "probability": 0.8539,
+      "shares": 210,
+      "target_shares": 210,
+      "current_price": 245.68,
+      "entry_reference_price": 245.68,
+      "position_value": 51592.8,
+      "target_allocation": 51592.8,
+      "atr_14": 8.72,
+      "stop_loss_price": 228.24,
+      "take_profit_price": 271.83,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "ULTRACEMCO",
+      "action": "BUY",
+      "probability": 0.8463,
+      "shares": 4,
+      "target_shares": 4,
+      "current_price": 11687.0,
+      "entry_reference_price": 11687.0,
+      "position_value": 46748.0,
+      "target_allocation": 46748.0,
+      "atr_14": 261.43,
+      "stop_loss_price": 11164.14,
+      "take_profit_price": 12471.29,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "MAXHEALTH",
+      "action": "BUY",
+      "probability": 0.8431,
+      "shares": 49,
+      "target_shares": 49,
+      "current_price": 1049.6,
+      "entry_reference_price": 1049.6,
+      "position_value": 51430.4,
+      "target_allocation": 51430.4,
+      "atr_14": 25.88,
+      "stop_loss_price": 997.84,
+      "take_profit_price": 1127.25,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    }
+  ],
+  "top_signals": [
+    {
+      "ticker": "ITC",
+      "current_price": 307.2,
+      "probability": 0.9714000225067139
+    },
+    {
+      "ticker": "ADANIPORTS",
+      "current_price": 1769.5,
+      "probability": 0.9534000158309937
+    },
+    {
+      "ticker": "HDFCBANK",
+      "current_price": 769.5,
+      "probability": 0.929099977016449
+    },
+    {
+      "ticker": "JIOFIN",
+      "current_price": 234.23,
+      "probability": 0.9283000230789185
+    },
+    {
+      "ticker": "SUNPHARMA",
+      "current_price": 1864.1,
+      "probability": 0.9050999879837036
+    }
+  ],
+  "generated_at": "2026-05-14T09:52:44"
+}

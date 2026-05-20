@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-05-15 16:45:45",
+  "total_trades": 13,
+  "open_trades": 8,
+  "open_tranche_records": 8,
+  "closed_trades": 5,
+  "win_rate_pct": 100.0,
+  "winners": 5,
+  "losers": 0,
+  "total_realized_pnl": 12661.62,
+  "total_return_pct": 2.53,
+  "avg_pnl_per_trade": 2532.32,
+  "avg_pnl_pct": 13.26,
+  "avg_holding_days": 15.8,
+  "gross_profit": 12661.62,
+  "gross_loss": 0.0,
+  "profit_factor": 9999.0,
+  "total_capital_deployed": 429088.71,
+  "current_deployed": 332880.9,
+  "tranche_frequency": {
+    "T1": 13,
+    "T2": 0,
+    "T3": 0
+  },
+  "exit_reason_breakdown": {
+    "SMA200_MEAN_REVERSION": 5
+  },
+  "best_trade": {
+    "trade_id": "PB002",
+    "symbol": "ADANIENT",
+    "tranche": "T1",
+    "pnl": 3443.17,
+    "pnl_pct": 18.75,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-04-29",
+    "holding_days": 20
+  },
+  "worst_trade": {
+    "trade_id": "PB006",
+    "symbol": "BAJFINANCE",
+    "tranche": "T1",
+    "pnl": 1697.72,
+    "pnl_pct": 8.55,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-05-06",
+    "holding_days": 27
+  },
+  "open_positions_detail": [
+    {
+      "trade_id": "PB004",
+      "symbol": "AMBUJACEM",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 434.2,
+      "shares": 46,
+      "capital_deployed": 19993.17
+    },
+    {
+      "trade_id": "PB007",
+      "symbol": "BAJAJFINSV",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 1766.1,
+      "shares": 11,
+      "capital_deployed": 19446.53
+    },
+    {
+      "trade_id": "PB008",
+      "symbol": "BAJAJHLDNG",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 9902.5,
+      "shares": 2,
+      "capital_deployed": 19824.8
+    },
+    {
+      "trade_id": "PB009",
+      "symbol": "BPCL",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 294.45,
+      "shares": 187,
+      "capital_deployed": 55117.21
+    },
+    {
+      "trade_id": "PB010",
+      "symbol": "BHARTIARTL",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 1759.8,
+      "shares": 31,
+      "capital_deployed": 54608.36
+    },
+    {
+      "trade_id": "PB011",
+      "symbol": "BLUESTARCO",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 1661.1,
+      "shares": 33,
+      "capital_deployed": 54871.12
+    },
+    {
+      "trade_id": "PB012",
+      "symbol": "BRITANNIA",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 5410.5,
+      "shares": 10,
+      "capital_deployed": 54159.1
+    },
+    {
+      "trade_id": "PB013",
+      "symbol": "CIPLA",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 1304.9,
+      "shares": 42,
+      "capital_deployed": 54860.61
+    }
+  ]
+}

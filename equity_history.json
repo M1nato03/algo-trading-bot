@@ -1,0 +1,50 @@
+{
+  "snapshots": [
+    {
+      "date": "2026-05-07",
+      "pool_a_equity": 497689.32,
+      "pool_b_equity": 515294.4,
+      "total_equity": 1012983.72,
+      "total_start": 1000000.0,
+      "generated_at": "2026-05-07T16:28:39",
+      "source": "recovered_from_previous_github_snapshot"
+    },
+    {
+      "date": "2026-05-08",
+      "pool_a_equity": 497452.07,
+      "pool_b_equity": 515004.1,
+      "total_equity": 1012456.17,
+      "total_start": 1000000.0,
+      "generated_at": "2026-05-11T15:40:36.367138+05:30",
+      "source": "dashboard_mark_to_market"
+    },
+    {
+      "date": "2026-05-11",
+      "pool_a_equity": 493986.68,
+      "pool_b_equity": 513895.6,
+      "total_equity": 1007882.28,
+      "total_start": 1000000.0,
+      "generated_at": "2026-05-12T15:50:30.727430+05:30",
+      "source": "dashboard_mark_to_market"
+    },
+    {
+      "date": "2026-05-12",
+      "pool_a_equity": 498012.41,
+      "pool_b_equity": 508426.26,
+      "total_equity": 1006438.67,
+      "total_start": 1000000.0,
+      "generated_at": "2026-05-12T16:19:34.614419+05:30",
+      "source": "dashboard_mark_to_market"
+    },
+    {
+      "date": "2026-05-13",
+      "pool_a_equity": 517897.02,
+      "pool_b_equity": 512870.8,
+      "total_equity": 1030767.82,
+      "total_start": 1000000.0,
+      "generated_at": "2026-05-13T22:53:02.895504+05:30",
+      "source": "dashboard_mark_to_market"
+    }
+  ],
+  "last_updated": "2026-05-13T22:53:02.895504+05:30"
+}

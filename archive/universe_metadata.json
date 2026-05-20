@@ -1,0 +1,2618 @@
+{
+  "360ONE.NS": {
+    "marketCap": 422547030016,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "360ONE",
+    "yfinance_symbol": "360ONE.NS"
+  },
+  "AADHARHFC.NS": {
+    "marketCap": 213930524672,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AADHARHFC",
+    "yfinance_symbol": "AADHARHFC.NS"
+  },
+  "AARTIIND.NS": {
+    "marketCap": 184073715712,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AARTIIND",
+    "yfinance_symbol": "AARTIIND.NS"
+  },
+  "ABCAPITAL.NS": {
+    "marketCap": 906045554688,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ABCAPITAL",
+    "yfinance_symbol": "ABCAPITAL.NS"
+  },
+  "ABDL.NS": {
+    "marketCap": 149281308672,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ABDL",
+    "yfinance_symbol": "ABDL.NS"
+  },
+  "ABFRL.NS": {
+    "marketCap": 77727170560,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ABFRL",
+    "yfinance_symbol": "ABFRL.NS"
+  },
+  "ABREL.NS": {
+    "marketCap": 164639342592,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ABREL",
+    "yfinance_symbol": "ABREL.NS"
+  },
+  "ACC.NS": {
+    "marketCap": 266263560192,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ACC",
+    "yfinance_symbol": "ACC.NS"
+  },
+  "ACMESOLAR.NS": {
+    "marketCap": 182436429824,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ACMESOLAR",
+    "yfinance_symbol": "ACMESOLAR.NS"
+  },
+  "ADANIENSOL.NS": {
+    "marketCap": 1615665037312,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ADANIENSOL",
+    "yfinance_symbol": "ADANIENSOL.NS"
+  },
+  "ADANIENT.NS": {
+    "marketCap": 3304661188608,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ADANIENT",
+    "yfinance_symbol": "ADANIENT.NS"
+  },
+  "ADANIGREEN.NS": {
+    "marketCap": 2027673878528,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ADANIGREEN",
+    "yfinance_symbol": "ADANIGREEN.NS"
+  },
+  "ADANIPORTS.NS": {
+    "marketCap": 3860283260928,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ADANIPORTS",
+    "yfinance_symbol": "ADANIPORTS.NS"
+  },
+  "ADANIPOWER.NS": {
+    "marketCap": 4282745094144,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ADANIPOWER",
+    "yfinance_symbol": "ADANIPOWER.NS"
+  },
+  "AEGISLOG.NS": {
+    "marketCap": 246753001472,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AEGISLOG",
+    "yfinance_symbol": "AEGISLOG.NS"
+  },
+  "AFCONS.NS": {
+    "marketCap": 124274425856,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AFCONS",
+    "yfinance_symbol": "AFCONS.NS"
+  },
+  "AIIL.NS": {
+    "marketCap": 405080539136,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AIIL",
+    "yfinance_symbol": "AIIL.NS"
+  },
+  "AMBUJACEM.NS": {
+    "marketCap": 1103134588928,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AMBUJACEM",
+    "yfinance_symbol": "AMBUJACEM.NS"
+  },
+  "ANANTRAJ.NS": {
+    "marketCap": 174900183040,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ANANTRAJ",
+    "yfinance_symbol": "ANANTRAJ.NS"
+  },
+  "ANGELONE.NS": {
+    "marketCap": 281807618048,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ANGELONE",
+    "yfinance_symbol": "ANGELONE.NS"
+  },
+  "APLAPOLLO.NS": {
+    "marketCap": 529494573056,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "APLAPOLLO",
+    "yfinance_symbol": "APLAPOLLO.NS"
+  },
+  "APOLLOHOSP.NS": {
+    "marketCap": 1099952553984,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "APOLLOHOSP",
+    "yfinance_symbol": "APOLLOHOSP.NS"
+  },
+  "APOLLOTYRE.NS": {
+    "marketCap": 258725756928,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "APOLLOTYRE",
+    "yfinance_symbol": "APOLLOTYRE.NS"
+  },
+  "APTUS.NS": {
+    "marketCap": 129942732800,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "APTUS",
+    "yfinance_symbol": "APTUS.NS"
+  },
+  "ARE&M.NS": {
+    "marketCap": 160073973760,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ARE&M",
+    "yfinance_symbol": "ARE&M.NS"
+  },
+  "ASHOKLEY.NS": {
+    "marketCap": 954795032576,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ASHOKLEY",
+    "yfinance_symbol": "ASHOKLEY.NS"
+  },
+  "ASIANPAINT.NS": {
+    "marketCap": 2348678381568,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ASIANPAINT",
+    "yfinance_symbol": "ASIANPAINT.NS"
+  },
+  "ASTERDM.NS": {
+    "marketCap": 365474152448,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ASTERDM",
+    "yfinance_symbol": "ASTERDM.NS"
+  },
+  "ASTRAL.NS": {
+    "marketCap": 412216852480,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ASTRAL",
+    "yfinance_symbol": "ASTRAL.NS"
+  },
+  "ATGL.NS": {
+    "marketCap": 698269433856,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ATGL",
+    "yfinance_symbol": "ATGL.NS"
+  },
+  "AUBANK.NS": {
+    "marketCap": 758349365248,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AUBANK",
+    "yfinance_symbol": "AUBANK.NS"
+  },
+  "AUROPHARMA.NS": {
+    "marketCap": 804758683648,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AUROPHARMA",
+    "yfinance_symbol": "AUROPHARMA.NS"
+  },
+  "AWL.NS": {
+    "marketCap": 253580328960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AWL",
+    "yfinance_symbol": "AWL.NS"
+  },
+  "AXISBANK.NS": {
+    "marketCap": 3965031546880,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "AXISBANK",
+    "yfinance_symbol": "AXISBANK.NS"
+  },
+  "BAJAJ-AUTO.NS": {
+    "marketCap": 2803356139520,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BAJAJ-AUTO",
+    "yfinance_symbol": "BAJAJ-AUTO.NS"
+  },
+  "BAJAJFINSV.NS": {
+    "marketCap": 2782360764416,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BAJAJFINSV",
+    "yfinance_symbol": "BAJAJFINSV.NS"
+  },
+  "BAJAJHFL.NS": {
+    "marketCap": 725842919424,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BAJAJHFL",
+    "yfinance_symbol": "BAJAJHFL.NS"
+  },
+  "BAJFINANCE.NS": {
+    "marketCap": 5842938626048,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BAJFINANCE",
+    "yfinance_symbol": "BAJFINANCE.NS"
+  },
+  "BALRAMCHIN.NS": {
+    "marketCap": 105620078592,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BALRAMCHIN",
+    "yfinance_symbol": "BALRAMCHIN.NS"
+  },
+  "BANDHANBNK.NS": {
+    "marketCap": 323806691328,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BANDHANBNK",
+    "yfinance_symbol": "BANDHANBNK.NS"
+  },
+  "BANKBARODA.NS": {
+    "marketCap": 1365756870656,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BANKBARODA",
+    "yfinance_symbol": "BANKBARODA.NS"
+  },
+  "BANKINDIA.NS": {
+    "marketCap": 637100294144,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BANKINDIA",
+    "yfinance_symbol": "BANKINDIA.NS"
+  },
+  "BDL.NS": {
+    "marketCap": 502923755520,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BDL",
+    "yfinance_symbol": "BDL.NS"
+  },
+  "BEL.NS": {
+    "marketCap": 3156362395648,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BEL",
+    "yfinance_symbol": "BEL.NS"
+  },
+  "BEML.NS": {
+    "marketCap": 149495431168,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BEML",
+    "yfinance_symbol": "BEML.NS"
+  },
+  "BERGEPAINT.NS": {
+    "marketCap": 549187321856,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BERGEPAINT",
+    "yfinance_symbol": "BERGEPAINT.NS"
+  },
+  "BHARATFORG.NS": {
+    "marketCap": 903587561472,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BHARATFORG",
+    "yfinance_symbol": "BHARATFORG.NS"
+  },
+  "BHARTIARTL.NS": {
+    "marketCap": 11518973313024,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BHARTIARTL",
+    "yfinance_symbol": "BHARTIARTL.NS"
+  },
+  "BHARTIHEXA.NS": {
+    "marketCap": 758500032512,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BHARTIHEXA",
+    "yfinance_symbol": "BHARTIHEXA.NS"
+  },
+  "BHEL.NS": {
+    "marketCap": 1227079155712,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BHEL",
+    "yfinance_symbol": "BHEL.NS"
+  },
+  "BIOCON.NS": {
+    "marketCap": 580773150720,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BIOCON",
+    "yfinance_symbol": "BIOCON.NS"
+  },
+  "BLS.NS": {
+    "marketCap": 114244272128,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BLS",
+    "yfinance_symbol": "BLS.NS"
+  },
+  "BPCL.NS": {
+    "marketCap": 1308927197184,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BPCL",
+    "yfinance_symbol": "BPCL.NS"
+  },
+  "BSE.NS": {
+    "marketCap": 1476279271424,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BSE",
+    "yfinance_symbol": "BSE.NS"
+  },
+  "BSOFT.NS": {
+    "marketCap": 103130431488,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "BSOFT",
+    "yfinance_symbol": "BSOFT.NS"
+  },
+  "CAMS.NS": {
+    "marketCap": 183508533248,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CAMS",
+    "yfinance_symbol": "CAMS.NS"
+  },
+  "CANBK.NS": {
+    "marketCap": 1221816745984,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CANBK",
+    "yfinance_symbol": "CANBK.NS"
+  },
+  "CANFINHOME.NS": {
+    "marketCap": 115977248768,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CANFINHOME",
+    "yfinance_symbol": "CANFINHOME.NS"
+  },
+  "CASTROLIND.NS": {
+    "marketCap": 183304159232,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CASTROLIND",
+    "yfinance_symbol": "CASTROLIND.NS"
+  },
+  "CDSL.NS": {
+    "marketCap": 266224205824,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CDSL",
+    "yfinance_symbol": "CDSL.NS"
+  },
+  "CESC.NS": {
+    "marketCap": 249207242752,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CESC",
+    "yfinance_symbol": "CESC.NS"
+  },
+  "CGCL.NS": {
+    "marketCap": 179297402880,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CGCL",
+    "yfinance_symbol": "CGCL.NS"
+  },
+  "CGPOWER.NS": {
+    "marketCap": 1281923743744,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CGPOWER",
+    "yfinance_symbol": "CGPOWER.NS"
+  },
+  "CHAMBLFERT.NS": {
+    "marketCap": 175105081344,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CHAMBLFERT",
+    "yfinance_symbol": "CHAMBLFERT.NS"
+  },
+  "CHENNPETRO.NS": {
+    "marketCap": 167234945024,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CHENNPETRO",
+    "yfinance_symbol": "CHENNPETRO.NS"
+  },
+  "CHOICEIN.NS": {
+    "marketCap": 147923599360,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CHOICEIN",
+    "yfinance_symbol": "CHOICEIN.NS"
+  },
+  "CHOLAFIN.NS": {
+    "marketCap": 1338575552512,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CHOLAFIN",
+    "yfinance_symbol": "CHOLAFIN.NS"
+  },
+  "CIPLA.NS": {
+    "marketCap": 1054156390400,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CIPLA",
+    "yfinance_symbol": "CIPLA.NS"
+  },
+  "COALINDIA.NS": {
+    "marketCap": 2967969988608,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "COALINDIA",
+    "yfinance_symbol": "COALINDIA.NS"
+  },
+  "COCHINSHIP.NS": {
+    "marketCap": 457760571392,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "COCHINSHIP",
+    "yfinance_symbol": "COCHINSHIP.NS"
+  },
+  "COFORGE.NS": {
+    "marketCap": 402046779392,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "COFORGE",
+    "yfinance_symbol": "COFORGE.NS"
+  },
+  "COLPAL.NS": {
+    "marketCap": 571169832960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "COLPAL",
+    "yfinance_symbol": "COLPAL.NS"
+  },
+  "CONCOR.NS": {
+    "marketCap": 387016130560,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CONCOR",
+    "yfinance_symbol": "CONCOR.NS"
+  },
+  "CROMPTON.NS": {
+    "marketCap": 176994287616,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CROMPTON",
+    "yfinance_symbol": "CROMPTON.NS"
+  },
+  "CUB.NS": {
+    "marketCap": 200634417152,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CUB",
+    "yfinance_symbol": "CUB.NS"
+  },
+  "CUMMINSIND.NS": {
+    "marketCap": 1460788527104,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "CUMMINSIND",
+    "yfinance_symbol": "CUMMINSIND.NS"
+  },
+  "DABUR.NS": {
+    "marketCap": 785656053760,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DABUR",
+    "yfinance_symbol": "DABUR.NS"
+  },
+  "DATAPATTNS.NS": {
+    "marketCap": 228347412480,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DATAPATTNS",
+    "yfinance_symbol": "DATAPATTNS.NS"
+  },
+  "DEEPAKFERT.NS": {
+    "marketCap": 157040508928,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DEEPAKFERT",
+    "yfinance_symbol": "DEEPAKFERT.NS"
+  },
+  "DEEPAKNTR.NS": {
+    "marketCap": 236996542464,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DEEPAKNTR",
+    "yfinance_symbol": "DEEPAKNTR.NS"
+  },
+  "DELHIVERY.NS": {
+    "marketCap": 349640261632,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DELHIVERY",
+    "yfinance_symbol": "DELHIVERY.NS"
+  },
+  "DEVYANI.NS": {
+    "marketCap": 154302414848,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DEVYANI",
+    "yfinance_symbol": "DEVYANI.NS"
+  },
+  "DIVISLAB.NS": {
+    "marketCap": 1727669469184,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DIVISLAB",
+    "yfinance_symbol": "DIVISLAB.NS"
+  },
+  "DLF.NS": {
+    "marketCap": 1453379289088,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DLF",
+    "yfinance_symbol": "DLF.NS"
+  },
+  "DMART.NS": {
+    "marketCap": 3008898531328,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DMART",
+    "yfinance_symbol": "DMART.NS"
+  },
+  "DRREDDY.NS": {
+    "marketCap": 1103188066304,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "DRREDDY",
+    "yfinance_symbol": "DRREDDY.NS"
+  },
+  "EICHERMOT.NS": {
+    "marketCap": 1950374035456,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "EICHERMOT",
+    "yfinance_symbol": "EICHERMOT.NS"
+  },
+  "EIHOTEL.NS": {
+    "marketCap": 199803846656,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "EIHOTEL",
+    "yfinance_symbol": "EIHOTEL.NS"
+  },
+  "ELECON.NS": {
+    "marketCap": 113995169792,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ELECON",
+    "yfinance_symbol": "ELECON.NS"
+  },
+  "EMAMILTD.NS": {
+    "marketCap": 194242494464,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "EMAMILTD",
+    "yfinance_symbol": "EMAMILTD.NS"
+  },
+  "ENGINERSIN.NS": {
+    "marketCap": 142309130240,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ENGINERSIN",
+    "yfinance_symbol": "ENGINERSIN.NS"
+  },
+  "ESCORTS.NS": {
+    "marketCap": 360661909504,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ESCORTS",
+    "yfinance_symbol": "ESCORTS.NS"
+  },
+  "ETERNAL.NS": {
+    "marketCap": 2267213725696,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ETERNAL",
+    "yfinance_symbol": "ETERNAL.NS"
+  },
+  "EXIDEIND.NS": {
+    "marketCap": 305575002112,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "EXIDEIND",
+    "yfinance_symbol": "EXIDEIND.NS"
+  },
+  "FACT.NS": {
+    "marketCap": 583011860480,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FACT",
+    "yfinance_symbol": "FACT.NS"
+  },
+  "FEDERALBNK.NS": {
+    "marketCap": 708667703296,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FEDERALBNK",
+    "yfinance_symbol": "FEDERALBNK.NS"
+  },
+  "FIRSTCRY.NS": {
+    "marketCap": 115907149824,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FIRSTCRY",
+    "yfinance_symbol": "FIRSTCRY.NS"
+  },
+  "FIVESTAR.NS": {
+    "marketCap": 141064257536,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FIVESTAR",
+    "yfinance_symbol": "FIVESTAR.NS"
+  },
+  "FORTIS.NS": {
+    "marketCap": 696071421952,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FORTIS",
+    "yfinance_symbol": "FORTIS.NS"
+  },
+  "FSL.NS": {
+    "marketCap": 147391430656,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "FSL",
+    "yfinance_symbol": "FSL.NS"
+  },
+  "GABRIEL.NS": {
+    "marketCap": 147227852800,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GABRIEL",
+    "yfinance_symbol": "GABRIEL.NS"
+  },
+  "GAIL.NS": {
+    "marketCap": 1076471988224,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GAIL",
+    "yfinance_symbol": "GAIL.NS"
+  },
+  "GICRE.NS": {
+    "marketCap": 689303781376,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GICRE",
+    "yfinance_symbol": "GICRE.NS"
+  },
+  "GLENMARK.NS": {
+    "marketCap": 677281923072,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GLENMARK",
+    "yfinance_symbol": "GLENMARK.NS"
+  },
+  "GMDCLTD.NS": {
+    "marketCap": 234365992960,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GMDCLTD",
+    "yfinance_symbol": "GMDCLTD.NS"
+  },
+  "GMRAIRPORT.NS": {
+    "marketCap": 1013450539008,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GMRAIRPORT",
+    "yfinance_symbol": "GMRAIRPORT.NS"
+  },
+  "GODIGIT.NS": {
+    "marketCap": 285142581248,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GODIGIT",
+    "yfinance_symbol": "GODIGIT.NS"
+  },
+  "GODREJCP.NS": {
+    "marketCap": 1094769442816,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GODREJCP",
+    "yfinance_symbol": "GODREJCP.NS"
+  },
+  "GODREJPROP.NS": {
+    "marketCap": 551812595712,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GODREJPROP",
+    "yfinance_symbol": "GODREJPROP.NS"
+  },
+  "GPIL.NS": {
+    "marketCap": 192954548224,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GPIL",
+    "yfinance_symbol": "GPIL.NS"
+  },
+  "GRANULES.NS": {
+    "marketCap": 173705641984,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GRANULES",
+    "yfinance_symbol": "GRANULES.NS"
+  },
+  "GRAPHITE.NS": {
+    "marketCap": 137524887552,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GRAPHITE",
+    "yfinance_symbol": "GRAPHITE.NS"
+  },
+  "GRASIM.NS": {
+    "marketCap": 1894814842880,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GRASIM",
+    "yfinance_symbol": "GRASIM.NS"
+  },
+  "GRSE.NS": {
+    "marketCap": 337470193664,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GRSE",
+    "yfinance_symbol": "GRSE.NS"
+  },
+  "GSPL.NS": {
+    "marketCap": 160969506816,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "GSPL",
+    "yfinance_symbol": "GSPL.NS"
+  },
+  "HAL.NS": {
+    "marketCap": 2895795716096,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HAL",
+    "yfinance_symbol": "HAL.NS"
+  },
+  "HAVELLS.NS": {
+    "marketCap": 779680219136,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HAVELLS",
+    "yfinance_symbol": "HAVELLS.NS"
+  },
+  "HBLENGINE.NS": {
+    "marketCap": 221090676736,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HBLENGINE",
+    "yfinance_symbol": "HBLENGINE.NS"
+  },
+  "HCLTECH.NS": {
+    "marketCap": 3250570919936,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HCLTECH",
+    "yfinance_symbol": "HCLTECH.NS"
+  },
+  "HDFCAMC.NS": {
+    "marketCap": 1165262454784,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HDFCAMC",
+    "yfinance_symbol": "HDFCAMC.NS"
+  },
+  "HDFCBANK.NS": {
+    "marketCap": 11927608623104,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HDFCBANK",
+    "yfinance_symbol": "HDFCBANK.NS"
+  },
+  "HDFCLIFE.NS": {
+    "marketCap": 1270637789184,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HDFCLIFE",
+    "yfinance_symbol": "HDFCLIFE.NS"
+  },
+  "HEG.NS": {
+    "marketCap": 114628657152,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HEG",
+    "yfinance_symbol": "HEG.NS"
+  },
+  "HEROMOTOCO.NS": {
+    "marketCap": 1022458724352,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HEROMOTOCO",
+    "yfinance_symbol": "HEROMOTOCO.NS"
+  },
+  "HEXT.NS": {
+    "marketCap": 273341530112,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HEXT",
+    "yfinance_symbol": "HEXT.NS"
+  },
+  "HFCL.NS": {
+    "marketCap": 177449369600,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HFCL",
+    "yfinance_symbol": "HFCL.NS"
+  },
+  "HINDALCO.NS": {
+    "marketCap": 2318890696704,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HINDALCO",
+    "yfinance_symbol": "HINDALCO.NS"
+  },
+  "HINDCOPPER.NS": {
+    "marketCap": 521177595904,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HINDCOPPER",
+    "yfinance_symbol": "HINDCOPPER.NS"
+  },
+  "HINDPETRO.NS": {
+    "marketCap": 797188685824,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HINDPETRO",
+    "yfinance_symbol": "HINDPETRO.NS"
+  },
+  "HINDUNILVR.NS": {
+    "marketCap": 5295978840064,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HINDUNILVR",
+    "yfinance_symbol": "HINDUNILVR.NS"
+  },
+  "HINDZINC.NS": {
+    "marketCap": 2518290006016,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HINDZINC",
+    "yfinance_symbol": "HINDZINC.NS"
+  },
+  "HONASA.NS": {
+    "marketCap": 110696923136,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HONASA",
+    "yfinance_symbol": "HONASA.NS"
+  },
+  "HSCL.NS": {
+    "marketCap": 307013550080,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HSCL",
+    "yfinance_symbol": "HSCL.NS"
+  },
+  "HUDCO.NS": {
+    "marketCap": 448425623552,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HUDCO",
+    "yfinance_symbol": "HUDCO.NS"
+  },
+  "HYUNDAI.NS": {
+    "marketCap": 1485325205504,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "HYUNDAI",
+    "yfinance_symbol": "HYUNDAI.NS"
+  },
+  "ICICIBANK.NS": {
+    "marketCap": 9070600781824,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ICICIBANK",
+    "yfinance_symbol": "ICICIBANK.NS"
+  },
+  "ICICIGI.NS": {
+    "marketCap": 878069088256,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ICICIGI",
+    "yfinance_symbol": "ICICIGI.NS"
+  },
+  "ICICIPRULI.NS": {
+    "marketCap": 744040169472,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ICICIPRULI",
+    "yfinance_symbol": "ICICIPRULI.NS"
+  },
+  "IDBI.NS": {
+    "marketCap": 817182605312,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IDBI",
+    "yfinance_symbol": "IDBI.NS"
+  },
+  "IDFCFIRSTB.NS": {
+    "marketCap": 600046174208,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IDFCFIRSTB",
+    "yfinance_symbol": "IDFCFIRSTB.NS"
+  },
+  "IEX.NS": {
+    "marketCap": 111456010240,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IEX",
+    "yfinance_symbol": "IEX.NS"
+  },
+  "IGIL.NS": {
+    "marketCap": 148879015936,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IGIL",
+    "yfinance_symbol": "IGIL.NS"
+  },
+  "IGL.NS": {
+    "marketCap": 231630241792,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IGL",
+    "yfinance_symbol": "IGL.NS"
+  },
+  "IIFL.NS": {
+    "marketCap": 195945021440,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IIFL",
+    "yfinance_symbol": "IIFL.NS"
+  },
+  "INDGN.NS": {
+    "marketCap": 120398880768,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDGN",
+    "yfinance_symbol": "INDGN.NS"
+  },
+  "INDHOTEL.NS": {
+    "marketCap": 908790267904,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDHOTEL",
+    "yfinance_symbol": "INDHOTEL.NS"
+  },
+  "INDIACEM.NS": {
+    "marketCap": 182916595712,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDIACEM",
+    "yfinance_symbol": "INDIACEM.NS"
+  },
+  "INDIANB.NS": {
+    "marketCap": 1144784683008,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDIANB",
+    "yfinance_symbol": "INDIANB.NS"
+  },
+  "INDIGO.NS": {
+    "marketCap": 1662582128640,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDIGO",
+    "yfinance_symbol": "INDIGO.NS"
+  },
+  "INDUSINDBK.NS": {
+    "marketCap": 716777652224,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDUSINDBK",
+    "yfinance_symbol": "INDUSINDBK.NS"
+  },
+  "INDUSTOWER.NS": {
+    "marketCap": 1082287718400,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INDUSTOWER",
+    "yfinance_symbol": "INDUSTOWER.NS"
+  },
+  "INFY.NS": {
+    "marketCap": 4785555111936,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INFY",
+    "yfinance_symbol": "INFY.NS"
+  },
+  "INOXWIND.NS": {
+    "marketCap": 174465597440,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INOXWIND",
+    "yfinance_symbol": "INOXWIND.NS"
+  },
+  "INTELLECT.NS": {
+    "marketCap": 103651344384,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "INTELLECT",
+    "yfinance_symbol": "INTELLECT.NS"
+  },
+  "IOC.NS": {
+    "marketCap": 2011429208064,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IOC",
+    "yfinance_symbol": "IOC.NS"
+  },
+  "IPCALAB.NS": {
+    "marketCap": 387406364672,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IPCALAB",
+    "yfinance_symbol": "IPCALAB.NS"
+  },
+  "IRCON.NS": {
+    "marketCap": 143438053376,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IRCON",
+    "yfinance_symbol": "IRCON.NS"
+  },
+  "IRCTC.NS": {
+    "marketCap": 433200005120,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IRCTC",
+    "yfinance_symbol": "IRCTC.NS"
+  },
+  "IREDA.NS": {
+    "marketCap": 381465493504,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IREDA",
+    "yfinance_symbol": "IREDA.NS"
+  },
+  "IRFC.NS": {
+    "marketCap": 1368141987840,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "IRFC",
+    "yfinance_symbol": "IRFC.NS"
+  },
+  "ITC.NS": {
+    "marketCap": 3949288488960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ITC",
+    "yfinance_symbol": "ITC.NS"
+  },
+  "ITCHOTELS.NS": {
+    "marketCap": 335255011328,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ITCHOTELS",
+    "yfinance_symbol": "ITCHOTELS.NS"
+  },
+  "ITI.NS": {
+    "marketCap": 289770307584,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ITI",
+    "yfinance_symbol": "ITI.NS"
+  },
+  "J&KBANK.NS": {
+    "marketCap": 142988541952,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "J&KBANK",
+    "yfinance_symbol": "J&KBANK.NS"
+  },
+  "JBMA.NS": {
+    "marketCap": 148518404096,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JBMA",
+    "yfinance_symbol": "JBMA.NS"
+  },
+  "JINDALSAW.NS": {
+    "marketCap": 143139569664,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JINDALSAW",
+    "yfinance_symbol": "JINDALSAW.NS"
+  },
+  "JINDALSTEL.NS": {
+    "marketCap": 1251408609280,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JINDALSTEL",
+    "yfinance_symbol": "JINDALSTEL.NS"
+  },
+  "JIOFIN.NS": {
+    "marketCap": 1632164511744,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JIOFIN",
+    "yfinance_symbol": "JIOFIN.NS"
+  },
+  "JKTYRE.NS": {
+    "marketCap": 118198697984,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JKTYRE",
+    "yfinance_symbol": "JKTYRE.NS"
+  },
+  "JMFINANCIL.NS": {
+    "marketCap": 132087988224,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JMFINANCIL",
+    "yfinance_symbol": "JMFINANCIL.NS"
+  },
+  "JSL.NS": {
+    "marketCap": 633617383424,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JSL",
+    "yfinance_symbol": "JSL.NS"
+  },
+  "JSWENERGY.NS": {
+    "marketCap": 984308973568,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JSWENERGY",
+    "yfinance_symbol": "JSWENERGY.NS"
+  },
+  "JSWINFRA.NS": {
+    "marketCap": 568599511040,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JSWINFRA",
+    "yfinance_symbol": "JSWINFRA.NS"
+  },
+  "JSWSTEEL.NS": {
+    "marketCap": 3082275782656,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JSWSTEEL",
+    "yfinance_symbol": "JSWSTEEL.NS"
+  },
+  "JUBLFOOD.NS": {
+    "marketCap": 315028701184,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JUBLFOOD",
+    "yfinance_symbol": "JUBLFOOD.NS"
+  },
+  "JUBLINGREA.NS": {
+    "marketCap": 111363645440,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JUBLINGREA",
+    "yfinance_symbol": "JUBLINGREA.NS"
+  },
+  "JWL.NS": {
+    "marketCap": 120945819648,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JWL",
+    "yfinance_symbol": "JWL.NS"
+  },
+  "JYOTICNC.NS": {
+    "marketCap": 171010801664,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "JYOTICNC",
+    "yfinance_symbol": "JYOTICNC.NS"
+  },
+  "KALYANKJIL.NS": {
+    "marketCap": 426005331968,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KALYANKJIL",
+    "yfinance_symbol": "KALYANKJIL.NS"
+  },
+  "KARURVYSYA.NS": {
+    "marketCap": 282784366592,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KARURVYSYA",
+    "yfinance_symbol": "KARURVYSYA.NS"
+  },
+  "KAYNES.NS": {
+    "marketCap": 271155183616,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KAYNES",
+    "yfinance_symbol": "KAYNES.NS"
+  },
+  "KEC.NS": {
+    "marketCap": 149072003072,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KEC",
+    "yfinance_symbol": "KEC.NS"
+  },
+  "KFINTECH.NS": {
+    "marketCap": 155093942272,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KFINTECH",
+    "yfinance_symbol": "KFINTECH.NS"
+  },
+  "KIMS.NS": {
+    "marketCap": 266272473088,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KIMS",
+    "yfinance_symbol": "KIMS.NS"
+  },
+  "KOTAKBANK.NS": {
+    "marketCap": 3816956100608,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KOTAKBANK",
+    "yfinance_symbol": "KOTAKBANK.NS"
+  },
+  "KPITTECH.NS": {
+    "marketCap": 207110471680,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "KPITTECH",
+    "yfinance_symbol": "KPITTECH.NS"
+  },
+  "LATENTVIEW.NS": {
+    "marketCap": 60297936896,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LATENTVIEW",
+    "yfinance_symbol": "LATENTVIEW.NS"
+  },
+  "LAURUSLABS.NS": {
+    "marketCap": 597468250112,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LAURUSLABS",
+    "yfinance_symbol": "LAURUSLABS.NS"
+  },
+  "LEMONTREE.NS": {
+    "marketCap": 93390512128,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LEMONTREE",
+    "yfinance_symbol": "LEMONTREE.NS"
+  },
+  "LICHSGFIN.NS": {
+    "marketCap": 305174937600,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LICHSGFIN",
+    "yfinance_symbol": "LICHSGFIN.NS"
+  },
+  "LICI.NS": {
+    "marketCap": 5053672849408,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LICI",
+    "yfinance_symbol": "LICI.NS"
+  },
+  "LODHA.NS": {
+    "marketCap": 892580593664,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LODHA",
+    "yfinance_symbol": "LODHA.NS"
+  },
+  "LT.NS": {
+    "marketCap": 5531416657920,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LT",
+    "yfinance_symbol": "LT.NS"
+  },
+  "LTF.NS": {
+    "marketCap": 703505498112,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LTF",
+    "yfinance_symbol": "LTF.NS"
+  },
+  "LTFOODS.NS": {
+    "marketCap": 148971503616,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LTFOODS",
+    "yfinance_symbol": "LTFOODS.NS"
+  },
+  "LUPIN.NS": {
+    "marketCap": 1057135263744,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "LUPIN",
+    "yfinance_symbol": "LUPIN.NS"
+  },
+  "M&M.NS": {
+    "marketCap": 3715398369280,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "M&M",
+    "yfinance_symbol": "M&M.NS"
+  },
+  "M&MFIN.NS": {
+    "marketCap": 432753016832,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "M&MFIN",
+    "yfinance_symbol": "M&MFIN.NS"
+  },
+  "MANAPPURAM.NS": {
+    "marketCap": 278935863296,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MANAPPURAM",
+    "yfinance_symbol": "MANAPPURAM.NS"
+  },
+  "MANKIND.NS": {
+    "marketCap": 926386749440,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MANKIND",
+    "yfinance_symbol": "MANKIND.NS"
+  },
+  "MARICO.NS": {
+    "marketCap": 1005681704960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MARICO",
+    "yfinance_symbol": "MARICO.NS"
+  },
+  "MARUTI.NS": {
+    "marketCap": 4187842150400,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MARUTI",
+    "yfinance_symbol": "MARUTI.NS"
+  },
+  "MAXHEALTH.NS": {
+    "marketCap": 965406949376,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MAXHEALTH",
+    "yfinance_symbol": "MAXHEALTH.NS"
+  },
+  "MAZDOCK.NS": {
+    "marketCap": 1104454483968,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MAZDOCK",
+    "yfinance_symbol": "MAZDOCK.NS"
+  },
+  "MCX.NS": {
+    "marketCap": 755652362240,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MCX",
+    "yfinance_symbol": "MCX.NS"
+  },
+  "MFSL.NS": {
+    "marketCap": 549388222464,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MFSL",
+    "yfinance_symbol": "MFSL.NS"
+  },
+  "MGL.NS": {
+    "marketCap": 111890522112,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MGL",
+    "yfinance_symbol": "MGL.NS"
+  },
+  "MINDACORP.NS": {
+    "marketCap": 121634512896,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MINDACORP",
+    "yfinance_symbol": "MINDACORP.NS"
+  },
+  "MOTHERSON.NS": {
+    "marketCap": 1279544524800,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MOTHERSON",
+    "yfinance_symbol": "MOTHERSON.NS"
+  },
+  "MOTILALOFS.NS": {
+    "marketCap": 485648367616,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MOTILALOFS",
+    "yfinance_symbol": "MOTILALOFS.NS"
+  },
+  "MPHASIS.NS": {
+    "marketCap": 434108792832,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MPHASIS",
+    "yfinance_symbol": "MPHASIS.NS"
+  },
+  "MRPL.NS": {
+    "marketCap": 295085047808,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MRPL",
+    "yfinance_symbol": "MRPL.NS"
+  },
+  "MUTHOOTFIN.NS": {
+    "marketCap": 1377839874048,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "MUTHOOTFIN",
+    "yfinance_symbol": "MUTHOOTFIN.NS"
+  },
+  "NAM-INDIA.NS": {
+    "marketCap": 644497145856,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NAM-INDIA",
+    "yfinance_symbol": "NAM-INDIA.NS"
+  },
+  "NATCOPHARM.NS": {
+    "marketCap": 195758129152,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NATCOPHARM",
+    "yfinance_symbol": "NATCOPHARM.NS"
+  },
+  "NATIONALUM.NS": {
+    "marketCap": 726112403456,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NATIONALUM",
+    "yfinance_symbol": "NATIONALUM.NS"
+  },
+  "NAUKRI.NS": {
+    "marketCap": 628140081152,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NAUKRI",
+    "yfinance_symbol": "NAUKRI.NS"
+  },
+  "NAVA.NS": {
+    "marketCap": 186780844032,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NAVA",
+    "yfinance_symbol": "NAVA.NS"
+  },
+  "NBCC.NS": {
+    "marketCap": 248535007232,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NBCC",
+    "yfinance_symbol": "NBCC.NS"
+  },
+  "NCC.NS": {
+    "marketCap": 102966837248,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NCC",
+    "yfinance_symbol": "NCC.NS"
+  },
+  "NESTLEIND.NS": {
+    "marketCap": 2822666715136,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NESTLEIND",
+    "yfinance_symbol": "NESTLEIND.NS"
+  },
+  "NETWEB.NS": {
+    "marketCap": 231691665408,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NETWEB",
+    "yfinance_symbol": "NETWEB.NS"
+  },
+  "NEWGEN.NS": {
+    "marketCap": 71709024256,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NEWGEN",
+    "yfinance_symbol": "NEWGEN.NS"
+  },
+  "NIACL.NS": {
+    "marketCap": 265064316928,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NIACL",
+    "yfinance_symbol": "NIACL.NS"
+  },
+  "NIVABUPA.NS": {
+    "marketCap": 145173151744,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NIVABUPA",
+    "yfinance_symbol": "NIVABUPA.NS"
+  },
+  "NLCINDIA.NS": {
+    "marketCap": 438454517760,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NLCINDIA",
+    "yfinance_symbol": "NLCINDIA.NS"
+  },
+  "NTPC.NS": {
+    "marketCap": 3877696962560,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NTPC",
+    "yfinance_symbol": "NTPC.NS"
+  },
+  "NTPCGREEN.NS": {
+    "marketCap": 931025125376,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NTPCGREEN",
+    "yfinance_symbol": "NTPCGREEN.NS"
+  },
+  "NUVAMA.NS": {
+    "marketCap": 242734170112,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NUVAMA",
+    "yfinance_symbol": "NUVAMA.NS"
+  },
+  "NYKAA.NS": {
+    "marketCap": 763950333952,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "NYKAA",
+    "yfinance_symbol": "NYKAA.NS"
+  },
+  "OBEROIRLTY.NS": {
+    "marketCap": 606779408384,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "OBEROIRLTY",
+    "yfinance_symbol": "OBEROIRLTY.NS"
+  },
+  "OIL.NS": {
+    "marketCap": 797037821952,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "OIL",
+    "yfinance_symbol": "OIL.NS"
+  },
+  "OLAELEC.NS": {
+    "marketCap": 153436684288,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "OLAELEC",
+    "yfinance_symbol": "OLAELEC.NS"
+  },
+  "OLECTRA.NS": {
+    "marketCap": 101698035712,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "OLECTRA",
+    "yfinance_symbol": "OLECTRA.NS"
+  },
+  "ONGC.NS": {
+    "marketCap": 3758987411456,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ONGC",
+    "yfinance_symbol": "ONGC.NS"
+  },
+  "PARADEEP.NS": {
+    "marketCap": 134069354496,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PARADEEP",
+    "yfinance_symbol": "PARADEEP.NS"
+  },
+  "PATANJALI.NS": {
+    "marketCap": 499385434112,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PATANJALI",
+    "yfinance_symbol": "PATANJALI.NS"
+  },
+  "PAYTM.NS": {
+    "marketCap": 701528211456,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PAYTM",
+    "yfinance_symbol": "PAYTM.NS"
+  },
+  "PCBL.NS": {
+    "marketCap": 113706754048,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PCBL",
+    "yfinance_symbol": "PCBL.NS"
+  },
+  "PERSISTENT.NS": {
+    "marketCap": 750533935104,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PERSISTENT",
+    "yfinance_symbol": "PERSISTENT.NS"
+  },
+  "PETRONET.NS": {
+    "marketCap": 418500050944,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PETRONET",
+    "yfinance_symbol": "PETRONET.NS"
+  },
+  "PFC.NS": {
+    "marketCap": 1481745629184,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PFC",
+    "yfinance_symbol": "PFC.NS"
+  },
+  "PGEL.NS": {
+    "marketCap": 152874336256,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PGEL",
+    "yfinance_symbol": "PGEL.NS"
+  },
+  "PHOENIXLTD.NS": {
+    "marketCap": 632344150016,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PHOENIXLTD",
+    "yfinance_symbol": "PHOENIXLTD.NS"
+  },
+  "PIDILITIND.NS": {
+    "marketCap": 1402596229120,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PIDILITIND",
+    "yfinance_symbol": "PIDILITIND.NS"
+  },
+  "PNB.NS": {
+    "marketCap": 1258477191168,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PNB",
+    "yfinance_symbol": "PNB.NS"
+  },
+  "PNBHOUSING.NS": {
+    "marketCap": 271766257664,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PNBHOUSING",
+    "yfinance_symbol": "PNBHOUSING.NS"
+  },
+  "POLICYBZR.NS": {
+    "marketCap": 770803564544,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "POLICYBZR",
+    "yfinance_symbol": "POLICYBZR.NS"
+  },
+  "POONAWALLA.NS": {
+    "marketCap": 366828945408,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "POONAWALLA",
+    "yfinance_symbol": "POONAWALLA.NS"
+  },
+  "POWERGRID.NS": {
+    "marketCap": 2966892576768,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "POWERGRID",
+    "yfinance_symbol": "POWERGRID.NS"
+  },
+  "PPLPHARMA.NS": {
+    "marketCap": 214385524736,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PPLPHARMA",
+    "yfinance_symbol": "PPLPHARMA.NS"
+  },
+  "PREMIERENE.NS": {
+    "marketCap": 457614655488,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PREMIERENE",
+    "yfinance_symbol": "PREMIERENE.NS"
+  },
+  "PRESTIGE.NS": {
+    "marketCap": 606985060352,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PRESTIGE",
+    "yfinance_symbol": "PRESTIGE.NS"
+  },
+  "PVRINOX.NS": {
+    "marketCap": 105564954624,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "PVRINOX",
+    "yfinance_symbol": "PVRINOX.NS"
+  },
+  "RAILTEL.NS": {
+    "marketCap": 103271555072,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RAILTEL",
+    "yfinance_symbol": "RAILTEL.NS"
+  },
+  "RAMCOCEM.NS": {
+    "marketCap": 219751923712,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RAMCOCEM",
+    "yfinance_symbol": "RAMCOCEM.NS"
+  },
+  "RBLBANK.NS": {
+    "marketCap": 208938860544,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RBLBANK",
+    "yfinance_symbol": "RBLBANK.NS"
+  },
+  "RECLTD.NS": {
+    "marketCap": 935321206784,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RECLTD",
+    "yfinance_symbol": "RECLTD.NS"
+  },
+  "REDINGTON.NS": {
+    "marketCap": 168081489920,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "REDINGTON",
+    "yfinance_symbol": "REDINGTON.NS"
+  },
+  "RELIANCE.NS": {
+    "marketCap": 19432629862400,
+    "sector": "Energy",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RELIANCE",
+    "yfinance_symbol": "RELIANCE.NS"
+  },
+  "RITES.NS": {
+    "marketCap": 104915804160,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RITES",
+    "yfinance_symbol": "RITES.NS"
+  },
+  "RKFORGE.NS": {
+    "marketCap": 108370460672,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RKFORGE",
+    "yfinance_symbol": "RKFORGE.NS"
+  },
+  "RVNL.NS": {
+    "marketCap": 621544538112,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "RVNL",
+    "yfinance_symbol": "RVNL.NS"
+  },
+  "SAIL.NS": {
+    "marketCap": 763940634624,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SAIL",
+    "yfinance_symbol": "SAIL.NS"
+  },
+  "SAILIFE.NS": {
+    "marketCap": 225699037184,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SAILIFE",
+    "yfinance_symbol": "SAILIFE.NS"
+  },
+  "SAMMAANCAP.NS": {
+    "marketCap": 166605373440,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SAMMAANCAP",
+    "yfinance_symbol": "SAMMAANCAP.NS"
+  },
+  "SAPPHIRE.NS": {
+    "marketCap": 65924993024,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SAPPHIRE",
+    "yfinance_symbol": "SAPPHIRE.NS"
+  },
+  "SARDAEN.NS": {
+    "marketCap": 208257335296,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SARDAEN",
+    "yfinance_symbol": "SARDAEN.NS"
+  },
+  "SBFC.NS": {
+    "marketCap": 101901746176,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SBFC",
+    "yfinance_symbol": "SBFC.NS"
+  },
+  "SBICARD.NS": {
+    "marketCap": 613785468928,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SBICARD",
+    "yfinance_symbol": "SBICARD.NS"
+  },
+  "SBILIFE.NS": {
+    "marketCap": 1825627570176,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SBILIFE",
+    "yfinance_symbol": "SBILIFE.NS"
+  },
+  "SBIN.NS": {
+    "marketCap": 9894760546304,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SBIN",
+    "yfinance_symbol": "SBIN.NS"
+  },
+  "SCHNEIDER.NS": {
+    "marketCap": 297636724736,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SCHNEIDER",
+    "yfinance_symbol": "SCHNEIDER.NS"
+  },
+  "SCI.NS": {
+    "marketCap": 142068695040,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SCI",
+    "yfinance_symbol": "SCI.NS"
+  },
+  "SHRIRAMFIN.NS": {
+    "marketCap": 2207996182528,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SHRIRAMFIN",
+    "yfinance_symbol": "SHRIRAMFIN.NS"
+  },
+  "SHYAMMETL.NS": {
+    "marketCap": 242109087744,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SHYAMMETL",
+    "yfinance_symbol": "SHYAMMETL.NS"
+  },
+  "SIEMENS.NS": {
+    "marketCap": 1362160910336,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SIEMENS",
+    "yfinance_symbol": "SIEMENS.NS"
+  },
+  "SIGNATURE.NS": {
+    "marketCap": 121527697408,
+    "sector": "Real Estate",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SIGNATURE",
+    "yfinance_symbol": "SIGNATURE.NS"
+  },
+  "SJVN.NS": {
+    "marketCap": 310689595392,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SJVN",
+    "yfinance_symbol": "SJVN.NS"
+  },
+  "SONACOMS.NS": {
+    "marketCap": 376435015680,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SONACOMS",
+    "yfinance_symbol": "SONACOMS.NS"
+  },
+  "SONATSOFTW.NS": {
+    "marketCap": 70582591488,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SONATSOFTW",
+    "yfinance_symbol": "SONATSOFTW.NS"
+  },
+  "SRF.NS": {
+    "marketCap": 748425183232,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SRF",
+    "yfinance_symbol": "SRF.NS"
+  },
+  "STARHEALTH.NS": {
+    "marketCap": 309500248064,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "STARHEALTH",
+    "yfinance_symbol": "STARHEALTH.NS"
+  },
+  "SUMICHEM.NS": {
+    "marketCap": 209266851840,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SUMICHEM",
+    "yfinance_symbol": "SUMICHEM.NS"
+  },
+  "SUNPHARMA.NS": {
+    "marketCap": 4342796255232,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SUNPHARMA",
+    "yfinance_symbol": "SUNPHARMA.NS"
+  },
+  "SUNTV.NS": {
+    "marketCap": 239997534208,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SUNTV",
+    "yfinance_symbol": "SUNTV.NS"
+  },
+  "SWANCORP.NS": {
+    "marketCap": 105008062464,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SWANCORP",
+    "yfinance_symbol": "SWANCORP.NS"
+  },
+  "SWIGGY.NS": {
+    "marketCap": 706244116480,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SWIGGY",
+    "yfinance_symbol": "SWIGGY.NS"
+  },
+  "SYNGENE.NS": {
+    "marketCap": 188086386688,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SYNGENE",
+    "yfinance_symbol": "SYNGENE.NS"
+  },
+  "SYRMA.NS": {
+    "marketCap": 183841275904,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "SYRMA",
+    "yfinance_symbol": "SYRMA.NS"
+  },
+  "TARIL.NS": {
+    "marketCap": 99955220480,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TARIL",
+    "yfinance_symbol": "TARIL.NS"
+  },
+  "TATACHEM.NS": {
+    "marketCap": 205460930560,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATACHEM",
+    "yfinance_symbol": "TATACHEM.NS"
+  },
+  "TATACOMM.NS": {
+    "marketCap": 452209475584,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATACOMM",
+    "yfinance_symbol": "TATACOMM.NS"
+  },
+  "TATACONSUM.NS": {
+    "marketCap": 1135877160960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATACONSUM",
+    "yfinance_symbol": "TATACONSUM.NS"
+  },
+  "TATAINVEST.NS": {
+    "marketCap": 364033146880,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATAINVEST",
+    "yfinance_symbol": "TATAINVEST.NS"
+  },
+  "TATAPOWER.NS": {
+    "marketCap": 1423523708928,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATAPOWER",
+    "yfinance_symbol": "TATAPOWER.NS"
+  },
+  "TATASTEEL.NS": {
+    "marketCap": 2636548669440,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATASTEEL",
+    "yfinance_symbol": "TATASTEEL.NS"
+  },
+  "TATATECH.NS": {
+    "marketCap": 235916115968,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TATATECH",
+    "yfinance_symbol": "TATATECH.NS"
+  },
+  "TCS.NS": {
+    "marketCap": 8954043170816,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TCS",
+    "yfinance_symbol": "TCS.NS"
+  },
+  "TECHM.NS": {
+    "marketCap": 1305886588928,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TECHM",
+    "yfinance_symbol": "TECHM.NS"
+  },
+  "TEJASNET.NS": {
+    "marketCap": 73383600128,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TEJASNET",
+    "yfinance_symbol": "TEJASNET.NS"
+  },
+  "TITAGARH.NS": {
+    "marketCap": 103860404224,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TITAGARH",
+    "yfinance_symbol": "TITAGARH.NS"
+  },
+  "TITAN.NS": {
+    "marketCap": 3892354482176,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TITAN",
+    "yfinance_symbol": "TITAN.NS"
+  },
+  "TORNTPHARM.NS": {
+    "marketCap": 1418797121536,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TORNTPHARM",
+    "yfinance_symbol": "TORNTPHARM.NS"
+  },
+  "TORNTPOWER.NS": {
+    "marketCap": 881831247872,
+    "sector": "Utilities",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TORNTPOWER",
+    "yfinance_symbol": "TORNTPOWER.NS"
+  },
+  "TRENT.NS": {
+    "marketCap": 1474561966080,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TRENT",
+    "yfinance_symbol": "TRENT.NS"
+  },
+  "TRITURBINE.NS": {
+    "marketCap": 182408134656,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TRITURBINE",
+    "yfinance_symbol": "TRITURBINE.NS"
+  },
+  "TTML.NS": {
+    "marketCap": 83846848512,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TTML",
+    "yfinance_symbol": "TTML.NS"
+  },
+  "TVSMOTOR.NS": {
+    "marketCap": 1659490009088,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "TVSMOTOR",
+    "yfinance_symbol": "TVSMOTOR.NS"
+  },
+  "UNIONBANK.NS": {
+    "marketCap": 1266720571392,
+    "sector": "Financial Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "UNIONBANK",
+    "yfinance_symbol": "UNIONBANK.NS"
+  },
+  "UNITDSPR.NS": {
+    "marketCap": 965988843520,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "UNITDSPR",
+    "yfinance_symbol": "UNITDSPR.NS"
+  },
+  "UNOMINDA.NS": {
+    "marketCap": 643247898624,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "UNOMINDA",
+    "yfinance_symbol": "UNOMINDA.NS"
+  },
+  "UPL.NS": {
+    "marketCap": 542968250368,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "UPL",
+    "yfinance_symbol": "UPL.NS"
+  },
+  "USHAMART.NS": {
+    "marketCap": 136371331072,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "USHAMART",
+    "yfinance_symbol": "USHAMART.NS"
+  },
+  "VBL.NS": {
+    "marketCap": 1746279464960,
+    "sector": "Consumer Defensive",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "VBL",
+    "yfinance_symbol": "VBL.NS"
+  },
+  "VEDL.NS": {
+    "marketCap": 1066010869760,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "VEDL",
+    "yfinance_symbol": "VEDL.NS"
+  },
+  "VMM.NS": {
+    "marketCap": 573171367936,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "VMM",
+    "yfinance_symbol": "VMM.NS"
+  },
+  "VOLTAS.NS": {
+    "marketCap": 475812265984,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "VOLTAS",
+    "yfinance_symbol": "VOLTAS.NS"
+  },
+  "WAAREEENER.NS": {
+    "marketCap": 900319870976,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "WAAREEENER",
+    "yfinance_symbol": "WAAREEENER.NS"
+  },
+  "WELCORP.NS": {
+    "marketCap": 333585481728,
+    "sector": "Basic Materials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "WELCORP",
+    "yfinance_symbol": "WELCORP.NS"
+  },
+  "WELSPUNLIV.NS": {
+    "marketCap": 122747371520,
+    "sector": "Consumer Cyclical",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "WELSPUNLIV",
+    "yfinance_symbol": "WELSPUNLIV.NS"
+  },
+  "WIPRO.NS": {
+    "marketCap": 2108381462528,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "WIPRO",
+    "yfinance_symbol": "WIPRO.NS"
+  },
+  "WOCKPHARMA.NS": {
+    "marketCap": 226757836800,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "WOCKPHARMA",
+    "yfinance_symbol": "WOCKPHARMA.NS"
+  },
+  "ZEEL.NS": {
+    "marketCap": 86427541504,
+    "sector": "Communication Services",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ZEEL",
+    "yfinance_symbol": "ZEEL.NS"
+  },
+  "ZENSARTECH.NS": {
+    "marketCap": 116654030848,
+    "sector": "Technology",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ZENSARTECH",
+    "yfinance_symbol": "ZENSARTECH.NS"
+  },
+  "ZENTEC.NS": {
+    "marketCap": 150456647680,
+    "sector": "Industrials",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ZENTEC",
+    "yfinance_symbol": "ZENTEC.NS"
+  },
+  "ZYDUSLIFE.NS": {
+    "marketCap": 898566979584,
+    "sector": "Healthcare",
+    "source": "yfinance.info",
+    "status": "ok",
+    "ticker": "ZYDUSLIFE",
+    "yfinance_symbol": "ZYDUSLIFE.NS"
+  }
+}

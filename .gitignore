@@ -26,6 +26,19 @@ dip_buyer_log_*.txt
 # State and Runtime files
 *.json
 !*.example.json
+!paper_trades.json
+!dip_buyer_trades.json
+!dip_buyer_status.json
+!pool_b_history.json
+!pool_b_analytics.json
+!portfolio_summary.json
+!equity_history.json
+!sentiment_scores.json
+!news_sentiment.json
+!social_sentiment.json
+!archive/pool_a_daily_trade_sheet.json
+!archive/xgboost_meta_classifier.json
+!archive/universe_metadata.json
 *.session
 *.session-journal
 

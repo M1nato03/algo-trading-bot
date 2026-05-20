@@ -1,0 +1,660 @@
+{
+  "updated_at": "2026-05-14T09:51:16.536781",
+  "total_stocks": 35,
+  "total_headlines": 112,
+  "social_stocks_loaded": 0,
+  "model": "Gemini-2.0-flash (fallback)",
+  "scores": {
+    "532714": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "HYUNDAI": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "Broker’s Call: Hyundai Motor India (Hold)",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "IRCTC": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "COALINDIA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 4,
+      "headlines_used": [
+        {
+          "title": "Markets snap 3-day losing streak; metals rally as rupee hits fresh low",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "JSW Steel April output dips 1% as Blast Furnace shutdown weighs on production",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Canara Bank Q4 profit dips, UPL, PVR Inox, Shyam Metalics profit rise, ",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "‘In 2026, silver is one of the best investments I own': Robert Kiyosaki backs white metal again",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "BSE": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 1.0,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "BSE: Analysts/Institutional Investor Meet/Con. Call Updates",
+          "source": "NSE Announcements",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "NATIONALUM": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 4,
+      "headlines_used": [
+        {
+          "title": "Markets snap 3-day losing streak; metals rally as rupee hits fresh low",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "JSW Steel April output dips 1% as Blast Furnace shutdown weighs on production",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Canara Bank Q4 profit dips, UPL, PVR Inox, Shyam Metalics profit rise, ",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "‘In 2026, silver is one of the best investments I own': Robert Kiyosaki backs white metal again",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "MAZDOCK": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "MCX": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 1,
+      "headlines_used": [
+        {
+          "title": "Gold, Silver Rates Today LIVE: MCX gold rate above  ₹1.62 lakh on import duty hike, raises smuggling",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "PREMIERENE": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "DIXON": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 3,
+      "headlines_used": [
+        {
+          "title": "Q4 Results Today Highlights: MobiKwik Q4 profit dips q-o-q, Tata Power, Dr Reddy's, Torrent Power, D",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "After a dull Q4, Dixon’s FY27 revenue and volume targets are in focus",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Top Gainers &amp; Losers on May 13: SAIL, Dixon Tech, Vodafone Idea, HPCL, Berger Paints, Ather Ener",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "WAAREEENER": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "APARINDS": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "SUZLON": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "AIIL": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "TRENT": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "HEROMOTOCO": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
+      "headlines_used": [
+        {
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "JBM Auto stock rises 4% on Q4 profit growth",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "PM’s austerity talk sinks jewellery, travel stocks; charges up EV shares",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Canara Bank Q4 profit dips, UPL, PVR Inox, Shyam Metalics profit rise, ",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Ather, JBM Auto, Ola Electric shares surge after PM Modi urges shift away from fuel consumption",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "HEXATRADEX": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "FORCEMOT": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "EICHERMOT": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
+      "headlines_used": [
+        {
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "JBM Auto stock rises 4% on Q4 profit growth",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "PM’s austerity talk sinks jewellery, travel stocks; charges up EV shares",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Canara Bank Q4 profit dips, UPL, PVR Inox, Shyam Metalics profit rise, ",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Ather, JBM Auto, Ola Electric shares surge after PM Modi urges shift away from fuel consumption",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "POLYCAB": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "GODFRYPHLP": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "BLUESTARCO": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "ICICIGI": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "PIIND": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "CIPLA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.85,
+      "headline_count": 2,
+      "headlines_used": [
+        {
+          "title": "Q4 Results Today Live: HPCL posts net profit in FY26; Bharti Airtel, Cipla, Oil India shares in gree",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Cipla Q4 Results: Net profit falls 55% to  ₹554.64 crore, revenue drops 3% YoY; declares dividend of",
+          "source": "LiveMint Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "DRREDDY": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "MARUTI": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.86,
+      "headline_count": 15,
+      "headlines_used": [
+        {
+          "title": "India's IT shares near three‑year low as OpenAI move revives AI fears",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "JBM Auto stock rises 4% on Q4 profit growth",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "PM’s austerity talk sinks jewellery, travel stocks; charges up EV shares",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Q4 Results Today Highlights: Canara Bank Q4 profit dips, UPL, PVR Inox, Shyam Metalics profit rise, ",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        },
+        {
+          "title": "Ather, JBM Auto, Ola Electric shares surge after PM Modi urges shift away from fuel consumption",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": 0.0,
+          "weighted": 0.0
+        }
+      ],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "LUPIN": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "ZFCVINDIA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "MEDANTA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "AIAENG": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "UNOMINDA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "OBEROIRLTY": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "INDHOTEL": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    },
+    "LODHA": {
+      "raw": 0.0,
+      "weighted": 0.0,
+      "credibility_avg": 0.0,
+      "headline_count": 0,
+      "headlines_used": [],
+      "news_score": 0.0,
+      "reddit_score": 0.0,
+      "telegram_score": 0.0,
+      "combined_social_score": 0.0,
+      "total_score": 0.0,
+      "pump_flag": false
+    }
+  }
+}
