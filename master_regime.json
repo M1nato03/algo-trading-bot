@@ -1,0 +1,14 @@
+{
+  "regime": "BULL",
+  "is_bull": true,
+  "is_bear": false,
+  "nifty": 23659.0,
+  "sma200": 25012.9,
+  "gap_pct": -5.41,
+  "timestamp": "2026-05-20T16:16:10.365714+05:30",
+  "source": "live",
+  "pending_regime": "BEAR",
+  "confirmation_count": 1,
+  "regime_changed": false,
+  "warning": "👀 Potential BEAR regime emerging (Day 1/2) — current regime: BULL"
+}

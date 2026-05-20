@@ -1,0 +1,18 @@
+
+======================================================================
+POOL B SCANNER — 2026-05-20 10:46:10 IST
+======================================================================
+  Portfolio loaded | Cash: ₹1.80 L | Vault: ₹50,000.00 | Open positions: 8
+  NIFTY: ₹23,659 | SMA200: ₹25,013 | Gap: -5.41% | 🟢 BULL
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹430.25 | SMA: ₹526.24 (-18.2%) | RSI: 43.4 | Days above SMA: 0 | P&L est: -0.9%
+    📊 HOLD BAJAJFINSV: ₹1,772.00 | SMA: ₹1,959.77 (-9.6%) | RSI: 49.4 | Days above SMA: 0 | P&L est: +0.3%
+    📊 HOLD BAJAJHLDNG: ₹10,468.00 | SMA: ₹11,501.22 (-9.0%) | RSI: 56.2 | Days above SMA: 0 | P&L est: +5.7%
+    📊 HOLD BPCL: ₹293.75 | SMA: ₹329.48 (-10.8%) | RSI: 46.5 | Days above SMA: 0 | P&L est: -0.2%
+    📊 HOLD BHARTIARTL: ₹1,904.90 | SMA: ₹1,959.22 (-2.8%) | RSI: 57.6 | Days above SMA: 0 | P&L est: +8.2%
+    📊 HOLD BLUESTARCO: ₹1,678.10 | SMA: ₹1,826.54 (-8.1%) | RSI: 43.6 | Days above SMA: 0 | P&L est: +1.0%
+    📊 HOLD BRITANNIA: ₹5,344.50 | SMA: ₹5,841.30 (-8.5%) | RSI: 36.6 | Days above SMA: 0 | P&L est: -1.2%
+    📊 HOLD CIPLA: ₹1,399.50 | SMA: ₹1,438.81 (-2.7%) | RSI: 62.3 | Days above SMA: 0 | P&L est: +7.2%
+  Price sync complete: 8 open position(s) marked to market
+  ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.21 L | Open: 8/8
+BULL regime — 0 position(s) exited
