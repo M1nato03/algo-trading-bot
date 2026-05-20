@@ -52,6 +52,7 @@ OLD_POOL_A_CHAMPION_CURVE = (
     REPORTS / "pool_a_champion_adapter" / "old_pool_a_champion_replay_equity_curve.csv"
 )
 V03_EQUITY_CURVE = OUTPUT_DIR / "full_system_v0_3_equity_curve.csv"
+STRATEGY_HEALTH_SNAPSHOT = REPORTS / "strategy_health" / "strategy_health_snapshot.csv"
 
 NIFTY_CACHE = OUTPUT_DIR / "nifty_benchmark_cache.csv"
 GOLD_CACHE = OUTPUT_DIR / "gold_benchmark_cache.csv"
@@ -1062,6 +1063,244 @@ def build_v04_router_sweep(components: pd.DataFrame, states: pd.DataFrame) -> tu
             }
         )
     return pd.DataFrame(rows), v04_router_allocation_table(tables)
+
+
+def load_strategy_health_snapshot() -> pd.DataFrame:
+    df = read_csv_safe(STRATEGY_HEALTH_SNAPSHOT)
+    required = {"engine_name", "health_status", "router_permission", "reason_codes"}
+    if df.empty or not required.issubset(df.columns):
+        raise ValueError(
+            "Cannot build v0.5: strategy health snapshot is missing or invalid. "
+            "Run research/strategy_health_monitor.py first."
+        )
+    return df.copy()
+
+
+def health_lookup(snapshot: pd.DataFrame) -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    for _, row in snapshot.iterrows():
+        engine = str(row.get("engine_name", ""))
+        out[engine] = {
+            "health_status": str(row.get("health_status", "RESEARCH_ONLY")),
+            "router_permission": str(row.get("router_permission", "reports_only")),
+            "reason_codes": str(row.get("reason_codes", "")),
+        }
+    return out
+
+
+def engine_for_component(component: str) -> str:
+    mapping = {
+        "OLD_POOL_A_CHAMPION_ONLY": "OLD_POOL_A_CHAMPION",
+        "POOL_B_RECOVERY_ONLY": "POOL_B_RECOVERY",
+        "LOW_VOL_SECTOR_ONLY": "LOW_VOL_SECTOR_ROTATION",
+        "DEFENSIVE_SLEEVE_BUY_HOLD": "DEFENSIVE_SLEEVE",
+    }
+    return mapping.get(component, component)
+
+
+def allocation_cap_for_health(status: str, desired_weight: float) -> float:
+    status = str(status)
+    if status == "ACTIVE":
+        return desired_weight
+    if status == "REDUCED":
+        return min(desired_weight, 0.50 * desired_weight)
+    if status == "WATCH":
+        return min(desired_weight, 0.05)
+    return 0.0
+
+
+def apply_health_gating_to_weights(
+    desired: dict[str, float],
+    health: dict[str, dict[str, str]],
+) -> tuple[dict[str, float], dict[str, float]]:
+    actual: dict[str, float] = {}
+    removed: dict[str, float] = {}
+    for component in V04_ROUTER_COMPONENTS:
+        desired_weight = float(desired.get(component, 0.0))
+        engine = engine_for_component(component)
+        status = health.get(engine, {}).get("health_status", "RESEARCH_ONLY")
+        allowed = allocation_cap_for_health(status, desired_weight)
+        actual[component] = allowed
+        removed[component] = max(desired_weight - allowed, 0.0)
+
+    actual["cash"] = float(desired.get("cash", 0.0))
+    removed_total = sum(removed.values())
+    sleeve_status = health.get("DEFENSIVE_SLEEVE", {}).get("health_status", "RESEARCH_ONLY")
+    if sleeve_status in {"ACTIVE", "REDUCED"}:
+        actual["DEFENSIVE_SLEEVE_BUY_HOLD"] = actual.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0) + removed_total
+        reallocated = removed_total
+    else:
+        actual["cash"] = actual.get("cash", 0.0) + removed_total
+        reallocated = 0.0
+
+    total = sum(actual.get(component, 0.0) for component in V04_ROUTER_COMPONENTS) + actual.get("cash", 0.0)
+    if total > 0:
+        for component in V04_ROUTER_COMPONENTS + ["cash"]:
+            actual[component] = actual.get(component, 0.0) / total
+    removed["reallocated_to_defensive_sleeve"] = reallocated
+    return actual, removed
+
+
+def build_v05_router_curves(
+    components: pd.DataFrame,
+    states: pd.DataFrame,
+    health_snapshot: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
+    returns = components.pct_change().fillna(0.0)
+    state_series, applied_state = build_applied_state_series(states, components.index)
+    health = health_lookup(health_snapshot)
+
+    allocation_rows: list[dict[str, Any]] = []
+    router_ret: list[float] = []
+    desired_weight_sums = {component: 0.0 for component in V04_ROUTER_COMPONENTS}
+    actual_weight_sums = {component: 0.0 for component in V04_ROUTER_COMPONENTS}
+    removed_weight_sums = {component: 0.0 for component in V04_ROUTER_COMPONENTS}
+
+    for date, state in applied_state.items():
+        desired = state_weights_v04(str(state))
+        actual, removed = apply_health_gating_to_weights(desired, health)
+        daily_return = sum(
+            actual.get(component, 0.0) * returns.loc[date, component]
+            for component in V04_ROUTER_COMPONENTS
+        )
+        router_ret.append(float(daily_return))
+        for component in V04_ROUTER_COMPONENTS:
+            desired_weight_sums[component] += float(desired.get(component, 0.0))
+            actual_weight_sums[component] += float(actual.get(component, 0.0))
+            removed_weight_sums[component] += float(removed.get(component, 0.0))
+        allocation_rows.append(
+            {
+                "Date": date,
+                "state": str(state_series.loc[date]),
+                "applied_state": str(state),
+                "desired_old_pool_a_weight": desired["OLD_POOL_A_CHAMPION_ONLY"],
+                "desired_pool_b_weight": desired["POOL_B_RECOVERY_ONLY"],
+                "desired_low_vol_sector_weight": desired["LOW_VOL_SECTOR_ONLY"],
+                "desired_defensive_sleeve_weight": desired["DEFENSIVE_SLEEVE_BUY_HOLD"],
+                "old_pool_a_weight": actual["OLD_POOL_A_CHAMPION_ONLY"],
+                "pool_b_weight": actual["POOL_B_RECOVERY_ONLY"],
+                "low_vol_sector_weight": actual["LOW_VOL_SECTOR_ONLY"],
+                "defensive_sleeve_weight": actual["DEFENSIVE_SLEEVE_BUY_HOLD"],
+                "cash_weight": actual["cash"],
+                "reallocated_to_defensive_sleeve": removed["reallocated_to_defensive_sleeve"],
+                "exposure_pct": (1.0 - actual["cash"]) * 100.0,
+            }
+        )
+
+    output = pd.DataFrame(index=components.index)
+    output["NIFTY_BUY_HOLD"] = normalize_curve(components["NIFTY_BUY_HOLD"])
+    output["GOLD_BUY_HOLD"] = normalize_curve(components["GOLD_BUY_HOLD"])
+    output["DEFENSIVE_SLEEVE_ONLY"] = normalize_curve(components["DEFENSIVE_SLEEVE_BUY_HOLD"])
+    output["OLD_POOL_A_CHAMPION_ONLY"] = normalize_curve(components["OLD_POOL_A_CHAMPION_ONLY"])
+    output["POOL_B_RECOVERY_ONLY"] = normalize_curve(components["POOL_B_RECOVERY_ONLY"])
+    output["LOW_VOL_SECTOR_ONLY"] = normalize_curve(components["LOW_VOL_SECTOR_ONLY"])
+    output["STATIC_50_OLD_POOL_A_50_DEFENSIVE"] = curve_from_weighted_returns(
+        0.50 * returns["OLD_POOL_A_CHAMPION_ONLY"]
+        + 0.50 * returns["DEFENSIVE_SLEEVE_BUY_HOLD"]
+    )
+    output["FULL_SYSTEM_V0_4_ROUTER"] = build_v04_router_curves(components, states)[0]["FULL_SYSTEM_V0_4_ROUTER"]
+    output["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"] = curve_from_weighted_returns(
+        pd.Series(router_ret, index=components.index)
+    )
+
+    allocation = pd.DataFrame(allocation_rows).set_index("Date")
+    days = max(len(allocation), 1)
+    audit_rows: list[dict[str, Any]] = []
+    for component in V04_ROUTER_COMPONENTS:
+        engine = engine_for_component(component)
+        info = health.get(engine, {})
+        desired_avg = desired_weight_sums[component] / days
+        actual_avg = actual_weight_sums[component] / days
+        removed_avg = removed_weight_sums[component] / days
+        audit_rows.append(
+            {
+                "engine": engine,
+                "component": component,
+                "health_status": info.get("health_status", "RESEARCH_ONLY"),
+                "router_permission": info.get("router_permission", "reports_only"),
+                "desired_allocation_avg": round(desired_avg * 100.0, 2),
+                "actual_allocation_avg": round(actual_avg * 100.0, 2),
+                "capped_or_excluded": bool(removed_avg > 0.000001),
+                "reallocated_to": "DEFENSIVE_SLEEVE" if removed_avg > 0.000001 else "",
+                "reason_codes": info.get("reason_codes", ""),
+            }
+        )
+    for _, row in health_snapshot.iterrows():
+        engine = str(row.get("engine_name", ""))
+        if engine in {item["engine"] for item in audit_rows}:
+            continue
+        audit_rows.append(
+            {
+                "engine": engine,
+                "component": "",
+                "health_status": str(row.get("health_status", "RESEARCH_ONLY")),
+                "router_permission": str(row.get("router_permission", "reports_only")),
+                "desired_allocation_avg": 0.0,
+                "actual_allocation_avg": 0.0,
+                "capped_or_excluded": False,
+                "reallocated_to": "",
+                "reason_codes": str(row.get("reason_codes", "")),
+            }
+        )
+
+    exposure_map = {col: pd.Series(100.0, index=output.index) for col in output.columns}
+    exposure_map["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"] = allocation["exposure_pct"].reindex(output.index).ffill()
+    audit = pd.DataFrame(audit_rows)
+    return output.dropna(how="all"), allocation, audit, exposure_map
+
+
+def build_v05_summary(curves: pd.DataFrame, exposure_map: dict[str, pd.Series]) -> pd.DataFrame:
+    summary_curves = curves.rename(columns={"DEFENSIVE_SLEEVE_ONLY": "DEFENSIVE_SLEEVE_BUY_HOLD"})
+    summary_exposure_map = {
+        ("DEFENSIVE_SLEEVE_BUY_HOLD" if key == "DEFENSIVE_SLEEVE_ONLY" else key): value
+        for key, value in exposure_map.items()
+    }
+    base = build_v03_summary(summary_curves, summary_exposure_map)
+    if base.empty:
+        return base
+    base["variant"] = base["variant"].replace({"DEFENSIVE_SLEEVE_BUY_HOLD": "DEFENSIVE_SLEEVE_ONLY"})
+    old_curve = curves["OLD_POOL_A_CHAMPION_ONLY"] if "OLD_POOL_A_CHAMPION_ONLY" in curves.columns else pd.Series(dtype=float)
+    yearly = yearly_returns_from_curves(curves).set_index("year") if not curves.empty else pd.DataFrame()
+    old_total_cache: dict[str, float] = {}
+    old_dd_cache: dict[str, float] = {}
+    years_beating_old: list[int] = []
+    excess_old: list[float] = []
+    dd_improvement_old: list[float] = []
+    for _, row in base.iterrows():
+        variant = str(row["variant"])
+        curve = pd.to_numeric(curves.get(variant, pd.Series(dtype=float)), errors="coerce").dropna()
+        if curve.empty or old_curve.empty:
+            years_beating_old.append(0)
+            excess_old.append(np.nan)
+            dd_improvement_old.append(np.nan)
+            continue
+        aligned = pd.concat([curve.rename("variant"), old_curve.rename("old")], axis=1).dropna()
+        if len(aligned) < 2:
+            years_beating_old.append(0)
+            excess_old.append(np.nan)
+            dd_improvement_old.append(np.nan)
+            continue
+        old_total = old_total_cache.get(variant)
+        if old_total is None:
+            old_total = total_return_pct(aligned["old"])
+            old_total_cache[variant] = old_total
+        variant_total = total_return_pct(aligned["variant"])
+        old_dd = old_dd_cache.get(variant)
+        if old_dd is None:
+            old_dd = float(drawdown_from_curve(aligned["old"]).min())
+            old_dd_cache[variant] = old_dd
+        variant_dd = float(drawdown_from_curve(aligned["variant"]).min())
+        if variant == "OLD_POOL_A_CHAMPION_ONLY":
+            years_beating_old.append(0)
+        else:
+            yr = yearly[[variant, "OLD_POOL_A_CHAMPION_ONLY"]].dropna() if variant in yearly.columns and "OLD_POOL_A_CHAMPION_ONLY" in yearly.columns else pd.DataFrame()
+            years_beating_old.append(int((yr[variant] > yr["OLD_POOL_A_CHAMPION_ONLY"]).sum()) if not yr.empty else 0)
+        excess_old.append(round(float(variant_total - old_total), 2) if variant_total is not None and old_total is not None else np.nan)
+        dd_improvement_old.append(round(float(variant_dd - old_dd), 2) if old_dd is not None else np.nan)
+    base["years_beating_old_pool_a"] = years_beating_old
+    base["excess_return_vs_old_pool_a_pct"] = excess_old
+    base["drawdown_improvement_vs_old_pool_a_pct"] = dd_improvement_old
+    return base
 
 
 def router_weight(c466: float, sector: float, pool_b: float, sleeve: float, cash: float = 0.0) -> dict[str, float]:
@@ -2089,6 +2328,224 @@ def write_v04_report(
         "- Create a daily sector rotation curve.",
         "",
         "> Research-only disclaimer: this script does not place orders, call execution_router, mutate production JSON state, or change Pool A/Pool B logic.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_v05_html(
+    trust_level: str,
+    summary: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    router = summary[summary["variant"] == "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"]
+    router_line = ""
+    if not router.empty:
+        row = router.iloc[0]
+        router_line = f"Return {row['total_return_pct']}%, Max DD {row['max_drawdown_pct']}%"
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Full System Historical Replay v0.5</title>
+  <style>
+    body {{ font-family: Arial, sans-serif; margin: 28px; line-height: 1.45; color: #1f2933; }}
+    h1, h2 {{ color: #0f172a; }}
+    .badge {{ display: inline-block; padding: 4px 10px; border-radius: 12px; background: #eef2ff; }}
+    img {{ max-width: 100%; border: 1px solid #d9e2ec; margin: 12px 0 28px; }}
+  </style>
+</head>
+<body>
+  <h1>Full System Historical Replay v0.5</h1>
+  <p><strong>Status:</strong> <span class="badge">Research replay with Strategy Health gating</span></p>
+  <p><strong>Trust level:</strong> <span class="badge">{trust_level}</span></p>
+  <p><strong>Router:</strong> {router_line}</p>
+  <h2>Equity Curve</h2>
+  <img src="full_system_v0_5_equity_curve.png" alt="Full system v0.5 equity curve">
+  <h2>Drawdown Curve</h2>
+  <img src="full_system_v0_5_drawdown_curve.png" alt="Full system v0.5 drawdown curve">
+  <h2>State Timeline</h2>
+  <img src="full_system_v0_5_state_timeline.png" alt="Full system v0.5 state timeline">
+  <p><em>Research-only. No live trading, broker routing, or production state mutation.</em></p>
+</body>
+</html>
+"""
+    out_path.write_text(html, encoding="utf-8")
+
+
+def write_v05_report(
+    audit: pd.DataFrame,
+    agent_audit: pd.DataFrame,
+    health_snapshot: pd.DataFrame,
+    health_audit: pd.DataFrame,
+    summary: pd.DataFrame,
+    yearly: pd.DataFrame,
+    chart_validation: pd.DataFrame,
+    allocation: pd.DataFrame,
+    trust_level: str,
+    common_start: pd.Timestamp,
+    common_end: pd.Timestamp,
+    out_path: Path,
+) -> None:
+    def row_dict(variant: str) -> dict[str, Any]:
+        row = summary[summary["variant"] == variant]
+        return row.iloc[0].to_dict() if not row.empty else {}
+
+    router_row = row_dict("FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER")
+    v04_row = row_dict("FULL_SYSTEM_V0_4_ROUTER")
+    old_row = row_dict("OLD_POOL_A_CHAMPION_ONLY")
+    sleeve_row = row_dict("DEFENSIVE_SLEEVE_ONLY")
+    nifty_row = row_dict("NIFTY_BUY_HOLD")
+    gold_row = row_dict("GOLD_BUY_HOLD")
+
+    def total(row: dict[str, Any]) -> float:
+        return float(row.get("total_return_pct", np.nan)) if row else np.nan
+
+    def max_dd(row: dict[str, Any]) -> float:
+        return float(row.get("max_drawdown_pct", np.nan)) if row else np.nan
+
+    beats_nifty = bool(router_row and total(router_row) > total(nifty_row))
+    beats_gold = bool(router_row and total(router_row) > total(gold_row))
+    beats_sleeve = bool(router_row and total(router_row) > total(sleeve_row))
+    beats_old = bool(router_row and total(router_row) > total(old_row))
+    beats_v04 = bool(router_row and total(router_row) > total(v04_row))
+    dd_vs_old = max_dd(router_row) - max_dd(old_row) if router_row and old_row else np.nan
+    dd_vs_v04 = max_dd(router_row) - max_dd(v04_row) if router_row and v04_row else np.nan
+    return_vs_v04 = total(router_row) - total(v04_row) if router_row and v04_row else np.nan
+
+    allocation_example_cols = [
+        "desired_old_pool_a_weight",
+        "desired_pool_b_weight",
+        "desired_low_vol_sector_weight",
+        "desired_defensive_sleeve_weight",
+        "old_pool_a_weight",
+        "pool_b_weight",
+        "low_vol_sector_weight",
+        "defensive_sleeve_weight",
+        "cash_weight",
+    ]
+    allocation_examples = pd.DataFrame()
+    if not allocation.empty:
+        allocation_examples = allocation.groupby("applied_state")[allocation_example_cols].mean().reset_index()
+        for col in allocation_example_cols:
+            allocation_examples[col] = (allocation_examples[col] * 100.0).round(2)
+
+    health_cols = [
+        "engine_name",
+        "health_status",
+        "router_permission",
+        "data_quality_level",
+        "total_return_pct",
+        "max_drawdown_pct",
+        "reason_codes",
+    ]
+    health_snapshot_display = health_snapshot[[col for col in health_cols if col in health_snapshot.columns]].copy()
+    capped = health_audit[health_audit["capped_or_excluded"] == True] if not health_audit.empty else pd.DataFrame()  # noqa: E712
+    excluded = health_audit[
+        health_audit["health_status"].astype(str).isin(["RESEARCH_ONLY", "DISABLED"])
+    ] if not health_audit.empty else pd.DataFrame()
+
+    risk_line = "Health gating impact could not be classified."
+    if router_row and v04_row:
+        if return_vs_v04 >= 0 and dd_vs_v04 >= 0:
+            risk_line = "Health gating improved or preserved return while improving drawdown versus v0.4."
+        elif return_vs_v04 < 0 and dd_vs_v04 >= 0:
+            risk_line = "Health gating reduced risk but constrained return versus v0.4."
+        elif return_vs_v04 >= 0 and dd_vs_v04 < 0:
+            risk_line = "Health gating improved return but increased drawdown versus v0.4."
+        else:
+            risk_line = "Health gating constrained return and did not improve drawdown versus v0.4."
+
+    state_counts = allocation["applied_state"].value_counts().rename_axis("state").reset_index(name="days") if not allocation.empty else pd.DataFrame()
+
+    lines = [
+        "# Full System Historical Replay v0.5",
+        "",
+        "## 1. Executive Verdict",
+        f"FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER is a research replay with Strategy Health Monitor permissions applied. Trust level: **{trust_level}**.",
+        f"Router total return: **{router_row.get('total_return_pct', 'N/A')}%**. Router max drawdown: **{router_row.get('max_drawdown_pct', 'N/A')}%**.",
+        risk_line,
+        "",
+        "## 2. What Changed From v0.4",
+        "v0.4 routed capital to all configured sleeves. v0.5 keeps the same desired state router, then applies Strategy Health permissions before capital is allocated.",
+        "ACTIVE engines keep normal allocation, WATCH engines are capped at 5%, RESEARCH_ONLY engines receive 0% router capital, DISABLED engines receive 0%, and capped/excluded capital flows to the Defensive Sleeve by default.",
+        "",
+        "## 3. Strategy Health Snapshot Used",
+        markdown_table(health_snapshot_display),
+        "",
+        "## 4. Health Gating Rules",
+        "- ACTIVE: normal allocation allowed.",
+        "- REDUCED: capped allocation.",
+        "- WATCH: capped at 5% maximum allocation.",
+        "- DISABLED: zero allocation.",
+        "- RESEARCH_ONLY: reports only, zero router allocation.",
+        "- Removed/capped allocation flows to Defensive Sleeve when the sleeve is ACTIVE or REDUCED.",
+        "",
+        "## 5. Before/After Allocation Examples",
+        markdown_table(allocation_examples),
+        "",
+        "## 6. Health Gating Audit",
+        markdown_table(health_audit),
+        "",
+        "## 7. Variant Summary Table",
+        markdown_table(summary),
+        "",
+        "## 8. Yearly Returns Table",
+        markdown_table(yearly),
+        "",
+        "## 9. 2022 Analysis",
+        f"v0.5 2022 return: **{router_row.get('return_2022_pct', 'N/A')}%**. Old Pool A 2022 return: **{old_row.get('return_2022_pct', 'N/A')}%**. Pool B is capped because it is WATCH, so most removed weak-market allocation flows to Defensive Sleeve.",
+        "",
+        "## 10. 2023 Upside Retention",
+        f"v0.5 2023 return: **{router_row.get('return_2023_pct', 'N/A')}%**. Old Pool A 2023 return: **{old_row.get('return_2023_pct', 'N/A')}%**.",
+        "",
+        "## 11. Drawdown Analysis",
+        f"v0.5 max drawdown: **{router_row.get('max_drawdown_pct', 'N/A')}%**. Old Pool A max drawdown: **{old_row.get('max_drawdown_pct', 'N/A')}%**. v0.4 max drawdown: **{v04_row.get('max_drawdown_pct', 'N/A')}%**.",
+        f"Drawdown improvement versus Old Pool A: **{round(dd_vs_old, 2) if not pd.isna(dd_vs_old) else 'N/A'} pct points**. Drawdown change versus v0.4: **{round(dd_vs_v04, 2) if not pd.isna(dd_vs_v04) else 'N/A'} pct points**.",
+        "",
+        "## 12. Benchmark And Router Comparisons",
+        f"Beats NIFTY: **{beats_nifty}**. Beats Gold: **{beats_gold}**. Beats Defensive Sleeve: **{beats_sleeve}**. Beats Old Pool A: **{beats_old}**. Beats v0.4 router: **{beats_v04}**.",
+        "",
+        "## 13. Risk Constraint Interpretation",
+        risk_line,
+        "If v0.5 lags v0.4, the likely reason is intentional: Low-Vol Sector Rotation is RESEARCH_ONLY and Pool B is capped at WATCH size. This is governance discipline, not a signal rewrite.",
+        "",
+        "## 14. Engines Blocked Or Capped",
+        markdown_table(pd.concat([capped, excluded]).drop_duplicates() if not capped.empty or not excluded.empty else pd.DataFrame()),
+        "",
+        "## 15. Input Source Audit",
+        markdown_table(audit),
+        "",
+        "## 16. Agents And Guardrails",
+        "The v0.3/v0.4 agent treatment is retained. Price-derived regime, volatility, and defensive state inputs can affect routing. Current fundamentals, Reverse DCF, sentiment/news, and LLM review do not alter historical returns because they are not point-in-time safe.",
+        markdown_table(agent_audit),
+        "",
+        "## 17. Defensive State Mix",
+        markdown_table(state_counts),
+        "",
+        "## 18. State Allocation Sample",
+        markdown_table(allocation.reset_index().tail(20)),
+        "",
+        "## 19. Chart Validation",
+        markdown_table(chart_validation),
+        "",
+        "## 20. Limitations",
+        "- This is still a research replay, not production trading logic.",
+        "- Low-Vol Sector Rotation is monthly true and RESEARCH_ONLY, so it is excluded from v0.5 router capital.",
+        "- Pool B Recovery is research-grade and WATCH, so it is capped at 5%.",
+        "- Defensive Sleeve uses audited benchmark curves and adjusted-price assumptions; dividends are not separately booked unless embedded in the source.",
+        "- No point-in-time fundamentals, valuation, sentiment, or LLM judgement is used as historical alpha.",
+        "",
+        "## 21. Trust Level",
+        f"**{trust_level}**. HIGH is not appropriate because v0.5 still includes mixed-frequency comparison curves and Pool B is not yet production-certified.",
+        "",
+        "## 22. Next Tasks",
+        "- Add rolling Strategy Health Monitor history and dynamic health status updates.",
+        "- Certify Pool B replay so POOL_B_RECOVERY can move from WATCH toward ACTIVE.",
+        "- Create a daily sector rotation curve so LOW_VOL_SECTOR_ROTATION can move from RESEARCH_ONLY toward WATCH or ACTIVE.",
+        "- Build v0.6 dynamic health gating using historical health snapshots rather than a single current snapshot.",
+        "",
+        "> Research-only disclaimer: this script does not place orders, call execution_router, mutate production JSON state, or change Pool A/Pool B logic.",
+        f"\nCommon valid component period: **{common_start.strftime('%Y-%m-%d')} to {common_end.strftime('%Y-%m-%d')}**.",
     ]
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -3148,6 +3605,207 @@ def run_historical_replay_v04(start_year: int = DEFAULT_START_YEAR, end_year: in
     print("=" * 72)
 
 
+def run_historical_replay_v05(start_year: int = DEFAULT_START_YEAR, end_year: int = DEFAULT_END_YEAR) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    set_replay_window(start_year, end_year)
+
+    health_snapshot = load_strategy_health_snapshot()
+    old_pool_a = load_old_pool_a_champion_curve()
+    if old_pool_a.curve is None or old_pool_a.curve.empty:
+        raise ValueError("Cannot build v0.5: exact Old Pool A Champion replay curve is missing or unusable.")
+
+    old_pool_a_component = CurveLoadResult(
+        "OLD_POOL_A_CHAMPION_ONLY",
+        old_pool_a.curve,
+        old_pool_a.quality,
+        old_pool_a.source,
+        old_pool_a.notes,
+    )
+    sector_rotation = load_sector_rotation_curve()
+    sector_component = CurveLoadResult(
+        "LOW_VOL_SECTOR_ONLY",
+        sector_rotation.curve,
+        sector_rotation.quality,
+        sector_rotation.source,
+        sector_rotation.notes,
+    )
+    pool_b_recovery, _pool_b_exposure = load_pool_b_recovery_curve()
+    pool_b_component = CurveLoadResult(
+        "POOL_B_RECOVERY_ONLY",
+        pool_b_recovery.curve,
+        pool_b_recovery.quality,
+        pool_b_recovery.source,
+        pool_b_recovery.notes,
+    )
+    nifty = load_or_download_benchmark("^NSEI", NIFTY_CACHE, "NIFTY_BUY_HOLD")
+    gold = load_or_download_benchmark("GOLDBEES.NS", GOLD_CACHE, "GOLD_BUY_HOLD")
+    bharat_bond = load_bharat_bond_curve()
+    defensive_sleeve = build_defensive_sleeve_curve(gold, bharat_bond)
+
+    audit_results = [
+        nifty,
+        gold,
+        bharat_bond,
+        defensive_sleeve,
+        old_pool_a,
+        sector_rotation,
+        pool_b_recovery,
+    ]
+    audit = source_audit_v03(audit_results)
+    agent_audit = build_agent_audit_v03()
+    if "included_in_v0_3" in agent_audit.columns:
+        agent_audit = agent_audit.rename(columns={"included_in_v0_3": "included_in_v0_5"})
+
+    component_results = [
+        nifty,
+        gold,
+        defensive_sleeve,
+        old_pool_a_component,
+        sector_component,
+        pool_b_component,
+    ]
+    components = common_component_frame(component_results)
+    components = components[(components.index >= START_DATE) & (components.index <= END_DATE)].dropna()
+    if components.empty:
+        raise ValueError("Cannot build v0.5: aligned component frame is empty.")
+
+    defensive_states = load_defensive_states()
+    curves, allocation, health_audit, exposure_map = build_v05_router_curves(
+        components=components,
+        states=defensive_states,
+        health_snapshot=health_snapshot,
+    )
+    curves = curves.dropna(how="all")
+    drawdowns = build_drawdown_frame(curves)
+    summary = build_v05_summary(curves, exposure_map)
+    quality_map = {
+        "NIFTY_BUY_HOLD": "DAILY_TRUE",
+        "GOLD_BUY_HOLD": "DAILY_TRUE",
+        "DEFENSIVE_SLEEVE_ONLY": defensive_sleeve.quality,
+        "OLD_POOL_A_CHAMPION_ONLY": "DAILY_TRUE_EXACT_REPLAY",
+        "POOL_B_RECOVERY_ONLY": "DAILY_TRUE_RESEARCH_REPLAY",
+        "LOW_VOL_SECTOR_ONLY": "MONTHLY_TRUE_RESEARCH_ONLY",
+        "STATIC_50_OLD_POOL_A_50_DEFENSIVE": "MIXED_DAILY_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_4_ROUTER": "MIXED_FREQUENCY_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER": "HEALTH_GATED_MIXED_FREQUENCY_RESEARCH_REPLAY",
+    }
+    summary.insert(1, "data_quality", summary["variant"].map(quality_map).fillna("UNKNOWN"))
+    yearly = yearly_returns_from_curves(curves)
+
+    curves.index.name = "Date"
+    drawdowns.index.name = "Date"
+    allocation.index.name = "Date"
+    curves.to_csv(OUTPUT_DIR / "full_system_v0_5_equity_curve.csv")
+    drawdowns.to_csv(OUTPUT_DIR / "full_system_v0_5_drawdown.csv")
+    allocation.to_csv(OUTPUT_DIR / "full_system_v0_5_state_allocation.csv")
+    health_audit.to_csv(OUTPUT_DIR / "full_system_v0_5_health_gating_audit.csv", index=False)
+    yearly.to_csv(OUTPUT_DIR / "full_system_v0_5_yearly_returns.csv", index=False)
+    summary.to_csv(OUTPUT_DIR / "full_system_v0_5_summary.csv", index=False)
+
+    equity_cols = [
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "POOL_B_RECOVERY_ONLY",
+        "LOW_VOL_SECTOR_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]
+    drawdown_cols = [
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]
+    equity_plot = curves[[col for col in equity_cols if col in curves.columns]]
+    drawdown_plot = drawdowns[[col for col in drawdown_cols if col in drawdowns.columns]]
+
+    plot_equity(
+        equity_plot,
+        OUTPUT_DIR / "full_system_v0_5_equity_curve.png",
+        "Full System Historical Replay v0.5 - Health-Gated Equity Curves",
+    )
+    plot_drawdown(
+        drawdown_plot,
+        OUTPUT_DIR / "full_system_v0_5_drawdown_curve.png",
+        "Full System Historical Replay v0.5 - Health-Gated Drawdown",
+    )
+    plot_state_timeline_v03(allocation, OUTPUT_DIR / "full_system_v0_5_state_timeline.png")
+
+    chart_validation = pd.DataFrame(
+        [
+            validate_chart(OUTPUT_DIR / "full_system_v0_5_equity_curve.png", equity_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_5_drawdown_curve.png", drawdown_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_5_state_timeline.png", allocation),
+        ]
+    )
+
+    trust_level = "MEDIUM"
+    if any(audit["quality"].astype(str).str.contains("UNUSABLE|BLOCKED|PARTIAL", regex=True)):
+        trust_level = "LOW"
+    elif sector_rotation.quality == "MONTHLY_TRUE":
+        trust_level = "MEDIUM"
+
+    write_v05_report(
+        audit=audit,
+        agent_audit=agent_audit,
+        health_snapshot=health_snapshot,
+        health_audit=health_audit,
+        summary=summary,
+        yearly=yearly,
+        chart_validation=chart_validation,
+        allocation=allocation,
+        trust_level=trust_level,
+        common_start=curves.index.min(),
+        common_end=curves.index.max(),
+        out_path=OUTPUT_DIR / "full_system_v0_5_report.md",
+    )
+    write_v05_html(trust_level, summary, OUTPUT_DIR / "full_system_v0_5_report.html")
+
+    print("=" * 72)
+    print(" Quant Sniper v8 - Full System Historical Replay v0.5")
+    print("=" * 72)
+    print(f"Common period: {curves.index.min().strftime('%Y-%m-%d')} to {curves.index.max().strftime('%Y-%m-%d')}")
+    print("Variants tested:")
+    for col in curves.columns:
+        print(f"  {col:48s} rows={curves[col].dropna().shape[0]}")
+    print("-" * 72)
+    for name in [
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]:
+        row = summary[summary["variant"] == name]
+        if row.empty:
+            print(f"{name:48s}: unavailable")
+            continue
+        print(
+            f"{name:48s}: return={row.iloc[0]['total_return_pct']:>7.2f}% "
+            f"max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%"
+        )
+    print("-" * 72)
+    print("Health gating audit:")
+    for _, row in health_audit.iterrows():
+        print(
+            f"  {row['engine']:28s} status={row['health_status']:14s} "
+            f"desired={row['desired_allocation_avg']:>6.2f}% "
+            f"actual={row['actual_allocation_avg']:>6.2f}%"
+        )
+    print("-" * 72)
+    print("Chart validation:")
+    for _, row in chart_validation.iterrows():
+        print(f"  {row['file']}: {row['size_bytes']} bytes, >10KB={row['size_gt_10kb']}")
+    print(f"Trust level: {trust_level}")
+    print(f"Output dir : {OUTPUT_DIR}")
+    print("=" * 72)
+
+
 def run_historical_replay() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -3307,7 +3965,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Research-only Full System Historical Replay builder.")
     parser.add_argument(
         "--version",
-        choices=["v0.1", "v0.3", "v0.4"],
+        choices=["v0.1", "v0.3", "v0.4", "v0.5"],
         default="v0.3",
         help="Replay version to generate. Default v0.3 includes Pool B research replay.",
     )
@@ -3333,5 +3991,7 @@ if __name__ == "__main__":
         run_historical_replay()
     elif args.version == "v0.3":
         run_historical_replay_v03(start_year=args.start_year, end_year=args.end_year)
-    else:
+    elif args.version == "v0.4":
         run_historical_replay_v04(start_year=args.start_year, end_year=args.end_year)
+    else:
+        run_historical_replay_v05(start_year=args.start_year, end_year=args.end_year)
