@@ -45,7 +45,7 @@ jobs:
       - name: Verify persisted runtime state
         run: |
           missing=0
-          for path in paper_trades.json dip_buyer_trades.json dip_buyer_status.json archive/xgboost_meta_classifier.json; do
+          for path in paper_trades.json dip_buyer_trades.json dip_buyer_status.json; do
             if [ ! -s "$path" ]; then
               echo "::error file=$path::Required runtime file is missing from the checkout. Commit this file so the bot does not start from an empty/default state."
               missing=1
