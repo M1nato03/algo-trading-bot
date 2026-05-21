@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-05-21T09:53:35.422518",
+  "updated_at": "2026-05-21T12:38:43.746898",
   "score": 26.8,
   "label": "Extreme Fear",
   "components": {
@@ -8,15 +8,15 @@
       "normalized": 73.9
     },
     "nifty_sma_distance": {
-      "raw": -5.41,
-      "normalized": 32.0
+      "raw": -5.45,
+      "normalized": 31.8
     },
     "advance_decline": {
       "raw": 0.368,
       "normalized": 28.1
     },
     "gold_vs_nifty": {
-      "raw": 8.82,
+      "raw": 8.76,
       "normalized": 0.0
     },
     "highs_vs_lows": {
