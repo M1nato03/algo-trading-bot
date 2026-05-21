@@ -89,6 +89,15 @@ Data (Price, Fundamentals, Sentiment)
 - **Can affect execution:** **Research/Paper Gate**.
 - **Future:** Sector-specific volatility states and regime contradiction warnings.
 
+### 5B. HMM Regime Detector Challenger
+**Role:** Detect hidden market regimes as a routing advisor, not direct trade alpha.
+- **Inputs:** NIFTY return, rolling volatility, vol20/vol60 ratio, SMA50/SMA200 distance, 252D drawdown, 20D/60D/120D momentum, optional sector leadership churn, and optional India VIX.
+- **Outputs:** Shadow regime labels such as `BULL_TREND`, `WEAK_BULL_CHOP`, `BEAR_CORRECTION`, and `HIGH_VOL_STRESS`.
+- **Current Status:** P1 research plan only. See `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`.
+- **Risks:** Overfitting, unstable state labels, lagging detection, too many switches, and worse bull participation than simple SMA/trend rules.
+- **Can affect execution:** **No**. It cannot place trades, cannot bypass Strategy Health Monitor, and cannot hard-gate routing until walk-forward evidence proves value.
+- **Future:** Build `research/hmm_regime_detector_experiment.py` as a shadow-label experiment comparing HMM behavior against the current SMA/trend/volatility/defensive-state baseline.
+
 ### 5A. Strategy Health Monitor / Router Governance
 **Role:** Decide whether each engine is allowed normal allocation, capped allocation, shadow-only treatment, or zero allocation.
 - **Inputs:** Trailing returns, drawdown, benchmark-relative excess, regime-specific behavior, underperformance streak, turnover, friction drag, and data freshness or quality status.
@@ -146,7 +155,8 @@ Data (Price, Fundamentals, Sentiment)
 | 5 | Sector Refinement: `SECTOR_DIP_ACTIVE` threshold optimization | Requires expanded universe coverage first |
 | 6 | Post-trade journaling agent | Pending sufficient shadow position sample data |
 | 7 | Dashboard: surface path-dependent volatility and sector activation states | Planned |
-| 8 | Strategy Health Monitor / Router Governance | Designed - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: `research/strategy_health_monitor.py` |
+| 8 | Strategy Health Monitor / Router Governance | Designed - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: rolling health history and router simulations |
+| 9 | HMM Regime Detector Challenger | Planned - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`; next: `research/hmm_regime_detector_experiment.py` |
 
 > [!NOTE]
 > Universe Expansion (item 4) is a prerequisite for Pool B sector-level activation (item 5).

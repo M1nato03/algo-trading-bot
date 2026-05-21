@@ -88,6 +88,9 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
 - Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
+- HMM regime detector research plan: `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`
+  - Current verdict: P1 regime/routing challenger only; shadow labels first, no direct alpha or router control.
+  - Recommended next script: `research/hmm_regime_detector_experiment.py`.
 
 ## Feature Implementation Order
 
@@ -143,6 +146,7 @@ New research priority from Config 466 losing-year forensics:
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
 - **Sector Rotation Experiment Verdict (2026-05-15):** Research prototype done. Baseline sector rotation failed the 2022 diagnostic (Return: -7.06% vs NIFTY: +4.41%) due to chasing unstable rebounds. `LOW_VOL_SECTOR_FILTER` variant improved 2022 to -0.31% but still did not beat NIFTY.
 - **Low-Vol Certification Update (2026-05-21):** Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown and reconciled to the monthly curve within 0.005 pct points. Rebalance audit kept `MONTHLY_BASELINE` as default, rejected plain weekly overtrading, and supports moving `LOW_VOL_SECTOR_ROTATION` from `RESEARCH_ONLY` to `WATCH`, not `ACTIVE`.
+- **HMM Regime Detector Plan:** Treat HMM as P1 regime/routing research only. First implementation should be `research/hmm_regime_detector_experiment.py` with shadow labels, walk-forward refitting, SMA/trend/volatility baseline comparison, and no router authority.
 - **Next Research Priority:** `research/defensive_cash_allocation_experiment.py`. The 2022 forensics prove that when broad leadership fails, cash preservation is the superior risk-mitigation layer.
 - **Status (2026-05-15):** Detailed implementation spec created: `docs/strategy_dossiers/DEFENSIVE_CASH_ALLOCATION_EXPERIMENT_SPEC.md`. Implementation is next.
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
@@ -168,6 +172,7 @@ New research priority from Config 466 losing-year forensics:
 | Walk-forward portfolio simulation | partial |
 | Feature importance telemetry | partial |
 | Delivery percentage Z-score | partial |
+| Hidden Markov regime detector | missing (P1 research plan complete) |
 
 Near action:
 
@@ -225,7 +230,7 @@ These are powerful but dangerous if rushed. They belong after stabilization, his
 
 | Feature | Status |
 |---|---|
-| Hidden Markov regime engine | missing |
+| Hidden Markov regime engine | moved to P1 regime/routing research |
 | Grid/Sector Matrix multi-brain setup | missing |
 | Walk-forward optimization scheduler | partial |
 | SMOTE for crash data | missing |
