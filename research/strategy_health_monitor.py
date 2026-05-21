@@ -27,6 +27,10 @@ C466_SUMMARY = REPORTS / "portfolio_simulation" / "portfolio_simulation_summary.
 FULL_SYSTEM_V04_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_4_summary.csv"
 POOL_B_CURVE = REPORTS / "pool_b_production_replay" / "pool_b_production_equity_curve.csv"
 SECTOR_CURVE = REPORTS / "sector_rotation" / "sector_rotation_equity_curve.csv"
+LOW_VOL_DAILY_CURVE = REPORTS / "sector_rotation_daily" / "low_vol_sector_daily_equity_curve.csv"
+LOW_VOL_DAILY_SUMMARY = REPORTS / "sector_rotation_daily" / "low_vol_sector_daily_summary.csv"
+LOW_VOL_REBALANCE_SUMMARY = REPORTS / "sector_rotation_rebalance" / "low_vol_rebalance_summary.csv"
+LOW_VOL_REBALANCE_REPORT = REPORTS / "sector_rotation_rebalance" / "low_vol_rebalance_report.md"
 NIFTY_CACHE = REPORTS / "full_system_replay" / "nifty_benchmark_cache.csv"
 GOLD_CACHE = REPORTS / "full_system_replay" / "gold_benchmark_cache.csv"
 BHARAT_BOND_CACHE = REPORTS / "full_system_replay" / "bharat_bond_benchmark_cache.csv"
@@ -247,6 +251,10 @@ def build_input_inventory() -> pd.DataFrame:
         FULL_SYSTEM_V04_SUMMARY,
         POOL_B_CURVE,
         SECTOR_CURVE,
+        LOW_VOL_DAILY_CURVE,
+        LOW_VOL_DAILY_SUMMARY,
+        LOW_VOL_REBALANCE_SUMMARY,
+        LOW_VOL_REBALANCE_REPORT,
         NIFTY_CACHE,
         GOLD_CACHE,
         BHARAT_BOND_CACHE,
@@ -385,6 +393,9 @@ def classify_health(engine_name: str, metrics: dict[str, Any]) -> tuple[str, str
         return "RESEARCH_ONLY", "|".join(dict.fromkeys(reasons))
 
     if engine_name == "LOW_VOL_SECTOR_ROTATION":
+        if "DAILY_MTM_RECONSTRUCTED" in reasons and "MONTHLY_BASELINE_VALIDATED" in reasons:
+            reasons.append("WATCH_NOT_ACTIVE_DUE_TO_DATA_BIAS")
+            return "WATCH", "|".join(dict.fromkeys(reasons))
         if pd.notna(trailing_6m) and float(trailing_6m) > 0:
             reasons.append("MONTHLY_CURVE_STRONG_RECENT")
             return "WATCH", "|".join(dict.fromkeys(reasons))
@@ -411,6 +422,7 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     c466_curve = load_curve(C466_CURVE, "date", ["total_equity"])
     pool_b_curve = load_curve(POOL_B_CURVE, "Date", ["total_equity"])
     sector_curve = load_curve(SECTOR_CURVE, "date", ["LOW_VOL_SECTOR_FILTER"])
+    low_vol_daily_curve = load_curve(LOW_VOL_DAILY_CURVE, "date", ["equity"])
     gold_curve = load_curve(GOLD_CACHE, "Date", ["Close"])
     bond_curve = load_curve(BHARAT_BOND_CACHE, "Date", ["Close"])
 
@@ -492,16 +504,42 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     records.append(pool_b_metrics)
 
     sector_v04 = load_summary_row(full_summary, "LOW_VOL_SECTOR_ONLY")
+    low_vol_daily_summary = read_csv_safe(LOW_VOL_DAILY_SUMMARY)
+    low_vol_rebalance_summary = read_csv_safe(LOW_VOL_REBALANCE_SUMMARY)
+    low_vol_daily_row = first_row(low_vol_daily_summary)
+    monthly_baseline = load_summary_row(low_vol_rebalance_summary, "MONTHLY_BASELINE")
+    weekly_row = load_summary_row(low_vol_rebalance_summary, "WEEKLY")
+    sector_reasons = ["MONTHLY_CURVE"]
+    if low_vol_daily_row is not None and not low_vol_daily_curve.empty:
+        if str(low_vol_daily_row.get("daily_curve_quality_label", "")) == "DAILY_MTM_RECONSTRUCTED":
+            sector_reasons.append("DAILY_MTM_RECONSTRUCTED")
+        if str(low_vol_daily_row.get("recommended_health_status", "")) == "WATCH":
+            sector_reasons.append("DAILY_MTM_WATCH_RECOMMENDED")
+        sector_reasons.extend(["POINT_IN_TIME_CONSTITUENTS_NOT_CERTIFIED", "CURRENT_UNIVERSE_BIAS", "CORPORATE_ACTION_GUARD_PARTIAL"])
+    if monthly_baseline is not None:
+        sector_reasons.append("MONTHLY_BASELINE_VALIDATED")
+    if weekly_row is not None:
+        try:
+            if float(weekly_row.get("total_return_pct", 0)) < 50 or int(weekly_row.get("whipsaw_count", 0)) > 100:
+                sector_reasons.append("WEEKLY_OVERTRADE_REJECTED")
+        except Exception:
+            pass
+    sector_curve_for_health = low_vol_daily_curve if not low_vol_daily_curve.empty else sector_curve
+    sector_quality = (
+        str(low_vol_daily_row.get("daily_curve_quality_label", "DAILY_MTM_RECONSTRUCTED"))
+        if low_vol_daily_row is not None and not low_vol_daily_curve.empty
+        else str(sector_v04.get("data_quality", "MONTHLY_TRUE")) if sector_v04 is not None else "MONTHLY_TRUE"
+    )
     sector_metrics = summarize_engine(
         "LOW_VOL_SECTOR_ROTATION",
-        sector_curve,
-        str(sector_v04.get("data_quality", "MONTHLY_TRUE")) if sector_v04 is not None else "MONTHLY_TRUE",
+        sector_curve_for_health,
+        sector_quality,
         nifty_curve,
-        extra_reason_codes=["MONTHLY_CURVE"],
-        explicit_total_return=float(sector_v04["total_return_pct"]) if sector_v04 is not None else None,
-        explicit_cagr=float(sector_v04["cagr_pct"]) if sector_v04 is not None else None,
-        explicit_max_dd=float(sector_v04["max_drawdown_pct"]) if sector_v04 is not None else None,
-        explicit_rd_score=float(sector_v04["return_drawdown_score"]) if sector_v04 is not None else None,
+        extra_reason_codes=sector_reasons,
+        explicit_total_return=float(low_vol_daily_row["total_return_pct"]) if low_vol_daily_row is not None and "total_return_pct" in low_vol_daily_row else float(sector_v04["total_return_pct"]) if sector_v04 is not None else None,
+        explicit_cagr=float(low_vol_daily_row["cagr_pct"]) if low_vol_daily_row is not None and "cagr_pct" in low_vol_daily_row else float(sector_v04["cagr_pct"]) if sector_v04 is not None else None,
+        explicit_max_dd=float(low_vol_daily_row["max_drawdown_pct"]) if low_vol_daily_row is not None and "max_drawdown_pct" in low_vol_daily_row else float(sector_v04["max_drawdown_pct"]) if sector_v04 is not None else None,
+        explicit_rd_score=float(low_vol_daily_row["return_drawdown_score"]) if low_vol_daily_row is not None and "return_drawdown_score" in low_vol_daily_row else float(sector_v04["return_drawdown_score"]) if sector_v04 is not None else None,
         explicit_benchmark_excess=float(sector_v04["excess_return_vs_nifty_pct"]) if sector_v04 is not None else None,
     )
     status, reasons = classify_health("LOW_VOL_SECTOR_ROTATION", sector_metrics)
@@ -641,7 +679,7 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
         f"History file rows after append: **{len(history)}**.",
         "",
         "## 10. Data Limitations",
-        "- `LOW_VOL_SECTOR_ROTATION` still uses a monthly curve.",
+        "- `LOW_VOL_SECTOR_ROTATION` now has a reconstructed daily MTM curve and rebalance audit, but remains WATCH because point-in-time sector constituents, survivorship/current-universe bias, and corporate-action guard coverage are not fully certified.",
         "- `POOL_B_RECOVERY` remains research-grade until production-faithful replay is certified.",
         "- `C466_CHALLENGER` has evidence, but not champion-replacement evidence on the same battlefield.",
         "- `FUTURE_*` engines are placeholders only and intentionally remain report-only.",

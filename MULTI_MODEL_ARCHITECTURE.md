@@ -57,10 +57,10 @@ Data (Price, Fundamentals, Sentiment)
 **Role:** Complement Config 466 during choppy weak-bull environments where benchmark leadership rotates and individual 52-week breakouts fail.
 - **Inputs:** Sector breadth, sector 20D/60D/120D momentum, sector SMA distance, sector volatility state, liquidity and data guards.
 - **Outputs:** Top ranked sectors, sector exposure suggestion, and research-only sector watchlist.
-- **Current Status:** Designed only. See `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`.
+- **Current Status:** `WATCH` candidate after daily MTM reconstruction and rebalance-frequency audit. Monthly remains the default; plain weekly overtraded badly.
 - **Risks:** Sector leadership whipsaw, overfitting to 2022, and stale sector mappings.
-- **Can affect execution:** **Research Only**.
-- **Future:** Build `research/sector_rotation_relative_strength_experiment.py` and test 2022 first.
+- **Can affect execution:** **Shadow / tiny paper only** through Strategy Health governance; not `ACTIVE`.
+- **Future:** Certify point-in-time sector constituents, survivorship bias, and corporate-action guard coverage before any larger router allocation.
 
 ### 3. Fundamental Quality Model
 **Role:** Provide a defensive gate to exclude technically attractive but fundamentally deteriorating stocks.
@@ -93,10 +93,10 @@ Data (Price, Fundamentals, Sentiment)
 **Role:** Decide whether each engine is allowed normal allocation, capped allocation, shadow-only treatment, or zero allocation.
 - **Inputs:** Trailing returns, drawdown, benchmark-relative excess, regime-specific behavior, underperformance streak, turnover, friction drag, and data freshness or quality status.
 - **Outputs:** `ACTIVE`, `REDUCED`, `WATCH`, `DISABLED`, `RESEARCH_ONLY`.
-- **Current Status:** Design only.
+- **Current Status:** Research monitor implemented. `LOW_VOL_SECTOR_ROTATION` is now classified as `WATCH` when daily MTM and rebalance audit outputs are present.
 - **Design Dossier:** `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`
 - **Can affect execution:** **Future Router Governance Only** after research-only implementation and validation.
-- **Future:** Build `research/strategy_health_monitor.py` to generate health snapshots and history without changing production routing.
+- **Future:** Add rolling Strategy Health history and research-only router simulations that enforce `WATCH` caps without changing production routing.
 
 ### 6. Sentiment / News Model
 **Role:** Augment technical data with sentiment from news, social media, and broader market chatter.

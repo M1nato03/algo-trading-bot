@@ -83,8 +83,8 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: integrate the old champion through a research-only adapter interface before any router or dashboard execution changes.
   - Recommended next script: `research/old_pool_a_champion_adapter.py`.
 - Strategy Health Monitor and Router Governance design: `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`
-  - Current verdict: the project now has enough engines that router governance must become explicit.
-  - Recommended next script: `research/strategy_health_monitor.py`.
+  - Current verdict: governance monitor exists; Low-Vol Sector Rotation can move to `WATCH` after daily MTM and rebalance-frequency audits, but not `ACTIVE`.
+  - Recommended next script: rolling Strategy Health history / router simulation that respects WATCH caps.
 - Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
@@ -97,7 +97,7 @@ These features protect the current paper system and support the next evidence-ba
 
 | Feature | Status | Why It Is P0 |
 |---|---|---|
-| Strategy health monitor / router governance | missing | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
+| Strategy health monitor / router governance | partial | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
 | Pool A Champion preservation / old edge migration | missing | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
 | Old Pool A Champion adapter interface | missing | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
@@ -142,6 +142,7 @@ New research priority from Config 466 losing-year forensics:
 
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
 - **Sector Rotation Experiment Verdict (2026-05-15):** Research prototype done. Baseline sector rotation failed the 2022 diagnostic (Return: -7.06% vs NIFTY: +4.41%) due to chasing unstable rebounds. `LOW_VOL_SECTOR_FILTER` variant improved 2022 to -0.31% but still did not beat NIFTY.
+- **Low-Vol Certification Update (2026-05-21):** Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown and reconciled to the monthly curve within 0.005 pct points. Rebalance audit kept `MONTHLY_BASELINE` as default, rejected plain weekly overtrading, and supports moving `LOW_VOL_SECTOR_ROTATION` from `RESEARCH_ONLY` to `WATCH`, not `ACTIVE`.
 - **Next Research Priority:** `research/defensive_cash_allocation_experiment.py`. The 2022 forensics prove that when broad leadership fails, cash preservation is the superior risk-mitigation layer.
 - **Status (2026-05-15):** Detailed implementation spec created: `docs/strategy_dossiers/DEFENSIVE_CASH_ALLOCATION_EXPERIMENT_SPEC.md`. Implementation is next.
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.

@@ -41,7 +41,7 @@ Notes:
 - `OLD_POOL_A_CHAMPION` is the current proven Pool A Champion.
 - `C466_CHALLENGER` remains a challenger or satellite until it beats the champion on the same battlefield.
 - `POOL_B_RECOVERY` remains research-grade until production-faithful replay is certified.
-- `LOW_VOL_SECTOR_ROTATION` remains monthly-curve research until a stronger daily-quality implementation exists.
+- `LOW_VOL_SECTOR_ROTATION` now has a reconstructed daily MTM curve and rebalance-frequency audit, so it can be treated as `WATCH`, not `ACTIVE`.
 - `DEFENSIVE_SLEEVE` is not an alpha engine in the usual sense, but it must still be health-monitored because defensive sleeves can dominate results and hide weak offensive sleeves.
 
 ## 3. Health States
@@ -80,7 +80,7 @@ Interpretation notes:
 
 - Trade-based engines such as `OLD_POOL_A_CHAMPION`, `C466_CHALLENGER`, and `POOL_B_RECOVERY` should be evaluated using both trade metrics and equity metrics.
 - Allocation sleeves such as `DEFENSIVE_SLEEVE` should be evaluated mainly by drawdown containment, crisis behavior, and benchmark-relative role fit, not by trade win rate.
-- Research models such as `LOW_VOL_SECTOR_ROTATION` should include data-frequency warnings, because monthly curves should not be treated as equal to daily production-faithful curves.
+- Research models such as `LOW_VOL_SECTOR_ROTATION` should include data-frequency and point-in-time warnings, because reconstructed daily MTM curves are still not equal to daily production-faithful, point-in-time curves.
 
 ## 5. Promotion and Demotion Rules
 
@@ -174,8 +174,8 @@ Recommended starting statuses for the current project state:
 - `POOL_B_RECOVERY`: `RESEARCH_ONLY`
   Notes: promising and useful, but production-faithful replay still needs certification before router governance should treat it as normal live-paper eligible
 
-- `LOW_VOL_SECTOR_ROTATION`: `RESEARCH_ONLY`
-  Notes: useful conceptually, but current curve is monthly true and still not daily-certifiable
+- `LOW_VOL_SECTOR_ROTATION`: `WATCH`
+  Notes: daily MTM is reconstructed and reconciles with the monthly baseline, monthly remains the default rebalance frequency, plain weekly overtraded badly, and the engine is not `ACTIVE` because point-in-time sector constituents, survivorship/current-universe bias, and corporate-action guard coverage remain incomplete
 
 - `DEFENSIVE_SLEEVE`: `ACTIVE`
   Notes: active defensive allocation sleeve, benchmarked and already meaningful in replay behavior
@@ -199,7 +199,7 @@ Guardrails for future implementation:
 - Do not use current fundamentals or DCF outputs as point-in-time alpha.
 - Do not let a strong benchmark year alone justify promotion.
 - Do not let a weak benchmark year alone hide absolute strategy failure.
-- Do not treat monthly research curves as equal to daily production-faithful sleeves.
+- Do not treat reconstructed daily MTM research curves as equal to daily production-faithful sleeves.
 
 ## 9. Governance Philosophy
 
