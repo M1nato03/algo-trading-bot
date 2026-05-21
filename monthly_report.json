@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-05-21 09:55:01",
+  "months": [
+    {
+      "month": "2026-04",
+      "trades": 4,
+      "winners": 4,
+      "losers": 0,
+      "win_rate_pct": 100.0,
+      "total_pnl": 10963.9,
+      "best_performer": "ADANIENT",
+      "best_pnl": 3443.17,
+      "best_pnl_pct": 18.75,
+      "worst_performer": "360ONE",
+      "worst_pnl": 2202.81,
+      "worst_pnl_pct": 11.04,
+      "capital_deployed": 76330.75,
+      "capital_util_pct": 15.3
+    },
+    {
+      "month": "2026-05",
+      "trades": 1,
+      "winners": 1,
+      "losers": 0,
+      "win_rate_pct": 100.0,
+      "total_pnl": 1697.72,
+      "best_performer": "BAJFINANCE",
+      "best_pnl": 1697.72,
+      "best_pnl_pct": 8.55,
+      "worst_performer": "BAJFINANCE",
+      "worst_pnl": 1697.72,
+      "worst_pnl_pct": 8.55,
+      "capital_deployed": 19877.06,
+      "capital_util_pct": 4.0
+    }
+  ]
+}
