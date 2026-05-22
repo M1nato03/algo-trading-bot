@@ -141,8 +141,8 @@ These features protect the current paper system and support the next evidence-ba
 
 Near action:
 
-1. Build cross-engine turnover/cost sensitivity reporting for v0.7 and all component sleeves.
-2. Roll out the Data Freshness Guard across major research reports and resolve current data-quality failures.
+1. Build cross-engine turnover/cost sensitivity reporting for v0.7 and all component sleeves. Completed via `research/turnover_cost_sensitivity_report.py` and `research/turnover_cost_model_sanity_audit.py`.
+2. Roll out the Data Freshness Guard across major research reports and resolve current data-quality failures. Initial rollout completed via `research/research_data_freshness_rollout.py`; current stale gates must be resolved before promotion.
 3. Create the Corporate Action/Data Guard promotion checklist before any broader router trust claim.
 4. Run the deeper Pool B production-certification pass while keeping production Pool B exits unchanged.
 5. Persist HMM_3_TRAIN_EXPANDING daily state/posture curves and rerun robustness before reconsidering it.

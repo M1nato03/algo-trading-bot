@@ -9,6 +9,18 @@ Use `research/data_freshness_guard.py` for reusable checks:
 - `summarize_freshness(symbols, status_date)` creates a table with `symbol`, `status_date`, `latest_available_date`, `lag_days`, `stale_data`, `missing_data`, and forward-window availability.
 - `format_markdown_freshness_section(summary)` renders the freshness table for research reports.
 
+## Centralized Rollout
+
+Use `research/research_data_freshness_rollout.py` for the cross-report audit. It scans major research areas and writes:
+
+- `reports/data_freshness/research_data_freshness_inventory.csv`
+- `reports/data_freshness/research_data_freshness_issues.csv`
+- `reports/data_freshness/research_data_freshness_by_strategy.csv`
+- `reports/data_freshness/research_data_freshness_gate_summary.csv`
+- `reports/data_freshness/research_data_freshness_report.md`
+
+The rollout classifies files as `DAILY_MARKET_DATA`, `WEEKLY_RESEARCH`, `MONTHLY_REBALANCE`, `STATIC_DESIGN_DOC`, `HISTORICAL_BACKTEST_ARCHIVE`, or `UNKNOWN`. Promotion-oriented research should require a `PASS` freshness gate for the current report chain before it is used as governance evidence.
+
 ## Conservative Rule
 
 Stale data must force a conservative recommendation. A report may keep collecting evidence, but it should not promote a guard, strategy, or execution rule when the symbols being evaluated have stale or missing OHLCV data.
