@@ -56,6 +56,10 @@ STRATEGY_HEALTH_SNAPSHOT = REPORTS / "strategy_health" / "strategy_health_snapsh
 HMM_REGIME_STATES = REPORTS / "hmm_regime" / "hmm_regime_states.csv"
 HMM_RECOVERY_FEATURES = REPORTS / "hmm_regime" / "hmm_recovery_confirmation_features.csv"
 HMM_BULL_TUNING_SUMMARY = REPORTS / "hmm_regime" / "hmm_bull_tuning_summary.csv"
+HMM_TRAIN_EXPANDING_POSTURE = REPORTS / "hmm_regime" / "hmm_3_train_expanding_daily_posture.csv"
+HMM_TRAIN_EXPANDING_EQUITY = REPORTS / "hmm_regime" / "hmm_3_train_expanding_equity_curve.csv"
+TURNOVER_ENGINE_SUMMARY = REPORTS / "turnover_cost" / "turnover_cost_engine_summary.csv"
+TURNOVER_COST_SCENARIOS = REPORTS / "turnover_cost" / "turnover_cost_model_scenarios.csv"
 
 NIFTY_CACHE = OUTPUT_DIR / "nifty_benchmark_cache.csv"
 GOLD_CACHE = OUTPUT_DIR / "gold_benchmark_cache.csv"
@@ -5623,6 +5627,639 @@ def run_historical_replay_v07(start_year: int = DEFAULT_START_YEAR, end_year: in
     print("=" * 72)
 
 
+V08_VARIANT_ORDER = [
+    "OLD_POOL_A_FREE_RUN",
+    "POOL_A_HMM_RECOVERY_SCORE_SOFT",
+    "POOL_A_HMM_RECOVERY_SCORE_STRICT",
+    "POOL_A_HMM_TRAIN_EXPANDING_SOFT",
+    "POOL_A_HMM_TRAIN_EXPANDING_STRICT",
+    "V0_8_SIMPLE_CORE",
+    "V0_8_CORE_PLUS_POOLB_5",
+    "V0_8_CORE_PLUS_POOLB_10",
+    "V0_8_CORE_PLUS_LOWVOL_5",
+    "V0_8_CORE_PLUS_POOLB_LOWVOL_5_EACH",
+    "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10",
+    "FULL_SYSTEM_V0_4_ROUTER",
+    "DEFENSIVE_SLEEVE_ONLY",
+    "NIFTY_BUY_HOLD",
+    "GOLD_BUY_HOLD",
+]
+
+
+V08_INTERNAL_COMPONENTS = [
+    "OLD_POOL_A_CHAMPION_ONLY",
+    "POOL_B_RECOVERY_ONLY",
+    "LOW_VOL_SECTOR_ONLY",
+    "DEFENSIVE_SLEEVE_ONLY",
+]
+
+
+def load_v08_components() -> pd.DataFrame:
+    df = read_csv_safe(OUTPUT_DIR / "full_system_v0_7_equity_curve.csv")
+    required = {
+        "Date",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "POOL_B_RECOVERY_ONLY",
+        "LOW_VOL_SECTOR_ONLY",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    }
+    if df.empty or not required.issubset(df.columns):
+        raise ValueError("Cannot build v0.8: full_system_v0_7_equity_curve.csv is missing required curves.")
+    df = normalize_date_index(df, "Date")
+    out = pd.DataFrame(index=df.index)
+    for col in required - {"Date"}:
+        out[col] = pd.to_numeric(df[col], errors="coerce")
+    return out.dropna()
+
+
+def load_hmm_train_expanding_posture() -> tuple[pd.Series, pd.Timestamp, pd.Timestamp]:
+    df = read_csv_safe(HMM_TRAIN_EXPANDING_POSTURE)
+    if df.empty or "date" not in df.columns:
+        raise ValueError("Cannot build v0.8: HMM_3_TRAIN_EXPANDING daily posture file is missing.")
+    posture_col = "applied_posture" if "applied_posture" in df.columns else "allocation_posture"
+    if posture_col not in df.columns:
+        raise ValueError("Cannot build v0.8: HMM_3_TRAIN_EXPANDING posture file has no posture column.")
+    df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.tz_localize(None)
+    df = df.dropna(subset=["date"]).sort_values("date").drop_duplicates("date", keep="last")
+    posture = df.set_index("date")[posture_col].astype(str).replace({"nan": np.nan}).dropna()
+    if posture.empty:
+        raise ValueError("Cannot build v0.8: HMM_3_TRAIN_EXPANDING posture has no valid rows.")
+    return posture, pd.Timestamp(posture.index.min()), pd.Timestamp(posture.index.max())
+
+
+def load_v08_ge4_applied_posture(index: pd.Index) -> pd.Series:
+    ge4 = reconstruct_hmm_ge4_posture(index)
+    return ge4["hmm_posture"].reindex(index).ffill().shift(1).fillna("DEFENSIVE_TILT").astype(str)
+
+
+def align_v08_components_to_common_period(components: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    train_posture, train_start, train_end = load_hmm_train_expanding_posture()
+    common = components[(components.index >= max(START_DATE, train_start)) & (components.index <= min(END_DATE, train_end))].copy()
+    common = common.dropna()
+    if common.empty:
+        raise ValueError("Cannot build v0.8: no common period across v0.7 curves and persisted HMM train-expanding posture.")
+    train_applied = train_posture.reindex(common.index).ffill()
+    common = common[train_applied.notna()]
+    train_applied = train_applied.reindex(common.index).ffill()
+    if common.empty or train_applied.isna().all():
+        raise ValueError("Cannot build v0.8: HMM train-expanding posture cannot be aligned to component curves.")
+    return common, train_applied.astype(str)
+
+
+def build_v08_pool_a_hmm_variant(
+    name: str,
+    components: pd.DataFrame,
+    posture: pd.Series,
+    strict: bool,
+    pool_b_weight: float = 0.0,
+    low_vol_weight: float = 0.0,
+) -> tuple[pd.Series, pd.DataFrame]:
+    returns = components[V08_INTERNAL_COMPONENTS].pct_change().fillna(0.0)
+    pool_b_weight = max(float(pool_b_weight), 0.0)
+    low_vol_weight = max(float(low_vol_weight), 0.0)
+    old_base = max(1.0 - pool_b_weight - low_vol_weight, 0.0)
+    base_risk_sum = old_base + pool_b_weight + low_vol_weight
+    if base_risk_sum <= 0:
+        old_base = 1.0
+        base_risk_sum = 1.0
+    old_base /= base_risk_sum
+    pool_b_weight /= base_risk_sum
+    low_vol_weight /= base_risk_sum
+
+    daily_returns: list[float] = []
+    rows: list[dict[str, Any]] = []
+    aligned_posture = posture.reindex(components.index).ffill().fillna("DEFENSIVE_TILT").astype(str)
+    for date in components.index:
+        p = str(aligned_posture.loc[date])
+        scaler = hmm_posture_scaler(p, strict=strict)
+        old_w = old_base * scaler
+        pool_b_w = pool_b_weight * scaler
+        low_vol_w = low_vol_weight * scaler
+        defensive_w = max(1.0 - old_w - pool_b_w - low_vol_w, 0.0)
+        weight_sum = old_w + pool_b_w + low_vol_w + defensive_w
+        if weight_sum > 0:
+            old_w, pool_b_w, low_vol_w, defensive_w = [x / weight_sum for x in [old_w, pool_b_w, low_vol_w, defensive_w]]
+        daily_return = (
+            old_w * returns.loc[date, "OLD_POOL_A_CHAMPION_ONLY"]
+            + pool_b_w * returns.loc[date, "POOL_B_RECOVERY_ONLY"]
+            + low_vol_w * returns.loc[date, "LOW_VOL_SECTOR_ONLY"]
+            + defensive_w * returns.loc[date, "DEFENSIVE_SLEEVE_ONLY"]
+        )
+        daily_returns.append(float(daily_return))
+        rows.append(
+            {
+                "Date": date,
+                "variant": name,
+                "hmm_posture": p,
+                "hmm_scaler": scaler,
+                "old_pool_a_weight": old_w,
+                "pool_b_weight": pool_b_w,
+                "low_vol_sector_weight": low_vol_w,
+                "defensive_sleeve_weight": defensive_w,
+                "cash_weight": 0.0,
+                "daily_return": float(daily_return),
+                "pool_b_cap_pct": round(pool_b_weight * 100.0, 2),
+                "low_vol_cap_pct": round(low_vol_weight * 100.0, 2),
+                "source_hmm": "HMM_3_TRAIN_EXPANDING" if "TRAIN_EXPANDING" in name or name.startswith("V0_8") else "HMM_3_STATE_RECOVERY_SCORE_GE_4",
+                "scaler_mode": "STRICT" if strict else "SOFT",
+            }
+        )
+    return curve_from_weighted_returns(pd.Series(daily_returns, index=components.index)), pd.DataFrame(rows).set_index("Date")
+
+
+def build_v08_static_variant(
+    name: str,
+    components: pd.DataFrame,
+    weights: dict[str, float],
+) -> tuple[pd.Series, pd.DataFrame]:
+    returns = components[V08_INTERNAL_COMPONENTS].pct_change().fillna(0.0)
+    daily_returns: list[float] = []
+    rows: list[dict[str, Any]] = []
+    for date in components.index:
+        daily_return = sum(float(weights.get(component, 0.0)) * returns.loc[date, component] for component in V08_INTERNAL_COMPONENTS)
+        daily_returns.append(float(daily_return))
+        rows.append(
+            {
+                "Date": date,
+                "variant": name,
+                "hmm_posture": "NO_HMM",
+                "hmm_scaler": 1.0,
+                "old_pool_a_weight": float(weights.get("OLD_POOL_A_CHAMPION_ONLY", 0.0)),
+                "pool_b_weight": float(weights.get("POOL_B_RECOVERY_ONLY", 0.0)),
+                "low_vol_sector_weight": float(weights.get("LOW_VOL_SECTOR_ONLY", 0.0)),
+                "defensive_sleeve_weight": float(weights.get("DEFENSIVE_SLEEVE_ONLY", 0.0)),
+                "cash_weight": 0.0,
+                "daily_return": float(daily_return),
+                "pool_b_cap_pct": round(float(weights.get("POOL_B_RECOVERY_ONLY", 0.0)) * 100.0, 2),
+                "low_vol_cap_pct": round(float(weights.get("LOW_VOL_SECTOR_ONLY", 0.0)) * 100.0, 2),
+                "source_hmm": "NONE",
+                "scaler_mode": "NONE",
+            }
+        )
+    return curve_from_weighted_returns(pd.Series(daily_returns, index=components.index)), pd.DataFrame(rows).set_index("Date")
+
+
+def build_v08_curves(components: pd.DataFrame, ge4_posture: pd.Series, train_posture: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
+    curves = pd.DataFrame(index=components.index)
+    allocations: list[pd.DataFrame] = []
+    exposure_map: dict[str, pd.Series] = {}
+
+    static_defs = {
+        "OLD_POOL_A_FREE_RUN": {"OLD_POOL_A_CHAMPION_ONLY": 1.0},
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10": {"EXTERNAL": "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10"},
+        "FULL_SYSTEM_V0_4_ROUTER": {"EXTERNAL": "FULL_SYSTEM_V0_4_ROUTER"},
+        "DEFENSIVE_SLEEVE_ONLY": {"DEFENSIVE_SLEEVE_ONLY": 1.0},
+        "NIFTY_BUY_HOLD": {"EXTERNAL": "NIFTY_BUY_HOLD"},
+        "GOLD_BUY_HOLD": {"EXTERNAL": "GOLD_BUY_HOLD"},
+    }
+    for name, weights in static_defs.items():
+        if "EXTERNAL" in weights:
+            curves[name] = normalize_curve(components[str(weights["EXTERNAL"])])
+            alloc_weights = {
+                "OLD_POOL_A_CHAMPION_ONLY": 0.0,
+                "POOL_B_RECOVERY_ONLY": 0.0,
+                "LOW_VOL_SECTOR_ONLY": 0.0,
+                "DEFENSIVE_SLEEVE_ONLY": 0.0,
+            }
+            if name == "NIFTY_BUY_HOLD" or name == "GOLD_BUY_HOLD":
+                pass
+            allocation = pd.DataFrame(
+                {
+                    "variant": name,
+                    "hmm_posture": "EXTERNAL",
+                    "hmm_scaler": 1.0,
+                    "old_pool_a_weight": alloc_weights["OLD_POOL_A_CHAMPION_ONLY"],
+                    "pool_b_weight": alloc_weights["POOL_B_RECOVERY_ONLY"],
+                    "low_vol_sector_weight": alloc_weights["LOW_VOL_SECTOR_ONLY"],
+                    "defensive_sleeve_weight": alloc_weights["DEFENSIVE_SLEEVE_ONLY"],
+                    "cash_weight": 0.0,
+                    "daily_return": curves[name].pct_change().fillna(0.0),
+                    "pool_b_cap_pct": 0.0,
+                    "low_vol_cap_pct": 0.0,
+                    "source_hmm": "EXTERNAL",
+                    "scaler_mode": "EXTERNAL",
+                },
+                index=components.index,
+            )
+        else:
+            curve, allocation = build_v08_static_variant(name, components, weights)
+            curves[name] = curve
+        allocations.append(allocation)
+        exposure_map[name] = pd.Series(100.0, index=components.index)
+
+    variant_defs = [
+        ("POOL_A_HMM_RECOVERY_SCORE_SOFT", ge4_posture, False, 0.0, 0.0),
+        ("POOL_A_HMM_RECOVERY_SCORE_STRICT", ge4_posture, True, 0.0, 0.0),
+        ("POOL_A_HMM_TRAIN_EXPANDING_SOFT", train_posture, False, 0.0, 0.0),
+        ("POOL_A_HMM_TRAIN_EXPANDING_STRICT", train_posture, True, 0.0, 0.0),
+        ("V0_8_SIMPLE_CORE", train_posture, True, 0.0, 0.0),
+        ("V0_8_CORE_PLUS_POOLB_5", train_posture, True, 0.05, 0.0),
+        ("V0_8_CORE_PLUS_POOLB_10", train_posture, True, 0.10, 0.0),
+        ("V0_8_CORE_PLUS_LOWVOL_5", train_posture, True, 0.0, 0.05),
+        ("V0_8_CORE_PLUS_POOLB_LOWVOL_5_EACH", train_posture, True, 0.05, 0.05),
+    ]
+    for name, posture, strict, pool_b_cap, low_vol_cap in variant_defs:
+        curve, allocation = build_v08_pool_a_hmm_variant(name, components, posture, strict, pool_b_cap, low_vol_cap)
+        curves[name] = curve
+        allocations.append(allocation)
+        exposure_map[name] = pd.Series(100.0, index=components.index)
+
+    allocation_df = pd.concat(allocations).sort_index()
+    curves = curves[[col for col in V08_VARIANT_ORDER if col in curves.columns]].dropna(how="all")
+    return curves, allocation_df, exposure_map
+
+
+def build_v08_allocation_summary(allocation: pd.DataFrame) -> pd.DataFrame:
+    rows: list[dict[str, Any]] = []
+    for variant, group in allocation.groupby("variant"):
+        postures = group["hmm_posture"].astype(str)
+        switch_count = int((postures != postures.shift(1)).sum() - 1) if len(postures) > 1 else 0
+        rows.append(
+            {
+                "variant": variant,
+                "hmm_posture_switch_count": max(switch_count, 0),
+                "average_risk_allocation_pct": round(float((group["old_pool_a_weight"] + group["pool_b_weight"] + group["low_vol_sector_weight"]).mean() * 100.0), 2),
+                "average_defensive_allocation_pct": round(float(group["defensive_sleeve_weight"].mean() * 100.0), 2),
+                "average_old_pool_a_allocation_pct": round(float(group["old_pool_a_weight"].mean() * 100.0), 2),
+                "average_pool_b_allocation_pct": round(float(group["pool_b_weight"].mean() * 100.0), 2),
+                "average_low_vol_allocation_pct": round(float(group["low_vol_sector_weight"].mean() * 100.0), 2),
+                "dominant_hmm_posture": str(postures.mode().iloc[0]) if not postures.mode().empty else "UNKNOWN",
+                "rows": int(len(group)),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def enrich_v08_summary(summary: pd.DataFrame, allocation_summary: pd.DataFrame, curves: pd.DataFrame) -> pd.DataFrame:
+    if summary.empty:
+        return summary
+    quality = {
+        "OLD_POOL_A_FREE_RUN": "DAILY_TRUE_EXACT_REPLAY",
+        "POOL_A_HMM_RECOVERY_SCORE_SOFT": "HMM_GE4_RECONSTRUCTED_ADVISOR",
+        "POOL_A_HMM_RECOVERY_SCORE_STRICT": "HMM_GE4_RECONSTRUCTED_ADVISOR",
+        "POOL_A_HMM_TRAIN_EXPANDING_SOFT": "HMM_TRAIN_EXPANDING_PERSISTED_POSTURE",
+        "POOL_A_HMM_TRAIN_EXPANDING_STRICT": "HMM_TRAIN_EXPANDING_PERSISTED_POSTURE",
+        "V0_8_SIMPLE_CORE": "SIMPLIFIED_POOL_A_HMM_RESEARCH_REPLAY",
+        "V0_8_CORE_PLUS_POOLB_5": "SIMPLIFIED_CORE_PLUS_WATCH_POOLB",
+        "V0_8_CORE_PLUS_POOLB_10": "SIMPLIFIED_CORE_PLUS_WATCH_POOLB",
+        "V0_8_CORE_PLUS_LOWVOL_5": "SIMPLIFIED_CORE_PLUS_WATCH_LOWVOL",
+        "V0_8_CORE_PLUS_POOLB_LOWVOL_5_EACH": "SIMPLIFIED_CORE_PLUS_WATCH_SATELLITES",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10": "V0_7_REFERENCE_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_4_ROUTER": "V0_4_REFERENCE_RESEARCH_REPLAY",
+        "DEFENSIVE_SLEEVE_ONLY": "DAILY_TRUE_DEFENSIVE_SLEEVE",
+        "NIFTY_BUY_HOLD": "DAILY_TRUE",
+        "GOLD_BUY_HOLD": "DAILY_TRUE",
+    }
+    summary = summary.copy()
+    summary.insert(1, "data_quality", summary["variant"].map(quality).fillna("UNKNOWN"))
+    yearly = yearly_returns_from_curves(curves).set_index("year") if not curves.empty else pd.DataFrame()
+    old_curve = curves["OLD_POOL_A_FREE_RUN"] if "OLD_POOL_A_FREE_RUN" in curves.columns else pd.Series(dtype=float)
+    v07_curve = (
+        curves["FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10"]
+        if "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10" in curves.columns
+        else pd.Series(dtype=float)
+    )
+    old_years: list[int] = []
+    old_excess: list[float] = []
+    old_dd_improvement: list[float] = []
+    v07_years: list[int] = []
+    v07_excess: list[float] = []
+    v07_dd_improvement: list[float] = []
+    for _, row in summary.iterrows():
+        variant = str(row["variant"])
+        curve = pd.to_numeric(curves.get(variant, pd.Series(dtype=float)), errors="coerce").dropna()
+        if curve.empty or old_curve.empty:
+            old_years.append(0)
+            old_excess.append(np.nan)
+            old_dd_improvement.append(np.nan)
+        else:
+            aligned_old = pd.concat([curve.rename("variant"), old_curve.rename("old")], axis=1).dropna()
+            if variant == "OLD_POOL_A_FREE_RUN":
+                old_years.append(0)
+            else:
+                old_yr = yearly[[variant, "OLD_POOL_A_FREE_RUN"]].dropna() if variant in yearly.columns and "OLD_POOL_A_FREE_RUN" in yearly.columns else pd.DataFrame()
+                old_years.append(int((old_yr[variant] > old_yr["OLD_POOL_A_FREE_RUN"]).sum()) if not old_yr.empty else 0)
+            old_excess.append(round(float(total_return_pct(aligned_old["variant"]) - total_return_pct(aligned_old["old"])), 2) if len(aligned_old) >= 2 else np.nan)
+            old_dd_improvement.append(
+                round(float(drawdown_from_curve(aligned_old["variant"]).min() - drawdown_from_curve(aligned_old["old"]).min()), 2)
+                if len(aligned_old) >= 2
+                else np.nan
+            )
+        if curve.empty or v07_curve.empty:
+            v07_years.append(0)
+            v07_excess.append(np.nan)
+            v07_dd_improvement.append(np.nan)
+        else:
+            aligned_v07 = pd.concat([curve.rename("variant"), v07_curve.rename("v07")], axis=1).dropna()
+            if variant == "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10":
+                v07_years.append(0)
+            else:
+                v07_yr = yearly[[variant, "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10"]].dropna() if variant in yearly.columns and "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10" in yearly.columns else pd.DataFrame()
+                v07_years.append(int((v07_yr[variant] > v07_yr["FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10"]).sum()) if not v07_yr.empty else 0)
+            v07_excess.append(round(float(total_return_pct(aligned_v07["variant"]) - total_return_pct(aligned_v07["v07"])), 2) if len(aligned_v07) >= 2 else np.nan)
+            v07_dd_improvement.append(
+                round(float(drawdown_from_curve(aligned_v07["variant"]).min() - drawdown_from_curve(aligned_v07["v07"]).min()), 2)
+                if len(aligned_v07) >= 2
+                else np.nan
+            )
+    summary["years_beating_old_pool_a"] = old_years
+    summary["excess_return_vs_old_pool_a_pct"] = old_excess
+    summary["drawdown_improvement_vs_old_pool_a_pct"] = old_dd_improvement
+    summary["years_beating_v0_7"] = v07_years
+    summary["excess_return_vs_v0_7_pct"] = v07_excess
+    summary["drawdown_improvement_vs_v0_7_pct"] = v07_dd_improvement
+    merged = summary.merge(allocation_summary, on="variant", how="left")
+    return merged
+
+
+def load_turnover_annualized_map() -> dict[str, float]:
+    df = read_csv_safe(TURNOVER_ENGINE_SUMMARY)
+    defaults = {
+        "OLD_POOL_A_CHAMPION_ONLY": 30.605,
+        "POOL_B_RECOVERY_ONLY": 1.222,
+        "LOW_VOL_SECTOR_ONLY": 9.744,
+        "DEFENSIVE_SLEEVE_ONLY": 0.376,
+        "NIFTY_BUY_HOLD": 0.376,
+        "GOLD_BUY_HOLD": 0.376,
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10": 23.886,
+        "FULL_SYSTEM_V0_4_ROUTER": 33.995,
+    }
+    if df.empty:
+        return defaults
+    engine_to_component = {
+        "OLD_POOL_A_CHAMPION": "OLD_POOL_A_CHAMPION_ONLY",
+        "POOL_B_RECOVERY": "POOL_B_RECOVERY_ONLY",
+        "LOW_VOL_SECTOR_ROTATION": "LOW_VOL_SECTOR_ONLY",
+        "DEFENSIVE_SLEEVE": "DEFENSIVE_SLEEVE_ONLY",
+    }
+    for _, row in df.iterrows():
+        engine = str(row.get("engine", ""))
+        turnover = pd.to_numeric(pd.Series([row.get("annualized_turnover")]), errors="coerce").iloc[0]
+        if pd.isna(turnover):
+            continue
+        if engine in engine_to_component:
+            defaults[engine_to_component[engine]] = float(turnover)
+        else:
+            defaults[engine] = float(turnover)
+    return defaults
+
+
+def cost_adjust_v08_curve(
+    variant: str,
+    raw_curve: pd.Series,
+    allocation: pd.DataFrame,
+    turnover_map: dict[str, float],
+    cost_bps: float = 25.0,
+) -> tuple[pd.Series, str, float]:
+    raw = pd.to_numeric(raw_curve, errors="coerce").dropna()
+    if raw.empty:
+        return pd.Series(dtype=float), "UNAVAILABLE", np.nan
+    returns = raw.pct_change().fillna(0.0)
+    if variant in {"FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10", "FULL_SYSTEM_V0_4_ROUTER", "NIFTY_BUY_HOLD", "GOLD_BUY_HOLD"}:
+        annual_turnover = turnover_map.get(variant, turnover_map.get("NIFTY_BUY_HOLD", 0.376))
+        daily_turnover = pd.Series(float(annual_turnover) / 252.0, index=raw.index)
+        label = "CONSERVATIVE_HALF_TURNOVER_25BPS_APPROX_EXTERNAL"
+    else:
+        group = allocation[allocation["variant"] == variant].reindex(raw.index)
+        if group.empty:
+            daily_turnover = pd.Series(0.0, index=raw.index)
+            label = "UNKNOWN_TURNOVER_APPROX"
+        else:
+            component_turnover = (
+                group["old_pool_a_weight"].fillna(0.0) * turnover_map.get("OLD_POOL_A_CHAMPION_ONLY", 30.605)
+                + group["pool_b_weight"].fillna(0.0) * turnover_map.get("POOL_B_RECOVERY_ONLY", 1.222)
+                + group["low_vol_sector_weight"].fillna(0.0) * turnover_map.get("LOW_VOL_SECTOR_ONLY", 9.744)
+                + group["defensive_sleeve_weight"].fillna(0.0) * turnover_map.get("DEFENSIVE_SLEEVE_ONLY", 0.376)
+            ) / 252.0
+            weight_cols = ["old_pool_a_weight", "pool_b_weight", "low_vol_sector_weight", "defensive_sleeve_weight", "cash_weight"]
+            allocation_turnover = group[weight_cols].fillna(0.0).diff().abs().sum(axis=1).fillna(0.0) / 2.0
+            daily_turnover = component_turnover + allocation_turnover
+            label = "CONSERVATIVE_HALF_TURNOVER_25BPS_APPROX_COMPONENT_PLUS_ALLOCATION"
+    conservative_turnover = 0.50 * daily_turnover.reindex(raw.index).fillna(0.0)
+    stressed_returns = returns - conservative_turnover * (cost_bps / 10000.0)
+    return curve_from_weighted_returns(stressed_returns), label, float(conservative_turnover.sum())
+
+
+def build_v08_cost_adjusted_summary(curves: pd.DataFrame, allocation: pd.DataFrame) -> pd.DataFrame:
+    turnover_map = load_turnover_annualized_map()
+    rows: list[dict[str, Any]] = []
+    for variant in curves.columns:
+        raw_curve = curves[variant].dropna()
+        cost_curve, label, turnover_total = cost_adjust_v08_curve(variant, raw_curve, allocation, turnover_map)
+        raw_total = total_return_pct(raw_curve)
+        raw_dd = float(drawdown_from_curve(raw_curve).min()) if not raw_curve.empty else np.nan
+        cost_total = total_return_pct(cost_curve)
+        cost_dd = float(drawdown_from_curve(cost_curve).min()) if not cost_curve.empty else np.nan
+        rows.append(
+            {
+                "variant": variant,
+                "cost_model": label,
+                "cost_bps": 25,
+                "estimated_conservative_turnover_total": round(turnover_total, 3) if not pd.isna(turnover_total) else np.nan,
+                "raw_return_pct": round(float(raw_total), 2) if not pd.isna(raw_total) else np.nan,
+                "cost_adjusted_return_pct": round(float(cost_total), 2) if not pd.isna(cost_total) else np.nan,
+                "raw_max_drawdown_pct": round(float(raw_dd), 2) if not pd.isna(raw_dd) else np.nan,
+                "cost_adjusted_max_drawdown_pct": round(float(cost_dd), 2) if not pd.isna(cost_dd) else np.nan,
+                "cost_adjusted_return_drawdown_score": round(float(cost_total) / abs(cost_dd), 3) if not pd.isna(cost_total) and cost_dd < 0 else np.nan,
+                "return_loss_pct_points": round(float(cost_total - raw_total), 2) if not pd.isna(cost_total) and not pd.isna(raw_total) else np.nan,
+                "data_quality": "APPROX",
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def build_v08_satellite_contribution(summary: pd.DataFrame) -> pd.DataFrame:
+    if summary.empty:
+        return pd.DataFrame()
+    lookup = summary.set_index("variant")
+    base_variant = "V0_8_SIMPLE_CORE"
+    rows: list[dict[str, Any]] = []
+    if base_variant not in lookup.index:
+        return pd.DataFrame()
+    base_return = float(lookup.loc[base_variant, "total_return_pct"])
+    base_dd = float(lookup.loc[base_variant, "max_drawdown_pct"])
+    for variant in [
+        "V0_8_CORE_PLUS_POOLB_5",
+        "V0_8_CORE_PLUS_POOLB_10",
+        "V0_8_CORE_PLUS_LOWVOL_5",
+        "V0_8_CORE_PLUS_POOLB_LOWVOL_5_EACH",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10",
+    ]:
+        if variant not in lookup.index:
+            continue
+        rows.append(
+            {
+                "variant": variant,
+                "comparison_base": base_variant,
+                "return_delta_vs_simple_core_pct_points": round(float(lookup.loc[variant, "total_return_pct"]) - base_return, 2),
+                "drawdown_delta_vs_simple_core_pct_points": round(float(lookup.loc[variant, "max_drawdown_pct"]) - base_dd, 2),
+                "interpretation": "adds_value" if float(lookup.loc[variant, "total_return_pct"]) > base_return and float(lookup.loc[variant, "max_drawdown_pct"]) >= base_dd else "does_not_clearly_add_value",
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def write_v08_report(
+    summary: pd.DataFrame,
+    yearly: pd.DataFrame,
+    cost_summary: pd.DataFrame,
+    satellite: pd.DataFrame,
+    allocation_summary: pd.DataFrame,
+    common_start: pd.Timestamp,
+    common_end: pd.Timestamp,
+    out_path: Path,
+) -> None:
+    best_raw = summary.loc[summary["total_return_pct"].idxmax()] if not summary.empty else pd.Series(dtype=object)
+    best_cost = cost_summary.loc[cost_summary["cost_adjusted_return_drawdown_score"].idxmax()] if not cost_summary.empty else pd.Series(dtype=object)
+    v07 = summary[summary["variant"] == "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10"]
+    simple = summary[summary["variant"] == "V0_8_SIMPLE_CORE"]
+    complexity_text = "V0.8 simple core beats full v0.7 raw." if not v07.empty and not simple.empty and float(simple.iloc[0]["total_return_pct"]) > float(v07.iloc[0]["total_return_pct"]) else "Full v0.7 remains competitive against the simple core."
+    lines = [
+        "# Full System Historical Replay v0.8 - Simplified Pool A + HMM Router",
+        "",
+        "Research/backtest simulation only. This report does not enable live trading, place orders, call broker/execution code, mutate production JSON state, modify Pool A/Pool B execution, or change `approved_universe.json`.",
+        "",
+        "## Executive Verdict",
+        f"Common period: **{common_start.strftime('%Y-%m-%d')} to {common_end.strftime('%Y-%m-%d')}**.",
+        f"Best raw variant: **{best_raw.get('variant', 'N/A')}** with return **{best_raw.get('total_return_pct', np.nan)}%** and max DD **{best_raw.get('max_drawdown_pct', np.nan)}%**.",
+        f"Best cost-adjusted variant by return/DD: **{best_cost.get('variant', 'N/A')}** with cost-adjusted return **{best_cost.get('cost_adjusted_return_pct', np.nan)}%** and max DD **{best_cost.get('cost_adjusted_max_drawdown_pct', np.nan)}%**.",
+        complexity_text,
+        "",
+        "## Why v0.8 Tests A Simplified Architecture",
+        "The Pool A governance audit showed that HMM-scaled Pool A can challenge the full multi-sleeve v0.7 router. v0.8 therefore tests whether Old Pool A plus HMM posture and Defensive Sleeve is enough before adding Pool B or Low-Vol complexity.",
+        "",
+        "## HMM_3_TRAIN_EXPANDING Eligibility",
+        "The train-expanding HMM daily posture is persisted and eligible for research testing. It remains research-only and cannot bypass Strategy Health Monitor or production routing controls.",
+        "",
+        "## Raw Comparison",
+        markdown_table(summary),
+        "",
+        "## Cost-Adjusted Comparison",
+        "Cost adjustment uses the recommended CONSERVATIVE_HALF_TURNOVER at 25 bps where exact reconstruction is unavailable. Values are labeled APPROX.",
+        markdown_table(cost_summary),
+        "",
+        "## Yearly Returns",
+        markdown_table(yearly),
+        "",
+        "## Allocation Summary",
+        markdown_table(allocation_summary),
+        "",
+        "## Satellite Contribution",
+        markdown_table(satellite),
+        "",
+        "## 2022 Analysis",
+        "The HMM-scaled variants are judged partly on whether 2022 stress/chop protection survives. Compare the `return_2022_pct` column against free Pool A and v0.7.",
+        "",
+        "## 2023 Bull Participation",
+        "The train-expanding HMM posture is included because prior HMM tuning improved 2023 participation without discarding stress protection. Compare `return_2023_pct` across simple core, recovery-score HMM, and full v0.7.",
+        "",
+        "## Drawdown Analysis",
+        "The simplified core must earn its place by reducing drawdown versus Old Pool A or by materially improving return/DD versus full v0.7.",
+        "",
+        "## Recommended Baseline",
+        "Use the best cost-adjusted v0.8 candidate as the current research challenger only if the freshness chain is refreshed and the corporate-action/data guard checklist is completed. Until then, treat v0.8 as a research baseline candidate, not production governance.",
+        "",
+        "## Router Complexity",
+        "If Pool B and Low-Vol rows do not improve return or drawdown versus `V0_8_SIMPLE_CORE`, router complexity should be reduced and satellites should stay as watched challengers.",
+        "",
+        "## Remaining Limitations",
+        "- Freshness chain previously carried WARN_STALE.",
+        "- Corporate Action/Data Guard is not promoted yet.",
+        "- Cost adjustment is approximate and not a broker execution ledger.",
+        "- HMM_3_TRAIN_EXPANDING is eligible for research testing only, not production.",
+        "",
+        "## Next Task",
+        "Refresh the v0.8/v0.7 input chain, rerun the data freshness guard, and complete the corporate action/data guard checklist before any governance promotion.",
+    ]
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_v08_html(summary: pd.DataFrame, out_path: Path) -> None:
+    best = summary.loc[summary["return_drawdown_score"].idxmax()] if not summary.empty else pd.Series(dtype=object)
+    html = f"""<!doctype html>
+<html><head><meta charset=\"utf-8\"><title>Full System v0.8 Replay</title></head>
+<body>
+<h1>Full System Historical Replay v0.8</h1>
+<p>Research-only simplified Pool A + HMM router.</p>
+<p><strong>Best return/DD:</strong> {best.get('variant', 'N/A')} ({best.get('return_drawdown_score', 'N/A')})</p>
+</body></html>
+"""
+    out_path.write_text(html, encoding="utf-8")
+
+
+def run_historical_replay_v08(start_year: int = DEFAULT_START_YEAR, end_year: int = DEFAULT_END_YEAR) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    set_replay_window(start_year, end_year)
+
+    components = load_v08_components()
+    components, train_posture = align_v08_components_to_common_period(components)
+    ge4_posture = load_v08_ge4_applied_posture(components.index)
+    curves, allocation, exposure_map = build_v08_curves(components, ge4_posture, train_posture)
+    curves = curves.dropna()
+    if curves.empty:
+        raise ValueError("Cannot build v0.8: no valid curves were produced.")
+
+    drawdowns = build_drawdown_frame(curves)
+    allocation_summary = build_v08_allocation_summary(allocation)
+    summary = build_v06_summary(curves, exposure_map)
+    summary = enrich_v08_summary(summary, allocation_summary, curves)
+    yearly = yearly_returns_from_curves(curves)
+    cost_summary = build_v08_cost_adjusted_summary(curves, allocation)
+    satellite = build_v08_satellite_contribution(summary)
+
+    curves.index.name = "Date"
+    drawdowns.index.name = "Date"
+    allocation.index.name = "Date"
+    curves.to_csv(OUTPUT_DIR / "full_system_v0_8_equity_curve.csv")
+    summary.to_csv(OUTPUT_DIR / "full_system_v0_8_summary.csv", index=False)
+    yearly.to_csv(OUTPUT_DIR / "full_system_v0_8_yearly_returns.csv", index=False)
+    drawdowns.to_csv(OUTPUT_DIR / "full_system_v0_8_drawdown.csv")
+    allocation_summary.to_csv(OUTPUT_DIR / "full_system_v0_8_allocation_summary.csv", index=False)
+    cost_summary.to_csv(OUTPUT_DIR / "full_system_v0_8_cost_adjusted_summary.csv", index=False)
+    satellite.to_csv(OUTPUT_DIR / "full_system_v0_8_satellite_contribution.csv", index=False)
+
+    equity_plot = curves[[col for col in V08_VARIANT_ORDER if col in curves.columns]]
+    drawdown_plot = drawdowns[[col for col in V08_VARIANT_ORDER if col in drawdowns.columns]]
+    plot_equity(equity_plot, OUTPUT_DIR / "full_system_v0_8_equity_curve.png", "Full System v0.8 - Simplified Pool A + HMM Router")
+    plot_drawdown(drawdown_plot, OUTPUT_DIR / "full_system_v0_8_drawdown_curve.png", "Full System v0.8 - Drawdown")
+    write_v08_report(
+        summary=summary,
+        yearly=yearly,
+        cost_summary=cost_summary,
+        satellite=satellite,
+        allocation_summary=allocation_summary,
+        common_start=curves.index.min(),
+        common_end=curves.index.max(),
+        out_path=OUTPUT_DIR / "full_system_v0_8_report.md",
+    )
+    write_v08_html(summary, OUTPUT_DIR / "full_system_v0_8_report.html")
+
+    best_raw = summary.loc[summary["total_return_pct"].idxmax()]
+    best_cost = cost_summary.loc[cost_summary["cost_adjusted_return_drawdown_score"].idxmax()]
+    print("=" * 72)
+    print(" Quant Sniper v8 - Full System Historical Replay v0.8")
+    print("=" * 72)
+    print(f"Common period: {curves.index.min().strftime('%Y-%m-%d')} to {curves.index.max().strftime('%Y-%m-%d')}")
+    print(f"Best raw variant: {best_raw['variant']} return={best_raw['total_return_pct']:.2f}% max_dd={best_raw['max_drawdown_pct']:.2f}%")
+    print(
+        f"Best cost-adjusted variant: {best_cost['variant']} "
+        f"return={best_cost['cost_adjusted_return_pct']:.2f}% "
+        f"max_dd={best_cost['cost_adjusted_max_drawdown_pct']:.2f}%"
+    )
+    print("Variants tested:")
+    for col in curves.columns:
+        row = summary[summary["variant"] == col]
+        if row.empty:
+            continue
+        print(f"  {col:45s} return={row.iloc[0]['total_return_pct']:>7.2f}% max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%")
+    print(f"Output dir : {OUTPUT_DIR}")
+    print("=" * 72)
+
+
 def run_historical_replay() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -5782,7 +6419,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Research-only Full System Historical Replay builder.")
     parser.add_argument(
         "--version",
-        choices=["v0.1", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7"],
+        choices=["v0.1", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"],
         default="v0.3",
         help="Replay version to generate. Default v0.3 includes Pool B research replay.",
     )
@@ -5814,5 +6451,7 @@ if __name__ == "__main__":
         run_historical_replay_v05(start_year=args.start_year, end_year=args.end_year)
     elif args.version == "v0.6":
         run_historical_replay_v06(start_year=args.start_year, end_year=args.end_year)
-    else:
+    elif args.version == "v0.7":
         run_historical_replay_v07(start_year=args.start_year, end_year=args.end_year)
+    else:
+        run_historical_replay_v08(start_year=args.start_year, end_year=args.end_year)
