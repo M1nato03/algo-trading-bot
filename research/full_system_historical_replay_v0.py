@@ -53,6 +53,9 @@ OLD_POOL_A_CHAMPION_CURVE = (
 )
 V03_EQUITY_CURVE = OUTPUT_DIR / "full_system_v0_3_equity_curve.csv"
 STRATEGY_HEALTH_SNAPSHOT = REPORTS / "strategy_health" / "strategy_health_snapshot.csv"
+HMM_REGIME_STATES = REPORTS / "hmm_regime" / "hmm_regime_states.csv"
+HMM_RECOVERY_FEATURES = REPORTS / "hmm_regime" / "hmm_recovery_confirmation_features.csv"
+HMM_BULL_TUNING_SUMMARY = REPORTS / "hmm_regime" / "hmm_bull_tuning_summary.csv"
 
 NIFTY_CACHE = OUTPUT_DIR / "nifty_benchmark_cache.csv"
 GOLD_CACHE = OUTPUT_DIR / "gold_benchmark_cache.csv"
@@ -1774,6 +1777,380 @@ def build_v06_summary(curves: pd.DataFrame, exposure_map: dict[str, pd.Series]) 
     return base
 
 
+def state_weights_v07(state: str) -> dict[str, float]:
+    mapping = {
+        "NORMAL_RISK_ON": v04_router_weight(0.60, 0.10, 0.15, 0.15),
+        "REDUCED_EXPOSURE": v04_router_weight(0.40, 0.15, 0.15, 0.30),
+        "DEFENSIVE_CASH": v04_router_weight(0.15, 0.15, 0.10, 0.60),
+        "NO_NEW_ENTRIES": v04_router_weight(0.00, 0.00, 0.00, 1.00),
+    }
+    return mapping.get(str(state), mapping["NORMAL_RISK_ON"]).copy()
+
+
+def hmm_ge4_posture(regime: str, score: int) -> str:
+    if score >= 4:
+        if regime in {"BULL_TREND", "WEAK_BULL_CHOP"}:
+            return "FULL_RISK"
+        if regime == "BEAR_CORRECTION":
+            return "PARTIAL_RISK"
+        if regime == "HIGH_VOL_STRESS" and score >= 6:
+            return "DEFENSIVE_TILT"
+    if regime == "BULL_TREND":
+        return "PARTIAL_RISK"
+    if regime == "WEAK_BULL_CHOP":
+        return "DEFENSIVE_TILT"
+    return "RISK_OFF"
+
+
+def hmm_posture_scaler(posture: str, strict: bool = False) -> float:
+    if strict:
+        return {
+            "FULL_RISK": 1.00,
+            "PARTIAL_RISK": 0.60,
+            "DEFENSIVE_TILT": 0.30,
+            "RISK_OFF": 0.00,
+        }.get(str(posture), 0.30)
+    return {
+        "FULL_RISK": 1.00,
+        "PARTIAL_RISK": 0.80,
+        "DEFENSIVE_TILT": 0.50,
+        "RISK_OFF": 0.20,
+    }.get(str(posture), 0.50)
+
+
+def load_v07_components_from_v06_curve() -> pd.DataFrame:
+    df = read_csv_safe(OUTPUT_DIR / "full_system_v0_6_equity_curve.csv")
+    required = {
+        "Date",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "POOL_B_RECOVERY_ONLY",
+        "LOW_VOL_SECTOR_ONLY",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER",
+        "FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER",
+    }
+    if df.empty or not required.issubset(df.columns):
+        raise ValueError("Cannot build v0.7: full_system_v0_6_equity_curve.csv is missing required component curves.")
+    df = normalize_date_index(df, "Date")
+    out = pd.DataFrame(index=df.index)
+    out["NIFTY_BUY_HOLD"] = pd.to_numeric(df["NIFTY_BUY_HOLD"], errors="coerce")
+    out["GOLD_BUY_HOLD"] = pd.to_numeric(df["GOLD_BUY_HOLD"], errors="coerce")
+    out["DEFENSIVE_SLEEVE_BUY_HOLD"] = pd.to_numeric(df["DEFENSIVE_SLEEVE_ONLY"], errors="coerce")
+    out["OLD_POOL_A_CHAMPION_ONLY"] = pd.to_numeric(df["OLD_POOL_A_CHAMPION_ONLY"], errors="coerce")
+    out["POOL_B_RECOVERY_ONLY"] = pd.to_numeric(df["POOL_B_RECOVERY_ONLY"], errors="coerce")
+    out["LOW_VOL_SECTOR_ONLY"] = pd.to_numeric(df["LOW_VOL_SECTOR_ONLY"], errors="coerce")
+    out["FULL_SYSTEM_V0_4_ROUTER"] = pd.to_numeric(df["FULL_SYSTEM_V0_4_ROUTER"], errors="coerce")
+    out["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"] = pd.to_numeric(df["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"], errors="coerce")
+    out["FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER"] = pd.to_numeric(df["FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER"], errors="coerce")
+    return out.dropna()
+
+
+def reconstruct_hmm_ge4_posture(index: pd.Index) -> pd.DataFrame:
+    states = read_csv_safe(HMM_REGIME_STATES)
+    recovery = read_csv_safe(HMM_RECOVERY_FEATURES)
+    tuning = read_csv_safe(HMM_BULL_TUNING_SUMMARY)
+    if states.empty or recovery.empty:
+        raise ValueError("Cannot build v0.7: HMM base states or recovery features are missing.")
+    if tuning.empty or "HMM_3_STATE_RECOVERY_SCORE_GE_4" not in set(tuning.get("variant", pd.Series(dtype=str)).astype(str)):
+        raise ValueError("Cannot build v0.7: HMM_3_STATE_RECOVERY_SCORE_GE_4 tuning result is missing.")
+
+    states["date"] = pd.to_datetime(states["date"], errors="coerce").dt.tz_localize(None)
+    states = states[(states["model_variant"] == "HMM_3_STATE")].dropna(subset=["date"]).sort_values("date")
+    recovery["Date"] = pd.to_datetime(recovery["Date"], errors="coerce").dt.tz_localize(None)
+    recovery = recovery.dropna(subset=["Date"]).sort_values("Date")
+    if states.empty or recovery.empty:
+        raise ValueError("Cannot build v0.7: HMM_3_STATE rows or recovery feature rows are empty.")
+
+    merged = states.merge(
+        recovery[["Date", "recovery_confirmation_score"]],
+        left_on="date",
+        right_on="Date",
+        how="left",
+    )
+    merged["recovery_confirmation_score"] = pd.to_numeric(
+        merged["recovery_confirmation_score"], errors="coerce"
+    ).fillna(0).astype(int)
+    merged["hmm_posture"] = [
+        hmm_ge4_posture(str(regime), int(score))
+        for regime, score in zip(merged["semantic_state"], merged["recovery_confirmation_score"])
+    ]
+    posture = (
+        merged.drop_duplicates("date", keep="last")
+        .set_index("date")[["semantic_state", "recovery_confirmation_score", "hmm_posture"]]
+        .sort_index()
+    )
+    aligned = posture.reindex(index).ffill()
+    if aligned["hmm_posture"].isna().all():
+        raise ValueError("Cannot build v0.7: HMM posture cannot be aligned to replay dates.")
+    aligned["hmm_posture"] = aligned["hmm_posture"].fillna("DEFENSIVE_TILT")
+    aligned["semantic_state"] = aligned["semantic_state"].fillna("UNKNOWN")
+    aligned["recovery_confirmation_score"] = pd.to_numeric(
+        aligned["recovery_confirmation_score"], errors="coerce"
+    ).fillna(0).astype(int)
+    return aligned
+
+
+def allocation_cap_for_health_v07(status: str, desired_weight: float, watch_cap: float) -> float:
+    status = str(status)
+    if status == "ACTIVE":
+        return desired_weight
+    if status == "REDUCED":
+        return min(desired_weight, 0.50 * desired_weight)
+    if status == "WATCH":
+        return min(desired_weight, watch_cap)
+    return 0.0
+
+
+def health_gate_v07(
+    desired: dict[str, float],
+    health: dict[str, dict[str, str]],
+    watch_cap: float,
+) -> tuple[dict[str, float], dict[str, float]]:
+    actual: dict[str, float] = {}
+    removed: dict[str, float] = {}
+    for component in V04_ROUTER_COMPONENTS:
+        desired_weight = float(desired.get(component, 0.0))
+        engine = engine_for_component(component)
+        status = health.get(engine, {}).get("health_status", "RESEARCH_ONLY")
+        allowed = allocation_cap_for_health_v07(status, desired_weight, watch_cap)
+        actual[component] = allowed
+        removed[component] = max(desired_weight - allowed, 0.0)
+    actual["cash"] = float(desired.get("cash", 0.0))
+    return actual, removed
+
+
+def reallocate_v07_removed(
+    actual: dict[str, float],
+    removed_total: float,
+    state: str,
+) -> dict[str, float]:
+    destinations = {component: 0.0 for component in V04_ROUTER_COMPONENTS + ["cash"]}
+    if removed_total <= 0:
+        return destinations
+    if state == "NORMAL_RISK_ON":
+        old_add, defensive_add = 0.70 * removed_total, 0.30 * removed_total
+    elif state == "REDUCED_EXPOSURE":
+        old_add, defensive_add = 0.50 * removed_total, 0.50 * removed_total
+    else:
+        old_add, defensive_add = 0.0, removed_total
+    actual["OLD_POOL_A_CHAMPION_ONLY"] = actual.get("OLD_POOL_A_CHAMPION_ONLY", 0.0) + old_add
+    actual["DEFENSIVE_SLEEVE_BUY_HOLD"] = actual.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0) + defensive_add
+    destinations["OLD_POOL_A_CHAMPION_ONLY"] = old_add
+    destinations["DEFENSIVE_SLEEVE_BUY_HOLD"] = defensive_add
+    return destinations
+
+
+def apply_hmm_scaler_v07(
+    actual: dict[str, float],
+    posture: str,
+    strict: bool = False,
+) -> tuple[dict[str, float], float, float]:
+    scaled = actual.copy()
+    scaler = hmm_posture_scaler(posture, strict=strict)
+    cut_total = 0.0
+    for component in ["OLD_POOL_A_CHAMPION_ONLY", "POOL_B_RECOVERY_ONLY", "LOW_VOL_SECTOR_ONLY"]:
+        before = float(scaled.get(component, 0.0))
+        after = before * scaler
+        scaled[component] = after
+        cut_total += before - after
+    scaled["DEFENSIVE_SLEEVE_BUY_HOLD"] = scaled.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0) + cut_total
+    total = sum(scaled.get(component, 0.0) for component in V04_ROUTER_COMPONENTS) + scaled.get("cash", 0.0)
+    if total > 0:
+        for component in V04_ROUTER_COMPONENTS + ["cash"]:
+            scaled[component] = scaled.get(component, 0.0) / total
+    return scaled, scaler, cut_total
+
+
+def build_v07_router_variant(
+    name: str,
+    components: pd.DataFrame,
+    applied_state: pd.Series,
+    health: dict[str, dict[str, str]],
+    hmm_posture: pd.Series,
+    watch_cap: float,
+    use_hmm: bool,
+    strict_hmm: bool = False,
+) -> tuple[pd.Series, pd.DataFrame]:
+    returns = components.pct_change().fillna(0.0)
+    daily_returns: list[float] = []
+    rows: list[dict[str, Any]] = []
+    for date, state in applied_state.items():
+        desired = state_weights_v07(str(state))
+        health_actual, removed = health_gate_v07(desired, health, watch_cap)
+        destinations = reallocate_v07_removed(health_actual, sum(removed.values()), str(state))
+        posture = str(hmm_posture.reindex(components.index).ffill().shift(1).fillna("DEFENSIVE_TILT").loc[date])
+        if use_hmm:
+            actual, scaler, hmm_cut = apply_hmm_scaler_v07(health_actual, posture, strict=strict_hmm)
+        else:
+            actual = health_actual.copy()
+            total = sum(actual.get(component, 0.0) for component in V04_ROUTER_COMPONENTS) + actual.get("cash", 0.0)
+            if total > 0:
+                for component in V04_ROUTER_COMPONENTS + ["cash"]:
+                    actual[component] = actual.get(component, 0.0) / total
+            scaler, hmm_cut = 1.0, 0.0
+            posture = "NO_HMM"
+        daily_return = sum(actual.get(component, 0.0) * returns.loc[date, component] for component in V04_ROUTER_COMPONENTS)
+        daily_returns.append(float(daily_return))
+        rows.append(
+            {
+                "Date": date,
+                "variant": name,
+                "applied_state": str(state),
+                "hmm_posture": posture,
+                "hmm_scaler": scaler,
+                "desired_old_pool_a_weight": desired["OLD_POOL_A_CHAMPION_ONLY"],
+                "desired_pool_b_weight": desired["POOL_B_RECOVERY_ONLY"],
+                "desired_low_vol_sector_weight": desired["LOW_VOL_SECTOR_ONLY"],
+                "desired_defensive_sleeve_weight": desired["DEFENSIVE_SLEEVE_BUY_HOLD"],
+                "health_old_pool_a_weight": health_actual.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                "health_pool_b_weight": health_actual.get("POOL_B_RECOVERY_ONLY", 0.0),
+                "health_low_vol_sector_weight": health_actual.get("LOW_VOL_SECTOR_ONLY", 0.0),
+                "health_defensive_sleeve_weight": health_actual.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                "old_pool_a_weight": actual.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                "pool_b_weight": actual.get("POOL_B_RECOVERY_ONLY", 0.0),
+                "low_vol_sector_weight": actual.get("LOW_VOL_SECTOR_ONLY", 0.0),
+                "defensive_sleeve_weight": actual.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                "cash_weight": actual.get("cash", 0.0),
+                "removed_total": sum(removed.values()),
+                "hmm_scaled_to_defensive": hmm_cut,
+                "reallocated_to_old_pool_a": destinations.get("OLD_POOL_A_CHAMPION_ONLY", 0.0),
+                "reallocated_to_defensive_sleeve": destinations.get("DEFENSIVE_SLEEVE_BUY_HOLD", 0.0),
+                "watch_cap_pct": watch_cap * 100.0,
+                "exposure_pct": (1.0 - actual.get("cash", 0.0)) * 100.0,
+                "daily_return": daily_return,
+            }
+        )
+    curve = curve_from_weighted_returns(pd.Series(daily_returns, index=components.index))
+    allocation = pd.DataFrame(rows).set_index("Date")
+    return curve, allocation
+
+
+def build_v07_router_curves(
+    components: pd.DataFrame,
+    states: pd.DataFrame,
+    health_snapshot: pd.DataFrame,
+    hmm: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
+    state_series, applied_state = build_applied_state_series(states, components.index)
+    health = health_lookup(health_snapshot)
+    hmm_posture = hmm["hmm_posture"].reindex(components.index).ffill()
+    variants = [
+        ("FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_5", 0.05, True, False),
+        ("FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_10", 0.10, True, False),
+        ("FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_15", 0.15, True, False),
+        ("FULL_SYSTEM_V0_7_NO_HMM_CAP_10", 0.10, False, False),
+        ("FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10", 0.10, True, True),
+    ]
+    router_curves: dict[str, pd.Series] = {}
+    allocations: list[pd.DataFrame] = []
+    for name, cap, use_hmm, strict in variants:
+        curve, allocation = build_v07_router_variant(
+            name=name,
+            components=components,
+            applied_state=applied_state,
+            health=health,
+            hmm_posture=hmm_posture,
+            watch_cap=cap,
+            use_hmm=use_hmm,
+            strict_hmm=strict,
+        )
+        router_curves[name] = curve
+        allocation["state"] = state_series.reindex(allocation.index).ffill()
+        allocations.append(allocation)
+
+    output = pd.DataFrame(index=components.index)
+    for name, curve in router_curves.items():
+        output[name] = curve
+    output["FULL_SYSTEM_V0_4_ROUTER"] = normalize_curve(components["FULL_SYSTEM_V0_4_ROUTER"])
+    output["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"] = normalize_curve(components["FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER"])
+    output["FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER"] = normalize_curve(components["FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER"])
+    output["OLD_POOL_A_CHAMPION_ONLY"] = normalize_curve(components["OLD_POOL_A_CHAMPION_ONLY"])
+    output["DEFENSIVE_SLEEVE_ONLY"] = normalize_curve(components["DEFENSIVE_SLEEVE_BUY_HOLD"])
+    output["POOL_B_RECOVERY_ONLY"] = normalize_curve(components["POOL_B_RECOVERY_ONLY"])
+    output["LOW_VOL_SECTOR_ONLY"] = normalize_curve(components["LOW_VOL_SECTOR_ONLY"])
+    output["NIFTY_BUY_HOLD"] = normalize_curve(components["NIFTY_BUY_HOLD"])
+    output["GOLD_BUY_HOLD"] = normalize_curve(components["GOLD_BUY_HOLD"])
+    allocation_df = pd.concat(allocations).sort_index()
+
+    days_by_variant = allocation_df.groupby("variant").size().to_dict()
+    health_rows: list[dict[str, Any]] = []
+    for variant, group in allocation_df.groupby("variant"):
+        days = max(days_by_variant.get(variant, len(group)), 1)
+        for component in V04_ROUTER_COMPONENTS:
+            engine = engine_for_component(component)
+            info = health.get(engine, {})
+            desired_col = {
+                "OLD_POOL_A_CHAMPION_ONLY": "desired_old_pool_a_weight",
+                "POOL_B_RECOVERY_ONLY": "desired_pool_b_weight",
+                "LOW_VOL_SECTOR_ONLY": "desired_low_vol_sector_weight",
+                "DEFENSIVE_SLEEVE_BUY_HOLD": "desired_defensive_sleeve_weight",
+            }[component]
+            actual_col = {
+                "OLD_POOL_A_CHAMPION_ONLY": "old_pool_a_weight",
+                "POOL_B_RECOVERY_ONLY": "pool_b_weight",
+                "LOW_VOL_SECTOR_ONLY": "low_vol_sector_weight",
+                "DEFENSIVE_SLEEVE_BUY_HOLD": "defensive_sleeve_weight",
+            }[component]
+            health_col = {
+                "OLD_POOL_A_CHAMPION_ONLY": "health_old_pool_a_weight",
+                "POOL_B_RECOVERY_ONLY": "health_pool_b_weight",
+                "LOW_VOL_SECTOR_ONLY": "health_low_vol_sector_weight",
+                "DEFENSIVE_SLEEVE_BUY_HOLD": "health_defensive_sleeve_weight",
+            }[component]
+            desired_avg = float(group[desired_col].mean())
+            health_avg = float(group[health_col].mean())
+            actual_avg = float(group[actual_col].mean())
+            health_rows.append(
+                {
+                    "variant": variant,
+                    "engine": engine,
+                    "component": component,
+                    "health_status": info.get("health_status", "RESEARCH_ONLY"),
+                    "router_permission": info.get("router_permission", "reports_only"),
+                    "desired_allocation_avg": round(desired_avg * 100.0, 2),
+                    "health_gated_allocation_avg": round(health_avg * 100.0, 2),
+                    "actual_allocation_avg": round(actual_avg * 100.0, 2),
+                    "capped_or_excluded": bool((group[desired_col] - group[health_col]).mean() > 0.000001),
+                    "hmm_scaled": bool((group[health_col] - group[actual_col]).mean() > 0.000001),
+                    "reason_codes": info.get("reason_codes", ""),
+                    "days": int(days),
+                }
+            )
+    health_audit = pd.DataFrame(health_rows)
+
+    advisor_rows: list[dict[str, Any]] = []
+    returns = components.pct_change().fillna(0.0)
+    for variant, group in allocation_df.groupby("variant"):
+        for posture, block in group.groupby("hmm_posture"):
+            dates = block.index
+            router_ret = pd.to_numeric(block["daily_return"], errors="coerce").fillna(0.0)
+            nifty_ret = returns.loc[dates, "NIFTY_BUY_HOLD"] if len(dates) else pd.Series(dtype=float)
+            old_ret = returns.loc[dates, "OLD_POOL_A_CHAMPION_ONLY"] if len(dates) else pd.Series(dtype=float)
+            advisor_rows.append(
+                {
+                    "variant": variant,
+                    "hmm_posture": posture,
+                    "days": int(len(block)),
+                    "avg_old_pool_a_allocation_pct": round(float(block["old_pool_a_weight"].mean() * 100.0), 2),
+                    "avg_pool_b_allocation_pct": round(float(block["pool_b_weight"].mean() * 100.0), 2),
+                    "avg_low_vol_allocation_pct": round(float(block["low_vol_sector_weight"].mean() * 100.0), 2),
+                    "avg_defensive_sleeve_allocation_pct": round(float(block["defensive_sleeve_weight"].mean() * 100.0), 2),
+                    "avg_hmm_scaler": round(float(block["hmm_scaler"].mean()), 4),
+                    "nifty_return_during_posture_pct": round(float((1.0 + nifty_ret).prod() - 1.0) * 100.0, 2) if len(nifty_ret) else np.nan,
+                    "old_pool_a_return_during_posture_pct": round(float((1.0 + old_ret).prod() - 1.0) * 100.0, 2) if len(old_ret) else np.nan,
+                    "v0_7_return_contribution_pct": round(float((1.0 + router_ret).prod() - 1.0) * 100.0, 2),
+                }
+            )
+    advisor_audit = pd.DataFrame(advisor_rows)
+    exposure_map = {col: pd.Series(100.0, index=output.index) for col in output.columns}
+    for variant, group in allocation_df.groupby("variant"):
+        exposure_map[variant] = group["exposure_pct"].reindex(output.index).ffill()
+    return output.dropna(how="all"), allocation_df, health_audit, advisor_audit, exposure_map
+
+
 def router_weight(c466: float, sector: float, pool_b: float, sleeve: float, cash: float = 0.0) -> dict[str, float]:
     return {
         "C466_DEFENSIVE_ONLY": c466,
@@ -3182,6 +3559,222 @@ def write_v06_html(
 </html>
 """
     out_path.write_text(html, encoding="utf-8")
+
+
+def write_v07_html(
+    trust_level: str,
+    summary: pd.DataFrame,
+    out_path: Path,
+) -> None:
+    candidates = summary[summary["variant"].astype(str).str.startswith("FULL_SYSTEM_V0_7")]
+    router_line = ""
+    if not candidates.empty:
+        best = candidates.sort_values("return_drawdown_score", ascending=False).iloc[0]
+        router_line = f"{best['variant']}: Return {best['total_return_pct']}%, Max DD {best['max_drawdown_pct']}%"
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Full System Historical Replay v0.7</title>
+  <style>
+    body {{ font-family: Arial, sans-serif; margin: 28px; line-height: 1.45; color: #1f2933; }}
+    h1, h2 {{ color: #0f172a; }}
+    .badge {{ display: inline-block; padding: 4px 10px; border-radius: 12px; background: #eef2ff; }}
+    img {{ max-width: 100%; border: 1px solid #d9e2ec; margin: 12px 0 28px; }}
+  </style>
+</head>
+<body>
+  <h1>Full System Historical Replay v0.7</h1>
+  <p><strong>Status:</strong> <span class="badge">Research replay with HMM advisor/scaler</span></p>
+  <p><strong>Trust level:</strong> <span class="badge">{trust_level}</span></p>
+  <p><strong>Best v0.7 candidate:</strong> {router_line}</p>
+  <h2>Equity Curve</h2>
+  <img src="full_system_v0_7_equity_curve.png" alt="Full system v0.7 equity curve">
+  <h2>Drawdown Curve</h2>
+  <img src="full_system_v0_7_drawdown_curve.png" alt="Full system v0.7 drawdown curve">
+  <h2>State Timeline</h2>
+  <img src="full_system_v0_7_state_timeline.png" alt="Full system v0.7 state timeline">
+  <p><em>Research-only. No live trading, broker routing, or production state mutation.</em></p>
+</body>
+</html>
+"""
+    out_path.write_text(html, encoding="utf-8")
+
+
+def write_v07_report(
+    summary: pd.DataFrame,
+    yearly: pd.DataFrame,
+    health_snapshot: pd.DataFrame,
+    health_audit: pd.DataFrame,
+    hmm_audit: pd.DataFrame,
+    allocation: pd.DataFrame,
+    chart_validation: pd.DataFrame,
+    trust_level: str,
+    common_start: pd.Timestamp,
+    common_end: pd.Timestamp,
+    out_path: Path,
+) -> None:
+    def row_dict(variant: str) -> dict[str, Any]:
+        row = summary[summary["variant"] == variant]
+        return row.iloc[0].to_dict() if not row.empty else {}
+
+    v07_candidates = summary[summary["variant"].astype(str).str.startswith("FULL_SYSTEM_V0_7")].copy()
+    best = v07_candidates.sort_values("return_drawdown_score", ascending=False).iloc[0].to_dict() if not v07_candidates.empty else {}
+    v04 = row_dict("FULL_SYSTEM_V0_4_ROUTER")
+    v05 = row_dict("FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER")
+    v06 = row_dict("FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER")
+    old = row_dict("OLD_POOL_A_CHAMPION_ONLY")
+    sleeve = row_dict("DEFENSIVE_SLEEVE_ONLY")
+    nifty = row_dict("NIFTY_BUY_HOLD")
+    gold = row_dict("GOLD_BUY_HOLD")
+
+    def total(row: dict[str, Any]) -> float:
+        return float(row.get("total_return_pct", np.nan)) if row else np.nan
+
+    def max_dd(row: dict[str, Any]) -> float:
+        return float(row.get("max_drawdown_pct", np.nan)) if row else np.nan
+
+    comparison_rows = []
+    for label, row in [
+        ("v0.4", v04),
+        ("v0.5", v05),
+        ("v0.6", v06),
+        ("Old Pool A", old),
+        ("Defensive Sleeve", sleeve),
+        ("NIFTY", nifty),
+        ("Gold", gold),
+    ]:
+        comparison_rows.append(
+            {
+                "benchmark": label,
+                "best_v0_7_beats_return": bool(best and total(best) > total(row)),
+                "return_gap_pct_points": round(total(best) - total(row), 2) if best and row else np.nan,
+                "drawdown_improvement_pct_points": round(max_dd(best) - max_dd(row), 2) if best and row else np.nan,
+            }
+        )
+    comparisons = pd.DataFrame(comparison_rows)
+
+    posture_counts = (
+        allocation[allocation["variant"] == best.get("variant", "")]
+        .groupby("hmm_posture")
+        .size()
+        .rename_axis("hmm_posture")
+        .reset_index(name="days")
+        if best
+        else pd.DataFrame()
+    )
+    avg_alloc = pd.DataFrame()
+    if best:
+        alloc_block = allocation[allocation["variant"] == best["variant"]]
+        avg_alloc = (
+            alloc_block.groupby("hmm_posture")[
+                ["old_pool_a_weight", "pool_b_weight", "low_vol_sector_weight", "defensive_sleeve_weight", "hmm_scaler"]
+            ]
+            .mean()
+            .reset_index()
+        )
+        for col in ["old_pool_a_weight", "pool_b_weight", "low_vol_sector_weight", "defensive_sleeve_weight"]:
+            avg_alloc[col] = (avg_alloc[col] * 100.0).round(2)
+        avg_alloc["hmm_scaler"] = avg_alloc["hmm_scaler"].round(4)
+
+    health_display_cols = [
+        "engine_name",
+        "health_status",
+        "router_permission",
+        "data_quality_level",
+        "reason_codes",
+    ]
+    health_display = health_snapshot[[col for col in health_display_cols if col in health_snapshot.columns]].copy()
+    if "reason_codes" in health_display.columns:
+        health_display["reason_codes"] = health_display["reason_codes"].astype(str).str.replace("|", "; ", regex=False)
+    health_audit_display = health_audit.copy()
+    if "reason_codes" in health_audit_display.columns:
+        health_audit_display["reason_codes"] = health_audit_display["reason_codes"].astype(str).str.replace("|", "; ", regex=False)
+
+    lines = [
+        "# Full System Historical Replay v0.7",
+        "",
+        "Research/backtest simulation only. This report does not enable live trading, place orders, call broker/execution code, mutate production JSON state, modify live Pool A/Pool B execution, or change `approved_universe.json`.",
+        "",
+        "## 1. Executive Verdict",
+        f"Best v0.7 candidate: **{best.get('variant', 'N/A')}**.",
+        f"Return: **{best.get('total_return_pct', 'N/A')}%**. Max DD: **{best.get('max_drawdown_pct', 'N/A')}%**. Return/DD: **{best.get('return_drawdown_score', 'N/A')}**.",
+        f"Trust level: **{trust_level}**.",
+        "",
+        "## 2. Why HMM_3_STATE_RECOVERY_SCORE_GE_4 Was Used",
+        "`HMM_3_STATE_RECOVERY_SCORE_GE_4` was selected by the robustness audit because it can be reconstructed from persisted base HMM states and recovery features, improves 2023 bull participation, and keeps drawdown better than Old Pool A.",
+        "",
+        "## 3. Why HMM_3_TRAIN_EXPANDING Was Not Used",
+        "`HMM_3_TRAIN_EXPANDING` remains promising, but its daily state/posture curve was not persisted. v0.7 therefore does not use it.",
+        "",
+        "## 4. HMM Advisor/Scaler Rules",
+        "- FULL_RISK: keep risk sleeves unchanged.",
+        "- PARTIAL_RISK: normal scaler 0.80, strict scaler 0.60.",
+        "- DEFENSIVE_TILT: normal scaler 0.50, strict scaler 0.30.",
+        "- RISK_OFF: normal scaler 0.20, strict scaler 0.00.",
+        "- HMM only scales Old Pool A, Pool B, and Low-Vol Sector exposure down; reduced exposure moves to Defensive Sleeve.",
+        "- HMM does not override Strategy Health permissions.",
+        "",
+        "## 5. Strategy Health Permissions Used",
+        markdown_table(health_display),
+        "",
+        "## 6. Watch Cap Sweep Result",
+        markdown_table(v07_candidates),
+        "",
+        "## 7. Variant Comparison",
+        markdown_table(summary),
+        "",
+        "## 8. Yearly Returns",
+        markdown_table(yearly),
+        "",
+        "## 9. 2022 Analysis",
+        f"Best v0.7 2022 return: **{best.get('return_2022_pct', 'N/A')}%**. v0.4 2022 return: **{v04.get('return_2022_pct', 'N/A')}%**. Old Pool A 2022 return: **{old.get('return_2022_pct', 'N/A')}%**.",
+        "",
+        "## 10. 2023 Bull Participation Analysis",
+        f"Best v0.7 2023 return: **{best.get('return_2023_pct', 'N/A')}%**. The advisor uses the GE4 posture chosen because it raised 2023 participation while remaining reconstructable.",
+        markdown_table(posture_counts),
+        "",
+        "## 11. Drawdown Analysis",
+        f"Best v0.7 max DD: **{best.get('max_drawdown_pct', 'N/A')}%**. v0.4: **{v04.get('max_drawdown_pct', 'N/A')}%**. Old Pool A: **{old.get('max_drawdown_pct', 'N/A')}%**.",
+        "",
+        "## 12. Benchmark Comparison",
+        markdown_table(comparisons),
+        "",
+        "## 13. HMM Advisor Impact",
+        "If HMM helped, HMM advisor variants should improve return/DD versus the no-HMM cap-10 variant or reduce drawdown without severe return sacrifice.",
+        markdown_table(hmm_audit),
+        "",
+        "## 14. Average Allocation By HMM Posture",
+        markdown_table(avg_alloc),
+        "",
+        "## 15. Recommended v0.7 Candidate",
+        f"Recommended research candidate: **{best.get('variant', 'N/A')}**. This is a research candidate only, not a production router.",
+        "",
+        "## 16. HMM Advisor Status",
+        "HMM should remain **ADVISOR_CANDIDATE**. It should not become a hard gate and should not bypass Strategy Health Monitor.",
+        "",
+        "## 17. Health Gating Audit",
+        markdown_table(health_audit_display),
+        "",
+        "## 18. Limitations",
+        "- Mixed-frequency inherited component curves remain a limitation.",
+        "- Pool B is WATCH, not production-certified.",
+        "- Low-Vol Sector is WATCH but still not a fully production-certified daily strategy.",
+        "- HMM_3_TRAIN_EXPANDING is excluded until daily state/posture curves are persisted.",
+        "- Current universe, adjusted OHLCV, and benchmark assumptions are inherited from upstream research.",
+        "",
+        "## 19. Next Tasks",
+        "- P0/P1 roadmap reconciliation audit.",
+        "- Turnover/cost sensitivity reporting.",
+        "- Data guard rollout.",
+        "- Persisted daily curve for HMM_3_TRAIN_EXPANDING before reconsideration.",
+        "",
+        "## 20. Chart Validation",
+        markdown_table(chart_validation),
+        "",
+        f"Common valid period: **{common_start.strftime('%Y-%m-%d')} to {common_end.strftime('%Y-%m-%d')}**.",
+    ]
+    out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def write_v06_report(
@@ -4860,6 +5453,176 @@ def run_historical_replay_v06(start_year: int = DEFAULT_START_YEAR, end_year: in
     print("=" * 72)
 
 
+def run_historical_replay_v07(start_year: int = DEFAULT_START_YEAR, end_year: int = DEFAULT_END_YEAR) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    set_replay_window(start_year, end_year)
+
+    health_snapshot = load_strategy_health_snapshot()
+    components = load_v07_components_from_v06_curve()
+    components = components[(components.index >= START_DATE) & (components.index <= END_DATE)].dropna()
+    if components.empty:
+        raise ValueError("Cannot build v0.7: aligned v0.6 component frame is empty for the requested window.")
+
+    defensive_states = load_defensive_states()
+    hmm = reconstruct_hmm_ge4_posture(components.index)
+    curves, allocation, health_audit, hmm_audit, exposure_map = build_v07_router_curves(
+        components=components,
+        states=defensive_states,
+        health_snapshot=health_snapshot,
+        hmm=hmm,
+    )
+    curves = curves.dropna(how="all")
+    if curves.empty:
+        raise ValueError("Cannot build v0.7: no valid HMM advisor/router curves were produced.")
+
+    drawdowns = build_drawdown_frame(curves)
+    summary = build_v06_summary(curves, exposure_map)
+    quality_map = {
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_5": "HMM_ADVISOR_HEALTH_GATED_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_10": "HMM_ADVISOR_HEALTH_GATED_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_15": "HMM_ADVISOR_HEALTH_GATED_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_7_NO_HMM_CAP_10": "HEALTH_GATED_NO_HMM_COMPARISON",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10": "STRICT_HMM_SCALER_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_4_ROUTER": "MIXED_FREQUENCY_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_5_HEALTH_GATED_ROUTER": "HEALTH_GATED_MIXED_FREQUENCY_RESEARCH_REPLAY",
+        "FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER": "STATE_AWARE_HEALTH_GATED_RESEARCH_REPLAY",
+        "OLD_POOL_A_CHAMPION_ONLY": "DAILY_TRUE_EXACT_REPLAY",
+        "DEFENSIVE_SLEEVE_ONLY": "DAILY_TRUE_DEFENSIVE_SLEEVE",
+        "POOL_B_RECOVERY_ONLY": "DAILY_TRUE_RESEARCH_REPLAY",
+        "LOW_VOL_SECTOR_ONLY": "DAILY_MTM_RECONSTRUCTED_WATCH",
+        "NIFTY_BUY_HOLD": "DAILY_TRUE",
+        "GOLD_BUY_HOLD": "DAILY_TRUE",
+    }
+    summary.insert(1, "data_quality", summary["variant"].map(quality_map).fillna("UNKNOWN"))
+    yearly = yearly_returns_from_curves(curves)
+
+    curves.index.name = "Date"
+    drawdowns.index.name = "Date"
+    allocation.index.name = "Date"
+    curves.to_csv(OUTPUT_DIR / "full_system_v0_7_equity_curve.csv")
+    drawdowns.to_csv(OUTPUT_DIR / "full_system_v0_7_drawdown.csv")
+    allocation.to_csv(OUTPUT_DIR / "full_system_v0_7_state_allocation.csv")
+    health_audit.to_csv(OUTPUT_DIR / "full_system_v0_7_health_gating_audit.csv", index=False)
+    hmm_audit.to_csv(OUTPUT_DIR / "full_system_v0_7_hmm_advisor_audit.csv", index=False)
+    yearly.to_csv(OUTPUT_DIR / "full_system_v0_7_yearly_returns.csv", index=False)
+    summary.to_csv(OUTPUT_DIR / "full_system_v0_7_summary.csv", index=False)
+
+    equity_cols = [
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_5",
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_10",
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_15",
+        "FULL_SYSTEM_V0_7_NO_HMM_CAP_10",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]
+    drawdown_cols = [
+        "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_10",
+        "FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]
+    equity_plot = curves[[col for col in equity_cols if col in curves.columns]]
+    drawdown_plot = drawdowns[[col for col in drawdown_cols if col in drawdowns.columns]]
+
+    plot_equity(
+        equity_plot,
+        OUTPUT_DIR / "full_system_v0_7_equity_curve.png",
+        "Full System Historical Replay v0.7 - HMM Advisor/Scaler Equity Curves",
+    )
+    plot_drawdown(
+        drawdown_plot,
+        OUTPUT_DIR / "full_system_v0_7_drawdown_curve.png",
+        "Full System Historical Replay v0.7 - HMM Advisor/Scaler Drawdown",
+    )
+
+    v07_candidates = summary[summary["variant"].astype(str).str.startswith("FULL_SYSTEM_V0_7")].copy()
+    best_variant = (
+        str(v07_candidates.sort_values("return_drawdown_score", ascending=False).iloc[0]["variant"])
+        if not v07_candidates.empty
+        else "FULL_SYSTEM_V0_7_HMM_ADVISOR_CAP_10"
+    )
+    timeline_alloc = allocation[allocation["variant"] == best_variant].copy()
+    plot_state_timeline_v03(timeline_alloc, OUTPUT_DIR / "full_system_v0_7_state_timeline.png")
+
+    chart_validation = pd.DataFrame(
+        [
+            validate_chart(OUTPUT_DIR / "full_system_v0_7_equity_curve.png", equity_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_7_drawdown_curve.png", drawdown_plot),
+            validate_chart(OUTPUT_DIR / "full_system_v0_7_state_timeline.png", timeline_alloc),
+        ]
+    )
+
+    trust_level = "MEDIUM"
+    write_v07_report(
+        summary=summary,
+        yearly=yearly,
+        health_snapshot=health_snapshot,
+        health_audit=health_audit,
+        hmm_audit=hmm_audit,
+        allocation=allocation,
+        chart_validation=chart_validation,
+        trust_level=trust_level,
+        common_start=curves.index.min(),
+        common_end=curves.index.max(),
+        out_path=OUTPUT_DIR / "full_system_v0_7_report.md",
+    )
+    write_v07_html(trust_level, summary, OUTPUT_DIR / "full_system_v0_7_report.html")
+
+    print("=" * 72)
+    print(" Quant Sniper v8 - Full System Historical Replay v0.7")
+    print("=" * 72)
+    print(f"Common period: {curves.index.min().strftime('%Y-%m-%d')} to {curves.index.max().strftime('%Y-%m-%d')}")
+    print("Variants tested:")
+    for col in curves.columns:
+        print(f"  {col:52s} rows={curves[col].dropna().shape[0]}")
+    print("-" * 72)
+    print(f"Best v0.7 candidate: {best_variant}")
+    for name in [
+        best_variant,
+        "FULL_SYSTEM_V0_7_NO_HMM_CAP_10",
+        "FULL_SYSTEM_V0_4_ROUTER",
+        "FULL_SYSTEM_V0_6_STATE_AWARE_HEALTH_ROUTER",
+        "OLD_POOL_A_CHAMPION_ONLY",
+        "DEFENSIVE_SLEEVE_ONLY",
+        "NIFTY_BUY_HOLD",
+        "GOLD_BUY_HOLD",
+    ]:
+        row = summary[summary["variant"] == name]
+        if row.empty:
+            print(f"{name:52s}: unavailable")
+            continue
+        print(
+            f"{name:52s}: return={row.iloc[0]['total_return_pct']:>7.2f}% "
+            f"max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%"
+        )
+    print("-" * 72)
+    print("HMM advisor audit:")
+    for _, row in hmm_audit[hmm_audit["variant"] == best_variant].iterrows():
+        print(
+            f"  {row['hmm_posture']:16s} days={int(row['days']):4d} "
+            f"old={row['avg_old_pool_a_allocation_pct']:>6.2f}% "
+            f"poolb={row['avg_pool_b_allocation_pct']:>5.2f}% "
+            f"lowvol={row['avg_low_vol_allocation_pct']:>5.2f}% "
+            f"sleeve={row['avg_defensive_sleeve_allocation_pct']:>6.2f}%"
+        )
+    print("-" * 72)
+    print("Chart validation:")
+    for _, row in chart_validation.iterrows():
+        print(f"  {row['file']}: {row['size_bytes']} bytes, >10KB={row['size_gt_10kb']}")
+    print(f"Trust level: {trust_level}")
+    print(f"Output dir : {OUTPUT_DIR}")
+    print("=" * 72)
+
+
 def run_historical_replay() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -5019,7 +5782,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Research-only Full System Historical Replay builder.")
     parser.add_argument(
         "--version",
-        choices=["v0.1", "v0.3", "v0.4", "v0.5", "v0.6"],
+        choices=["v0.1", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7"],
         default="v0.3",
         help="Replay version to generate. Default v0.3 includes Pool B research replay.",
     )
@@ -5049,5 +5812,7 @@ if __name__ == "__main__":
         run_historical_replay_v04(start_year=args.start_year, end_year=args.end_year)
     elif args.version == "v0.5":
         run_historical_replay_v05(start_year=args.start_year, end_year=args.end_year)
-    else:
+    elif args.version == "v0.6":
         run_historical_replay_v06(start_year=args.start_year, end_year=args.end_year)
+    else:
+        run_historical_replay_v07(start_year=args.start_year, end_year=args.end_year)
