@@ -2,6 +2,8 @@
 
 This document defines the model families inside the algorithmic trading system, their interactions, their data requirements, and their current implementation status.
 
+Current P0/P1 remaining work is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`. The current research baseline candidate is `FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10`, but it remains research-only until cost sensitivity, data freshness, corporate-action guard, Pool B certification, and HMM persistence checks are complete.
+
 ## System Interaction Flow
 
 ```text
@@ -93,10 +95,10 @@ Data (Price, Fundamentals, Sentiment)
 **Role:** Detect hidden market regimes as a routing advisor, not direct trade alpha.
 - **Inputs:** NIFTY return, rolling volatility, vol20/vol60 ratio, SMA50/SMA200 distance, 252D drawdown, 20D/60D/120D momentum, optional sector leadership churn, and optional India VIX.
 - **Outputs:** Shadow regime labels such as `BULL_TREND`, `WEAK_BULL_CHOP`, `BEAR_CORRECTION`, and `HIGH_VOL_STRESS`.
-- **Current Status:** P1 research plan only. See `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`.
+- **Current Status:** ADVISOR_CANDIDATE, research-only. v0.7 used `HMM_3_STATE_RECOVERY_SCORE_GE_4` as a risk scaler and passed the current sanity/attribution audit.
 - **Risks:** Overfitting, unstable state labels, lagging detection, too many switches, and worse bull participation than simple SMA/trend rules.
-- **Can affect execution:** **No**. It cannot place trades, cannot bypass Strategy Health Monitor, and cannot hard-gate routing until walk-forward evidence proves value.
-- **Future:** Build `research/hmm_regime_detector_experiment.py` as a shadow-label experiment comparing HMM behavior against the current SMA/trend/volatility/defensive-state baseline.
+- **Can affect execution:** **No live execution.** It cannot place trades, cannot bypass Strategy Health Monitor, cannot override health caps, and cannot hard-gate routing. Its current role is research-only advisor/scaler.
+- **Future:** Persist HMM_3_TRAIN_EXPANDING daily state/posture curves, rerun leakage and robustness checks, then compare in a v0.8 research router only after P0 data/cost guard work.
 
 ### 5A. Strategy Health Monitor / Router Governance
 **Role:** Decide whether each engine is allowed normal allocation, capped allocation, shadow-only treatment, or zero allocation.
@@ -155,8 +157,9 @@ Data (Price, Fundamentals, Sentiment)
 | 5 | Sector Refinement: `SECTOR_DIP_ACTIVE` threshold optimization | Requires expanded universe coverage first |
 | 6 | Post-trade journaling agent | Pending sufficient shadow position sample data |
 | 7 | Dashboard: surface path-dependent volatility and sector activation states | Planned |
-| 8 | Strategy Health Monitor / Router Governance | Designed - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: rolling health history and router simulations |
-| 9 | HMM Regime Detector Challenger | Planned - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`; next: `research/hmm_regime_detector_experiment.py` |
+| 8 | Strategy Health Monitor / Router Governance | Implemented as research governance - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: rolling health history plus cost/freshness-aware status rules |
+| 9 | HMM Regime Detector Challenger | ADVISOR_CANDIDATE research-only - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`; next: persist HMM_3_TRAIN_EXPANDING daily state/posture curves before reconsideration |
+| 10 | P0/P1 Remaining Roadmap Audit | Current ordering source - `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`; next: turnover/cost sensitivity, data freshness rollout, corporate-action promotion checklist, Pool B certification, HMM persistence, then v0.8 |
 
 > [!NOTE]
 > Universe Expansion (item 4) is a prerequisite for Pool B sector-level activation (item 5).

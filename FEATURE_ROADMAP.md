@@ -89,8 +89,21 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
 - HMM regime detector research plan: `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`
-  - Current verdict: P1 regime/routing challenger only; shadow labels first, no direct alpha or router control.
-  - Recommended next script: `research/hmm_regime_detector_experiment.py`.
+  - Current verdict: ADVISOR_CANDIDATE, research-only. v0.7 used `HMM_3_STATE_RECOVERY_SCORE_GE_4` as a scaler, but HMM still cannot hard-gate routing or bypass Strategy Health Monitor.
+  - Recommended next step: persist HMM_3_TRAIN_EXPANDING daily state/posture curves before reconsidering that stronger candidate.
+- P0/P1 remaining roadmap audit: `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`
+  - Current verdict: v0.7 is the research baseline candidate, but P0 reliability work remains before any governance-baseline promotion.
+  - Recommended next step: cross-engine turnover/cost sensitivity, data freshness rollout, corporate-action guard promotion checklist, Pool B certification, HMM persistence, then v0.8.
+
+## Current P0/P1 Remaining Audit
+
+The current remaining-task audit is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`.
+
+- Remaining P0 tasks: 6.
+- Remaining P1 tasks: 15.
+- Current research baseline candidate: `FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10`.
+- Baseline result: 233.83% return, -20.85% max drawdown over the common 2021-01-01 to 2026-04-30 research period.
+- Immediate rule: do not treat v0.7 as production-ready until cost/turnover, data freshness, corporate-action guard, Pool B certification, and HMM persistence checks are complete.
 
 ## Feature Implementation Order
 
@@ -101,8 +114,8 @@ These features protect the current paper system and support the next evidence-ba
 | Feature | Status | Why It Is P0 |
 |---|---|---|
 | Strategy health monitor / router governance | existing | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
-| Pool A Champion preservation / old edge migration | missing | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
-| Old Pool A Champion adapter interface | missing | Converts the old champion into normalized candidate decisions without changing production execution. |
+| Pool A Champion preservation / old edge migration | existing (research/design) | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
+| Old Pool A Champion adapter interface | existing (research) | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
 | Pool A defensive Gold/Debt rotation | existing | Core capital-preservation behavior. |
 | Pool A XGBoost 20-day scanner | partial | New Pool A candidate engine; needs stability before execution. |
@@ -128,14 +141,13 @@ These features protect the current paper system and support the next evidence-ba
 
 Near action:
 
-1. Preserve the old walk-forward Pool A engine as champion until beaten on identical 2017-2026 evidence.
-2. Build `research/strategy_health_monitor.py` so router allocation can depend on explicit engine health states rather than ad hoc confidence.
-3. Use `research/pool_a_champion_comparison.py` to keep old champion vs C466 promotion evidence honest.
-4. Build `research/old_pool_a_champion_adapter.py` as a research-only normalized interface for old champion decisions.
-5. Keep production Pool B exit unchanged.
-6. Build the historical Pool B exit backtest next.
-7. Make Pool A trade-sheet dashboard display accurate live value.
-8. Keep all work paper/dry-run unless explicitly approved.
+1. Build cross-engine turnover/cost sensitivity reporting for v0.7 and all component sleeves.
+2. Roll out the Data Freshness Guard across major research reports and resolve current data-quality failures.
+3. Create the Corporate Action/Data Guard promotion checklist before any broader router trust claim.
+4. Run the deeper Pool B production-certification pass while keeping production Pool B exits unchanged.
+5. Persist HMM_3_TRAIN_EXPANDING daily state/posture curves and rerun robustness before reconsidering it.
+6. Build Full System v0.8 only after the cost, freshness, corporate-action, Pool B, and HMM persistence checks.
+7. Keep all work research/paper/dry-run unless explicitly approved.
 
 ### P1: Technical Research And Pool B Historical Backtest
 
@@ -146,7 +158,7 @@ New research priority from Config 466 losing-year forensics:
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
 - **Sector Rotation Experiment Verdict (2026-05-22):** Certified. Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown. Promoted to `WATCH`.
 
-- **HMM Regime Detector Verdict (2026-05-22):** Completed via `research/full_system_historical_replay_v0.py` v0.7. Validated shadow labels, robustness audits, and baseline comparisons.
+- **HMM Regime Detector Verdict (2026-05-22):** Completed via `research/full_system_historical_replay_v0.py` v0.7. Current status is ADVISOR_CANDIDATE, research-only. It may scale risk in research replays but cannot hard-gate routing or bypass Strategy Health Monitor.
 - **Defensive Cash Allocation Experiment Verdict (2026-05-22):** Implementation complete and tested via `research/defensive_cash_allocation_experiment.py`. Overlay simulation validated.
 
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
@@ -172,7 +184,7 @@ New research priority from Config 466 losing-year forensics:
 | Walk-forward portfolio simulation | partial |
 | Feature importance telemetry | partial |
 | Delivery percentage Z-score | partial |
-| Hidden Markov regime detector | existing (research) |
+| Hidden Markov regime detector | existing (research, ADVISOR_CANDIDATE) |
 
 Near action:
 
@@ -230,7 +242,7 @@ These are powerful but dangerous if rushed. They belong after stabilization, his
 
 | Feature | Status |
 |---|---|
-| Hidden Markov regime engine | existing (research) |
+| Hidden Markov regime engine | existing (research, ADVISOR_CANDIDATE) |
 | Grid/Sector Matrix multi-brain setup | missing |
 | Walk-forward optimization scheduler | partial |
 | SMOTE for crash data | missing |
@@ -285,6 +297,7 @@ These features focus on translating quantitative finance literature into testabl
 Near action:
 1. Implement the standardized turnover/cost metrics helper for all research backtests.
 2. Integrate path-dependent volatility into the Market Regime Critic Agent.
+3. Use `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md` as the current ordering source for P0/P1 work.
 
 ## Universe Expansion & Sector Coverage
 
