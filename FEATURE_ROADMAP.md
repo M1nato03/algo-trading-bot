@@ -83,8 +83,8 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: integrate the old champion through a research-only adapter interface before any router or dashboard execution changes.
   - Recommended next script: `research/old_pool_a_champion_adapter.py`.
 - Strategy Health Monitor and Router Governance design: `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`
-  - Current verdict: governance monitor exists; Low-Vol Sector Rotation can move to `WATCH` after daily MTM and rebalance-frequency audits, but not `ACTIVE`.
-  - Recommended next script: rolling Strategy Health history / router simulation that respects WATCH caps.
+  - Current verdict: governance monitor exists and controls daily routing; Low-Vol Sector Rotation promoted to `WATCH`.
+  - Recommended next script: completed via `research/full_system_historical_replay_v0.py` v0.6.
 - Choppy weak-bull complementary model design: `docs/strategy_dossiers/CHOPPY_MARKET_COMPLEMENTARY_MODEL_DESIGN.md`
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
@@ -100,7 +100,7 @@ These features protect the current paper system and support the next evidence-ba
 
 | Feature | Status | Why It Is P0 |
 |---|---|---|
-| Strategy health monitor / router governance | partial | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
+| Strategy health monitor / router governance | existing | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
 | Pool A Champion preservation / old edge migration | missing | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
 | Old Pool A Champion adapter interface | missing | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
@@ -144,11 +144,11 @@ These features support Supertrend/price-action research and proper Pool B exit e
 New research priority from Config 466 losing-year forensics:
 
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
-- **Sector Rotation Experiment Verdict (2026-05-15):** Research prototype done. Baseline sector rotation failed the 2022 diagnostic (Return: -7.06% vs NIFTY: +4.41%) due to chasing unstable rebounds. `LOW_VOL_SECTOR_FILTER` variant improved 2022 to -0.31% but still did not beat NIFTY.
-- **Low-Vol Certification Update (2026-05-21):** Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown and reconciled to the monthly curve within 0.005 pct points. Rebalance audit kept `MONTHLY_BASELINE` as default, rejected plain weekly overtrading, and supports moving `LOW_VOL_SECTOR_ROTATION` from `RESEARCH_ONLY` to `WATCH`, not `ACTIVE`.
-- **HMM Regime Detector Plan:** Treat HMM as P1 regime/routing research only. First implementation should be `research/hmm_regime_detector_experiment.py` with shadow labels, walk-forward refitting, SMA/trend/volatility baseline comparison, and no router authority.
-- **Next Research Priority:** `research/defensive_cash_allocation_experiment.py`. The 2022 forensics prove that when broad leadership fails, cash preservation is the superior risk-mitigation layer.
-- **Status (2026-05-15):** Detailed implementation spec created: `docs/strategy_dossiers/DEFENSIVE_CASH_ALLOCATION_EXPERIMENT_SPEC.md`. Implementation is next.
+- **Sector Rotation Experiment Verdict (2026-05-22):** Certified. Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown. Promoted to `WATCH`.
+
+- **HMM Regime Detector Verdict (2026-05-22):** Completed via `research/full_system_historical_replay_v0.py` v0.7. Validated shadow labels, robustness audits, and baseline comparisons.
+- **Defensive Cash Allocation Experiment Verdict (2026-05-22):** Implementation complete and tested via `research/defensive_cash_allocation_experiment.py`. Overlay simulation validated.
+
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
 
 | Feature | Status |
@@ -164,15 +164,15 @@ New research priority from Config 466 losing-year forensics:
 | Breakout volume | existing (research) |
 | Pullback structure | missing |
 | Trend structure | missing |
-| Sector relative strength | partial |
-| Pool B historical exit backtest | missing |
+| Sector relative strength | existing (research) |
+| Pool B historical exit backtest | existing |
 | Universe sync and promotion pipeline | existing |
 | Walk-forward master dataset | partial |
 | Walk-forward OOS signal generation | partial |
 | Walk-forward portfolio simulation | partial |
 | Feature importance telemetry | partial |
 | Delivery percentage Z-score | partial |
-| Hidden Markov regime detector | missing (P1 research plan complete) |
+| Hidden Markov regime detector | existing (research) |
 
 Near action:
 
@@ -230,7 +230,7 @@ These are powerful but dangerous if rushed. They belong after stabilization, his
 
 | Feature | Status |
 |---|---|
-| Hidden Markov regime engine | moved to P1 regime/routing research |
+| Hidden Markov regime engine | existing (research) |
 | Grid/Sector Matrix multi-brain setup | missing |
 | Walk-forward optimization scheduler | partial |
 | SMOTE for crash data | missing |
