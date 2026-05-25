@@ -689,6 +689,7 @@ blacklist_data = load_json(os.path.join(BASE, "manipulation_blacklist.json"))
 market_notes   = load_json(os.path.join(BASE, "market_notes.json"))
 portfolio_sum  = load_json(os.path.join(BASE, "portfolio_summary.json"))
 pool_a_ai_sheet = load_json(os.path.join(BASE, "archive", "pool_a_daily_trade_sheet.json"))
+pool_a_shadow_state = load_json(os.path.join(BASE, "paper_shadow_pool_a_trades.json"))
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -912,6 +913,74 @@ pool_a_equity = pool_a_live_equity if pool_a_positions else pool_a_sheet_equity
 if pool_a_equity <= 0:
     pool_a_equity = pool_a_sheet_equity if pool_a_sheet_equity > 0 else pool_a_live_equity
 
+# Pool A activation clarity labels: scanner candidates, shadow state, and actual holdings.
+pool_a_sheet_date = pool_a_ai_sheet.get("date", pool_a_ai_sheet.get("as_of_date", "N/A"))
+pool_a_buy_orders = pool_a_ai_sheet.get("buy_orders_for_tomorrow", []) if isinstance(pool_a_ai_sheet, dict) else []
+pool_a_scanner_symbols = [
+    str(order.get("ticker", "")).strip().upper()
+    for order in pool_a_buy_orders
+    if isinstance(order, dict) and order.get("ticker")
+]
+pool_a_scanner_count = len(pool_a_scanner_symbols)
+pool_a_actual_symbols = [str(sym).upper() for sym in pool_a_positions.keys()]
+pool_a_actual_holdings_label = ", ".join(pool_a_actual_symbols) if pool_a_actual_symbols else "None"
+pool_a_scanner_label = ", ".join(pool_a_scanner_symbols) if pool_a_scanner_symbols else "None"
+
+pool_a_trade_history = paper_trades.get("trade_history", []) if isinstance(paper_trades, dict) else []
+pool_a_last_trade_date = max(
+    [str(row.get("date", "")) for row in pool_a_trade_history if isinstance(row, dict) and row.get("date")]
+    or [""]
+)
+pool_a_executor_not_run = bool(pool_a_scanner_count and pool_a_sheet_date and pool_a_last_trade_date != pool_a_sheet_date)
+pool_a_regime_blocked = not is_bull
+pool_a_defensive_holdings = [
+    sym for sym, pos in pool_a_positions.items()
+    if isinstance(pos, dict) and (pos.get("strategy") == "BEAR_ETF" or str(sym).upper() in {"GOLDBEES", "EBBETF0430"})
+]
+pool_a_actual_overlap_with_scanner = sorted(set(pool_a_actual_symbols).intersection(pool_a_scanner_symbols))
+pool_a_paper_unchanged = bool(pool_a_scanner_count and not pool_a_actual_overlap_with_scanner)
+
+pool_a_shadow_meta = pool_a_shadow_state.get("metadata", {}) if isinstance(pool_a_shadow_state, dict) else {}
+pool_a_shadow_positions = pool_a_shadow_state.get("positions", {}) if isinstance(pool_a_shadow_state, dict) else {}
+pool_a_shadow_orders = pool_a_shadow_state.get("orders", []) if isinstance(pool_a_shadow_state, dict) else []
+pool_a_shadow_symbols = [str(sym).upper() for sym in pool_a_shadow_positions.keys()]
+pool_a_shadow_label = ", ".join(pool_a_shadow_symbols) if pool_a_shadow_symbols else "None"
+pool_a_shadow_orders_count = len(pool_a_shadow_orders)
+
+pool_a_activation_labels = []
+if pool_a_scanner_count:
+    pool_a_activation_labels.append(("SCANNER_CANDIDATES_ONLY", "orange"))
+else:
+    pool_a_activation_labels.append(("NO_SCANNER_OUTPUT_FOUND", "red"))
+if pool_a_executor_not_run:
+    pool_a_activation_labels.append(("EXECUTOR_NOT_RUN", "orange"))
+if pool_a_regime_blocked:
+    pool_a_activation_labels.append(("REGIME_BLOCKED", "red"))
+if pool_a_paper_unchanged:
+    pool_a_activation_labels.append(("PAPER_PORTFOLIO_UNCHANGED", "blue"))
+if pool_a_shadow_positions:
+    pool_a_activation_labels.append(("SHADOW_ONLY", "orange"))
+if pool_a_shadow_orders_count:
+    pool_a_activation_labels.append(("SHADOW_POOL_A_ACTIVE", "green"))
+elif not pool_a_shadow_state:
+    pool_a_activation_labels.append(("NO_SHADOW_LEDGER_FOUND", "red"))
+
+def pool_a_activation_badges(labels):
+    color_map = {
+        "green": ("rgba(63,185,80,0.15)", "#3FB950", "rgba(63,185,80,0.35)"),
+        "orange": ("rgba(210,153,34,0.15)", "#D29922", "rgba(210,153,34,0.35)"),
+        "red": ("rgba(248,81,73,0.15)", "#F85149", "rgba(248,81,73,0.35)"),
+        "blue": ("rgba(88,166,255,0.15)", "#58A6FF", "rgba(88,166,255,0.35)"),
+    }
+    parts = []
+    for label, color in labels:
+        bg, fg, border = color_map.get(color, color_map["blue"])
+        parts.append(
+            f'<span class="badge" style="background:{bg};color:{fg};'
+            f'border:1px solid {border};margin-right:6px;margin-bottom:6px;">{label}</span>'
+        )
+    return "".join(parts)
+
 dip_status, pool_b_live_refreshed = apply_pool_b_live_price_overlay(dip_status)
 
 # Pool B value
@@ -1117,6 +1186,55 @@ with c3:
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 3 — TABBED CHARTS
 # ═══════════════════════════════════════════════════════════════════════════════
+
+st.markdown('<div class="section-title">Pool A Activation Status</div>', unsafe_allow_html=True)
+activation_badges = pool_a_activation_badges(pool_a_activation_labels)
+shadow_source_date = pool_a_shadow_meta.get("source_trade_sheet_date", "N/A")
+shadow_created_at = pool_a_shadow_meta.get("created_at", "N/A")
+regime_detail = (
+    f"{regime_str} | is_bull={is_bull} | NIFTY {safe_float(nifty_val):,.2f} "
+    f"vs SMA200 {safe_float(sma_val):,.2f} ({safe_float(gap_pct):+.2f}%)"
+)
+
+st.markdown(f"""
+<div class="card" style="margin-bottom:18px;">
+    <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+        <div>
+            <div class="card-label">Activation Labels</div>
+            <div style="margin-top:8px;line-height:2.0;">{activation_badges}</div>
+            <div class="card-sub" style="margin-top:8px;max-width:980px;">
+                Scanner candidates are not actual portfolio positions unless the executor runs and regime permits activation.
+            </div>
+        </div>
+        <div style="min-width:260px;">
+            <div class="card-label">Runtime Regime</div>
+            <div class="card-value {'green' if is_bull else 'red'}" style="font-size:1.05rem;">{regime_detail}</div>
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+act1, act2, act3, act4 = st.columns(4)
+with act1:
+    st.metric("Scanner Candidates", pool_a_scanner_count)
+with act2:
+    st.metric("Actual Paper Holdings", len(pool_a_actual_symbols))
+with act3:
+    st.metric("Shadow Orders", pool_a_shadow_orders_count)
+with act4:
+    st.metric("Executor State", "Not run" if pool_a_executor_not_run else "Unknown/ran")
+
+activation_rows = [
+    {"Field": "Scanner Date", "Value": pool_a_sheet_date},
+    {"Field": "Scanner Candidates", "Value": pool_a_scanner_label},
+    {"Field": "Actual Paper Holdings", "Value": pool_a_actual_holdings_label},
+    {"Field": "Defensive Holdings", "Value": ", ".join(pool_a_defensive_holdings) if pool_a_defensive_holdings else "None"},
+    {"Field": "Shadow Holdings", "Value": pool_a_shadow_label},
+    {"Field": "Shadow Source Date", "Value": shadow_source_date},
+    {"Field": "Shadow Created At", "Value": shadow_created_at},
+    {"Field": "Last Actual Paper Trade Date", "Value": pool_a_last_trade_date or "N/A"},
+]
+st.dataframe(pd.DataFrame(activation_rows), use_container_width=True, hide_index=True)
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
