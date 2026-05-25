@@ -29,6 +29,8 @@ HMM_POSTURE_CSV = ROOT / "reports" / "hmm_regime" / "hmm_3_train_expanding_daily
 NIFTY_CACHE = ROOT / "reports" / "full_system_replay" / "nifty_benchmark_cache.csv"
 GOLD_CACHE = ROOT / "reports" / "full_system_replay" / "gold_benchmark_cache.csv"
 BHARAT_BOND_CACHE = ROOT / "reports" / "full_system_replay" / "bharat_bond_benchmark_cache.csv"
+SHADOW_PRICE_CACHE = OUT_DIR / "pool_a_shadow_price_cache.csv"
+SHADOW_BENCHMARK_CACHE = OUT_DIR / "pool_a_shadow_benchmark_cache.csv"
 
 
 @dataclass
@@ -111,6 +113,24 @@ def read_price_file(path: Path) -> pd.DataFrame:
     raise ValueError(f"Unsupported price file: {path}")
 
 
+def load_shadow_cache_symbol(path: Path, symbol: str) -> PriceSeries | None:
+    if not path.exists():
+        return None
+    try:
+        df = pd.read_csv(path)
+        if df.empty or "symbol" not in df.columns:
+            return None
+        frame = df[df["symbol"].astype(str).str.upper() == symbol.upper()].copy()
+        if frame.empty:
+            return None
+        norm = normalize_price_frame(frame)
+        if norm.empty:
+            return None
+        return PriceSeries(symbol, norm, str(path.relative_to(ROOT)), "LOADED_SHADOW_REFRESH_CACHE")
+    except Exception as exc:
+        return PriceSeries(symbol, pd.DataFrame(columns=["date", "close", "high", "low"]), str(path.relative_to(ROOT)), f"SHADOW_REFRESH_CACHE_UNREADABLE_{type(exc).__name__}")
+
+
 def symbol_price_candidates(symbol: str) -> list[Path]:
     return [
         ROOT / "data_cache" / f"{symbol}.csv",
@@ -121,6 +141,10 @@ def symbol_price_candidates(symbol: str) -> list[Path]:
 
 
 def load_symbol_prices(symbol: str) -> PriceSeries:
+    shadow_series = load_shadow_cache_symbol(SHADOW_PRICE_CACHE, symbol)
+    if shadow_series is not None and not shadow_series.data.empty:
+        return shadow_series
+
     errors: list[str] = []
     best_df = pd.DataFrame(columns=["date", "close", "high", "low"])
     best_source = ""
@@ -148,6 +172,10 @@ def load_symbol_prices(symbol: str) -> PriceSeries:
 
 
 def load_benchmark(path: Path, name: str) -> PriceSeries:
+    shadow_series = load_shadow_cache_symbol(SHADOW_BENCHMARK_CACHE, name)
+    if shadow_series is not None and not shadow_series.data.empty:
+        return shadow_series
+
     if not path.exists():
         return PriceSeries(name, pd.DataFrame(columns=["date", "close", "high", "low"]), "", "MISSING")
     try:
