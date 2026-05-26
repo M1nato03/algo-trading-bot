@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-05-26T13:23:36.200106",
+  "validations": {
+    "pool_a": {
+      "pool": "Pool A",
+      "total_capital": 500097.1738128662,
+      "cash_balance": 543.0717926025391,
+      "deployed_capital": 499554.1020202637,
+      "market_value": 499554.1020202637,
+      "realized_pnl": 97.17999999999984,
+      "calculated_total": 500097.1738128662,
+      "variance": 0.0,
+      "variance_pct": 0.0,
+      "is_valid": true
+    },
+    "pool_b": {
+      "pool": "Pool B",
+      "total_capital": 523126.2,
+      "cash_balance": 179684.60331597898,
+      "deployed_capital": 332548.35430908203,
+      "market_value": 343441.60000000003,
+      "realized_pnl": 12661.619999999999,
+      "calculated_total": 523126.203315979,
+      "variance": 0.003315978974569589,
+      "variance_pct": 6.3387744191929e-07,
+      "is_valid": true
+    },
+    "pool_b_vault": {
+      "vault_balance": 50000.0,
+      "t3_positions_count": 0,
+      "t3_total_value": 0.0,
+      "closed_t3_trades_count": 0,
+      "vault_valid": true,
+      "is_depleted": false
+    },
+    "pool_b_sync": {
+      "source_open_positions": 8,
+      "status_open_positions": 8,
+      "analytics_open_trades": 8,
+      "source_symbols": [
+        "AMBUJACEM.NS",
+        "BAJAJFINSV.NS",
+        "BAJAJHLDNG.NS",
+        "BHARTIARTL.NS",
+        "BLUESTARCO.NS",
+        "BPCL.NS",
+        "BRITANNIA.NS",
+        "CIPLA.NS"
+      ],
+      "status_symbols": [
+        "AMBUJACEM.NS",
+        "BAJAJFINSV.NS",
+        "BAJAJHLDNG.NS",
+        "BHARTIARTL.NS",
+        "BLUESTARCO.NS",
+        "BPCL.NS",
+        "BRITANNIA.NS",
+        "CIPLA.NS"
+      ],
+      "warnings": [],
+      "is_valid": true
+    }
+  },
+  "overall_status": "HEALTHY",
+  "warnings": [],
+  "errors": []
+}
