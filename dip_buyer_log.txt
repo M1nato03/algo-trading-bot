@@ -229,3 +229,42 @@ POOL B SCANNER — 2026-05-25 12:56:55 IST
   Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
   ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.24 L | Open: 8/8
 Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-05-26 09:53:27 IST
+======================================================================
+  Portfolio loaded | Cash: ₹1.80 L | Vault: ₹50,000.00 | Open positions: 8
+  NIFTY: ₹23,918 | SMA200: ₹24,994 | Gap: -4.31% | 🔴 BEAR
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹450.75 | SMA: ₹522.93 (-13.8%) | RSI: 55.5 | Days above SMA: 0 | P&L est: +3.8%
+    📊 HOLD BAJAJFINSV: ₹1,800.00 | SMA: ₹1,956.41 (-8.0%) | RSI: 54.3 | Days above SMA: 0 | P&L est: +1.9%
+    📊 HOLD BAJAJHLDNG: ₹10,685.00 | SMA: ₹11,434.00 (-6.5%) | RSI: 61.5 | Days above SMA: 0 | P&L est: +7.9%
+    📊 HOLD BPCL: ₹304.80 | SMA: ₹329.27 (-7.4%) | RSI: 53.5 | Days above SMA: 0 | P&L est: +3.5%
+    📊 HOLD BHARTIARTL: ₹1,846.40 | SMA: ₹1,958.36 (-5.7%) | RSI: 48.0 | Days above SMA: 0 | P&L est: +4.9%
+    📊 HOLD BLUESTARCO: ₹1,648.70 | SMA: ₹1,824.97 (-9.7%) | RSI: 40.4 | Days above SMA: 0 | P&L est: -0.7%
+    📊 HOLD BRITANNIA: ₹5,341.00 | SMA: ₹5,834.74 (-8.5%) | RSI: 37.2 | Days above SMA: 0 | P&L est: -1.3%
+    📊 HOLD CIPLA: ₹1,416.60 | SMA: ₹1,436.01 (-1.4%) | RSI: 64.7 | Days above SMA: 0 | P&L est: +8.6%
+  Exit check complete: 0 position(s) closed
+  Skipped 4 invalid universe symbol(s): DUMMYVEDL1.NS (dummy placeholder), DUMMYVEDL2.NS (dummy placeholder), DUMMYVEDL3.NS (dummy placeholder), DUMMYVEDL4.NS (dummy placeholder)
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  Skipped 8 invalid/no-data symbol(s): GROWW.NS (missing/insufficient market data), ICICIAMC.NS (missing/insufficient market data), LGEINDIA.NS (missing/insufficient market data), LTM.NS (missing/insufficient market data), LENSKART.NS (missing/insufficient market data), TATACAP.NS (missing/insufficient market data), TMCV.NS (missing/insufficient market data), TMPV.NS (missing/insufficient market data)
+  Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.
+  Swing-low guard: enabled=False shadow_mode=True pivot_n=2 atr_buffer=0.5 confirm_closes=2
+  Candidate ranking: scanned 200 symbols, eligible candidates=61
+  Top ranked Pool B candidates:
+    #01 VEDL T1 | dist -36.8% | RSI 34.0 | structure STRUCTURE_OK | stop ₹320.70 | below closes 0 | no add block
+    #02 SWIGGY T1 | dist -29.1% | RSI 39.6 | structure STRUCTURE_OK | stop ₹244.28 | below closes 0 | no add block
+    #03 KPITTECH T1 | dist -22.5% | RSI 67.9 | structure STRUCTURE_OK | stop ₹676.74 | below closes 0 | no add block
+    #04 KALYANKJIL T1 | dist -21.9% | RSI 37.1 | structure STRUCTURE_OK | stop ₹329.44 | below closes 0 | no add block
+    #05 JUBLFOOD T1 | dist -21.7% | RSI 37.6 | structure STRUCTURE_OK | stop ₹415.13 | below closes 0 | no add block
+    #06 SBICARD T1 | dist -20.5% | RSI 40.8 | structure STRUCTURE_OK | stop ₹605.42 | below closes 0 | no add block
+    #07 NAUKRI T1 | dist -19.6% | RSI 53.3 | structure STRUCTURE_OK | stop ₹902.64 | below closes 0 | no add block
+    #08 HCLTECH T1 | dist -19.5% | RSI 37.4 | structure STRUCTURE_OK | stop ₹1,146.73 | below closes 0 | no add block
+    #09 TCS T1 | dist -19.2% | RSI 39.1 | structure STRUCTURE_OK | stop ₹2,150.88 | below closes 0 | no add block
+    #10 INFY T1 | dist -18.6% | RSI 45.1 | structure STRUCTURE_OK | stop ₹1,076.50 | below closes 0 | no add block
+    ℹ️  Skipped 61 new candidates — all 8 slots occupied: VEDL, SWIGGY, KPITTECH, KALYANKJIL, JUBLFOOD (+56 more)
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  Price sync complete: 8 open position(s) marked to market
+  Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
+  ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.23 L | Open: 8/8
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
