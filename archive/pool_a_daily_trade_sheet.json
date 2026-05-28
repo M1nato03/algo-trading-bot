@@ -1,6 +1,6 @@
 {
-  "as_of_date": "2026-05-27",
-  "date": "2026-05-27",
+  "as_of_date": "2026-05-28",
+  "date": "2026-05-28",
   "max_positions": 10,
   "strategy": {
     "name": "Quant Sniper v8 Pool A AI",
@@ -11,31 +11,31 @@
     "stop_atr_multiplier": 2.0,
     "take_profit_atr_multiplier": 3.0
   },
-  "portfolio_equity": 510187.63,
+  "portfolio_equity": 510099.55,
   "open_positions": [
     {
       "ticker": "GOLDBEES",
       "shares": 2795,
       "entry_date": "2026-04-23",
-      "days_held": 34,
+      "days_held": 35,
       "entry_price": 125.22,
-      "current_price": 129.08,
-      "stop_loss_price": 120.39,
-      "take_profit_price": 132.46,
-      "unrealized_pnl": 10788.7,
-      "unrealized_pnl_pct": 0.0308
+      "current_price": 129.04,
+      "stop_loss_price": 120.49,
+      "take_profit_price": 132.31,
+      "unrealized_pnl": 10676.88,
+      "unrealized_pnl_pct": 0.0305
     },
     {
       "ticker": "EBBETF0430",
       "shares": 95,
       "entry_date": "2026-04-23",
-      "days_held": 34,
+      "days_held": 35,
       "entry_price": 1574.36,
-      "current_price": 1567.01,
-      "stop_loss_price": 1538.53,
-      "take_profit_price": 1628.11,
-      "unrealized_pnl": -698.25,
-      "unrealized_pnl_pct": -0.0047
+      "current_price": 1567.26,
+      "stop_loss_price": 1542.68,
+      "take_profit_price": 1621.88,
+      "unrealized_pnl": -674.5,
+      "unrealized_pnl_pct": -0.0045
     }
   ],
   "exit_orders_for_tomorrow": [
@@ -45,10 +45,10 @@
       "exit_reason": "TIME_EXIT",
       "shares": 2795,
       "entry_price": 125.22,
-      "suggested_exit_price": 129.08,
-      "gross_pnl": 10788.7,
+      "suggested_exit_price": 129.04,
+      "gross_pnl": 10676.88,
       "estimated_friction": 1399.96,
-      "estimated_net_pnl": 9388.74
+      "estimated_net_pnl": 9276.92
     },
     {
       "ticker": "EBBETF0430",
@@ -56,200 +56,57 @@
       "exit_reason": "TIME_EXIT",
       "shares": 95,
       "entry_price": 1574.36,
-      "suggested_exit_price": 1567.01,
-      "gross_pnl": -698.25,
+      "suggested_exit_price": 1567.26,
+      "gross_pnl": -674.5,
       "estimated_friction": 598.26,
-      "estimated_net_pnl": -1296.5
+      "estimated_net_pnl": -1272.75
     }
   ],
   "buy_orders_for_tomorrow": [
     {
-      "ticker": "HDFCBANK",
+      "ticker": "GOLDBEES",
       "action": "BUY",
-      "probability": 0.9136,
-      "shares": 67,
-      "target_shares": 67,
-      "current_price": 758.45,
-      "entry_reference_price": 758.45,
-      "position_value": 50816.15,
-      "target_allocation": 50816.15,
-      "atr_14": 17.2,
-      "stop_loss_price": 724.06,
-      "take_profit_price": 810.04,
+      "probability": 0.8511,
+      "shares": 395,
+      "target_shares": 395,
+      "current_price": 129.04,
+      "entry_reference_price": 129.04,
+      "position_value": 50970.8,
+      "target_allocation": 50970.8,
+      "atr_14": 2.36,
+      "stop_loss_price": 124.31,
+      "take_profit_price": 136.13,
       "risk_pct": 0.1,
       "holding_period_days": 20
     },
     {
-      "ticker": "INFY",
+      "ticker": "EBBETF0430",
       "action": "BUY",
-      "probability": 0.8559,
-      "shares": 43,
-      "target_shares": 43,
-      "current_price": 1162.2,
-      "entry_reference_price": 1162.2,
-      "position_value": 49974.6,
-      "target_allocation": 49974.6,
-      "atr_14": 27.64,
-      "stop_loss_price": 1106.91,
-      "take_profit_price": 1245.13,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "M&M",
-      "action": "BUY",
-      "probability": 0.8181,
-      "shares": 16,
-      "target_shares": 16,
-      "current_price": 3127.9,
-      "entry_reference_price": 3127.9,
-      "position_value": 50046.4,
-      "target_allocation": 50046.4,
-      "atr_14": 77.71,
-      "stop_loss_price": 2972.47,
-      "take_profit_price": 3361.04,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "MAXHEALTH",
-      "action": "BUY",
-      "probability": 0.8164,
-      "shares": 51,
-      "target_shares": 51,
-      "current_price": 996.05,
-      "entry_reference_price": 996.05,
-      "position_value": 50798.55,
-      "target_allocation": 50798.55,
-      "atr_14": 31.61,
-      "stop_loss_price": 932.84,
-      "take_profit_price": 1090.87,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "HDFCLIFE",
-      "action": "BUY",
-      "probability": 0.7976,
-      "shares": 83,
-      "target_shares": 83,
-      "current_price": 609.25,
-      "entry_reference_price": 609.25,
-      "position_value": 50567.75,
-      "target_allocation": 50567.75,
-      "atr_14": 11.58,
-      "stop_loss_price": 586.09,
-      "take_profit_price": 644.0,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "ADANIPORTS",
-      "action": "BUY",
-      "probability": 0.7925,
-      "shares": 27,
-      "target_shares": 27,
-      "current_price": 1823.8,
-      "entry_reference_price": 1823.8,
-      "position_value": 49242.6,
-      "target_allocation": 49242.6,
-      "atr_14": 44.8,
-      "stop_loss_price": 1734.2,
-      "take_profit_price": 1958.2,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "INDIGO",
-      "action": "BUY",
-      "probability": 0.7679,
-      "shares": 11,
-      "target_shares": 11,
-      "current_price": 4575.0,
-      "entry_reference_price": 4575.0,
-      "position_value": 50325.0,
-      "target_allocation": 50325.0,
-      "atr_14": 118.36,
-      "stop_loss_price": 4338.27,
-      "take_profit_price": 4930.09,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "WIPRO",
-      "action": "BUY",
-      "probability": 0.7368,
-      "shares": 252,
-      "target_shares": 252,
-      "current_price": 201.74,
-      "entry_reference_price": 201.74,
-      "position_value": 50838.48,
-      "target_allocation": 50838.48,
-      "atr_14": 4.53,
-      "stop_loss_price": 192.67,
-      "take_profit_price": 215.34,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "TECHM",
-      "action": "BUY",
-      "probability": 0.7336,
-      "shares": 35,
-      "target_shares": 35,
-      "current_price": 1456.9,
-      "entry_reference_price": 1456.9,
-      "position_value": 50991.5,
-      "target_allocation": 50991.5,
-      "atr_14": 40.79,
-      "stop_loss_price": 1375.31,
-      "take_profit_price": 1579.28,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "ULTRACEMCO",
-      "action": "BUY",
-      "probability": 0.725,
-      "shares": 4,
-      "target_shares": 4,
-      "current_price": 11683.0,
-      "entry_reference_price": 11683.0,
-      "position_value": 46732.0,
-      "target_allocation": 46732.0,
-      "atr_14": 225.71,
-      "stop_loss_price": 11231.57,
-      "take_profit_price": 12360.14,
+      "probability": 0.808,
+      "shares": 32,
+      "target_shares": 32,
+      "current_price": 1567.26,
+      "entry_reference_price": 1567.26,
+      "position_value": 50152.32,
+      "target_allocation": 50152.32,
+      "atr_14": 15.84,
+      "stop_loss_price": 1535.58,
+      "take_profit_price": 1614.78,
       "risk_pct": 0.1,
       "holding_period_days": 20
     }
   ],
   "top_signals": [
     {
-      "ticker": "HDFCBANK",
-      "current_price": 758.45,
-      "probability": 0.9136000275611877
+      "ticker": "GOLDBEES",
+      "current_price": 129.04,
+      "probability": 0.8511000275611877
     },
     {
-      "ticker": "INFY",
-      "current_price": 1162.2,
-      "probability": 0.85589998960495
-    },
-    {
-      "ticker": "M&M",
-      "current_price": 3127.9,
-      "probability": 0.8180999755859375
-    },
-    {
-      "ticker": "MAXHEALTH",
-      "current_price": 996.05,
-      "probability": 0.8163999915122986
-    },
-    {
-      "ticker": "HDFCLIFE",
-      "current_price": 609.25,
-      "probability": 0.7975999712944031
+      "ticker": "EBBETF0430",
+      "current_price": 1567.26,
+      "probability": 0.8080000281333923
     }
   ],
-  "generated_at": "2026-05-27T09:54:44"
+  "generated_at": "2026-05-28T09:55:14"
 }
