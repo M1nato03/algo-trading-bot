@@ -35,6 +35,7 @@ V08_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_summary.csv"
 V08_COST_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_adjusted_summary.csv"
 NIFTY_CACHE = REPORTS / "full_system_replay" / "nifty_benchmark_cache.csv"
 GOLD_CACHE = REPORTS / "full_system_replay" / "gold_benchmark_cache.csv"
+GOLD_REPAIRED_CACHE = REPORTS / "full_system_replay" / "gold_benchmark_cache_repaired.csv"
 BHARAT_BOND_CACHE = REPORTS / "full_system_replay" / "bharat_bond_benchmark_cache.csv"
 CORP_BY_ENGINE = OUT_DIR / "corporate_action_data_guard_by_engine.csv"
 CORP_PROMOTION = OUT_DIR / "corporate_action_data_guard_promotion_summary.csv"
@@ -168,9 +169,21 @@ def audit_price_series(name: str, path: Path, scope: str) -> tuple[dict[str, Any
 def benchmark_audit() -> tuple[pd.DataFrame, pd.DataFrame]:
     configs = [
         ("NIFTY", NIFTY_CACHE, "Benchmark", "NOT_BOOKED_DOCUMENTED", "PARTIAL_ADJUSTED_PRICE_ASSUMPTION", "Price index benchmark; dividends are not represented as cash income."),
-        ("GOLD_GOLDBEES", GOLD_CACHE, "Defensive Sleeve", "ADJUSTED_PRICE_PROXY", "PARTIAL_ADJUSTED_PRICE_ASSUMPTION", "Report-local yfinance cache likely reflects adjusted price proxy; cash distributions not separately booked."),
+        ("GOLD_GOLDBEES_ORIGINAL", GOLD_CACHE, "Defensive Sleeve", "ADJUSTED_PRICE_PROXY", "PARTIAL_ADJUSTED_PRICE_ASSUMPTION", "Original report-local cache retained for audit trace; not preferred if repaired cache passes."),
         ("BHARAT_BOND_EBBETF0430", BHARAT_BOND_CACHE, "Defensive Sleeve", "ADJUSTED_PRICE_PROXY", "PARTIAL_ADJUSTED_PRICE_ASSUMPTION", "Bond ETF distributions/interest treatment is not independently cash-booked."),
     ]
+    if GOLD_REPAIRED_CACHE.exists():
+        configs.insert(
+            2,
+            (
+                "GOLD_GOLDBEES_REPAIRED",
+                GOLD_REPAIRED_CACHE,
+                "Defensive Sleeve",
+                "ADJUSTED_PRICE_PROXY",
+                "PARTIAL_ADJUSTED_PRICE_ASSUMPTION",
+                "Separate repaired research cache; use for future research only after explicit downstream switch.",
+            ),
+        )
     rows: list[dict[str, Any]] = []
     jump_frames: list[pd.DataFrame] = []
     for name, path, scope, dividend_class, corp_class, notes in configs:
@@ -255,7 +268,9 @@ def hmm_audit() -> pd.DataFrame:
 
 
 def build_by_engine(benchmark: pd.DataFrame, old_pool: pd.DataFrame, hmm: pd.DataFrame) -> pd.DataFrame:
-    gold = first_row(benchmark[benchmark["name"].eq("GOLD_GOLDBEES")])
+    gold_repaired = first_row(benchmark[benchmark["name"].eq("GOLD_GOLDBEES_REPAIRED")])
+    gold_original = first_row(benchmark[benchmark["name"].eq("GOLD_GOLDBEES_ORIGINAL")])
+    gold = gold_repaired if gold_repaired is not None else gold_original
     bond = first_row(benchmark[benchmark["name"].eq("BHARAT_BOND_EBBETF0430")])
     old = first_row(old_pool)
     hmm_row = first_row(hmm)
@@ -285,7 +300,7 @@ def build_by_engine(benchmark: pd.DataFrame, old_pool: pd.DataFrame, hmm: pd.Dat
             "corporate_action_classification": "PARTIAL_ADJUSTED_PRICE_ASSUMPTION",
             "suspicious_jump_count": int((numeric(gold, "suspicious_jump_count") or 0) + (numeric(bond, "suspicious_jump_count") or 0)),
             "promotion_impact": "BLOCKS_PAPER_SHADOW_UNTIL_DISTRIBUTIONS_DOCUMENTED",
-            "notes": "70/30 Gold/Bharat Bond chain has benchmark-cache jump or distribution issues that require verification before paper-shadow promotion.",
+            "notes": "70/30 Gold/Bharat Bond chain uses repaired Gold cache when present, but dividends/distributions remain not separately booked.",
         },
         {
             "engine": "NIFTY_BENCHMARK",
@@ -324,7 +339,10 @@ def build_symbol_audit(old_pool: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_blockers(by_engine: pd.DataFrame, benchmark: pd.DataFrame, old_pool: pd.DataFrame) -> pd.DataFrame:
-    suspicious_total = int(benchmark["suspicious_jump_count"].fillna(0).sum()) if not benchmark.empty else 0
+    active_names = ["NIFTY", "BHARAT_BOND_EBBETF0430"]
+    active_names.append("GOLD_GOLDBEES_REPAIRED" if "GOLD_GOLDBEES_REPAIRED" in set(benchmark.get("name", [])) else "GOLD_GOLDBEES_ORIGINAL")
+    active_benchmarks = benchmark[benchmark["name"].isin(active_names)] if not benchmark.empty and "name" in benchmark.columns else benchmark
+    suspicious_total = int(active_benchmarks["suspicious_jump_count"].fillna(0).sum()) if not active_benchmarks.empty else 0
     old = first_row(old_pool)
     jump_fix = (
         "Rebuild/verify the Gold/GOLDBEES benchmark cache around the flagged dates, then rerun this audit."
@@ -384,7 +402,10 @@ def build_summary(by_engine: pd.DataFrame, blockers: pd.DataFrame, benchmark: pd
     simple = variant_row(v08_summary, "V0_8_SIMPLE_CORE")
     simple_cost = variant_row(v08_cost, "V0_8_SIMPLE_CORE")
     blocking = int(blockers["status"].eq("BLOCKING").sum())
-    suspicious = int(benchmark["suspicious_jump_count"].fillna(0).sum()) if not benchmark.empty else 0
+    active_names = ["NIFTY", "BHARAT_BOND_EBBETF0430"]
+    active_names.append("GOLD_GOLDBEES_REPAIRED" if "GOLD_GOLDBEES_REPAIRED" in set(benchmark.get("name", [])) else "GOLD_GOLDBEES_ORIGINAL")
+    active_benchmarks = benchmark[benchmark["name"].isin(active_names)] if not benchmark.empty and "name" in benchmark.columns else benchmark
+    suspicious = int(active_benchmarks["suspicious_jump_count"].fillna(0).sum()) if not active_benchmarks.empty else 0
     return pd.DataFrame(
         [
             {
@@ -466,11 +487,11 @@ def write_report(
         "",
         "## Dividend Treatment Decision",
         "- Old Pool A: `UNKNOWN_BLOCKER` until dividends are documented or reconciled.",
-        "- GOLDBEES / EBBETF0430: `ADJUSTED_PRICE_PROXY`, but distributions are not explicitly cash-booked.",
+        "- GOLDBEES / EBBETF0430: `ADJUSTED_PRICE_PROXY`, with repaired Gold cache preferred when present, but distributions are not explicitly cash-booked.",
         "- NIFTY: `NOT_BOOKED_DOCUMENTED` as a price-index benchmark.",
         "",
         "## Corporate-Action Treatment Decision",
-        f"- Benchmark caches: `{jump_count}` split-like benchmark jumps were found; any nonzero count blocks paper-shadow promotion until verified.",
+        f"- Active benchmark chain: `{jump_count}` split-like benchmark jumps were found; any nonzero count blocks paper-shadow promotion until verified. Original Gold anomalies remain documented even if repaired cache passes.",
         "- Old Pool A: `MANUAL_REVIEW_REQUIRED` because symbol-level split/corporate-action proof is not complete.",
         "- Defensive Sleeve: `PARTIAL_ADJUSTED_PRICE_ASSUMPTION` because benchmark caches exist, but distribution/corporate-action policy is not fully certified.",
         "",
