@@ -3,99 +3,182 @@ name: Daily Paper Trading Bot
 on:
   schedule:
     # 9:50 AM UTC is exactly 3:20 PM IST.
-    - cron: '50 9 * * 1-5' # Runs Monday through Friday
-  workflow_dispatch: # Adds a manual "Run" button on GitHub
+    - cron: "50 9 * * 1-5"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: daily-paper-trading-bot-main
+  group: daily-paper-trading-bot
   cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  TRADING_MODE: paper
+  LIVE_TRADING_ENABLED: "false"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+
     steps:
-      # 1. Grab your code
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # 2. Set up the Python environment
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@v6
         with:
-          python-version: '3.11'
+          fetch-depth: 0
 
-      # 3. Install your libraries
-      #    FinBERT needs torch; Gemini remains the numeric fallback if model load fails.
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Python version check
+        run: |
+          set -euxo pipefail
+          python --version
+          python - <<'PY'
+          import platform, sys
+          print("executable:", sys.executable)
+          print("platform:", platform.platform())
+          PY
+
       - name: Install dependencies
         run: |
-          pip install yfinance google-generativeai python-dotenv pandas numpy scikit-learn streamlit feedparser requests beautifulsoup4 torch transformers xgboost flask flask-cors praw telethon
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-ci.txt
 
-      # 4. Run Sentiment Engine (pre-step — scores must be fresh for Pool B)
-      #    continue-on-error: sentiment failure must NEVER block pool_b_scanner
-      - name: Run Sentiment Engine
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python sentiment_engine.py --run
-        continue-on-error: true
-
-      # 5. Run pre-flight state validation
-      - name: Verify persisted runtime state
-        run: |
-          missing=0
-          for path in paper_trades.json dip_buyer_trades.json dip_buyer_status.json; do
-            if [ ! -s "$path" ]; then
-              echo "::error file=$path::Required runtime file is missing from the checkout. Commit this file so the bot does not start from an empty/default state."
-              missing=1
-            fi
-          done
-          exit "$missing"
-
-      - name: Pre-flight State Validation
-        run: |
-          echo "Running pre-flight state validation (Blocks only on CRITICAL accounting errors)..."
-          python -c "from state_validator import validate_state_before_trading; exit(0 if validate_state_before_trading('.') else 1)"
-
-      # 6. Run your exact script
-      - name: Run Pool B Scanner
-        if: success()  # Only runs if previous step succeeded
+      - name: Run daily paper bot CI wrapper
+        id: daily_bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: python pool_b_scanner.py
-
-      # 7. Run Pool A XGBoost daily scanner
-      - name: Run Pool A Daily Scanner
-        if: success()
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TRADING_MODE: paper
+          LIVE_TRADING_ENABLED: "false"
         run: |
-          if [ ! -s archive/xgboost_meta_classifier.json ]; then
-            echo "::warning file=archive/xgboost_meta_classifier.json::Pool A model is missing; skipping Pool A scanner so Pool B state can still persist."
-            exit 0
-          fi
-          python -c "from archive.pool_a_daily_scanner_api import run_daily_scanner; run_daily_scanner()"
+          set -euxo pipefail
+          python scripts/run_daily_paper_bot_ci.py 2>&1 | tee daily_bot_ci_console.log
 
-      # 8. Save runtime evidence
-      - name: Upload runtime outputs
+      - name: Run Pool A shadow daily monitor (warning only)
+        id: pool_a_shadow_monitor
+        if: always()
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python research/pool_a_shadow_daily_monitor.py 2>&1 | tee pool_a_shadow_daily_monitor_console.log
+          monitor_status=${PIPESTATUS[0]}
+          if [ "$monitor_status" -ne 0 ]; then
+            echo "::warning::Pool A shadow daily monitor exited ${monitor_status}. This is a non-mutating evidence step and will not fail trading CI."
+          fi
+
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+
+          report = Path("daily_bot_ci_report.md")
+          summary_path = Path("reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv")
+          decision_path = Path("reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json")
+          lines = ["", "## Pool A Shadow Monitor", ""]
+
+          if summary_path.exists() and summary_path.stat().st_size > 2:
+              row = pd.read_csv(summary_path).iloc[-1].to_dict()
+              fields = [
+                  ("Allowed action", row.get("allowed_action", "UNKNOWN")),
+                  ("Shadow basket return", row.get("shadow_basket_return_pct", "UNKNOWN")),
+                  ("Top 5 hit rate", row.get("top5_hit_rate", "UNKNOWN")),
+                  ("HMM posture", row.get("hmm_posture", "UNKNOWN")),
+                  ("Recovery status", row.get("recommended_status", "UNKNOWN")),
+                  ("Reason codes", row.get("decision_reasons", "UNKNOWN")),
+              ]
+              lines.extend(["| Field | Value |", "| --- | --- |"])
+              for key, value in fields:
+                  lines.append(f"| {key} | `{value}` |")
+              lines.append("")
+              lines.append(f"- Decision JSON: `{decision_path}`")
+          else:
+              lines.append("`WARN`: Pool A shadow monitor summary was not produced. This is warning-only and does not affect trading safety checks.")
+
+          with report.open("a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
+          exit 0
+
+      - name: Always-run diagnostics
+        if: always()
+        run: |
+          set -euxo pipefail
+          echo "## Key output files"
+          ls -lah \
+            paper_trades.json \
+            dip_buyer_trades.json \
+            dip_buyer_status.json \
+            master_regime.json \
+            sentiment_scores.json \
+            social_sentiment.json \
+            daily_bot_ci_report.json \
+            daily_bot_ci_report.md \
+            pool_a_shadow_daily_monitor_console.log \
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv \
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_report.md \
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json \
+            archive/pool_a_daily_trade_sheet.json || true
+
+          echo "## Recently modified files"
+          find . -maxdepth 2 -type f -printf '%TY-%Tm-%Td %TH:%TM %p\n' | sort | tail -80
+
+          echo "## Git status"
+          git status --short
+
+          echo "## Package versions"
+          python - <<'PY'
+          import importlib
+          for name in ["pandas", "numpy", "yfinance", "sklearn", "xgboost"]:
+              module = importlib.import_module(name)
+              print(f"{name}={getattr(module, '__version__', 'unknown')}")
+          PY
+
+      - name: Upload runtime diagnostics and state snapshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: trading-runtime-${{ github.run_id }}
           if-no-files-found: ignore
           path: |
+            daily_bot_ci_report.json
+            daily_bot_ci_report.md
+            daily_bot_ci_console.log
+            pool_a_shadow_daily_monitor_console.log
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_report.md
+            reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json
+            validation_report_*.json
             *.json
             *.txt
+            *.log
             archive/pool_a_daily_trade_sheet.json
 
-      # 9. Persist runtime state for the next scheduled run
       - name: Commit runtime outputs
         if: always()
         run: |
+          set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          for path in *.json *.txt archive/pool_a_daily_trade_sheet.json; do
+          git status --short
+
+          for path in \
+            *.json \
+            *.txt \
+            daily_bot_ci_report.md \
+            daily_bot_ci_report.json \
+            archive/pool_a_daily_trade_sheet.json; do
             if [ -e "$path" ]; then
               git add -f "$path"
             fi
@@ -103,7 +186,9 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "No runtime changes to commit."
-          else
-            git commit -m "Automated paper trading update"
-            git push
+            exit 0
           fi
+
+          git commit -m "Automated paper trading update"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

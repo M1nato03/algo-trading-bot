@@ -27,6 +27,24 @@ python research/pool_a_shadow_activation_bridge.py
 
 Use the resulting shadow files for dashboard/research labels, not for execution.
 
+## Daily Shadow Monitor
+
+The GitHub daily workflow may run the non-mutating evidence monitor after scanner/research steps:
+
+```powershell
+python research/pool_a_shadow_daily_monitor.py
+```
+
+This monitor refreshes shadow prices, reruns the shadow tracker, refreshes current HMM posture, and writes reports under `reports/pool_a_activation/`. It is warning-only in CI: failure should not block strict trading safety checks, and success does not permit real or paper execution.
+
+Key outputs:
+
+- `reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv`
+- `reports/pool_a_activation/pool_a_shadow_daily_monitor_report.md`
+- `reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json`
+
+Allowed actions are governance labels only, such as `SHADOW_ONLY` or `RECOVERY_WATCH`; they do not mutate `paper_trades.json` or `master_regime.json`.
+
 ## Next Step
 
 Add dashboard labels that clearly distinguish scanner candidates, shadow positions, executor state, and actual paper holdings.
