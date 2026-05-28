@@ -690,6 +690,21 @@ market_notes   = load_json(os.path.join(BASE, "market_notes.json"))
 portfolio_sum  = load_json(os.path.join(BASE, "portfolio_summary.json"))
 pool_a_ai_sheet = load_json(os.path.join(BASE, "archive", "pool_a_daily_trade_sheet.json"))
 pool_a_shadow_state = load_json(os.path.join(BASE, "paper_shadow_pool_a_trades.json"))
+pool_a_shadow_perf_df, pool_a_shadow_perf_err = safe_read_csv(
+    os.path.join(BASE, "reports", "pool_a_activation", "pool_a_shadow_candidate_performance.csv")
+)
+pool_a_shadow_vs_df, pool_a_shadow_vs_err = safe_read_csv(
+    os.path.join(BASE, "reports", "pool_a_activation", "pool_a_shadow_vs_defensive_daily.csv")
+)
+pool_a_shadow_report_text, pool_a_shadow_report_err = safe_read_text(
+    os.path.join(BASE, "reports", "pool_a_activation", "pool_a_shadow_daily_tracker_report.md")
+)
+hmm_current_posture_df, hmm_current_posture_err = safe_read_csv(
+    os.path.join(BASE, "reports", "hmm_regime", "hmm_current_posture.csv")
+)
+hmm_recovery_readiness_df, hmm_recovery_readiness_err = safe_read_csv(
+    os.path.join(BASE, "reports", "hmm_regime", "hmm_recovery_state_readiness.csv")
+)
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -981,6 +996,104 @@ def pool_a_activation_badges(labels):
         )
     return "".join(parts)
 
+
+def latest_report_row(df):
+    if df is None or df.empty:
+        return {}
+    if "date" in df.columns:
+        tmp = df.copy()
+        tmp["_dashboard_date"] = pd.to_datetime(tmp["date"], errors="coerce")
+        tmp = tmp.sort_values("_dashboard_date")
+        return tmp.iloc[-1].to_dict()
+    return df.iloc[-1].to_dict()
+
+
+def display_pct_or_label(value, label="UNKNOWN", sign=True):
+    if value is None:
+        return label
+    try:
+        numeric = float(value)
+        if np.isnan(numeric):
+            return label
+        return fmt_pct(numeric, sign=sign)
+    except (TypeError, ValueError):
+        return label
+
+
+def display_text(value, fallback="UNKNOWN"):
+    if value is None:
+        return fallback
+    text = str(value).strip()
+    if not text or text.lower() == "nan":
+        return fallback
+    return text
+
+
+def display_bool(value):
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    return text in {"true", "1", "yes", "y"}
+
+
+pool_a_shadow_latest = latest_report_row(pool_a_shadow_vs_df)
+pool_a_shadow_return = pool_a_shadow_latest.get("shadow_target_weight_return_pct")
+pool_a_shadow_nifty = pool_a_shadow_latest.get("nifty_return_pct")
+pool_a_shadow_defensive = pool_a_shadow_latest.get("defensive_sleeve_return_pct")
+pool_a_shadow_excess_nifty = pool_a_shadow_latest.get("shadow_vs_nifty_pct")
+pool_a_shadow_excess_defensive = pool_a_shadow_latest.get("shadow_vs_defensive_pct")
+pool_a_shadow_latest_date = display_text(pool_a_shadow_latest.get("date"), "N/A")
+
+pool_a_shadow_top5 = pd.DataFrame()
+pool_a_shadow_top5_hit_count = "UNKNOWN"
+pool_a_shadow_forward_limited = True
+if pool_a_shadow_perf_df is not None and not pool_a_shadow_perf_df.empty:
+    shadow_perf = pool_a_shadow_perf_df.copy()
+    if "scanner_rank" in shadow_perf.columns:
+        shadow_perf["scanner_rank"] = pd.to_numeric(shadow_perf["scanner_rank"], errors="coerce")
+        shadow_perf = shadow_perf.sort_values(["scanner_rank", "symbol"])
+    pool_a_shadow_top5 = shadow_perf.head(5).copy()
+    if "hit_miss" in pool_a_shadow_top5.columns:
+        hits = int(pool_a_shadow_top5["hit_miss"].astype(str).str.upper().eq("HIT").sum())
+        pool_a_shadow_top5_hit_count = f"{hits}/{len(pool_a_shadow_top5)}"
+    if "day_5_return_pct" in shadow_perf.columns:
+        pool_a_shadow_forward_limited = bool(pd.to_numeric(shadow_perf["day_5_return_pct"], errors="coerce").isna().any())
+
+hmm_current_row = latest_report_row(hmm_current_posture_df)
+hmm_readiness_row = latest_report_row(hmm_recovery_readiness_df)
+hmm_latest_date = display_text(hmm_current_row.get("date") or hmm_readiness_row.get("date"), "N/A")
+hmm_semantic_label = display_text(hmm_current_row.get("semantic_label") or hmm_readiness_row.get("semantic_label"))
+hmm_posture = display_text(hmm_current_row.get("posture") or hmm_readiness_row.get("hmm_posture"))
+hmm_recovery_score = display_text(hmm_current_row.get("recovery_score") or hmm_readiness_row.get("recovery_score"))
+hmm_recovery_strength = display_text(hmm_current_row.get("recovery_strength"), "")
+hmm_data_freshness = display_text(hmm_current_row.get("data_freshness_status"), "UNKNOWN")
+hmm_recommended_status = display_text(hmm_readiness_row.get("recommended_status"), "UNKNOWN")
+hmm_recovery_supported = display_bool(hmm_readiness_row.get("recovery_probation_supported", False)) if hmm_readiness_row else False
+
+pool_a_shadow_perf_labels = []
+if pool_a_shadow_perf_err or pool_a_shadow_vs_err:
+    pool_a_shadow_perf_labels.append(("NO_SHADOW_PERFORMANCE_FOUND", "red"))
+if hmm_current_posture_err and hmm_recovery_readiness_err:
+    pool_a_shadow_perf_labels.append(("NO_HMM_POSTURE_FOUND", "red"))
+if pool_a_shadow_forward_limited:
+    pool_a_shadow_perf_labels.append(("SHADOW_FORWARD_DATA_LIMITED", "orange"))
+if not hmm_recovery_supported:
+    pool_a_shadow_perf_labels.append(("RECOVERY_PROBATION_BLOCKED", "red"))
+
+if hmm_recommended_status == "RISK_OFF_CONFIRMED":
+    pool_a_shadow_verdict = (
+        "Pool A remains SHADOW_ONLY. Recovery probation is blocked because HMM is RISK_OFF "
+        "and top-5 evidence is weak."
+    )
+elif hmm_recovery_supported:
+    pool_a_shadow_verdict = (
+        "Pool A remains SHADOW_ONLY. Recovery evidence is improving, but this dashboard does not unlock paper execution."
+    )
+else:
+    pool_a_shadow_verdict = (
+        "Pool A remains SHADOW_ONLY. Recovery probation is blocked pending stronger HMM and shadow evidence."
+    )
+
 dip_status, pool_b_live_refreshed = apply_pool_b_live_price_overlay(dip_status)
 
 # Pool B value
@@ -1235,6 +1348,67 @@ activation_rows = [
     {"Field": "Last Actual Paper Trade Date", "Value": pool_a_last_trade_date or "N/A"},
 ]
 st.dataframe(pd.DataFrame(activation_rows), use_container_width=True, hide_index=True)
+
+st.markdown('<div class="section-title">Pool A Shadow Performance</div>', unsafe_allow_html=True)
+shadow_perf_badges = pool_a_activation_badges(pool_a_shadow_perf_labels)
+if shadow_perf_badges:
+    st.markdown(
+        f'<div style="margin-bottom:10px;line-height:2.0;">{shadow_perf_badges}</div>',
+        unsafe_allow_html=True,
+    )
+
+sp1, sp2, sp3, sp4, sp5 = st.columns(5)
+with sp1:
+    st.metric("Shadow Basket", display_pct_or_label(pool_a_shadow_return))
+with sp2:
+    st.metric("NIFTY", display_pct_or_label(pool_a_shadow_nifty))
+with sp3:
+    st.metric("Defensive Sleeve", display_pct_or_label(pool_a_shadow_defensive))
+with sp4:
+    st.metric("Excess vs NIFTY", display_pct_or_label(pool_a_shadow_excess_nifty))
+with sp5:
+    st.metric("Top 5 Hits", pool_a_shadow_top5_hit_count)
+
+sp6, sp7, sp8, sp9 = st.columns(4)
+with sp6:
+    st.metric("Excess vs Defensive", display_pct_or_label(pool_a_shadow_excess_defensive))
+with sp7:
+    st.metric("HMM Posture", hmm_posture)
+with sp8:
+    st.metric("Recovery Status", hmm_recommended_status)
+with sp9:
+    st.metric("HMM Date", hmm_latest_date)
+
+st.markdown(f"""
+<div class="card" style="margin-bottom:14px;">
+    <div class="card-label">Shadow / HMM Verdict</div>
+    <div class="card-sub" style="font-size:0.86rem;color:#C9D1D9;max-width:1100px;">
+        {pool_a_shadow_verdict}
+    </div>
+    <div class="card-sub" style="margin-top:10px;">
+        Latest shadow window: {pool_a_shadow_latest_date} |
+        HMM label: {hmm_semantic_label} |
+        Recovery score: {hmm_recovery_score}{(" / " + hmm_recovery_strength) if hmm_recovery_strength else ""} |
+        Data freshness: {hmm_data_freshness}
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+if not pool_a_shadow_top5.empty:
+    top5_display = pool_a_shadow_top5.copy()
+    top5_display["return_pct"] = pd.to_numeric(top5_display.get("current_return_pct"), errors="coerce")
+    top5_display = top5_display.rename(
+        columns={
+            "scanner_rank": "rank",
+            "symbol": "symbol",
+            "hit_miss": "hit/miss",
+        }
+    )
+    top5_display = top5_display[["rank", "symbol", "return_pct", "hit/miss"]]
+    top5_display["return_pct"] = top5_display["return_pct"].map(lambda value: display_pct_or_label(value))
+    st.dataframe(top5_display, use_container_width=True, hide_index=True)
+else:
+    st.info("NO_SHADOW_PERFORMANCE_FOUND")
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
