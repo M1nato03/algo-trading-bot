@@ -1,0 +1,310 @@
+"""CI wrapper for the Daily Paper Trading Bot workflow.
+
+This script keeps the GitHub Actions job debuggable:
+- every stage gets a PASS/WARN/FAIL/SKIPPED record,
+- tracebacks are persisted into JSON and Markdown reports,
+- sentiment failures are warnings,
+- accounting/state validation and scanner failures remain blocking,
+- live trading is explicitly disabled before importing scanner modules.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+import traceback
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+REPORT_JSON = BASE_DIR / "daily_bot_ci_report.json"
+REPORT_MD = BASE_DIR / "daily_bot_ci_report.md"
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+PASS = "PASS"
+WARN = "WARN"
+FAIL = "FAIL"
+SKIPPED = "SKIPPED"
+
+
+@dataclass
+class StageResult:
+    name: str
+    status: str
+    critical: bool
+    started_at: str
+    finished_at: str
+    duration_sec: float
+    message: str = ""
+    details: dict[str, Any] = field(default_factory=dict)
+    traceback: str | None = None
+
+
+def now_iso() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def section(title: str) -> None:
+    line = "=" * 78
+    print(f"\n{line}\n{title}\n{line}", flush=True)
+
+
+def safe_print_text(text: str) -> None:
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    safe = text.encode(encoding, errors="replace").decode(encoding, errors="replace")
+    print(safe, flush=True)
+
+
+def configure_safety_env() -> None:
+    os.environ["TRADING_MODE"] = "paper"
+    os.environ["LIVE_TRADING_ENABLED"] = "false"
+    os.environ.setdefault("POOL_B_DRY_RUN", "false")
+    os.environ.setdefault("PYTHONUNBUFFERED", "1")
+
+
+def run_stage(
+    name: str,
+    func: Callable[[], tuple[str, str, dict[str, Any] | None] | None],
+    *,
+    critical: bool,
+) -> StageResult:
+    section(name)
+    started_at = now_iso()
+    start = time.monotonic()
+    try:
+        result = func()
+        if result is None:
+            status, message, details = PASS, "completed", {}
+        else:
+            status, message, details = result
+        if details is None:
+            details = {}
+        print(f"[{status}] {name}: {message}", flush=True)
+        return StageResult(
+            name=name,
+            status=status,
+            critical=critical,
+            started_at=started_at,
+            finished_at=now_iso(),
+            duration_sec=round(time.monotonic() - start, 2),
+            message=message,
+            details=details,
+        )
+    except Exception as exc:  # noqa: BLE001 - CI wrapper must capture all diagnostics.
+        tb = traceback.format_exc()
+        status = FAIL if critical else WARN
+        message = f"{type(exc).__name__}: {exc}"
+        print(f"[{status}] {name}: {message}", flush=True)
+        print(tb, flush=True)
+        return StageResult(
+            name=name,
+            status=status,
+            critical=critical,
+            started_at=started_at,
+            finished_at=now_iso(),
+            duration_sec=round(time.monotonic() - start, 2),
+            message=message,
+            traceback=tb,
+        )
+
+
+def run_subprocess(command: list[str], *, timeout: int) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command,
+        cwd=BASE_DIR,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=timeout,
+        check=False,
+    )
+
+
+def stage_environment() -> tuple[str, str, dict[str, Any]]:
+    configure_safety_env()
+    details = {
+        "python": sys.version,
+        "executable": sys.executable,
+        "trading_mode": os.environ.get("TRADING_MODE"),
+        "live_trading_enabled": os.environ.get("LIVE_TRADING_ENABLED"),
+        "gemini_key_present": bool(os.environ.get("GEMINI_API_KEY")),
+        "telegram_token_present": bool(os.environ.get("TELEGRAM_BOT_TOKEN")),
+        "telegram_chat_present": bool(os.environ.get("TELEGRAM_CHAT_ID")),
+    }
+    missing = []
+    if not details["gemini_key_present"]:
+        missing.append("GEMINI_API_KEY")
+    if not details["telegram_token_present"]:
+        missing.append("TELEGRAM_BOT_TOKEN")
+    if not details["telegram_chat_present"]:
+        missing.append("TELEGRAM_CHAT_ID")
+    message = "safety env configured"
+    if missing:
+        message += f"; optional secret(s) missing: {', '.join(missing)}"
+    return (WARN if missing else PASS), message, details
+
+
+def stage_sentiment() -> tuple[str, str, dict[str, Any]]:
+    completed = run_subprocess(
+        [sys.executable, "sentiment_engine.py", "--run"],
+        timeout=25 * 60,
+    )
+    details = {
+        "returncode": completed.returncode,
+        "output_tail": (completed.stdout or "")[-6000:],
+    }
+    safe_print_text(completed.stdout or "")
+    if completed.returncode != 0:
+        return WARN, f"sentiment engine exited {completed.returncode}", details
+    return PASS, "sentiment engine completed", details
+
+
+def stage_state_validation() -> tuple[str, str, dict[str, Any]]:
+    from state_validator import validate_state_before_trading
+
+    ok = validate_state_before_trading(str(BASE_DIR))
+    if not ok:
+        return FAIL, "critical state validation failed", {}
+    return PASS, "state validation passed", {}
+
+
+def _disable_execution_router(module: Any) -> None:
+    def _no_order(symbol: str, action: str, quantity: int, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        print(
+            f"CI safety: suppressed execution_router call "
+            f"{action} {quantity} {symbol}",
+            flush=True,
+        )
+        return {
+            "status": "SKIPPED",
+            "reason": "CI wrapper disables execution router calls",
+            "symbol": symbol,
+            "action": action,
+            "quantity": quantity,
+        }
+
+    module.route_dummy_order = _no_order
+    if hasattr(module, "_ROUTER_OK"):
+        module._ROUTER_OK = False
+
+
+def stage_pool_b() -> tuple[str, str, dict[str, Any]]:
+    configure_safety_env()
+    pool_b = importlib.import_module("pool_b_scanner")
+    _disable_execution_router(pool_b)
+    pool_b.run_scan()
+    return PASS, "Pool B scanner completed", {}
+
+
+def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
+    model_file = BASE_DIR / "archive" / "xgboost_meta_classifier.json"
+    if not model_file.exists() or model_file.stat().st_size == 0:
+        return SKIPPED, f"Pool A model missing: {model_file}", {"model_file": str(model_file)}
+
+    from archive.pool_a_daily_scanner_api import run_daily_scanner
+
+    payload = run_daily_scanner()
+    status = str(payload.get("status", "PASS")).upper()
+    warnings = payload.get("warnings", [])
+    details = {
+        "as_of_date": payload.get("as_of_date"),
+        "buy_orders": len(payload.get("buy_orders_for_tomorrow", [])),
+        "exit_orders": len(payload.get("exit_orders_for_tomorrow", [])),
+        "warnings": warnings,
+        "status": status,
+    }
+    if warnings or status.startswith("WARN"):
+        return WARN, "Pool A scanner completed with warnings", details
+    return PASS, "Pool A scanner completed", details
+
+
+def write_reports(results: list[StageResult]) -> None:
+    failed = [stage for stage in results if stage.status == FAIL and stage.critical]
+    warned = [stage for stage in results if stage.status == WARN]
+    payload = {
+        "generated_at": now_iso(),
+        "exit_code": 1 if failed else 0,
+        "overall_status": "FAIL" if failed else ("WARN" if warned else "PASS"),
+        "safety": {
+            "trading_mode": os.environ.get("TRADING_MODE"),
+            "live_trading_enabled": os.environ.get("LIVE_TRADING_ENABLED"),
+            "broker_execution_router_calls": "disabled by CI wrapper monkey patch",
+        },
+        "stages": [stage.__dict__ for stage in results],
+    }
+    REPORT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    lines = [
+        "# Daily Paper Bot CI Report",
+        "",
+        f"- Generated: `{payload['generated_at']}`",
+        f"- Overall status: `{payload['overall_status']}`",
+        f"- Exit code: `{payload['exit_code']}`",
+        f"- Trading mode: `{payload['safety']['trading_mode']}`",
+        f"- Live trading enabled: `{payload['safety']['live_trading_enabled']}`",
+        f"- Execution router: `{payload['safety']['broker_execution_router_calls']}`",
+        "",
+        "## Stages",
+        "",
+        "| Stage | Status | Critical | Duration | Message |",
+        "| --- | --- | --- | ---: | --- |",
+    ]
+    for stage in results:
+        message = stage.message.replace("|", "\\|").replace("\n", " ")
+        lines.append(
+            f"| {stage.name} | `{stage.status}` | {stage.critical} | "
+            f"{stage.duration_sec:.2f}s | {message} |"
+        )
+
+    lines.extend(["", "## Tracebacks", ""])
+    any_traceback = False
+    for stage in results:
+        if stage.traceback:
+            any_traceback = True
+            lines.extend([f"### {stage.name}", "", "```text", stage.traceback.rstrip(), "```", ""])
+    if not any_traceback:
+        lines.append("No Python tracebacks captured.")
+
+    REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    os.chdir(BASE_DIR)
+    configure_safety_env()
+    stages = [
+        ("Environment and safety gates", stage_environment, False),
+        ("Sentiment engine", stage_sentiment, False),
+        ("State validation", stage_state_validation, True),
+        ("Pool B scanner", stage_pool_b, True),
+        ("Pool A daily scanner", stage_pool_a, True),
+    ]
+
+    results: list[StageResult] = []
+    for name, func, critical in stages:
+        result = run_stage(name, func, critical=critical)
+        results.append(result)
+        write_reports(results)
+        if result.status == FAIL and critical:
+            print(f"Critical stage failed: {name}. Stopping remaining stages.", flush=True)
+            break
+
+    write_reports(results)
+    critical_failed = any(stage.status == FAIL and stage.critical for stage in results)
+    section("CI wrapper complete")
+    print(f"Report: {REPORT_JSON}", flush=True)
+    print(f"Report: {REPORT_MD}", flush=True)
+    return 1 if critical_failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
