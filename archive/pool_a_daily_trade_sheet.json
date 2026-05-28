@@ -66,7 +66,7 @@
     {
       "ticker": "GOLDBEES",
       "action": "BUY",
-      "probability": 0.8511,
+      "probability": 0.8186,
       "shares": 395,
       "target_shares": 395,
       "current_price": 129.04,
@@ -82,7 +82,7 @@
     {
       "ticker": "EBBETF0430",
       "action": "BUY",
-      "probability": 0.808,
+      "probability": 0.7807,
       "shares": 32,
       "target_shares": 32,
       "current_price": 1567.26,
@@ -100,13 +100,13 @@
     {
       "ticker": "GOLDBEES",
       "current_price": 129.04,
-      "probability": 0.8511000275611877
+      "probability": 0.8185999989509583
     },
     {
       "ticker": "EBBETF0430",
       "current_price": 1567.26,
-      "probability": 0.8080000281333923
+      "probability": 0.7807000279426575
     }
   ],
-  "generated_at": "2026-05-28T13:00:51"
+  "generated_at": "2026-05-28T19:06:21"
 }

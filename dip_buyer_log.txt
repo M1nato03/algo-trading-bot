@@ -425,3 +425,42 @@ POOL B SCANNER — 2026-05-28 12:59:08 IST
   Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
   ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.24 L | Open: 8/8
 Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-05-28 19:05:13 IST
+======================================================================
+  Portfolio loaded | Cash: ₹1.80 L | Vault: ₹50,000.00 | Open positions: 8
+  NIFTY: ₹23,907 | SMA200: ₹24,989 | Gap: -4.33% | 🔴 BEAR
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹459.75 | SMA: ₹522.20 (-12.0%) | RSI: 60.0 | Days above SMA: 0 | P&L est: +5.9%
+    📊 HOLD BAJAJFINSV: ₹1,809.10 | SMA: ₹1,955.79 (-7.5%) | RSI: 55.9 | Days above SMA: 0 | P&L est: +2.4%
+    📊 HOLD BAJAJHLDNG: ₹10,556.00 | SMA: ₹11,417.73 (-7.5%) | RSI: 56.3 | Days above SMA: 0 | P&L est: +6.6%
+    📊 HOLD BPCL: ₹307.15 | SMA: ₹329.29 (-6.7%) | RSI: 54.9 | Days above SMA: 0 | P&L est: +4.3%
+    📊 HOLD BHARTIARTL: ₹1,852.20 | SMA: ₹1,958.05 (-5.4%) | RSI: 49.0 | Days above SMA: 0 | P&L est: +5.3%
+    📊 HOLD BLUESTARCO: ₹1,657.10 | SMA: ₹1,824.52 (-9.2%) | RSI: 42.4 | Days above SMA: 0 | P&L est: -0.2%
+    📊 HOLD BRITANNIA: ₹5,335.50 | SMA: ₹5,832.47 (-8.5%) | RSI: 36.7 | Days above SMA: 0 | P&L est: -1.4%
+    📊 HOLD CIPLA: ₹1,418.20 | SMA: ₹1,435.53 (-1.2%) | RSI: 64.9 | Days above SMA: 0 | P&L est: +8.7%
+  Exit check complete: 0 position(s) closed
+  Skipped 4 invalid universe symbol(s): DUMMYVEDL1.NS (dummy placeholder), DUMMYVEDL2.NS (dummy placeholder), DUMMYVEDL3.NS (dummy placeholder), DUMMYVEDL4.NS (dummy placeholder)
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  Skipped 6 invalid/no-data symbol(s): GROWW.NS (missing/insufficient market data), ICICIAMC.NS (missing/insufficient market data), LGEINDIA.NS (missing/insufficient market data), LENSKART.NS (missing/insufficient market data), TATACAP.NS (missing/insufficient market data), TMCV.NS (missing/insufficient market data)
+  Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.
+  Swing-low guard: enabled=False shadow_mode=True pivot_n=2 atr_buffer=0.5 confirm_closes=2
+  Candidate ranking: scanned 200 symbols, eligible candidates=58
+  Top ranked Pool B candidates:
+    #01 VEDL T1 | dist -34.9% | RSI 36.7 | structure STRUCTURE_OK | stop ₹320.70 | below closes 0 | no add block
+    #02 KPITTECH T1 | dist -24.6% | RSI 60.5 | structure STRUCTURE_OK | stop ₹676.74 | below closes 0 | no add block
+    #03 SWIGGY T1 | dist -24.2% | RSI 53.8 | structure STRUCTURE_OK | stop ₹244.28 | below closes 0 | no add block
+    #04 LTM T1 | dist -22.6% | RSI 41.8 | structure STRUCTURE_OK | stop ₹3,833.19 | below closes 0 | no add block
+    #05 JUBLFOOD T1 | dist -22.0% | RSI 36.7 | structure STRUCTURE_OK | stop ₹415.13 | below closes 0 | no add block
+    #06 KALYANKJIL T1 | dist -21.9% | RSI 36.7 | structure STRUCTURE_OK | stop ₹329.44 | below closes 0 | no add block
+    #07 SBICARD T1 | dist -21.0% | RSI 38.1 | structure STRUCTURE_OK | stop ₹605.42 | below closes 0 | no add block
+    #08 RVNL T1 | dist -20.0% | RSI 27.3 | structure STRUCTURE_BROKEN | stop ₹260.39 | below closes 2 | no add block
+    #09 HCLTECH T1 | dist -19.2% | RSI 38.4 | structure STRUCTURE_OK | stop ₹1,146.73 | below closes 0 | no add block
+    #10 INFY T1 | dist -19.1% | RSI 43.6 | structure STRUCTURE_OK | stop ₹1,076.50 | below closes 0 | no add block
+    ℹ️  Skipped 58 new candidates — all 8 slots occupied: VEDL, KPITTECH, SWIGGY, LTM, JUBLFOOD (+53 more)
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  Price sync complete: 8 open position(s) marked to market
+  Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
+  ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.24 L | Open: 8/8
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.80 L | Open=8/8
