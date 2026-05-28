@@ -473,7 +473,21 @@ def walk_forward_hmm(features: pd.DataFrame, model_name: str, n_states: int) -> 
 
     trans_rows: list[dict[str, Any]] = []
     row_sums = transition_accum.sum(axis=1, keepdims=True)
-    probs = np.divide(transition_accum, np.maximum(row_sums, 1), where=row_sums > 0)
+    probs = np.zeros_like(transition_accum, dtype=float)
+    np.divide(
+        transition_accum,
+        np.maximum(row_sums, 1.0),
+        out=probs,
+        where=row_sums > 0,
+    )
+    # If a hidden state never appears in walk-forward transitions, keep the
+    # transition row deterministic instead of leaving it uninitialized.
+    # A self-transition is the least invasive fallback: it preserves probability
+    # mass without inventing cross-state transition evidence.
+    zero_rows = np.where(row_sums.ravel() <= 0)[0]
+    for row_idx in zero_rows:
+        probs[row_idx, :] = 0.0
+        probs[row_idx, row_idx] = 1.0
     for i in range(n_states):
         for j in range(n_states):
             trans_rows.append(
