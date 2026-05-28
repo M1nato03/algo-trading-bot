@@ -8,7 +8,7 @@ or approved_universe.json.
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -115,16 +115,31 @@ def latest_hmm_status() -> tuple[str, str, bool]:
         return "UNKNOWN", f"UNREADABLE_{type(exc).__name__}", True
 
 
-def fetch_history(symbol: str, yf_symbol: str, start_date: date, end_date: date, asset_type: str) -> tuple[pd.DataFrame, dict[str, Any]]:
+def fetch_history(
+    symbol: str,
+    yf_symbol: str,
+    requested_start_date: date,
+    requested_end_date: date,
+    shadow_entry_date: date,
+    asset_type: str,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    requested_start = requested_start_date.isoformat()
+    requested_end = requested_end_date.isoformat()
+    yfinance_end_exclusive = (requested_end_date + timedelta(days=1)).isoformat()
     if yf is None:
         return pd.DataFrame(), {
             "symbol": symbol,
             "yf_symbol": yf_symbol,
             "asset_type": asset_type,
             "status": "YFINANCE_NOT_INSTALLED",
+            "requested_start": requested_start,
+            "requested_end": requested_end,
+            "yfinance_end_exclusive": yfinance_end_exclusive,
             "rows": 0,
             "min_date": "",
             "max_date": "",
+            "has_post_entry_data": False,
+            "post_entry_rows": 0,
             "source": "none",
             "error": "yfinance is not installed in the active Python runtime",
         }
@@ -132,8 +147,8 @@ def fetch_history(symbol: str, yf_symbol: str, start_date: date, end_date: date,
     try:
         raw = yf.download(
             yf_symbol,
-            start=start_date.isoformat(),
-            end=(end_date + timedelta(days=1)).isoformat(),
+            start=requested_start,
+            end=yfinance_end_exclusive,
             interval="1d",
             auto_adjust=True,
             progress=False,
@@ -142,16 +157,23 @@ def fetch_history(symbol: str, yf_symbol: str, start_date: date, end_date: date,
         df = flatten_yfinance_frame(raw, yf_symbol)
         if df.empty:
             status = "NO_ROWS_RETURNED"
+            post_entry_rows = 0
         else:
-            status = "REFRESHED"
+            post_entry_rows = int((df["date"] > shadow_entry_date).sum())
+            status = "REFRESHED" if post_entry_rows > 0 else "ENTRY_DAY_ONLY_NO_FORWARD_DATA"
         audit = {
             "symbol": symbol,
             "yf_symbol": yf_symbol,
             "asset_type": asset_type,
             "status": status,
+            "requested_start": requested_start,
+            "requested_end": requested_end,
+            "yfinance_end_exclusive": yfinance_end_exclusive,
             "rows": len(df),
             "min_date": df["date"].min() if not df.empty else "",
             "max_date": df["date"].max() if not df.empty else "",
+            "has_post_entry_data": post_entry_rows > 0,
+            "post_entry_rows": post_entry_rows,
             "source": "yfinance_auto_adjust_true",
             "error": "",
         }
@@ -167,19 +189,28 @@ def fetch_history(symbol: str, yf_symbol: str, start_date: date, end_date: date,
             "yf_symbol": yf_symbol,
             "asset_type": asset_type,
             "status": "FETCH_FAILED",
+            "requested_start": requested_start,
+            "requested_end": requested_end,
+            "yfinance_end_exclusive": yfinance_end_exclusive,
             "rows": 0,
             "min_date": "",
             "max_date": "",
+            "has_post_entry_data": False,
+            "post_entry_rows": 0,
             "source": "yfinance_auto_adjust_true",
             "error": f"{type(exc).__name__}: {exc}",
         }
 
 
+
 def build_report(audit: pd.DataFrame, orders: pd.DataFrame, price_rows: int, benchmark_rows: int) -> str:
     statuses = audit["status"].value_counts().to_dict() if not audit.empty else {}
     refreshed = int((audit["status"] == "REFRESHED").sum()) if not audit.empty else 0
-    failed = len(audit) - refreshed
+    entry_only = int((audit["status"] == "ENTRY_DAY_ONLY_NO_FORWARD_DATA").sum()) if not audit.empty else 0
+    failed = len(audit) - refreshed - entry_only
     hmm_posture, hmm_date, hmm_stale = latest_hmm_status()
+    post_entry_instruments = int(pd.Series(audit.get("has_post_entry_data", [])).fillna(False).astype(bool).sum()) if not audit.empty else 0
+    post_entry_rows = int(pd.to_numeric(audit.get("post_entry_rows", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()) if not audit.empty else 0
 
     if not audit.empty and "max_date" in audit:
         max_dates = pd.to_datetime(audit["max_date"], errors="coerce")
@@ -199,10 +230,13 @@ def build_report(audit: pd.DataFrame, orders: pd.DataFrame, price_rows: int, ben
         "## Refresh status",
         f"- Shadow symbols requested: {len(orders)}",
         f"- Refreshed instruments: {refreshed}",
+        f"- Entry-day-only instruments: {entry_only}",
         f"- Failed/unknown instruments: {failed}",
         f"- Price cache rows: {price_rows}",
         f"- Benchmark cache rows: {benchmark_rows}",
         f"- Latest refreshed price date: {latest_price_date}",
+        f"- Instruments with post-entry data: {post_entry_instruments}",
+        f"- Total post-entry rows: {post_entry_rows}",
         f"- Status counts: {statuses}",
         "",
         "## HMM freshness",
@@ -232,9 +266,14 @@ def main() -> None:
                     "yf_symbol": "",
                     "asset_type": "shadow_pool_a",
                     "status": "NO_SHADOW_ORDERS_FOUND",
+                    "requested_start": "",
+                    "requested_end": "",
+                    "yfinance_end_exclusive": "",
                     "rows": 0,
                     "min_date": "",
                     "max_date": "",
+                    "has_post_entry_data": False,
+                    "post_entry_rows": 0,
                     "source": "",
                     "error": "",
                 }
@@ -247,7 +286,8 @@ def main() -> None:
         return
 
     entry_date = min(orders["date"])
-    end_date = date.today()
+    requested_start_date = (pd.Timestamp(entry_date) - pd.tseries.offsets.BDay(5)).date()
+    requested_end_date = max(date.today(), entry_date)
 
     price_frames: list[pd.DataFrame] = []
     benchmark_frames: list[pd.DataFrame] = []
@@ -255,7 +295,14 @@ def main() -> None:
 
     shadow_symbols = sorted(orders["symbol"].dropna().astype(str).map(clean_symbol).unique())
     for symbol in shadow_symbols:
-        df, audit = fetch_history(symbol, to_yfinance_symbol(symbol), entry_date, end_date, "shadow_pool_a")
+        df, audit = fetch_history(
+            symbol,
+            to_yfinance_symbol(symbol),
+            requested_start_date,
+            requested_end_date,
+            entry_date,
+            "shadow_pool_a",
+        )
         audit_rows.append(audit)
         if not df.empty:
             price_frames.append(df)
@@ -266,7 +313,14 @@ def main() -> None:
         "EBBETF0430": "EBBETF0430.NS",
     }
     for symbol, yf_symbol in benchmarks.items():
-        df, audit = fetch_history(symbol, yf_symbol, entry_date, end_date, "benchmark")
+        df, audit = fetch_history(
+            symbol,
+            yf_symbol,
+            requested_start_date,
+            requested_end_date,
+            entry_date,
+            "benchmark",
+        )
         audit_rows.append(audit)
         if not df.empty:
             benchmark_frames.append(df)

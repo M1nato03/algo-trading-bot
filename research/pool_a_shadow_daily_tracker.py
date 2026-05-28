@@ -207,10 +207,18 @@ def load_shadow_orders() -> tuple[pd.DataFrame, dict[str, Any]]:
 
 
 def price_at_horizon(series: pd.DataFrame, entry_date: Any, horizon: int) -> tuple[Any, float | None, str]:
-    post = series[series["date"] >= entry_date].reset_index(drop=True)
-    if len(post) <= horizon:
+    if horizon <= 0:
+        same_day = series[series["date"] == entry_date].reset_index(drop=True)
+        if same_day.empty:
+            return entry_date, None, "ENTRY_REFERENCE_NO_CACHE_CLOSE"
+        row = same_day.iloc[-1]
+        return row["date"], safe_float(row["close"]), "ENTRY_DAY_CLOSE"
+
+    post = series[series["date"] > entry_date].reset_index(drop=True)
+    idx = horizon - 1
+    if len(post) <= idx:
         return None, None, "FORWARD_WINDOW_UNAVAILABLE"
-    row = post.iloc[horizon]
+    row = post.iloc[idx]
     return row["date"], safe_float(row["close"]), "AVAILABLE"
 
 
@@ -226,7 +234,8 @@ def candidate_performance(orders: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
         series = load_symbol_prices(symbol)
         price_map[symbol] = series
 
-        post = series.data[series.data["date"] >= entry_date].copy() if not series.data.empty else pd.DataFrame()
+        entry_day = series.data[series.data["date"] == entry_date].copy() if not series.data.empty else pd.DataFrame()
+        forward = series.data[series.data["date"] > entry_date].copy() if not series.data.empty else pd.DataFrame()
         latest_date = None
         latest_close = None
         latest_available_ohlcv_date = None
@@ -234,34 +243,48 @@ def candidate_performance(orders: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
         mae = 0.0
         mfe = 0.0
         reason_codes = ["SHADOW_ONLY", series.status]
-        data_quality = "ENTRY_ONLY_NO_FORWARD_PRICE"
+        evidence_status = "NO_FORWARD_EVIDENCE"
+        data_quality = "NO_FORWARD_EVIDENCE"
 
         if not series.data.empty:
             latest_available = series.data.iloc[-1]
             latest_available_ohlcv_date = latest_available["date"]
             latest_available_ohlcv_close = safe_float(latest_available["close"])
 
-        if not post.empty:
-            latest = post.iloc[-1]
+        if not forward.empty:
+            latest = forward.iloc[-1]
             latest_date = latest["date"]
             latest_close = safe_float(latest["close"])
-            lows = pd.to_numeric(post["low"], errors="coerce")
-            highs = pd.to_numeric(post["high"], errors="coerce")
+            lows = pd.to_numeric(forward["low"], errors="coerce")
+            highs = pd.to_numeric(forward["high"], errors="coerce")
             mae = pct(lows.min(), entry_price)
             mfe = pct(highs.max(), entry_price)
-            data_quality = "LOCAL_CACHE_FORWARD_PRICE"
+            evidence_status = "FORWARD_EVIDENCE_AVAILABLE"
+            data_quality = "FORWARD_EVIDENCE_AVAILABLE"
+        elif not entry_day.empty:
+            latest = entry_day.iloc[-1]
+            latest_date = latest["date"]
+            latest_close = safe_float(latest["close"])
+            evidence_status = "ENTRY_DAY_ONLY"
+            data_quality = "ENTRY_DAY_ONLY_NO_FORWARD_DATA"
+            reason_codes.append("ENTRY_DAY_ONLY_NO_FORWARD_DATA")
         else:
             latest_date = entry_date
-            reason_codes.append("NO_PRICE_ON_OR_AFTER_ENTRY_DATE")
+            reason_codes.append("NO_FORWARD_EVIDENCE")
 
         horizon_returns: dict[int, float | None] = {0: 0.0, 1: None, 3: None, 5: None}
+        horizon_statuses: dict[int, str] = {0: "ENTRY_REFERENCE", 1: "UNKNOWN", 3: "UNKNOWN", 5: "UNKNOWN"}
         for horizon in [0, 1, 3, 5]:
             if horizon == 0:
-                horizon_date, horizon_price, status = entry_date, entry_price, "ENTRY_REFERENCE"
+                if not entry_day.empty:
+                    horizon_date, horizon_price, status = price_at_horizon(series.data, entry_date, horizon)
+                else:
+                    horizon_date, horizon_price, status = entry_date, entry_price, "ENTRY_REFERENCE_NO_CACHE_CLOSE"
             else:
                 horizon_date, horizon_price, status = price_at_horizon(series.data, entry_date, horizon) if not series.data.empty else (None, None, "NO_LOCAL_PRICE")
             ret = pct(horizon_price, entry_price)
             horizon_returns[horizon] = ret
+            horizon_statuses[horizon] = status
             forward_rows.append(
                 {
                     "symbol": symbol,
@@ -279,7 +302,10 @@ def candidate_performance(orders: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
 
         current_return = pct(latest_close, entry_price)
         hit_miss = "UNKNOWN"
-        if current_return is not None and latest_date != entry_date:
+        latest_after_entry_available = (
+            latest_available_ohlcv_date is not None and latest_available_ohlcv_date > entry_date
+        )
+        if current_return is not None and latest_date is not None and latest_date > entry_date:
             hit_miss = "HIT" if current_return > 0 else "MISS"
 
         rows.append(
@@ -293,11 +319,16 @@ def candidate_performance(orders: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
                 "latest_close": latest_close,
                 "latest_available_ohlcv_date": latest_available_ohlcv_date,
                 "latest_available_ohlcv_close": latest_available_ohlcv_close,
-                "latest_after_entry_available": not post.empty,
+                "latest_after_entry_available": latest_after_entry_available,
+                "evidence_status": evidence_status,
                 "day_0_return_pct": horizon_returns[0],
+                "day_0_return_source": horizon_statuses[0],
                 "day_1_return_pct": horizon_returns[1],
+                "day_1_status": horizon_statuses[1],
                 "day_3_return_pct": horizon_returns[3],
+                "day_3_status": horizon_statuses[3],
                 "day_5_return_pct": horizon_returns[5],
+                "day_5_status": horizon_statuses[5],
                 "max_adverse_excursion_pct": mae,
                 "max_favorable_excursion_pct": mfe,
                 "current_return_pct": current_return,
@@ -396,8 +427,8 @@ def build_vs_defensive_daily(daily_mtm: pd.DataFrame) -> pd.DataFrame:
 
     start_date = daily_mtm["date"].min()
     nifty = load_benchmark(NIFTY_CACHE, "NIFTY")
-    gold = load_benchmark(GOLD_CACHE, "GOLD")
-    bond = load_benchmark(BHARAT_BOND_CACHE, "BHARAT_BOND")
+    gold = load_benchmark(GOLD_CACHE, "GOLDBEES")
+    bond = load_benchmark(BHARAT_BOND_CACHE, "EBBETF0430")
 
     rows: list[dict[str, Any]] = []
     for _, row in daily_mtm.iterrows():
@@ -470,7 +501,7 @@ def build_regime_hmm_audit(candidate_df: pd.DataFrame, vs_df: pd.DataFrame) -> p
         top5_hit_rate = (top5_known["hit_miss"].eq("HIT").mean()) * 100.0
 
     hmm_posture = str(hmm.get("hmm_latest_posture", "UNKNOWN"))
-    forward_available = candidate_df["day_1_return_pct"].notna().any() if not candidate_df.empty else False
+    forward_available = bool(candidate_df.get("latest_after_entry_available", pd.Series(dtype=bool)).fillna(False).astype(bool).any()) if not candidate_df.empty else False
     supports_recovery_watch = (
         regime.get("regime") == "BEAR"
         and hmm_posture != "RISK_OFF"
@@ -539,38 +570,89 @@ def build_report(
     if not top5.empty and top5["hit_miss"].isin(["HIT", "MISS"]).any():
         top5_positive = f"{int(top5['hit_miss'].eq('HIT').sum())}/{len(top5)}"
 
-    unavailable_forward = int(candidate_df["day_1_return_pct"].isna().sum()) if not candidate_df.empty else 0
+    if not candidate_df.empty:
+        forward_mask = candidate_df.get("latest_after_entry_available", pd.Series(False, index=candidate_df.index)).fillna(False).astype(bool)
+        unavailable_forward = int((~forward_mask).sum())
+    else:
+        unavailable_forward = 0
+    entry_day_only = int(candidate_df.get("evidence_status", pd.Series(dtype=str)).eq("ENTRY_DAY_ONLY").sum()) if not candidate_df.empty else 0
+    forward_evidence = int(candidate_df.get("evidence_status", pd.Series(dtype=str)).eq("FORWARD_EVIDENCE_AVAILABLE").sum()) if not candidate_df.empty else 0
+    no_forward_evidence = int(candidate_df.get("evidence_status", pd.Series(dtype=str)).eq("NO_FORWARD_EVIDENCE").sum()) if not candidate_df.empty else 0
     actual_paper = read_actual_paper_summary()
     regime_row = regime_df.iloc[0].to_dict() if not regime_df.empty else {}
 
     scanner_list = ", ".join(orders["symbol"].astype(str).tolist()) if not orders.empty else "NONE"
     data_note = (
-        "Local OHLCV/benchmark caches do not yet contain prices on or after the 2026-05-25 shadow entry date."
+        "Local OHLCV/benchmark caches do not yet contain post-entry prices after the shadow entry date."
         if unavailable_forward == len(candidate_df)
         else "Some local forward prices were available; see CSV outputs for exact coverage."
+    )
+    executive_status = (
+        "Pool A shadow tracking is active and forward evidence is available for at least one candidate. "
+        "No production paper state or regime state was changed."
+        if forward_evidence
+        else "Pool A shadow tracking is active, but the current run has no post-entry forward evidence. "
+        "No production paper state or regime state was changed."
+    )
+    if latest_shadow is not None and latest_defensive is not None:
+        outperformance_text = (
+            f"Shadow target-weight basket {'outperformed' if latest_shadow > latest_defensive else 'did not outperform'} "
+            f"the defensive sleeve by {latest_shadow - latest_defensive:.2f} percentage points over the available shadow window."
+        )
+    elif latest_shadow is not None and latest_nifty is not None:
+        outperformance_text = (
+            f"Shadow target-weight basket {'outperformed' if latest_shadow > latest_nifty else 'did not outperform'} "
+            f"NIFTY by {latest_shadow - latest_nifty:.2f} percentage points over the available shadow window. Defensive comparison is unavailable."
+        )
+    else:
+        outperformance_text = (
+            "UNKNOWN so far. The shadow basket has no reliable benchmark/defensive comparison over post-entry dates."
+        )
+
+    top5_text = (
+        f"Top 5 positive count is {top5_positive} based on post-entry latest close evidence."
+        if top5_positive != "UNKNOWN"
+        else "UNKNOWN. Top 5 names do not yet have post-entry forward evidence in this run."
+    )
+
+    hmm_too_conservative_text = (
+        "Not proven. HMM remains RISK_OFF and the shadow evidence is still insufficient to call that posture too conservative."
+        if not forward_evidence
+        else "Requires review. Forward shadow evidence exists, but HMM remains RISK_OFF; compare hit rate and shadow excess return before changing posture."
+    )
+
+    recovery_blocked_text = (
+        "YES. Runtime is still BEAR, latest persisted HMM posture is RISK_OFF, and multi-day shadow evidence is unavailable."
+        if not forward_evidence
+        else "LIKELY YES unless the recovery policy is explicitly re-run. This tracker does not change runtime regime or unlock tiny paper."
+    )
+    comparison_interpretation = (
+        "Defensive and NIFTY comparisons are available for the current post-entry cache window."
+        if latest_defensive is not None and latest_nifty is not None
+        else "Defensive/NIFTY comparison is incomplete until local benchmark caches include matching post-entry prices."
     )
 
     lines = [
         "# Pool A Shadow Daily Tracker Report",
         "",
         "## Executive verdict",
-        (
-            "Pool A shadow tracking is active as a research-only ledger, but the current run has entry-day evidence only. "
-            "No production paper state or regime state was changed."
-        ),
+        executive_status,
         "",
         "## Shadow basket status",
         f"- Shadow candidates/orders: {len(orders)}",
         f"- Candidates: {scanner_list}",
         f"- Shadow basket target-weight return: {fmt_pct(latest_shadow)}",
         f"- Top 5 positive count: {top5_positive}",
-        f"- Forward windows unavailable for: {unavailable_forward}/{len(candidate_df)} candidates",
+        f"- ENTRY_DAY_ONLY candidates: {entry_day_only}",
+        f"- FORWARD_EVIDENCE_AVAILABLE candidates: {forward_evidence}",
+        f"- NO_FORWARD_EVIDENCE candidates: {no_forward_evidence}",
+        f"- Forward evidence unavailable for: {unavailable_forward}/{len(candidate_df)} candidates",
         f"- Data note: {data_note}",
         "",
         "## Comparison versus defensive and NIFTY",
         f"- Defensive sleeve return over shadow window: {fmt_pct(latest_defensive)}",
         f"- NIFTY return over shadow window: {fmt_pct(latest_nifty)}",
-        "- Interpretation: defensive/NIFTY comparison is not reliable until local caches include post-entry prices.",
+        f"- Interpretation: {comparison_interpretation}",
         "",
         "## Actual paper portfolio",
         f"- Actual paper holdings: {actual_paper}",
@@ -584,19 +666,16 @@ def build_report(
         f"- Reason codes: {regime_row.get('reason_codes', 'UNKNOWN')}",
         "",
         "## Did shadow Pool A outperform?",
-        "UNKNOWN so far. The shadow basket is recorded at entry reference only, with no local multi-day forward prices available yet.",
+        outperformance_text,
         "",
         "## Did top 5 scanner candidates remain positive?",
-        "UNKNOWN. All top 5 names have day-0 reference returns only in this run.",
+        top5_text,
         "",
         "## Is HMM RISK_OFF too conservative?",
-        (
-            "Not proven. HMM remains RISK_OFF and there is not enough forward shadow evidence to call that posture too conservative. "
-            "The right next step is to keep tracking, not to flip the regime manually."
-        ),
+        hmm_too_conservative_text,
         "",
         "## Is RECOVERY_PROBATION still blocked?",
-        "YES. Runtime is still BEAR, latest persisted HMM posture is RISK_OFF, and multi-day shadow evidence is unavailable.",
+        recovery_blocked_text,
         "",
         "## Evidence needed before tiny paper later",
         "- Fresh local OHLCV through at least day 5 after shadow entry.",
