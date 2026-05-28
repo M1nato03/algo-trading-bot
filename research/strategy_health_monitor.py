@@ -35,6 +35,17 @@ NIFTY_CACHE = REPORTS / "full_system_replay" / "nifty_benchmark_cache.csv"
 GOLD_CACHE = REPORTS / "full_system_replay" / "gold_benchmark_cache.csv"
 BHARAT_BOND_CACHE = REPORTS / "full_system_replay" / "bharat_bond_benchmark_cache.csv"
 ROUTER_SWEEP = REPORTS / "full_system_replay" / "full_system_v0_4_router_sweep.csv"
+FULL_SYSTEM_V08_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_summary.csv"
+FULL_SYSTEM_V08_COST_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_adjusted_summary.csv"
+V08_PROMOTION_PATH_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_promotion_path_summary.csv"
+V08_PROMOTION_BLOCKERS = REPORTS / "full_system_replay" / "full_system_v0_8_promotion_blockers.csv"
+HMM_TRAIN_EXPANDING_EQUITY = REPORTS / "hmm_regime" / "hmm_3_train_expanding_equity_curve.csv"
+HMM_CURRENT_POSTURE = REPORTS / "hmm_regime" / "hmm_current_posture.csv"
+HMM_RECOVERY_READINESS = REPORTS / "hmm_regime" / "hmm_recovery_state_readiness.csv"
+POOL_A_SHADOW_MONITOR_SUMMARY = REPORTS / "pool_a_activation" / "pool_a_shadow_daily_monitor_summary.csv"
+POOL_A_SHADOW_MONITOR_DECISION = REPORTS / "pool_a_activation" / "pool_a_shadow_daily_monitor_decision.json"
+CORP_GUARD_PROMOTION_SUMMARY = REPORTS / "data_integrity" / "corporate_action_data_guard_promotion_summary.csv"
+DATA_FRESHNESS_GATE_SUMMARY = REPORTS / "data_freshness" / "research_data_freshness_gate_summary.csv"
 CORP_GUARD_REPORT = REPORTS / "data_integrity" / "corporate_action_data_guard_report.md"
 CORP_GUARD_SNAPSHOT = REPORTS / "data_integrity" / "corporate_action_data_guard_snapshot.csv"
 
@@ -44,6 +55,8 @@ REPORT_PATH = OUTPUT_DIR / "strategy_health_report.md"
 
 FRESH_BUSINESS_DAYS = 15
 STALE_BUSINESS_DAYS = 30
+V08_START = pd.Timestamp("2021-02-01")
+V08_END = pd.Timestamp("2026-04-30")
 
 
 @dataclass
@@ -206,6 +219,11 @@ def permission_for_status(status: str) -> str:
         "WATCH": "shadow_or_tiny_paper_only",
         "DISABLED": "zero_allocation",
         "RESEARCH_ONLY": "reports_only",
+        "ADVISOR_CANDIDATE": "research_advisor_only_no_hard_gate",
+        "SHADOW_ADVISOR": "shadow_advisor_only",
+        "CURRENT_RESEARCH_BASELINE": "research_baseline_not_production",
+        "CLEANER_PROMOTION_CANDIDATE": "paper_shadow_candidate_blocked_until_guards_clear",
+        "SHADOW_ONLY": "shadow_monitoring_only",
     }
     return mapping.get(status, "reports_only")
 
@@ -214,6 +232,45 @@ def first_row(df: pd.DataFrame) -> pd.Series | None:
     if df.empty:
         return None
     return df.iloc[0]
+
+
+def blank_metric_record(
+    engine_name: str,
+    data_available: bool,
+    data_quality_level: str,
+    actual_start: str,
+    actual_end: str,
+    row_count: int,
+    reason_codes: list[str],
+    health_status: str,
+    total_return: float | None = None,
+    cagr: float | None = None,
+    max_dd: float | None = None,
+    rd_score: float | None = None,
+) -> dict[str, Any]:
+    return {
+        "engine_name": engine_name,
+        "data_available": bool(data_available),
+        "data_quality_level": data_quality_level,
+        "actual_start": actual_start,
+        "actual_end": actual_end,
+        "row_count": int(row_count),
+        "total_return_pct": round(float(total_return), 4) if total_return is not None else np.nan,
+        "cagr_pct": round(float(cagr), 4) if cagr is not None else np.nan,
+        "max_drawdown_pct": round(float(max_dd), 4) if max_dd is not None else np.nan,
+        "return_drawdown_score": round(float(rd_score), 4) if rd_score is not None else np.nan,
+        "trailing_1m_return_pct": np.nan,
+        "trailing_3m_return_pct": np.nan,
+        "trailing_6m_return_pct": np.nan,
+        "trailing_12m_return_pct": np.nan,
+        "latest_drawdown_pct": np.nan,
+        "benchmark_excess_vs_nifty_pct": np.nan,
+        "underperformance_streak_months": np.nan,
+        "freshness_status": classify_freshness(pd.Timestamp(actual_end) if actual_end else None, pd.Timestamp.today().normalize()),
+        "reason_codes": "|".join(dict.fromkeys(reason_codes)),
+        "health_status": health_status,
+        "router_permission": permission_for_status(health_status),
+    }
 
 
 def load_summary_row(summary_df: pd.DataFrame, variant: str) -> pd.Series | None:
@@ -259,6 +316,17 @@ def build_input_inventory() -> pd.DataFrame:
         GOLD_CACHE,
         BHARAT_BOND_CACHE,
         ROUTER_SWEEP,
+        FULL_SYSTEM_V08_SUMMARY,
+        FULL_SYSTEM_V08_COST_SUMMARY,
+        V08_PROMOTION_PATH_SUMMARY,
+        V08_PROMOTION_BLOCKERS,
+        HMM_TRAIN_EXPANDING_EQUITY,
+        HMM_CURRENT_POSTURE,
+        HMM_RECOVERY_READINESS,
+        POOL_A_SHADOW_MONITOR_SUMMARY,
+        POOL_A_SHADOW_MONITOR_DECISION,
+        CORP_GUARD_PROMOTION_SUMMARY,
+        DATA_FRESHNESS_GATE_SUMMARY,
         CORP_GUARD_REPORT,
         CORP_GUARD_SNAPSHOT,
     ]:
@@ -414,8 +482,16 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     as_of = pd.Timestamp.today().normalize()
     nifty_curve = load_nifty_curve()
     full_summary = read_csv_safe(FULL_SYSTEM_V04_SUMMARY)
+    v08_summary = read_csv_safe(FULL_SYSTEM_V08_SUMMARY)
+    v08_cost_summary = read_csv_safe(FULL_SYSTEM_V08_COST_SUMMARY)
+    v08_promotion_summary = read_csv_safe(V08_PROMOTION_PATH_SUMMARY)
     c466_summary = read_csv_safe(C466_SUMMARY)
     old_summary = read_csv_safe(OLD_POOL_A_SUMMARY)
+    hmm_posture = read_csv_safe(HMM_CURRENT_POSTURE)
+    hmm_recovery = read_csv_safe(HMM_RECOVERY_READINESS)
+    shadow_monitor = read_csv_safe(POOL_A_SHADOW_MONITOR_SUMMARY)
+    corp_promotion = read_csv_safe(CORP_GUARD_PROMOTION_SUMMARY)
+    freshness_summary = read_csv_safe(DATA_FRESHNESS_GATE_SUMMARY)
     guard_warning, guard_tickers = latest_defensive_guard_warning()
 
     old_curve = load_curve(OLD_POOL_A_CURVE, "Date", ["Total_Equity", "total_equity"])
@@ -423,6 +499,7 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     pool_b_curve = load_curve(POOL_B_CURVE, "Date", ["total_equity"])
     sector_curve = load_curve(SECTOR_CURVE, "date", ["LOW_VOL_SECTOR_FILTER"])
     low_vol_daily_curve = load_curve(LOW_VOL_DAILY_CURVE, "date", ["equity"])
+    hmm_train_expanding_curve = load_curve(HMM_TRAIN_EXPANDING_EQUITY, "date", ["equity", "total_equity"])
     gold_curve = load_curve(GOLD_CACHE, "Date", ["Close"])
     bond_curve = load_curve(BHARAT_BOND_CACHE, "Date", ["Close"])
 
@@ -497,6 +574,10 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         explicit_rd_score=float(pool_b_v04["return_drawdown_score"]) if pool_b_v04 is not None else None,
         explicit_benchmark_excess=float(pool_b_v04["excess_return_vs_nifty_pct"]) if pool_b_v04 is not None else None,
     )
+    if not freshness_summary.empty and "strategy_area" in freshness_summary.columns:
+        pool_b_fresh = freshness_summary[freshness_summary["strategy_area"].astype(str).eq("POOL_B_RECOVERY")]
+        if not pool_b_fresh.empty and str(pool_b_fresh.iloc[0].get("freshness_gate", "")) == "WARN_STALE":
+            pool_b_metrics["reason_codes"].append("POOL_B_STALE_WARNING")
     status, reasons = classify_health("POOL_B_RECOVERY", pool_b_metrics)
     pool_b_metrics["reason_codes"] = reasons
     pool_b_metrics["health_status"] = status
@@ -524,6 +605,10 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
                 sector_reasons.append("WEEKLY_OVERTRADE_REJECTED")
         except Exception:
             pass
+    if not v08_promotion_summary.empty and "variant" in v08_promotion_summary.columns:
+        v08_lowvol = v08_promotion_summary[v08_promotion_summary["variant"].astype(str).eq("V0_8_CORE_PLUS_LOWVOL_5")]
+        if not v08_lowvol.empty and str(v08_lowvol.iloc[0].get("PIT_sector_status", "")).upper() == "FAIL":
+            sector_reasons.extend(["LOW_VOL_PIT_SECTOR_FAIL", "PROMOTION_BLOCKED_DATA_GUARD"])
     sector_curve_for_health = low_vol_daily_curve if not low_vol_daily_curve.empty else sector_curve
     sector_quality = (
         str(low_vol_daily_row.get("daily_curve_quality_label", "DAILY_MTM_RECONSTRUCTED"))
@@ -569,6 +654,143 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     sleeve_metrics["health_status"] = status
     sleeve_metrics["router_permission"] = permission_for_status(status)
     records.append(sleeve_metrics)
+
+    hmm_reasons = ["ADVISOR_CANDIDATE_RESEARCH_ONLY", "NO_LIVE_EXECUTION"]
+    hmm_posture_row = first_row(hmm_posture)
+    hmm_recovery_row = first_row(hmm_recovery)
+    if hmm_posture_row is not None:
+        hmm_reasons.extend(
+            [
+                f"CURRENT_POSTURE_{hmm_posture_row.get('posture', 'UNKNOWN')}",
+                f"SEMANTIC_{hmm_posture_row.get('semantic_label', 'UNKNOWN')}",
+            ]
+        )
+    if hmm_recovery_row is not None:
+        hmm_reasons.extend(
+            [
+                f"RECOVERY_STATUS_{hmm_recovery_row.get('recommended_status', 'UNKNOWN')}",
+                f"RECOVERY_PROBATION_SUPPORTED_{hmm_recovery_row.get('recovery_probation_supported', 'UNKNOWN')}",
+            ]
+        )
+    hmm_metrics = summarize_engine(
+        "HMM_REGIME_DETECTOR",
+        hmm_train_expanding_curve,
+        "PERSISTED_DAILY_POSTURE_RESEARCH_ADVISOR",
+        nifty_curve,
+        extra_reason_codes=hmm_reasons,
+    )
+    hmm_status = "ADVISOR_CANDIDATE" if bool(hmm_metrics.get("data_available", False)) else "SHADOW_ADVISOR"
+    if hmm_posture_row is not None and str(hmm_posture_row.get("posture", "")) == "RISK_OFF":
+        hmm_reasons.append("CURRENT_HMM_RISK_OFF")
+    hmm_metrics["reason_codes"] = "|".join(dict.fromkeys(hmm_reasons + list(hmm_metrics.get("reason_codes", []))))
+    hmm_metrics["health_status"] = hmm_status
+    hmm_metrics["router_permission"] = permission_for_status(hmm_status)
+    records.append(hmm_metrics)
+
+    def add_v08_variant(variant: str, status_name: str, extra_reasons: list[str]) -> None:
+        summary_row = load_summary_row(v08_summary, variant)
+        cost_row = load_summary_row(v08_cost_summary, variant)
+        promotion_row = load_summary_row(v08_promotion_summary, variant)
+        if summary_row is None and promotion_row is None:
+            records.append(
+                blank_metric_record(
+                    variant,
+                    False,
+                    "V0_8_RESEARCH_BASELINE_MISSING",
+                    "",
+                    "",
+                    0,
+                    extra_reasons + ["DATA_UNAVAILABLE"],
+                    "RESEARCH_ONLY",
+                )
+            )
+            return
+        source = summary_row if summary_row is not None else promotion_row
+        reasons = list(extra_reasons)
+        if promotion_row is not None:
+            for col in [
+                "data_guard_status",
+                "freshness_status",
+                "cost_status",
+                "corporate_action_status",
+                "survivorship_bias_status",
+                "PIT_universe_status",
+                "PIT_sector_status",
+                "recommended_role",
+            ]:
+                value = promotion_row.get(col)
+                if pd.notna(value):
+                    reasons.append(f"{col.upper()}_{value}")
+        if cost_row is not None and pd.notna(cost_row.get("cost_adjusted_return_pct")):
+            reasons.append(f"COST_ADJUSTED_RETURN_{float(cost_row.get('cost_adjusted_return_pct')):.2f}")
+        records.append(
+            blank_metric_record(
+                variant,
+                True,
+                str(source.get("data_quality", "V0_8_RESEARCH_REPLAY")),
+                V08_START.strftime("%Y-%m-%d"),
+                V08_END.strftime("%Y-%m-%d"),
+                int(source.get("rows", 0)) if pd.notna(source.get("rows", np.nan)) else 0,
+                reasons,
+                status_name,
+                total_return=float(source.get("total_return_pct", source.get("raw_return_pct", np.nan))),
+                cagr=float(source.get("cagr_pct", np.nan)) if pd.notna(source.get("cagr_pct", np.nan)) else None,
+                max_dd=float(source.get("max_drawdown_pct", source.get("raw_max_drawdown_pct", np.nan))),
+                rd_score=float(source.get("return_drawdown_score", np.nan)) if pd.notna(source.get("return_drawdown_score", np.nan)) else None,
+            )
+        )
+
+    add_v08_variant(
+        "V0_8_CORE_PLUS_LOWVOL_5",
+        "CURRENT_RESEARCH_BASELINE",
+        [
+            "V0_8_BASELINE_RESEARCH_ONLY",
+            "PROMOTION_BLOCKED_DATA_GUARD",
+            "LOW_VOL_PIT_SECTOR_FAIL",
+            "NO_LIVE_EXECUTION",
+        ],
+    )
+    add_v08_variant(
+        "V0_8_SIMPLE_CORE",
+        "CLEANER_PROMOTION_CANDIDATE",
+        [
+            "V0_8_SIMPLE_CORE_RESEARCH_ONLY",
+            "PROMOTION_BLOCKED_DATA_GUARD",
+            "NO_LIVE_EXECUTION",
+        ],
+    )
+
+    shadow_row = first_row(shadow_monitor)
+    shadow_reasons = ["POOL_A_SHADOW_ONLY_HMM_RISK_OFF", "NO_LIVE_EXECUTION"]
+    if shadow_row is not None:
+        shadow_reasons.extend(
+            [
+                f"ALLOWED_ACTION_{shadow_row.get('allowed_action', 'UNKNOWN')}",
+                f"HMM_POSTURE_{shadow_row.get('hmm_posture', 'UNKNOWN')}",
+                f"RECOVERY_STATUS_{shadow_row.get('recommended_status', 'UNKNOWN')}",
+            ]
+        )
+        shadow_end = str(shadow_row.get("latest_price_date", ""))
+        shadow_rows = int(shadow_row.get("post_entry_rows", 0)) if pd.notna(shadow_row.get("post_entry_rows", np.nan)) else 0
+        shadow_return = float(shadow_row.get("shadow_basket_return_pct", np.nan)) if pd.notna(shadow_row.get("shadow_basket_return_pct", np.nan)) else None
+    else:
+        shadow_reasons.append("NO_SHADOW_MONITOR_OUTPUT")
+        shadow_end = ""
+        shadow_rows = 0
+        shadow_return = None
+    records.append(
+        blank_metric_record(
+            "POOL_A_RECOVERY_SHADOW",
+            shadow_row is not None,
+            "WARNING_ONLY_SHADOW_MONITOR",
+            str(shadow_row.get("shadow_entry_date", "")) if shadow_row is not None else "",
+            shadow_end,
+            shadow_rows,
+            shadow_reasons,
+            "SHADOW_ONLY",
+            total_return=shadow_return,
+        )
+    )
 
     for future_engine in ["FUTURE_SHORT_TERM_ALPHA", "FUTURE_VALUATION_CONTEXT"]:
         metrics = summarize_engine(
@@ -643,6 +865,10 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
             {"health_status": "WATCH", "rule_summary": "Shadow or tiny paper only when data is stale, sample is low, or behavior is unstable."},
             {"health_status": "DISABLED", "rule_summary": "Zero allocation when data is invalid or the engine is operationally broken."},
             {"health_status": "RESEARCH_ONLY", "rule_summary": "Reports only until validation tier improves."},
+            {"health_status": "ADVISOR_CANDIDATE", "rule_summary": "Research advisor/scaler candidate only; cannot bypass Strategy Health or hard-gate routing."},
+            {"health_status": "CURRENT_RESEARCH_BASELINE", "rule_summary": "Current research baseline, not production or paper-shadow promoted."},
+            {"health_status": "CLEANER_PROMOTION_CANDIDATE", "rule_summary": "Cleaner paper-shadow candidate, blocked until data/corporate-action/freshness guards clear."},
+            {"health_status": "SHADOW_ONLY", "rule_summary": "Warning-only shadow monitoring; no real or paper portfolio mutation."},
         ]
     )
 
@@ -679,6 +905,10 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
         f"History file rows after append: **{len(history)}**.",
         "",
         "## 10. Data Limitations",
+        "- `V0_8_CORE_PLUS_LOWVOL_5` is the current research baseline, but it is not production/paper-shadow promoted because data-guard and PIT sector-membership blockers remain.",
+        "- `V0_8_SIMPLE_CORE` is the cleaner promotion candidate, but still needs freshness, corporate-action, dividend, survivorship, and PIT-universe evidence before paper-shadow promotion.",
+        "- `HMM_REGIME_DETECTOR` remains an advisor candidate only; it cannot bypass Strategy Health Monitor and cannot hard-gate production routing.",
+        "- `POOL_A_RECOVERY_SHADOW` is warning-only shadow evidence while HMM posture remains RISK_OFF.",
         "- `LOW_VOL_SECTOR_ROTATION` now has a reconstructed daily MTM curve and rebalance audit, but remains WATCH because point-in-time sector constituents, survivorship/current-universe bias, and corporate-action guard coverage are not fully certified.",
         "- `POOL_B_RECOVERY` remains research-grade until production-faithful replay is certified.",
         "- `C466_CHALLENGER` has evidence, but not champion-replacement evidence on the same battlefield.",
@@ -686,7 +916,7 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
         "- Freshness is based on the latest available research curves and benchmark caches, not live execution state.",
         "",
         "## 11. Next Task",
-        "Add Strategy Health gating to Full System Replay v0.5 as a research-only simulation.",
+        "Clear Corporate Action/Data Guard and PIT evidence blockers, then rerun v0.8 input-chain freshness and promotion-path audits.",
         "",
         "## 12. Disclaimer",
         "This script is research/reporting only. It does not enable live trading, place orders, call broker or execution code, mutate production JSON state, modify Pool A or Pool B execution, or change approved_universe.json.",
