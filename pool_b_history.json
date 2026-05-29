@@ -220,7 +220,24 @@
       "pnl_pct": null,
       "holding_days": null,
       "status": "OPEN"
+    },
+    {
+      "trade_id": "PB014",
+      "symbol": "BRITANNIA",
+      "ticker": "BRITANNIA.NS",
+      "entry_date": "2026-05-29",
+      "entry_price": 5181.5,
+      "tranche": "T2",
+      "shares": 1,
+      "capital_deployed": 5186.68,
+      "exit_date": null,
+      "exit_price": null,
+      "exit_reason": null,
+      "pnl": null,
+      "pnl_pct": null,
+      "holding_days": null,
+      "status": "OPEN"
     }
   ],
-  "last_updated": "2026-05-28 19:06:14"
+  "last_updated": "2026-05-29 09:54:23"
 }
