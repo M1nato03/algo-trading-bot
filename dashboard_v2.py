@@ -705,6 +705,20 @@ hmm_current_posture_df, hmm_current_posture_err = safe_read_csv(
 hmm_recovery_readiness_df, hmm_recovery_readiness_err = safe_read_csv(
     os.path.join(BASE, "reports", "hmm_regime", "hmm_recovery_state_readiness.csv")
 )
+v08_shadow_history_df, v08_shadow_history_err = safe_read_csv(
+    os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_history.csv")
+)
+v08_shadow_vs_actual_history_df, v08_shadow_vs_actual_history_err = safe_read_csv(
+    os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_vs_actual_history.csv")
+)
+v08_shadow_allocation_df, v08_shadow_allocation_err = safe_read_csv(
+    os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_allocation.csv")
+)
+v08_shadow_report_text, v08_shadow_report_err = safe_read_text(
+    os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_report.md")
+)
+v08_shadow_decision_path = os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_decision.json")
+v08_shadow_decision = load_json(v08_shadow_decision_path)
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -1005,6 +1019,11 @@ def latest_report_row(df):
         tmp["_dashboard_date"] = pd.to_datetime(tmp["date"], errors="coerce")
         tmp = tmp.sort_values("_dashboard_date")
         return tmp.iloc[-1].to_dict()
+    if "run_date" in df.columns:
+        tmp = df.copy()
+        tmp["_dashboard_date"] = pd.to_datetime(tmp["run_date"], errors="coerce")
+        tmp = tmp.sort_values("_dashboard_date")
+        return tmp.iloc[-1].to_dict()
     return df.iloc[-1].to_dict()
 
 
@@ -1027,6 +1046,30 @@ def display_text(value, fallback="UNKNOWN"):
     if not text or text.lower() == "nan":
         return fallback
     return text
+
+
+def display_money_or_label(value, label="UNKNOWN"):
+    if value is None:
+        return label
+    try:
+        numeric = float(value)
+        if np.isnan(numeric):
+            return label
+        return f"{numeric:,.2f}"
+    except (TypeError, ValueError):
+        return label
+
+
+def display_weight_or_label(value, label="UNKNOWN"):
+    if value is None:
+        return label
+    try:
+        numeric = float(value)
+        if np.isnan(numeric):
+            return label
+        return fmt_pct(numeric * 100.0, sign=False)
+    except (TypeError, ValueError):
+        return label
 
 
 def display_bool(value):
@@ -1093,6 +1136,96 @@ else:
     pool_a_shadow_verdict = (
         "Pool A remains SHADOW_ONLY. Recovery probation is blocked pending stronger HMM and shadow evidence."
     )
+
+v08_shadow_latest = latest_report_row(v08_shadow_history_df)
+v08_shadow_vs_latest = latest_report_row(v08_shadow_vs_actual_history_df)
+v08_shadow_allocation_latest = latest_report_row(v08_shadow_allocation_df)
+if not v08_shadow_latest and v08_shadow_allocation_latest:
+    v08_shadow_latest = v08_shadow_allocation_latest
+
+v08_allowed_action = display_text(
+    v08_shadow_latest.get("allowed_action")
+    or v08_shadow_allocation_latest.get("allowed_action")
+    or v08_shadow_decision.get("allowed_action"),
+    "UNKNOWN",
+)
+v08_hmm_posture = display_text(
+    v08_shadow_latest.get("hmm_posture")
+    or v08_shadow_allocation_latest.get("hmm_posture")
+    or v08_shadow_decision.get("hmm_posture"),
+    "UNKNOWN",
+)
+v08_hmm_label = display_text(
+    v08_shadow_latest.get("hmm_semantic_label")
+    or v08_shadow_allocation_latest.get("hmm_semantic_label")
+    or v08_shadow_decision.get("hmm_semantic_label"),
+    "UNKNOWN",
+)
+v08_old_pool_a_alloc = v08_shadow_latest.get("old_pool_a_allocation", v08_shadow_allocation_latest.get("old_pool_a_allocation"))
+v08_defensive_alloc = v08_shadow_latest.get("defensive_allocation", v08_shadow_allocation_latest.get("defensive_allocation"))
+v08_gold_alloc = v08_shadow_latest.get("gold_allocation", v08_shadow_allocation_latest.get("gold_allocation"))
+v08_bond_alloc = v08_shadow_latest.get("bharat_bond_allocation", v08_shadow_allocation_latest.get("bharat_bond_allocation"))
+v08_shadow_value = v08_shadow_latest.get("shadow_total_value")
+v08_actual_value = v08_shadow_latest.get("actual_paper_total_value")
+v08_shadow_minus_actual = v08_shadow_vs_latest.get("shadow_minus_actual_value")
+v08_shadow_return = v08_shadow_latest.get("shadow_return_since_start_pct")
+v08_actual_return = v08_shadow_latest.get("actual_return_since_start_pct")
+v08_shadow_excess = v08_shadow_latest.get("shadow_excess_vs_actual_pct", v08_shadow_vs_latest.get("shadow_excess_vs_actual_pct"))
+v08_comparison_status = display_text(v08_shadow_vs_latest.get("comparison_status"), "UNKNOWN")
+v08_decision_reasons = "|".join(v08_shadow_decision.get("reason_codes", [])) if isinstance(v08_shadow_decision, dict) else ""
+v08_reason_codes = display_text(
+    v08_shadow_latest.get("reason_codes")
+    or v08_shadow_allocation_latest.get("reason_codes")
+    or v08_decision_reasons,
+    "UNKNOWN",
+)
+
+v08_shadow_labels = []
+if v08_shadow_history_err:
+    v08_shadow_labels.append(("NO_V0_8_SHADOW_HISTORY_FOUND", "red"))
+if not os.path.exists(v08_shadow_decision_path):
+    v08_shadow_labels.append(("NO_V0_8_SHADOW_DECISION_FOUND", "red"))
+if v08_allowed_action == "SHADOW_ONLY":
+    v08_shadow_labels.append(("V0_8_SHADOW_ONLY", "orange"))
+if safe_float(v08_old_pool_a_alloc, -1) == 0 and safe_float(v08_defensive_alloc, -1) == 1:
+    v08_shadow_labels.append(("V0_8_DEFENSIVE_ONLY", "blue"))
+    v08_shadow_labels.append(("V0_8_POOL_A_INACTIVE", "orange"))
+
+if v08_hmm_posture == "RISK_OFF" and safe_float(v08_old_pool_a_alloc, -1) == 0:
+    v08_shadow_verdict = (
+        "V0.8 Simple Core is currently defensive-only. It is tracking as shadow baseline "
+        "and has not activated Pool A."
+    )
+else:
+    v08_shadow_verdict = (
+        "V0.8 Simple Core is tracking as a shadow baseline only. Dashboard display does not unlock paper execution."
+    )
+
+v08_history_table = pd.DataFrame()
+if v08_shadow_history_df is not None and not v08_shadow_history_df.empty:
+    v08_history_table = v08_shadow_history_df.copy()
+    if "run_date" in v08_history_table.columns:
+        v08_history_table["_run_date"] = pd.to_datetime(v08_history_table["run_date"], errors="coerce")
+        v08_history_table = v08_history_table.sort_values("_run_date").drop(columns=["_run_date"])
+    v08_history_table = v08_history_table.tail(5)
+    keep_cols = [
+        "run_date",
+        "hmm_posture",
+        "old_pool_a_allocation",
+        "defensive_allocation",
+        "shadow_total_value",
+        "actual_paper_total_value",
+        "shadow_excess_vs_actual_pct",
+    ]
+    v08_history_table = v08_history_table[[col for col in keep_cols if col in v08_history_table.columns]]
+    for col in ["old_pool_a_allocation", "defensive_allocation"]:
+        if col in v08_history_table.columns:
+            v08_history_table[col] = v08_history_table[col].map(display_weight_or_label)
+    for col in ["shadow_total_value", "actual_paper_total_value"]:
+        if col in v08_history_table.columns:
+            v08_history_table[col] = v08_history_table[col].map(display_money_or_label)
+    if "shadow_excess_vs_actual_pct" in v08_history_table.columns:
+        v08_history_table["shadow_excess_vs_actual_pct"] = v08_history_table["shadow_excess_vs_actual_pct"].map(display_pct_or_label)
 
 dip_status, pool_b_live_refreshed = apply_pool_b_live_price_overlay(dip_status)
 
@@ -1409,6 +1542,65 @@ if not pool_a_shadow_top5.empty:
     st.dataframe(top5_display, use_container_width=True, hide_index=True)
 else:
     st.info("NO_SHADOW_PERFORMANCE_FOUND")
+
+st.markdown('<div class="section-title">V0.8 Simple Core Shadow Baseline</div>', unsafe_allow_html=True)
+v08_badges = pool_a_activation_badges(v08_shadow_labels)
+if v08_badges:
+    st.markdown(
+        f'<div style="margin-bottom:10px;line-height:2.0;">{v08_badges}</div>',
+        unsafe_allow_html=True,
+    )
+
+v08_cols_1 = st.columns(5)
+with v08_cols_1[0]:
+    st.metric("Allowed Action", v08_allowed_action)
+with v08_cols_1[1]:
+    st.metric("HMM Posture", v08_hmm_posture)
+with v08_cols_1[2]:
+    st.metric("HMM Label", v08_hmm_label)
+with v08_cols_1[3]:
+    st.metric("Old Pool A", display_weight_or_label(v08_old_pool_a_alloc))
+with v08_cols_1[4]:
+    st.metric("Defensive", display_weight_or_label(v08_defensive_alloc))
+
+v08_cols_2 = st.columns(5)
+with v08_cols_2[0]:
+    st.metric("Gold", display_weight_or_label(v08_gold_alloc))
+with v08_cols_2[1]:
+    st.metric("Bharat Bond", display_weight_or_label(v08_bond_alloc))
+with v08_cols_2[2]:
+    st.metric("Shadow Value", display_money_or_label(v08_shadow_value))
+with v08_cols_2[3]:
+    st.metric("Actual Paper", display_money_or_label(v08_actual_value))
+with v08_cols_2[4]:
+    st.metric("Shadow - Actual", display_money_or_label(v08_shadow_minus_actual))
+
+v08_cols_3 = st.columns(4)
+with v08_cols_3[0]:
+    st.metric("Shadow Since Start", display_pct_or_label(v08_shadow_return))
+with v08_cols_3[1]:
+    st.metric("Actual Since Start", display_pct_or_label(v08_actual_return))
+with v08_cols_3[2]:
+    st.metric("Excess vs Actual", display_pct_or_label(v08_shadow_excess))
+with v08_cols_3[3]:
+    st.metric("Comparison", v08_comparison_status)
+
+st.markdown(f"""
+<div class="card" style="margin-bottom:14px;">
+    <div class="card-label">V0.8 Shadow Verdict</div>
+    <div class="card-sub" style="font-size:0.86rem;color:#C9D1D9;max-width:1100px;">
+        {v08_shadow_verdict}
+    </div>
+    <div class="card-sub" style="margin-top:10px;word-break:break-word;">
+        Reason codes: {v08_reason_codes}
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+if not v08_history_table.empty:
+    st.dataframe(v08_history_table, use_container_width=True, hide_index=True)
+else:
+    st.info("NO_V0_8_SHADOW_HISTORY_FOUND")
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
