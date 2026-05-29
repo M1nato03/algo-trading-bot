@@ -110,6 +110,58 @@ jobs:
 
           exit 0
 
+      - name: Run V0.8 Simple Core shadow baseline (warning only)
+        id: v08_simple_core_shadow
+        if: always()
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python research/v0_8_simple_core_shadow_baseline.py 2>&1 | tee v0_8_simple_core_shadow_console.log
+          shadow_status=${PIPESTATUS[0]}
+          if [ "$shadow_status" -ne 0 ]; then
+            echo "::warning::V0.8 Simple Core shadow baseline exited ${shadow_status}. This is a non-mutating evidence step and will not fail trading CI."
+          fi
+
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+
+          report = Path("daily_bot_ci_report.md")
+          allocation_path = Path("reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_allocation.csv")
+          comparison_path = Path("reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_paper.csv")
+          decision_path = Path("reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_decision.json")
+          lines = ["", "## V0.8 Simple Core Shadow Baseline", ""]
+
+          if allocation_path.exists() and allocation_path.stat().st_size > 2:
+              row = pd.read_csv(allocation_path).iloc[-1].to_dict()
+              comparison = "UNKNOWN"
+              if comparison_path.exists() and comparison_path.stat().st_size > 2:
+                  comp = pd.read_csv(comparison_path)
+                  summary = comp[comp["portfolio"].astype(str).eq("COMPARISON")]
+                  if not summary.empty:
+                      comparison = summary.iloc[-1].get("status", "UNKNOWN")
+              fields = [
+                  ("Allowed action", row.get("allowed_action", "UNKNOWN")),
+                  ("HMM posture", row.get("hmm_posture", "UNKNOWN")),
+                  ("Old Pool A allocation", row.get("old_pool_a_allocation", "UNKNOWN")),
+                  ("Defensive allocation", row.get("defensive_allocation", "UNKNOWN")),
+                  ("Actual paper comparison", comparison),
+                  ("Reason codes", row.get("reason_codes", "UNKNOWN")),
+              ]
+              lines.extend(["| Field | Value |", "| --- | --- |"])
+              for key, value in fields:
+                  lines.append(f"| {key} | `{value}` |")
+              lines.append("")
+              lines.append(f"- Decision JSON: `{decision_path}`")
+          else:
+              lines.append("`WARN`: V0.8 Simple Core shadow baseline allocation was not produced. This is warning-only and does not affect trading safety checks.")
+
+          with report.open("a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
+          exit 0
+
       - name: Always-run diagnostics
         if: always()
         run: |
@@ -125,9 +177,17 @@ jobs:
             daily_bot_ci_report.json \
             daily_bot_ci_report.md \
             pool_a_shadow_daily_monitor_console.log \
+            v0_8_simple_core_shadow_console.log \
             reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv \
             reports/pool_a_activation/pool_a_shadow_daily_monitor_report.md \
             reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_ledger.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_positions.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_allocation.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_daily_mtm.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_paper.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_decision.json \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_report.md \
             archive/pool_a_daily_trade_sheet.json || true
 
           echo "## Recently modified files"
@@ -155,9 +215,17 @@ jobs:
             daily_bot_ci_report.md
             daily_bot_ci_console.log
             pool_a_shadow_daily_monitor_console.log
+            v0_8_simple_core_shadow_console.log
             reports/pool_a_activation/pool_a_shadow_daily_monitor_summary.csv
             reports/pool_a_activation/pool_a_shadow_daily_monitor_report.md
             reports/pool_a_activation/pool_a_shadow_daily_monitor_decision.json
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_ledger.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_positions.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_allocation.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_daily_mtm.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_paper.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_decision.json
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_report.md
             validation_report_*.json
             *.json
             *.txt

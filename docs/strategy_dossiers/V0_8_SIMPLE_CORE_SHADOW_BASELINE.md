@@ -11,6 +11,11 @@ Run `V0_8_SIMPLE_CORE` as a formal side-by-side shadow baseline only.
 ## Current Permission
 `SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS`; allowed action is `SHADOW_ONLY`.
 
+## Daily Workflow
+The runner is scheduled in `.github/workflows/trading_bot.yml` as a warning-only CI evidence step after the Pool A shadow monitor. Failure emits a GitHub warning and does not fail the daily trading workflow.
+
+Workflow artifacts include the shadow ledger, positions, allocation, daily MTM, actual-paper comparison, decision JSON, markdown report, and console log.
+
 ## Hard Prohibitions
 - No live trading.
 - No orders.
