@@ -188,6 +188,10 @@ jobs:
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_paper.csv \
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_decision.json \
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_report.md \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_history.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_equity_history.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_history.csv \
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_history_report.md \
             archive/pool_a_daily_trade_sheet.json || true
 
           echo "## Recently modified files"
@@ -226,6 +230,10 @@ jobs:
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_paper.csv
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_decision.json
             reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_report.md
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_history.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_equity_history.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_vs_actual_history.csv
+            reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_history_report.md
             validation_report_*.json
             *.json
             *.txt

@@ -42,6 +42,10 @@ DAILY_MTM_OUT = OUT_DIR / "v0_8_simple_core_shadow_daily_mtm.csv"
 VS_ACTUAL_OUT = OUT_DIR / "v0_8_simple_core_shadow_vs_actual_paper.csv"
 DECISION_OUT = OUT_DIR / "v0_8_simple_core_shadow_decision.json"
 REPORT_OUT = OUT_DIR / "v0_8_simple_core_shadow_report.md"
+HISTORY_OUT = OUT_DIR / "v0_8_simple_core_shadow_history.csv"
+EQUITY_HISTORY_OUT = OUT_DIR / "v0_8_simple_core_shadow_equity_history.csv"
+VS_ACTUAL_HISTORY_OUT = OUT_DIR / "v0_8_simple_core_shadow_vs_actual_history.csv"
+HISTORY_REPORT_OUT = OUT_DIR / "v0_8_simple_core_shadow_history_report.md"
 
 GOVERNANCE_STATUS = "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS"
 ALLOWED_ACTION = "SHADOW_ONLY"
@@ -151,6 +155,20 @@ def portfolio_equity(scanner: dict[str, Any], paper: dict[str, Any], gold_price:
     return total if total > 0 else 100000.0
 
 
+def actual_paper_value(paper: dict[str, Any], gold_price: float | None, bond_price: float | None) -> float | None:
+    if not paper:
+        return None
+    total = float(paper.get("cash", 0) or 0)
+    positions = paper.get("positions", {}) if isinstance(paper.get("positions"), dict) else {}
+    for symbol, pos in positions.items():
+        shares = float(pos.get("shares", 0) or 0)
+        price = gold_price if str(symbol).upper().startswith("GOLDBEES") else bond_price if str(symbol).upper().startswith("EBBETF0430") else None
+        if price is None:
+            price = float(pos.get("entry_price", 0) or 0)
+        total += shares * float(price or 0)
+    return total
+
+
 def load_hmm_context() -> dict[str, Any]:
     hmm = read_csv(HMM_CURRENT_POSTURE)
     recovery = read_csv(HMM_RECOVERY_READINESS)
@@ -242,6 +260,7 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
     data_quality_parts = [hmm["hmm_data_quality"], gold_status, bond_status, nifty_status]
     data_quality = "|".join(data_quality_parts)
     master_regime = str(regime.get("regime", "UNKNOWN"))
+    is_bull = regime.get("is_bull", "")
 
     allocation = pd.DataFrame(
         [
@@ -335,8 +354,11 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
 
     mtm = build_daily_mtm(gold_cache, gold_allocation, bond_allocation, old_pool_a_allocation)
     vs_actual = build_vs_actual(run_date, paper, positions, equity, gold_price, bond_price)
+    shadow_total_value = float(pd.to_numeric(positions.get("target_notional", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()) if not positions.empty else None
+    actual_total_value = actual_paper_value(paper, gold_price, bond_price)
 
     decision = {
+        "run_date": run_date,
         "run_timestamp": run_ts,
         "governance_status": GOVERNANCE_STATUS,
         "allowed_action": ALLOWED_ACTION,
@@ -348,10 +370,13 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
         "hmm_semantic_label": hmm["hmm_semantic_label"],
         "recovery_score": hmm["recovery_score"],
         "master_regime": master_regime,
+        "is_bull": is_bull,
         "old_pool_a_allocation": old_pool_a_allocation,
         "defensive_allocation": defensive_allocation,
         "gold_allocation": gold_allocation,
         "bharat_bond_allocation": bond_allocation,
+        "shadow_total_value": shadow_total_value,
+        "actual_paper_total_value": actual_total_value,
         "candidate_count": len(candidates),
         "shadow_action": allocation.iloc[0]["shadow_action"],
         "reason_codes": reason_codes,
@@ -368,6 +393,119 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
         },
     }
     return ledger, positions, allocation, mtm, vs_actual, decision, json.dumps(state, indent=2)
+
+
+def safe_pct(current: Any, base: Any) -> float | str:
+    current_num = pd.to_numeric(pd.Series([current]), errors="coerce").iloc[0]
+    base_num = pd.to_numeric(pd.Series([base]), errors="coerce").iloc[0]
+    if pd.isna(current_num) or pd.isna(base_num) or float(base_num) == 0:
+        return "UNKNOWN"
+    return round((float(current_num) / float(base_num) - 1.0) * 100.0, 4)
+
+
+def upsert_by_run_date(path: Path, row: dict[str, Any]) -> pd.DataFrame:
+    existing = read_csv(path)
+    new = pd.DataFrame([row])
+    if existing.empty:
+        combined = new
+    else:
+        combined = pd.concat([existing, new], ignore_index=True, sort=False)
+    if "run_date" in combined.columns:
+        combined = combined.drop_duplicates(subset=["run_date"], keep="last")
+        combined = combined.sort_values("run_date")
+    combined.to_csv(path, index=False)
+    return combined
+
+
+def update_history(decision: dict[str, Any], allocation: pd.DataFrame, vs_actual: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    alloc = allocation.iloc[0].to_dict() if not allocation.empty else {}
+    comparison_status = "UNKNOWN"
+    if not vs_actual.empty and "portfolio" in vs_actual.columns:
+        summary = vs_actual[vs_actual["portfolio"].astype(str).eq("COMPARISON")]
+        if not summary.empty:
+            comparison_status = str(summary.iloc[-1].get("status", "UNKNOWN"))
+
+    previous = read_csv(HISTORY_OUT)
+    previous_without_today = previous[previous["run_date"].astype(str) != str(decision.get("run_date"))] if not previous.empty and "run_date" in previous.columns else previous
+    first_shadow = None
+    first_actual = None
+    if not previous_without_today.empty:
+        if "shadow_total_value" in previous_without_today.columns:
+            values = pd.to_numeric(previous_without_today["shadow_total_value"], errors="coerce").dropna()
+            if not values.empty:
+                first_shadow = values.iloc[0]
+        if "actual_paper_total_value" in previous_without_today.columns:
+            values = pd.to_numeric(previous_without_today["actual_paper_total_value"], errors="coerce").dropna()
+            if not values.empty:
+                first_actual = values.iloc[0]
+    if first_shadow is None:
+        first_shadow = decision.get("shadow_total_value")
+    if first_actual is None:
+        first_actual = decision.get("actual_paper_total_value")
+
+    shadow_return = safe_pct(decision.get("shadow_total_value"), first_shadow)
+    actual_return = safe_pct(decision.get("actual_paper_total_value"), first_actual)
+    shadow_excess = "UNKNOWN"
+    if isinstance(shadow_return, float) and isinstance(actual_return, float):
+        shadow_excess = round(shadow_return - actual_return, 4)
+
+    row = {
+        "run_date": decision.get("run_date"),
+        "run_timestamp": decision.get("run_timestamp"),
+        "master_regime": decision.get("master_regime"),
+        "is_bull": decision.get("is_bull"),
+        "hmm_date": decision.get("hmm_date"),
+        "hmm_posture": decision.get("hmm_posture"),
+        "hmm_semantic_label": decision.get("hmm_semantic_label"),
+        "recovery_score": decision.get("recovery_score"),
+        "allowed_action": decision.get("allowed_action"),
+        "old_pool_a_allocation": decision.get("old_pool_a_allocation"),
+        "defensive_allocation": decision.get("defensive_allocation"),
+        "gold_allocation": decision.get("gold_allocation"),
+        "bharat_bond_allocation": decision.get("bharat_bond_allocation"),
+        "shadow_total_value": decision.get("shadow_total_value", "UNKNOWN"),
+        "actual_paper_total_value": decision.get("actual_paper_total_value", "UNKNOWN"),
+        "shadow_return_since_start_pct": shadow_return,
+        "actual_return_since_start_pct": actual_return,
+        "shadow_excess_vs_actual_pct": shadow_excess,
+        "candidate_count": decision.get("candidate_count"),
+        "reason_codes": "|".join(decision.get("reason_codes", [])),
+        "data_quality": alloc.get("data_quality", "UNKNOWN"),
+    }
+    history = upsert_by_run_date(HISTORY_OUT, row)
+
+    equity = history[
+        [
+            "run_date",
+            "run_timestamp",
+            "shadow_total_value",
+            "actual_paper_total_value",
+            "shadow_return_since_start_pct",
+            "actual_return_since_start_pct",
+            "shadow_excess_vs_actual_pct",
+        ]
+    ].copy()
+    equity.to_csv(EQUITY_HISTORY_OUT, index=False)
+
+    vs_row = {
+        "run_date": decision.get("run_date"),
+        "run_timestamp": decision.get("run_timestamp"),
+        "shadow_total_value": decision.get("shadow_total_value", "UNKNOWN"),
+        "actual_paper_total_value": decision.get("actual_paper_total_value", "UNKNOWN"),
+        "shadow_minus_actual_value": (
+            round(float(decision.get("shadow_total_value")) - float(decision.get("actual_paper_total_value")), 2)
+            if decision.get("shadow_total_value") is not None and decision.get("actual_paper_total_value") is not None
+            else "UNKNOWN"
+        ),
+        "shadow_excess_vs_actual_pct": shadow_excess,
+        "comparison_status": comparison_status,
+        "old_pool_a_allocation": decision.get("old_pool_a_allocation"),
+        "defensive_allocation": decision.get("defensive_allocation"),
+        "hmm_posture": decision.get("hmm_posture"),
+        "allowed_action": decision.get("allowed_action"),
+    }
+    vs_history = upsert_by_run_date(VS_ACTUAL_HISTORY_OUT, vs_row)
+    return history, equity, vs_history
 
 
 def build_daily_mtm(gold_cache: Path, gold_weight: float, bond_weight: float, pool_a_weight: float) -> pd.DataFrame:
@@ -576,9 +714,46 @@ def write_report(ledger: pd.DataFrame, positions: pd.DataFrame, allocation: pd.D
     DOC_PATH.write_text("\n".join(doc_lines), encoding="utf-8")
 
 
+def write_history_report(history: pd.DataFrame, equity: pd.DataFrame, vs_history: pd.DataFrame) -> None:
+    latest = history.iloc[-1].to_dict() if not history.empty else {}
+    rows = len(history)
+    start_date = history["run_date"].iloc[0] if not history.empty and "run_date" in history.columns else "UNKNOWN"
+    end_date = history["run_date"].iloc[-1] if not history.empty and "run_date" in history.columns else "UNKNOWN"
+    lines = [
+        "# V0.8 Simple Core Shadow Baseline History",
+        "",
+        "## Executive Summary",
+        f"- History rows: `{rows}`.",
+        f"- Date range: `{start_date}` to `{end_date}`.",
+        f"- Latest allowed action: `{latest.get('allowed_action', 'UNKNOWN')}`.",
+        f"- Latest HMM posture: `{latest.get('hmm_posture', 'UNKNOWN')}` / `{latest.get('hmm_semantic_label', 'UNKNOWN')}`.",
+        f"- Latest Old Pool A allocation: `{latest.get('old_pool_a_allocation', 'UNKNOWN')}`.",
+        f"- Latest defensive allocation: `{latest.get('defensive_allocation', 'UNKNOWN')}`.",
+        f"- Latest shadow total value: `{latest.get('shadow_total_value', 'UNKNOWN')}`.",
+        f"- Latest actual paper total value: `{latest.get('actual_paper_total_value', 'UNKNOWN')}`.",
+        f"- Shadow return since start: `{latest.get('shadow_return_since_start_pct', 'UNKNOWN')}`.",
+        f"- Actual return since start: `{latest.get('actual_return_since_start_pct', 'UNKNOWN')}`.",
+        f"- Shadow excess vs actual: `{latest.get('shadow_excess_vs_actual_pct', 'UNKNOWN')}`.",
+        "",
+        "## Latest History Rows",
+        markdown_table(history.tail(10)) if not history.empty else "_No history rows._",
+        "",
+        "## Latest Equity History Rows",
+        markdown_table(equity.tail(10)) if not equity.empty else "_No equity history rows._",
+        "",
+        "## Latest Shadow Vs Actual Rows",
+        markdown_table(vs_history.tail(10)) if not vs_history.empty else "_No comparison history rows._",
+        "",
+        "## Safety Boundary",
+        "This is persistent shadow/report history only. It does not enable live trading, place orders, call broker/execution_router, mutate production JSON state, modify paper_trades.json, modify master_regime.json, modify Pool A or Pool B execution logic, or modify approved_universe.json.",
+    ]
+    HISTORY_REPORT_OUT.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ledger, positions, allocation, mtm, vs_actual, decision, state_json = build_shadow_outputs()
+    history, equity_history, vs_history = update_history(decision, allocation, vs_actual)
 
     ledger.to_csv(LEDGER_OUT, index=False)
     positions.to_csv(POSITIONS_OUT, index=False)
@@ -588,6 +763,7 @@ def main() -> None:
     write_json(DECISION_OUT, decision)
     STATE_PATH.write_text(state_json, encoding="utf-8")
     write_report(ledger, positions, allocation, vs_actual, decision)
+    write_history_report(history, equity_history, vs_history)
 
     print(f"Wrote {LEDGER_OUT}")
     print(f"Wrote {POSITIONS_OUT}")
@@ -597,6 +773,10 @@ def main() -> None:
     print(f"Wrote {DECISION_OUT}")
     print(f"Wrote {STATE_PATH}")
     print(f"Wrote {REPORT_OUT}")
+    print(f"Wrote {HISTORY_OUT}")
+    print(f"Wrote {EQUITY_HISTORY_OUT}")
+    print(f"Wrote {VS_ACTUAL_HISTORY_OUT}")
+    print(f"Wrote {HISTORY_REPORT_OUT}")
     print(f"Wrote {DOC_PATH}")
     print(allocation.to_string(index=False))
 
