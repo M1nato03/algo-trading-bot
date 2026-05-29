@@ -1,7 +1,7 @@
 {
   "schema": "v0_8_simple_core_shadow_state_v1",
   "last_run": {
-    "run_timestamp": "2026-05-29T09:54:33",
+    "run_timestamp": "2026-05-29T11:31:05",
     "governance_status": "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS",
     "allowed_action": "SHADOW_ONLY",
     "tiny_paper_allowed": false,
@@ -38,7 +38,7 @@
       "sleeve": "DEFENSIVE_GOLD",
       "shadow_action": "HOLD_SHADOW",
       "target_allocation_pct": 70.0,
-      "target_notional": 356271.71,
+      "target_notional": 356186.95,
       "reference_price": null,
       "reference_price_date": "",
       "shadow_quantity": null,
@@ -52,7 +52,7 @@
       "sleeve": "DEFENSIVE_BHARAT_BOND",
       "shadow_action": "HOLD_SHADOW",
       "target_allocation_pct": 30.0,
-      "target_notional": 152687.87,
+      "target_notional": 152651.55,
       "reference_price": null,
       "reference_price_date": "",
       "shadow_quantity": null,

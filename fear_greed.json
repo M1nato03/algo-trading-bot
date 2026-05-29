@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-05-29T09:53:27.924120",
-  "score": 24.0,
+  "updated_at": "2026-05-29T11:29:47.992027",
+  "score": 23.2,
   "label": "Extreme Fear",
   "components": {
     "vix": {
@@ -8,16 +8,16 @@
       "normalized": 79.4
     },
     "nifty_sma_distance": {
-      "raw": -4.33,
-      "normalized": 35.6
+      "raw": -5.86,
+      "normalized": 30.5
     },
     "advance_decline": {
-      "raw": 0.105,
+      "raw": 0.158,
       "normalized": 0.0
     },
     "gold_vs_nifty": {
-      "raw": 4.5,
-      "normalized": 5.0
+      "raw": 4.37,
+      "normalized": 6.3
     },
     "highs_vs_lows": {
       "raw": 0.0,
