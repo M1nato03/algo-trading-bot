@@ -39,6 +39,9 @@ FULL_SYSTEM_V08_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_sum
 FULL_SYSTEM_V08_COST_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_adjusted_summary.csv"
 V08_PROMOTION_PATH_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_promotion_path_summary.csv"
 V08_PROMOTION_BLOCKERS = REPORTS / "full_system_replay" / "full_system_v0_8_promotion_blockers.csv"
+V08_SIMPLE_CORE_READINESS = REPORTS / "data_integrity" / "v0_8_simple_core_shadow_baseline_readiness.csv"
+OLD_POOL_A_PIT_SUMMARY = REPORTS / "data_integrity" / "old_pool_a_pit_universe_summary.csv"
+OLD_POOL_A_PIT_SCORECARD = REPORTS / "data_integrity" / "old_pool_a_pit_evidence_scorecard.csv"
 HMM_TRAIN_EXPANDING_EQUITY = REPORTS / "hmm_regime" / "hmm_3_train_expanding_equity_curve.csv"
 HMM_CURRENT_POSTURE = REPORTS / "hmm_regime" / "hmm_current_posture.csv"
 HMM_RECOVERY_READINESS = REPORTS / "hmm_regime" / "hmm_recovery_state_readiness.csv"
@@ -222,7 +225,7 @@ def permission_for_status(status: str) -> str:
         "ADVISOR_CANDIDATE": "research_advisor_only_no_hard_gate",
         "SHADOW_ADVISOR": "shadow_advisor_only",
         "CURRENT_RESEARCH_BASELINE": "research_baseline_not_production",
-        "CLEANER_PROMOTION_CANDIDATE": "paper_shadow_candidate_blocked_until_guards_clear",
+        "CLEANER_PROMOTION_CANDIDATE": "shadow_only_baseline_candidate_with_restrictions",
         "SHADOW_ONLY": "shadow_monitoring_only",
     }
     return mapping.get(status, "reports_only")
@@ -320,6 +323,9 @@ def build_input_inventory() -> pd.DataFrame:
         FULL_SYSTEM_V08_COST_SUMMARY,
         V08_PROMOTION_PATH_SUMMARY,
         V08_PROMOTION_BLOCKERS,
+        V08_SIMPLE_CORE_READINESS,
+        OLD_POOL_A_PIT_SUMMARY,
+        OLD_POOL_A_PIT_SCORECARD,
         HMM_TRAIN_EXPANDING_EQUITY,
         HMM_CURRENT_POSTURE,
         HMM_RECOVERY_READINESS,
@@ -485,6 +491,9 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     v08_summary = read_csv_safe(FULL_SYSTEM_V08_SUMMARY)
     v08_cost_summary = read_csv_safe(FULL_SYSTEM_V08_COST_SUMMARY)
     v08_promotion_summary = read_csv_safe(V08_PROMOTION_PATH_SUMMARY)
+    v08_simple_core_readiness = read_csv_safe(V08_SIMPLE_CORE_READINESS)
+    old_pool_a_pit_summary = read_csv_safe(OLD_POOL_A_PIT_SUMMARY)
+    old_pool_a_pit_scorecard = read_csv_safe(OLD_POOL_A_PIT_SCORECARD)
     c466_summary = read_csv_safe(C466_SUMMARY)
     old_summary = read_csv_safe(OLD_POOL_A_SUMMARY)
     hmm_posture = read_csv_safe(HMM_CURRENT_POSTURE)
@@ -493,6 +502,8 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     corp_promotion = read_csv_safe(CORP_GUARD_PROMOTION_SUMMARY)
     freshness_summary = read_csv_safe(DATA_FRESHNESS_GATE_SUMMARY)
     guard_warning, guard_tickers = latest_defensive_guard_warning()
+    simple_core_readiness_row = first_row(v08_simple_core_readiness)
+    pit_summary_row = first_row(old_pool_a_pit_summary)
 
     old_curve = load_curve(OLD_POOL_A_CURVE, "Date", ["Total_Equity", "total_equity"])
     c466_curve = load_curve(C466_CURVE, "date", ["total_equity"])
@@ -755,7 +766,15 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         "CLEANER_PROMOTION_CANDIDATE",
         [
             "V0_8_SIMPLE_CORE_RESEARCH_ONLY",
-            "PROMOTION_BLOCKED_DATA_GUARD",
+            "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS",
+            f"READINESS_{simple_core_readiness_row.get('updated_readiness', 'UNKNOWN') if simple_core_readiness_row is not None else 'UNKNOWN'}",
+            f"PIT_BLOCKER_STATUS_{simple_core_readiness_row.get('pit_blocker_status', 'UNKNOWN') if simple_core_readiness_row is not None else 'UNKNOWN'}",
+            "ARCHIVED_OOS_SIGNAL_PARQUET_REDUCES_CURRENT_UNIVERSE_DEPENDENCY",
+            "DELISTED_SYMBOL_CHANGED_REPRESENTATION_NOT_PROVEN",
+            "NO_PAPER_TRADES_MUTATION",
+            "NO_TINY_PAPER",
+            "NO_EXECUTOR_REPLACEMENT",
+            f"UNIVERSE_SOURCE_{pit_summary_row.get('universe_source_verdict', 'UNKNOWN') if pit_summary_row is not None else 'UNKNOWN'}",
             "NO_LIVE_EXECUTION",
         ],
     )

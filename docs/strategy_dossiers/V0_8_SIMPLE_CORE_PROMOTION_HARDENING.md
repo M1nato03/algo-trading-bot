@@ -4,7 +4,10 @@
 `V0_8_SIMPLE_CORE` is the cleaner promotion candidate for a future paper-shadow baseline because it excludes Low-Vol and Pool B while retaining Old Pool A, HMM_3_TRAIN_EXPANDING, and Defensive Sleeve.
 
 ## Current Verdict
-Promotion verdict: **BLOCKED**.
+Promotion verdict: **SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS**.
+
+## PIT Universe Update
+Archived OOS signal parquet reduces current-universe dependency, but delisted/symbol-change representation is not proven. The only allowed action remains `SHADOW_ONLY`; no tiny paper, no `paper_trades.json` mutation, and no executor replacement.
 
 ## Hard Rules
 - Research baseline status does not imply paper mutation permission.
@@ -12,4 +15,4 @@ Promotion verdict: **BLOCKED**.
 - `paper_trades.json`, `master_regime.json`, execution code, and `approved_universe.json` must remain untouched until a separate explicit promotion task approves otherwise.
 
 ## Next Task
-Dividend/corporate-action verification for Old Pool A and the defensive benchmark chain.
+Collect delisted/symbol-change representation evidence for Old Pool A OOS universe, then rerun Simple Core readiness.

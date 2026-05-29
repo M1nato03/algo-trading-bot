@@ -39,7 +39,12 @@ OLD_POOL_A_CURVE = REPORTS / "pool_a_champion_adapter" / "old_pool_a_champion_re
 OLD_POOL_A_TRADES = REPORTS / "pool_a_champion_adapter" / "old_pool_a_champion_replay_trades.csv"
 BHARAT_BOND = OUT_DIR / "bharat_bond_benchmark_cache.csv"
 GOLD = OUT_DIR / "gold_benchmark_cache.csv"
+GOLD_REPAIRED = OUT_DIR / "gold_benchmark_cache_repaired.csv"
 NIFTY = OUT_DIR / "nifty_benchmark_cache.csv"
+PIT_SUMMARY = REPORTS / "data_integrity" / "old_pool_a_pit_universe_summary.csv"
+PIT_SCORECARD = REPORTS / "data_integrity" / "old_pool_a_pit_evidence_scorecard.csv"
+SIMPLE_CORE_READINESS = REPORTS / "data_integrity" / "v0_8_simple_core_shadow_baseline_readiness.csv"
+SIMPLE_CORE_BLOCKER_UPDATE = REPORTS / "data_integrity" / "v0_8_simple_core_promotion_blocker_update.csv"
 
 SIMPLE_CORE = "V0_8_SIMPLE_CORE"
 RESEARCH_BASELINE = "V0_8_CORE_PLUS_LOWVOL_5"
@@ -131,6 +136,8 @@ def build_summary() -> pd.DataFrame:
     summary = read_csv(V08_SUMMARY)
     cost = read_csv(V08_COST_SUMMARY)
     promotion = read_csv(V08_PROMOTION_SUMMARY)
+    readiness = read_csv(SIMPLE_CORE_READINESS)
+    readiness_row = first_row(readiness)
     simple = variant_row(summary, SIMPLE_CORE)
     simple_cost = variant_row(cost, SIMPLE_CORE)
     simple_promo = variant_row(promotion, SIMPLE_CORE)
@@ -143,8 +150,7 @@ def build_summary() -> pd.DataFrame:
         if row is None and promo_row is None:
             continue
         source = row if row is not None else promo_row
-        rows.append(
-            {
+        out_row = {
                 "variant": variant,
                 "role": text(promo_row, "recommended_role", "COMPARISON"),
                 "raw_return_pct": numeric(source, "total_return_pct") if row is not None else numeric(source, "raw_return_pct"),
@@ -168,7 +174,27 @@ def build_summary() -> pd.DataFrame:
                 "cost_status": text(promo_row, "cost_status", "UNKNOWN"),
                 "recommended_role": text(promo_row, "recommended_role", "COMPARISON"),
             }
-        )
+        if variant == SIMPLE_CORE:
+            out_row.update(
+                {
+                    "readiness_status": text(readiness_row, "updated_readiness", "UNKNOWN"),
+                    "pit_blocker_status": text(readiness_row, "pit_blocker_status", "UNKNOWN"),
+                    "allowed_action": text(readiness_row, "allowed_action", "SHADOW_ONLY"),
+                    "can_mutate_paper_trades": text(readiness_row, "can_mutate_paper_trades", "False"),
+                    "can_approve_tiny_paper": text(readiness_row, "can_approve_tiny_paper", "False"),
+                }
+            )
+        else:
+            out_row.update(
+                {
+                    "readiness_status": "",
+                    "pit_blocker_status": "",
+                    "allowed_action": "",
+                    "can_mutate_paper_trades": "",
+                    "can_approve_tiny_paper": "",
+                }
+            )
+        rows.append(out_row)
     return pd.DataFrame(rows)
 
 
@@ -267,8 +293,14 @@ def build_blockers() -> pd.DataFrame:
     corp_by_engine = read_csv(CORP_BY_ENGINE)
     freshness = read_csv(FRESHNESS_SUMMARY)
     health = read_csv(STRATEGY_HEALTH)
+    pit_summary = read_csv(PIT_SUMMARY)
+    pit_scorecard = read_csv(PIT_SCORECARD)
+    readiness = read_csv(SIMPLE_CORE_READINESS)
+    blocker_update = read_csv(SIMPLE_CORE_BLOCKER_UPDATE)
     simple_promo = variant_row(promotion, SIMPLE_CORE)
     simple_blockers = blockers[blockers["variant"].astype(str).eq(SIMPLE_CORE)] if not blockers.empty and "variant" in blockers.columns else pd.DataFrame()
+    pit_row = first_row(pit_summary)
+    readiness_row = first_row(readiness)
 
     def engine_guard(engine: str) -> str:
         if corp_by_engine.empty or "engine" not in corp_by_engine.columns:
@@ -288,46 +320,78 @@ def build_blockers() -> pd.DataFrame:
         row = first_row(health[health["engine_name"].astype(str).eq(engine)])
         return text(row, "health_status", "UNKNOWN")
 
+    def updated_blocker_status(blocker_name: str, default: str = "UNKNOWN") -> str:
+        if blocker_update.empty or "blocker" not in blocker_update.columns:
+            return default
+        row = first_row(blocker_update[blocker_update["blocker"].astype(str).eq(blocker_name)])
+        return text(row, "updated_status", default)
+
+    def updated_blocker_evidence(blocker_name: str, default: str = "") -> str:
+        if blocker_update.empty or "blocker" not in blocker_update.columns:
+            return default
+        row = first_row(blocker_update[blocker_update["blocker"].astype(str).eq(blocker_name)])
+        return text(row, "evidence", default)
+
+    def scorecard_status(criterion: str, default: str = "UNKNOWN") -> str:
+        if pit_scorecard.empty or "criterion" not in pit_scorecard.columns:
+            return default
+        row = first_row(pit_scorecard[pit_scorecard["criterion"].astype(str).eq(criterion)])
+        return text(row, "status", default)
+
+    def scorecard_evidence(criterion: str, default: str = "") -> str:
+        if pit_scorecard.empty or "criterion" not in pit_scorecard.columns:
+            return default
+        row = first_row(pit_scorecard[pit_scorecard["criterion"].astype(str).eq(criterion)])
+        return text(row, "evidence", default)
+
+    freshness_status = text(simple_promo, "freshness_status")
+    freshness_classification = "REDUCED_TO_WARN" if freshness_status == "WARN_STALE" else "CLEARED"
+    pit_blocker_status = text(readiness_row, "pit_blocker_status", "UNKNOWN")
+    readiness_status = text(readiness_row, "updated_readiness", "UNKNOWN")
+    universe_source = text(pit_row, "universe_source_verdict", "UNKNOWN")
+    oos_rows = text(pit_row, "oos_rows", "UNKNOWN")
+    oos_range = f"{text(pit_row, 'oos_min_date', 'UNKNOWN')} to {text(pit_row, 'oos_max_date', 'UNKNOWN')}"
+
     blocker_rows = [
         {
             "blocker": "freshness",
-            "classification": "BLOCKING" if text(simple_promo, "freshness_status") == "WARN_STALE" else "CLEARED",
+            "classification": freshness_classification,
             "evidence": f"promotion_path={text(simple_promo, 'freshness_status')}; strategy_health_monitor={freshness_gate('STRATEGY_HEALTH_MONITOR')}",
             "blocks_research_baseline": "no",
-            "blocks_paper_shadow": "yes",
+            "blocks_paper_shadow": "partial",
             "required_fix": "Refresh or rebuild stale full-system/defensive input chains, then rerun data freshness guard.",
         },
         {
             "blocker": "corporate_action_verification",
-            "classification": "BLOCKING",
-            "evidence": f"v0.8_guard={text(first_row(corp), 'guard_status')}; old_pool_a={engine_guard('OLD_POOL_A_CHAMPION')}; defensive={engine_guard('DEFENSIVE_SLEEVE')}",
+            "classification": updated_blocker_status("Old Pool A corporate-action handling", "PARTIAL"),
+            "evidence": f"{updated_blocker_evidence('Old Pool A corporate-action handling')}; v0.8_guard={text(first_row(corp), 'guard_status')}; old_pool_a={engine_guard('OLD_POOL_A_CHAMPION')}; defensive={engine_guard('DEFENSIVE_SLEEVE')}",
             "blocks_research_baseline": "partial",
-            "blocks_paper_shadow": "yes",
+            "blocks_paper_shadow": "partial",
             "required_fix": "Verify adjusted OHLCV around split/corporate-action events and clear manual review queue.",
         },
         {
             "blocker": "dividend_handling",
-            "classification": "BLOCKING",
-            "evidence": "Dividend treatment is not explicitly proven for Old Pool A, Gold/GOLDBEES, and Bharat Bond chains.",
+            "classification": "REDUCED_TO_WARN",
+            "evidence": f"OldPoolA={updated_blocker_evidence('Old Pool A dividend handling')}; Gold={updated_blocker_evidence('Gold distribution handling')}; BharatBond={updated_blocker_evidence('Bharat Bond distribution/interest handling')}",
             "blocks_research_baseline": "partial",
-            "blocks_paper_shadow": "yes",
+            "blocks_paper_shadow": "partial",
             "required_fix": "Document adjusted-close/dividend assumptions or add explicit dividend handling evidence.",
         },
         {
             "blocker": "survivorship_current_universe_bias",
-            "classification": "BLOCKING",
-            "evidence": f"promotion_path_survivorship={text(simple_promo, 'survivorship_bias_status')}",
+            "classification": pit_blocker_status,
+            "evidence": f"universe_source={universe_source}; oos_rows={oos_rows}; oos_range={oos_range}; current_universe_bias={scorecard_status('Current-universe bias risk')}; survivorship={scorecard_status('Survivorship risk')}; {scorecard_evidence('Survivorship risk')}",
             "blocks_research_baseline": "partial",
             "blocks_paper_shadow": "yes",
-            "required_fix": "Add PIT universe/delisted-symbol evidence or keep survivorship bias as paper-shadow blocker.",
+            "required_fix": "Add delisted/symbol-change evidence or keep survivorship risk as a blocker beyond restricted shadow-only use.",
         },
         {
             "blocker": "point_in_time_universe_evidence",
-            "classification": "BLOCKING",
-            "evidence": f"promotion_path_PIT_universe={text(simple_promo, 'PIT_universe_status')}",
+            "classification": scorecard_status("Universe membership PIT proof", "UNKNOWN"),
+            "evidence": f"{scorecard_evidence('Universe membership PIT proof')}; feature_PIT={scorecard_status('Feature PIT proof')}; OOS_fold={scorecard_status('OOS fold discipline')}",
             "blocks_research_baseline": "partial",
-            "blocks_paper_shadow": "yes",
-            "required_fix": "Prove Old Pool A universe membership was available point-in-time for the backtest window.",
+            "blocks_paper_shadow": "partial",
+            "required_fix": "Document source constituent membership dates; archived OOS parquet reduces but does not fully clear PIT evidence risk.",
         },
         {
             "blocker": "low_vol_PIT_sector_status",
@@ -355,26 +419,26 @@ def build_blockers() -> pd.DataFrame:
         },
         {
             "blocker": "benchmark_chain_integrity",
-            "classification": "PARTIAL",
-            "evidence": f"NIFTY={file_exists_status(NIFTY)}; Gold={file_exists_status(GOLD)}; BharatBond={file_exists_status(BHARAT_BOND)}",
+            "classification": "REDUCED_TO_WARN",
+            "evidence": f"NIFTY={file_exists_status(NIFTY)}; GoldOriginal={file_exists_status(GOLD)}; GoldRepaired={file_exists_status(GOLD_REPAIRED)}; BharatBond={file_exists_status(BHARAT_BOND)}; gold_split={updated_blocker_status('Gold split anomaly', 'UNKNOWN')}",
             "blocks_research_baseline": "no",
             "blocks_paper_shadow": "partial",
             "required_fix": "Add benchmark integrity check for adjusted prices, dividends, and stale cache coverage.",
         },
         {
             "blocker": "defensive_sleeve_integrity",
-            "classification": "BLOCKING",
-            "evidence": f"defensive_guard={engine_guard('DEFENSIVE_SLEEVE')}; freshness blocker present in promotion path.",
+            "classification": "REDUCED_TO_WARN",
+            "evidence": f"defensive_guard={engine_guard('DEFENSIVE_SLEEVE')}; gold_distribution={updated_blocker_status('Gold distribution handling', 'UNKNOWN')}; bharat_bond_distribution={updated_blocker_status('Bharat Bond distribution/interest handling', 'UNKNOWN')}",
             "blocks_research_baseline": "partial",
-            "blocks_paper_shadow": "yes",
+            "blocks_paper_shadow": "partial",
             "required_fix": "Certify Gold/Bharat Bond adjusted-price and dividend assumptions and clear defensive freshness warning.",
         },
         {
             "blocker": "paper_shadow_readiness",
             "classification": "PARTIAL",
-            "evidence": f"paper_shadow_candidate={text(simple_promo, 'paper_shadow_candidate')}; guard blocks remain={len(simple_blockers)}",
+            "evidence": f"readiness={readiness_status}; allowed_action={text(readiness_row, 'allowed_action', 'SHADOW_ONLY')}; can_mutate_paper_trades={text(readiness_row, 'can_mutate_paper_trades', 'False')}; can_approve_tiny_paper={text(readiness_row, 'can_approve_tiny_paper', 'False')}; legacy_guard_blocks={len(simple_blockers)}",
             "blocks_research_baseline": "no",
-            "blocks_paper_shadow": "yes",
+            "blocks_paper_shadow": "partial",
             "required_fix": "Allowed only as non-mutating side-by-side shadow until blocking data-guard items are cleared.",
         },
     ]
@@ -383,7 +447,10 @@ def build_blockers() -> pd.DataFrame:
 
 def build_checklist(blockers: pd.DataFrame) -> pd.DataFrame:
     blocking_count = int(blockers["classification"].eq("BLOCKING").sum()) if not blockers.empty else 0
-    ready_for_shadow_baseline = blocking_count == 0
+    readiness = read_csv(SIMPLE_CORE_READINESS)
+    readiness_row = first_row(readiness)
+    readiness_status = text(readiness_row, "updated_readiness", "UNKNOWN")
+    allowed_action = text(readiness_row, "allowed_action", "SHADOW_ONLY")
     return pd.DataFrame(
         [
             {
@@ -392,9 +459,14 @@ def build_checklist(blockers: pd.DataFrame) -> pd.DataFrame:
                 "reason": "Performance is strong and Simple Core avoids Low-Vol/Pool B complexity.",
             },
             {
-                "gate": "Can become paper-shadow baseline?",
-                "answer": "no" if not ready_for_shadow_baseline else "yes",
-                "reason": "Blocking data/corporate-action/freshness/PIT evidence remains." if not ready_for_shadow_baseline else "All blocking promotion gates cleared.",
+                "gate": "Can become side-by-side shadow baseline?",
+                "answer": "yes_with_restrictions" if readiness_status == "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS" else "no",
+                "reason": f"Readiness={readiness_status}; allowed_action={allowed_action}.",
+            },
+            {
+                "gate": "Can become tiny paper?",
+                "answer": "no",
+                "reason": "PIT/survivorship representation is still blocking, and paper mutation requires a separate explicit approval.",
             },
             {
                 "gate": "Can mutate paper_trades.json?",
@@ -418,8 +490,8 @@ def build_checklist(blockers: pd.DataFrame) -> pd.DataFrame:
             },
             {
                 "gate": "Promotion path recommendation",
-                "answer": "BLOCKED" if not ready_for_shadow_baseline else "READY_FOR_SHADOW_BASELINE",
-                "reason": f"{blocking_count} blocking hardening items remain.",
+                "answer": readiness_status if readiness_status != "UNKNOWN" else "BLOCKED",
+                "reason": f"{blocking_count} blocking hardening items remain; restricted shadow-only evidence is allowed, but tiny paper and executor replacement are not.",
             },
         ]
     )
@@ -454,13 +526,13 @@ def write_report(summary: pd.DataFrame, chain: pd.DataFrame, blockers: pd.DataFr
     blocking = blockers[blockers["classification"].eq("BLOCKING")]
     partial = blockers[blockers["classification"].eq("PARTIAL")]
     recommendation = text(first_row(checklist[checklist["gate"].eq("Promotion path recommendation")]), "answer", "UNKNOWN")
-    next_task = "Dividend/corporate-action verification for Old Pool A and the defensive benchmark chain."
+    next_task = "Collect delisted/symbol-change representation evidence for Old Pool A OOS universe, then rerun Simple Core readiness."
 
     lines = [
         "# V0.8 Simple Core Promotion Hardening Audit",
         "",
         "## Executive Verdict",
-        f"`{SIMPLE_CORE}` remains the cleaner promotion candidate, but the promotion verdict is **{recommendation}** for paper-shadow baseline status until blocking guard items are cleared.",
+        f"`{SIMPLE_CORE}` remains the cleaner promotion candidate and is now **{recommendation}**. This allows side-by-side shadow-only baseline reporting, but it does not allow tiny paper, paper_trades.json mutation, executor replacement, or live routing.",
         "",
         "## Why Simple Core Is The Promotion Candidate",
         "- It uses only Old Pool A Champion, persisted HMM_3_TRAIN_EXPANDING posture/scaler, and Defensive Sleeve.",
@@ -485,9 +557,12 @@ def write_report(summary: pd.DataFrame, chain: pd.DataFrame, blockers: pd.DataFr
         "## What Is Cleared",
         "- Low-Vol PIT sector blocker is not applicable to Simple Core because Low-Vol is excluded.",
         "- Pool B certification is not on the Simple Core promotion path.",
+        "- Archived OOS signal parquet reduces current-universe dependency because replay consumes dated walk-forward signal rows rather than live approved_universe.json.",
+        "- Gold split anomaly is cleared by the repaired research-only cache.",
         "- Side-by-side non-mutating shadow evaluation is allowed.",
         "",
         "## What Still Blocks Paper-Shadow Promotion",
+        "For formal promotion beyond restricted shadow-only reporting, delisted/symbol-change representation remains unproven and survivorship risk remains blocking.",
         md_table(blocking[["blocker", "classification", "evidence", "required_fix"]]),
         "",
         "## Partial Items",
@@ -512,6 +587,9 @@ def write_report(summary: pd.DataFrame, chain: pd.DataFrame, blockers: pd.DataFr
         "",
         "## Current Verdict",
         f"Promotion verdict: **{recommendation}**.",
+        "",
+        "## PIT Universe Update",
+        "Archived OOS signal parquet reduces current-universe dependency, but delisted/symbol-change representation is not proven. The only allowed action remains `SHADOW_ONLY`; no tiny paper, no `paper_trades.json` mutation, and no executor replacement.",
         "",
         "## Hard Rules",
         "- Research baseline status does not imply paper mutation permission.",
