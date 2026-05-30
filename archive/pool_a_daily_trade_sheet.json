@@ -66,23 +66,55 @@
     {
       "ticker": "HDFCBANK",
       "action": "BUY",
-      "probability": 0.9479,
+      "probability": 0.9423,
       "shares": 68,
       "target_shares": 68,
       "current_price": 744.55,
       "entry_reference_price": 744.55,
       "position_value": 50629.4,
       "target_allocation": 50629.4,
-      "atr_14": 17.47,
-      "stop_loss_price": 709.6,
-      "take_profit_price": 796.97,
+      "atr_14": 16.12,
+      "stop_loss_price": 712.31,
+      "take_profit_price": 792.91,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "INFY",
+      "action": "BUY",
+      "probability": 0.9385,
+      "shares": 43,
+      "target_shares": 43,
+      "current_price": 1160.9,
+      "entry_reference_price": 1160.9,
+      "position_value": 49918.7,
+      "target_allocation": 49918.7,
+      "atr_14": 28.84,
+      "stop_loss_price": 1103.21,
+      "take_profit_price": 1247.43,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "JIOFIN",
+      "action": "BUY",
+      "probability": 0.9374,
+      "shares": 212,
+      "target_shares": 212,
+      "current_price": 238.95,
+      "entry_reference_price": 238.95,
+      "position_value": 50657.4,
+      "target_allocation": 50657.4,
+      "atr_14": 5.01,
+      "stop_loss_price": 228.94,
+      "take_profit_price": 253.96,
       "risk_pct": 0.1,
       "holding_period_days": 20
     },
     {
       "ticker": "MARUTI",
       "action": "BUY",
-      "probability": 0.9369,
+      "probability": 0.9324,
       "shares": 3,
       "target_shares": 3,
       "current_price": 13127.0,
@@ -92,22 +124,6 @@
       "atr_14": 299.36,
       "stop_loss_price": 12528.29,
       "take_profit_price": 14025.07,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "INFY",
-      "action": "BUY",
-      "probability": 0.9358,
-      "shares": 43,
-      "target_shares": 43,
-      "current_price": 1160.9,
-      "entry_reference_price": 1160.9,
-      "position_value": 49918.7,
-      "target_allocation": 49918.7,
-      "atr_14": 29.91,
-      "stop_loss_price": 1101.09,
-      "take_profit_price": 1250.62,
       "risk_pct": 0.1,
       "holding_period_days": 20
     },
@@ -128,22 +144,6 @@
       "holding_period_days": 20
     },
     {
-      "ticker": "TMPV",
-      "action": "BUY",
-      "probability": 0.9286,
-      "shares": 129,
-      "target_shares": 129,
-      "current_price": 393.9,
-      "entry_reference_price": 393.9,
-      "position_value": 50813.1,
-      "target_allocation": 50813.1,
-      "atr_14": 12.01,
-      "stop_loss_price": 369.89,
-      "take_profit_price": 429.92,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
       "ticker": "M&M",
       "action": "BUY",
       "probability": 0.9285,
@@ -153,41 +153,9 @@
       "entry_reference_price": 3045.6,
       "position_value": 48729.6,
       "target_allocation": 48729.6,
-      "atr_14": 84.33,
-      "stop_loss_price": 2876.94,
-      "take_profit_price": 3298.59,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "ITC",
-      "action": "BUY",
-      "probability": 0.9179,
-      "shares": 177,
-      "target_shares": 177,
-      "current_price": 286.9,
-      "entry_reference_price": 286.9,
-      "position_value": 50781.3,
-      "target_allocation": 50781.3,
-      "atr_14": 5.51,
-      "stop_loss_price": 275.88,
-      "take_profit_price": 303.43,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "JIOFIN",
-      "action": "BUY",
-      "probability": 0.8953,
-      "shares": 212,
-      "target_shares": 212,
-      "current_price": 238.95,
-      "entry_reference_price": 238.95,
-      "position_value": 50657.4,
-      "target_allocation": 50657.4,
-      "atr_14": 5.69,
-      "stop_loss_price": 227.58,
-      "take_profit_price": 256.01,
+      "atr_14": 76.74,
+      "stop_loss_price": 2892.11,
+      "take_profit_price": 3275.83,
       "risk_pct": 0.1,
       "holding_period_days": 20
     },
@@ -208,6 +176,22 @@
       "holding_period_days": 20
     },
     {
+      "ticker": "ETERNAL",
+      "action": "BUY",
+      "probability": 0.8808,
+      "shares": 203,
+      "target_shares": 203,
+      "current_price": 250.58,
+      "entry_reference_price": 250.58,
+      "position_value": 50867.74,
+      "target_allocation": 50867.74,
+      "atr_14": 6.75,
+      "stop_loss_price": 237.09,
+      "take_profit_price": 270.82,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
       "ticker": "TECHM",
       "action": "BUY",
       "probability": 0.8778,
@@ -222,34 +206,50 @@
       "take_profit_price": 1610.44,
       "risk_pct": 0.1,
       "holding_period_days": 20
+    },
+    {
+      "ticker": "SBIN",
+      "action": "BUY",
+      "probability": 0.8639,
+      "shares": 52,
+      "target_shares": 52,
+      "current_price": 964.4,
+      "entry_reference_price": 964.4,
+      "position_value": 50148.8,
+      "target_allocation": 50148.8,
+      "atr_14": 20.57,
+      "stop_loss_price": 923.26,
+      "take_profit_price": 1026.11,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
     }
   ],
   "top_signals": [
     {
       "ticker": "HDFCBANK",
       "current_price": 744.55,
-      "probability": 0.9478999972343445
-    },
-    {
-      "ticker": "MARUTI",
-      "current_price": 13127.0,
-      "probability": 0.9369000196456909
+      "probability": 0.942300021648407
     },
     {
       "ticker": "INFY",
       "current_price": 1160.9,
-      "probability": 0.9358000159263611
+      "probability": 0.9384999871253967
+    },
+    {
+      "ticker": "JIOFIN",
+      "current_price": 238.95,
+      "probability": 0.9373999834060669
+    },
+    {
+      "ticker": "MARUTI",
+      "current_price": 13127.0,
+      "probability": 0.9323999881744385
     },
     {
       "ticker": "MAXHEALTH",
       "current_price": 965.1,
       "probability": 0.9307000041007996
-    },
-    {
-      "ticker": "TMPV",
-      "current_price": 393.9,
-      "probability": 0.928600013256073
     }
   ],
-  "generated_at": "2026-05-29T12:41:05"
+  "generated_at": "2026-05-30T13:06:58"
 }

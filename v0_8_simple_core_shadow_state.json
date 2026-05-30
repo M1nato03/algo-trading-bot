@@ -1,8 +1,8 @@
 {
   "schema": "v0_8_simple_core_shadow_state_v1",
   "last_run": {
-    "run_date": "2026-05-29",
-    "run_timestamp": "2026-05-29T12:41:08",
+    "run_date": "2026-05-30",
+    "run_timestamp": "2026-05-30T13:07:02",
     "governance_status": "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS",
     "allowed_action": "SHADOW_ONLY",
     "tiny_paper_allowed": false,
@@ -37,7 +37,7 @@
   },
   "shadow_positions": [
     {
-      "run_date": "2026-05-29",
+      "run_date": "2026-05-30",
       "symbol": "GOLDBEES",
       "sleeve": "DEFENSIVE_GOLD",
       "shadow_action": "HOLD_SHADOW",
@@ -51,7 +51,7 @@
       "data_quality": "MISSING_HMM_POSTURE|MISSING_PRICE_CACHE|MISSING_PRICE_CACHE|MISSING_PRICE_CACHE"
     },
     {
-      "run_date": "2026-05-29",
+      "run_date": "2026-05-30",
       "symbol": "EBBETF0430",
       "sleeve": "DEFENSIVE_BHARAT_BOND",
       "shadow_action": "HOLD_SHADOW",
