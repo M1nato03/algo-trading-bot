@@ -2,7 +2,7 @@
 
 This document defines the model families inside the algorithmic trading system, their interactions, their data requirements, and their current implementation status.
 
-Current P0/P1 remaining work is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`. The current research baseline candidate is `FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10`, but it remains research-only until cost sensitivity, data freshness, corporate-action guard, Pool B certification, and HMM persistence checks are complete.
+Historical P0/P1 remaining work is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`. The current master remaining-tasks ledger is `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`. The cleaner current shadow-baseline candidate is `V0_8_SIMPLE_CORE`, but it remains restricted to shadow/research until freshness, corporate-action, source-of-truth accounting, shadow-output isolation, cost, HMM, and Pool B certification checks are complete.
 
 ## System Interaction Flow
 
@@ -98,7 +98,7 @@ Data (Price, Fundamentals, Sentiment)
 - **Current Status:** ADVISOR_CANDIDATE, research-only. v0.7 used `HMM_3_STATE_RECOVERY_SCORE_GE_4` as a risk scaler and passed the current sanity/attribution audit.
 - **Risks:** Overfitting, unstable state labels, lagging detection, too many switches, and worse bull participation than simple SMA/trend rules.
 - **Can affect execution:** **No live execution.** It cannot place trades, cannot bypass Strategy Health Monitor, cannot override health caps, and cannot hard-gate routing. Its current role is research-only advisor/scaler.
-- **Future:** Persist HMM_3_TRAIN_EXPANDING daily state/posture curves, rerun leakage and robustness checks, then compare in a v0.8 research router only after P0 data/cost guard work.
+- **Future:** HMM_3_TRAIN_EXPANDING daily state/posture persistence is complete; next run a focused leakage/freshness approval checklist, then compare in a v0.8 research router only after P0 data/cost guard work.
 
 ### 5A. Strategy Health Monitor / Router Governance
 **Role:** Decide whether each engine is allowed normal allocation, capped allocation, shadow-only treatment, or zero allocation.
@@ -159,7 +159,7 @@ Data (Price, Fundamentals, Sentiment)
 | 7 | Dashboard: surface path-dependent volatility and sector activation states | Planned |
 | 8 | Strategy Health Monitor / Router Governance | Implemented as research governance - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: rolling health history plus cost/freshness-aware status rules |
 | 9 | HMM Regime Detector Challenger | ADVISOR_CANDIDATE research-only - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`; next: persist HMM_3_TRAIN_EXPANDING daily state/posture curves before reconsideration |
-| 10 | P0/P1 Remaining Roadmap Audit | Current ordering source - `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`; next: turnover/cost sensitivity, data freshness rollout, corporate-action promotion checklist, Pool B certification, HMM persistence, then v0.8 |
+| 10 | Master Remaining Tasks Ledger | Current ordering source - `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`; next: workflow verification, shadow-output isolation, stale-signal validator, data freshness closure, corporate-action checklist closure, Pool B certification, HMM checklist, then v0.8 readiness |
 
 > [!NOTE]
 > Universe Expansion (item 4) is a prerequisite for Pool B sector-level activation (item 5).

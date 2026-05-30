@@ -94,16 +94,20 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
 - P0/P1 remaining roadmap audit: `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`
   - Current verdict: v0.7 is the research baseline candidate, but P0 reliability work remains before any governance-baseline promotion.
   - Recommended next step: cross-engine turnover/cost sensitivity, data freshness rollout, corporate-action guard promotion checklist, Pool B certification, HMM persistence, then v0.8.
+- Master remaining-tasks ledger: `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`
+  - Current verdict: the active blocker stack is now data integrity, stale-signal prevention, source-of-truth accounting, workflow verification, and proof that shadow outputs cannot leak into execution.
+  - Recommended next step: follow the ledger's exact next 20 tasks before any subscription/tooling migration or router promotion.
 
 ## Current P0/P1 Remaining Audit
 
-The current remaining-task audit is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`.
+The historical P0/P1 audit is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`.
 
-- Remaining P0 tasks: 6.
-- Remaining P1 tasks: 15.
-- Current research baseline candidate: `FULL_SYSTEM_V0_7_HMM_STRICT_SCALER_CAP_10`.
-- Baseline result: 233.83% return, -20.85% max drawdown over the common 2021-01-01 to 2026-04-30 research period.
-- Immediate rule: do not treat v0.7 as production-ready until cost/turnover, data freshness, corporate-action guard, Pool B certification, and HMM persistence checks are complete.
+The current master remaining-task ledger is tracked in `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`.
+
+- Remaining P0 tasks in the master ledger: 18.
+- Remaining P1 tasks in the master ledger: 19.
+- Current cleaner shadow-baseline candidate: `V0_8_SIMPLE_CORE`, with restrictions.
+- Immediate rule: do not treat v0.7 or v0.8 as production-ready until freshness, corporate-action, source-of-truth accounting, shadow-output isolation, cost, and certification checks are complete.
 
 ## Feature Implementation Order
 
@@ -145,7 +149,7 @@ Near action:
 2. Roll out the Data Freshness Guard across major research reports and resolve current data-quality failures. Initial rollout completed via `research/research_data_freshness_rollout.py`; current stale gates must be resolved before promotion.
 3. Create the Corporate Action/Data Guard promotion checklist before any broader router trust claim.
 4. Run the deeper Pool B production-certification pass while keeping production Pool B exits unchanged.
-5. Persist HMM_3_TRAIN_EXPANDING daily state/posture curves and rerun robustness before reconsidering it.
+5. HMM_3_TRAIN_EXPANDING persistence is complete; next is a focused leakage/freshness approval checklist before using it in any paper-shadow router.
 6. Build Full System v0.8 only after the cost, freshness, corporate-action, Pool B, and HMM persistence checks.
 7. Keep all work research/paper/dry-run unless explicitly approved.
 
@@ -297,7 +301,7 @@ These features focus on translating quantitative finance literature into testabl
 Near action:
 1. Implement the standardized turnover/cost metrics helper for all research backtests.
 2. Integrate path-dependent volatility into the Market Regime Critic Agent.
-3. Use `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md` as the current ordering source for P0/P1 work.
+3. Use `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md` as the current ordering source for P0/P1/P2/P3 work.
 
 ## Universe Expansion & Sector Coverage
 
