@@ -104,6 +104,15 @@ except ImportError:
     def send_telegram_alert(msg): pass      # no-op if Telegram not configured
 
 _SENTIMENT_OK = False
+_DATA_WARNINGS_SEEN = set()
+
+
+def log_data_warning(ticker, reason):
+    key = (str(ticker), str(reason)[:120])
+    if key in _DATA_WARNINGS_SEEN:
+        return
+    _DATA_WARNINGS_SEEN.add(key)
+    log(f"DATA WARN | ticker={ticker} | {reason}")
 
 # ─── Pool B History & Analytics (fail-silently) ──────────────────────────────
 try:
@@ -493,13 +502,21 @@ def get_stock_df(ticker, min_bars=220):
     try:
         df = yf.download(ticker, period="18mo", auto_adjust=True, progress=False)
         df = _fix_columns(df)
+        if df is None or df.empty:
+            log_data_warning(ticker, "yfinance returned empty dataframe; ticker skipped")
+            return None
+        missing = {"High", "Low", "Close"} - set(df.columns)
+        if missing:
+            log_data_warning(ticker, f"missing required columns {sorted(missing)}; ticker skipped")
+            return None
         df.dropna(inplace=True)
         if df.index.tz is not None:
             df.index = df.index.tz_localize(None)
         if len(df) >= min_bars:
             return df
-    except Exception:
-        pass
+        log_data_warning(ticker, f"insufficient bars {len(df)}/{min_bars}; ticker skipped")
+    except Exception as exc:
+        log_data_warning(ticker, f"{type(exc).__name__}: {exc}; ticker skipped")
     return None
 
 

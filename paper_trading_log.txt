@@ -48,3 +48,9 @@ Portfolio Value: ₹497,452.07 | Cash: ₹543.07
 
 2026-05-11 16:33:21.735791 — Rebalance complete (BEAR 🔴)
 Portfolio Value: ₹494,470.54 | Cash: ₹543.07
+
+2026-05-28 23:55:02.864854 — Rebalance complete (BEAR 🔴)
+Portfolio Value: ₹510,099.55 | Cash: ₹543.07
+
+2026-05-30 18:54:45.770062 — Rebalance complete (BEAR 🔴)
+Portfolio Value: ₹508,838.50 | Cash: ₹543.07
