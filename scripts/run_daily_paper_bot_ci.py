@@ -209,7 +209,7 @@ def stage_pool_b() -> tuple[str, str, dict[str, Any]]:
 def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
     model_file = BASE_DIR / "archive" / "xgboost_meta_classifier.json"
     if not model_file.exists() or model_file.stat().st_size == 0:
-        return SKIPPED, f"Pool A model missing: {model_file}", {"model_file": str(model_file)}
+        return FAIL, f"Pool A model missing: {model_file}", {"model_file": str(model_file)}
 
     from archive.pool_a_daily_scanner_api import run_daily_scanner
 
@@ -222,7 +222,14 @@ def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
         "exit_orders": len(payload.get("exit_orders_for_tomorrow", [])),
         "warnings": warnings,
         "status": status,
+        "trade_sheet_type": payload.get("trade_sheet_type"),
+        "diagnostic_only": payload.get("diagnostic_only", False),
+        "trade_allowed": payload.get("trade_allowed"),
+        "paper_execution_allowed": payload.get("paper_execution_allowed"),
+        "shadow_allowed": payload.get("shadow_allowed"),
     }
+    if status.startswith("FAIL") or status.startswith("ERROR"):
+        return FAIL, "Pool A scanner failed", details
     if warnings or status.startswith("WARN"):
         return WARN, "Pool A scanner completed with warnings", details
     return PASS, "Pool A scanner completed", details

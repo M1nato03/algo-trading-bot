@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import traceback
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -229,16 +230,30 @@ def download_yfinance_long(symbols: list[str], period: str = LOOKBACK_PERIOD) ->
     if not symbols:
         return pd.DataFrame()
 
-    downloaded = yf.download(
-        symbols,
-        period=period,
-        interval="1d",
-        group_by="ticker",
-        auto_adjust=False,
-        progress=False,
-        threads=True,
-    )
+    try:
+        downloaded = yf.download(
+            symbols,
+            period=period,
+            interval="1d",
+            group_by="ticker",
+            auto_adjust=False,
+            progress=False,
+            threads=True,
+            timeout=20,
+        )
+    except Exception as exc:
+        print(
+            "WARN: yfinance batch download failed "
+            f"symbols={len(symbols)} period={period} "
+            f"error={type(exc).__name__}: {exc}",
+            flush=True,
+        )
+        return pd.DataFrame()
     if downloaded.empty:
+        print(
+            f"WARN: yfinance returned empty data symbols={len(symbols)} period={period}",
+            flush=True,
+        )
         return pd.DataFrame()
 
     frames: list[pd.DataFrame] = []
@@ -256,6 +271,10 @@ def download_yfinance_long(symbols: list[str], period: str = LOOKBACK_PERIOD) ->
         frames.append(ticker_frame)
 
     if not frames:
+        print(
+            f"WARN: yfinance returned no usable ticker frames symbols={len(symbols)}",
+            flush=True,
+        )
         return pd.DataFrame()
 
     data = pd.concat(frames)
@@ -427,6 +446,77 @@ def predict_probabilities(feature_matrix: pd.DataFrame) -> pd.DataFrame:
     return prediction_frame.sort_values("probability", ascending=False).reset_index(drop=True)
 
 
+def diagnostic_payload(
+    state: dict[str, Any],
+    *,
+    status: str,
+    reason: str,
+    warnings: list[str],
+    exc: Exception | None = None,
+) -> dict[str, Any]:
+    today = datetime.now().strftime("%Y-%m-%d")
+    open_positions = []
+    for ticker, position in state.get("positions", {}).items():
+        shares = int(safe_float(position.get("shares"), 0.0))
+        entry_price = safe_float(position.get("entry_price"), 0.0)
+        open_positions.append(
+            {
+                "ticker": clean_symbol(ticker),
+                "shares": shares,
+                "entry_date": position.get("entry_date"),
+                "entry_price": round(entry_price, 2),
+                "current_price": round(safe_float(position.get("current_price"), entry_price), 2),
+                "diagnostic": "live market data unavailable; using state values only",
+                "trade_allowed": False,
+                "source": "DIAGNOSTIC_STATE_ONLY",
+            }
+        )
+
+    payload = {
+        "status": status,
+        "trade_sheet_type": "DIAGNOSTIC_ONLY",
+        "diagnostic_only": True,
+        "trade_allowed": False,
+        "paper_execution_allowed": False,
+        "shadow_allowed": False,
+        "contains_executable_orders": False,
+        "requires_human_review": True,
+        "order_intent": "NONE",
+        "as_of_date": today,
+        "date": today,
+        "max_positions": MAX_OPEN_POSITIONS,
+        "strategy": {
+            "name": "Quant Sniper v8 Pool A AI",
+            "horizon_days": HOLD_DAYS,
+            "buy_threshold": BUY_THRESHOLD,
+            "max_open_positions": MAX_OPEN_POSITIONS,
+            "trade_risk_pct": TRADE_RISK_PCT,
+            "stop_atr_multiplier": STOP_ATR_MULTIPLIER,
+            "take_profit_atr_multiplier": TAKE_PROFIT_MULTIPLIER,
+        },
+        "portfolio_equity": round(
+            safe_float(state.get("cash"), 0.0)
+            + sum(
+                safe_float(pos.get("shares"), 0.0)
+                * safe_float(pos.get("current_price"), safe_float(pos.get("entry_price"), 0.0))
+                for pos in state.get("positions", {}).values()
+            ),
+            2,
+        ),
+        "open_positions": open_positions,
+        "exit_orders_for_tomorrow": [],
+        "buy_orders_for_tomorrow": [],
+        "top_signals": [],
+        "warnings": warnings,
+        "diagnostic_reason": reason,
+        "exception_type": type(exc).__name__ if exc else None,
+        "traceback": traceback.format_exc() if exc else None,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+    }
+    safe_write_json(LATEST_SHEET_FILE, payload)
+    return payload
+
+
 def current_equity(state: dict[str, Any], latest_by_ticker: dict[str, dict[str, Any]]) -> float:
     cash = safe_float(state.get("cash"), 0.0)
     equity = cash
@@ -591,7 +681,23 @@ def run_daily_scanner() -> dict[str, Any]:
         flush=True,
     )
 
-    features = build_live_feature_matrix(all_symbols, metadata)
+    try:
+        features = build_live_feature_matrix(all_symbols, metadata)
+    except RuntimeError as exc:
+        reason = str(exc)
+        print(
+            "WARN: Pool A live feature build unavailable; "
+            f"writing diagnostic trade sheet instead. reason={reason}",
+            flush=True,
+        )
+        return diagnostic_payload(
+            state,
+            status="WARN_EXTERNAL_DATA",
+            reason=reason,
+            warnings=[reason],
+            exc=exc,
+        )
+
     predictions = predict_probabilities(features)
     universe_predictions = predictions[
         predictions["Ticker"].isin(nifty50_clean_symbols)
@@ -620,6 +726,15 @@ def run_daily_scanner() -> dict[str, Any]:
     buy_orders = generate_buy_orders(buy_predictions, state, exit_orders, equity)
 
     payload = {
+        "status": "PASS",
+        "trade_sheet_type": "SCANNER_CANDIDATES_ONLY",
+        "diagnostic_only": False,
+        "trade_allowed": False,
+        "paper_execution_allowed": False,
+        "shadow_allowed": True,
+        "contains_executable_orders": False,
+        "requires_human_review": True,
+        "order_intent": "RESEARCH_SCANNER_CANDIDATES",
         "as_of_date": as_of_date.strftime("%Y-%m-%d"),
         "date": as_of_date.strftime("%Y-%m-%d"),
         "max_positions": MAX_OPEN_POSITIONS,
@@ -637,6 +752,7 @@ def run_daily_scanner() -> dict[str, Any]:
         "exit_orders_for_tomorrow": exit_orders,
         "buy_orders_for_tomorrow": buy_orders,
         "top_signals": top_signals,
+        "warnings": [],
         "generated_at": datetime.now().isoformat(timespec="seconds"),
     }
 

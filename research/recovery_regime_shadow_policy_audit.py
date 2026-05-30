@@ -14,6 +14,8 @@ from typing import Any
 
 import pandas as pd
 
+from pool_a_trade_sheet_safety import diagnostic_block_reason, trade_sheet_allows_shadow
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "reports" / "regime_recovery"
@@ -110,7 +112,12 @@ def build_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
     shadow = read_json(SHADOW_STATE, {})
     shadow_orders_df = read_csv(SHADOW_ORDERS)
 
-    scanner_orders = sheet.get("buy_orders_for_tomorrow", []) if isinstance(sheet, dict) else []
+    scanner_block_reason = diagnostic_block_reason(sheet)
+    scanner_orders = (
+        sheet.get("buy_orders_for_tomorrow", [])
+        if isinstance(sheet, dict) and trade_sheet_allows_shadow(sheet)
+        else []
+    )
     scanner_symbols = [str(o.get("ticker", "")).upper() for o in scanner_orders if isinstance(o, dict) and o.get("ticker")]
     top_prob = max([float(o.get("probability", 0.0) or 0.0) for o in scanner_orders if isinstance(o, dict)] or [0.0])
     threshold_060_count = sum(1 for o in scanner_orders if float(o.get("probability", 0.0) or 0.0) >= 0.60)
@@ -224,6 +231,7 @@ def build_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
 
     readiness_checks = [
         ("scanner_candidates_present", len(scanner_orders) > 0, f"{len(scanner_orders)} candidates found"),
+        ("scanner_sheet_shadow_allowed", trade_sheet_allows_shadow(sheet), scanner_block_reason or "OK"),
         ("shadow_bridge_exists", SHADOW_STATE.exists(), str(SHADOW_STATE.relative_to(ROOT))),
         ("shadow_orders_created", len(shadow_positions) > 0 or not shadow_orders_df.empty, f"{len(shadow_positions)} shadow positions"),
         ("runtime_executor_blocked", not bool(regime.get("is_bull", False)), "BEAR/is_bull false"),

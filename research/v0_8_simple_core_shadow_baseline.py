@@ -16,6 +16,8 @@ from typing import Any
 
 import pandas as pd
 
+from pool_a_trade_sheet_safety import diagnostic_block_reason, trade_sheet_allows_shadow
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -193,6 +195,9 @@ def load_hmm_context() -> dict[str, Any]:
 
 
 def load_scanner_candidates(scanner: dict[str, Any]) -> list[dict[str, Any]]:
+    if not trade_sheet_allows_shadow(scanner):
+        return []
+
     raw_candidates: list[dict[str, Any]] = []
     for key in ["top_signals", "buy_orders_for_tomorrow", "open_positions"]:
         values = scanner.get(key, [])
@@ -224,6 +229,7 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
     scanner = read_json(SCANNER_SHEET)
     monitor_decision = read_json(POOL_A_SHADOW_MONITOR_DECISION)
     hmm = load_hmm_context()
+    scanner_block_reason = diagnostic_block_reason(scanner)
     candidates = load_scanner_candidates(scanner)
 
     gold_cache, gold_cache_label = choose_gold_cache()
@@ -252,6 +258,8 @@ def build_shadow_outputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd
         reason_codes.append("HMM_RISK_OFF_FORCES_POOL_A_ZERO")
     if not candidates:
         reason_codes.append("NO_POOL_A_SCANNER_CANDIDATES")
+    if scanner_block_reason:
+        reason_codes.append(f"POOL_A_SCANNER_BLOCKED_{scanner_block_reason}")
     if gold_price is None or bond_price is None:
         reason_codes.append("DEFENSIVE_BENCHMARK_PRICE_UNKNOWN")
     if monitor_decision:

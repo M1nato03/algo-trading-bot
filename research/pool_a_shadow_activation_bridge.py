@@ -18,6 +18,8 @@ from typing import Any
 
 import pandas as pd
 
+from pool_a_trade_sheet_safety import diagnostic_block_reason, trade_sheet_allows_shadow
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_DIR = ROOT / "reports" / "pool_a_activation"
@@ -109,8 +111,12 @@ def build_bridge() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFra
     paper = safe_read_json(PAPER_TRADES, {})
 
     date = str(sheet.get("as_of_date") or sheet.get("date") or datetime.now().date().isoformat())
-    buy_orders = sheet.get("buy_orders_for_tomorrow", []) if isinstance(sheet, dict) else []
-    exit_orders = sheet.get("exit_orders_for_tomorrow", []) if isinstance(sheet, dict) else []
+    sheet_shadow_allowed = trade_sheet_allows_shadow(sheet)
+    sheet_block_reason = diagnostic_block_reason(sheet) if not sheet_shadow_allowed else ""
+    raw_buy_orders = sheet.get("buy_orders_for_tomorrow", []) if isinstance(sheet, dict) else []
+    raw_exit_orders = sheet.get("exit_orders_for_tomorrow", []) if isinstance(sheet, dict) else []
+    buy_orders = raw_buy_orders if sheet_shadow_allowed else []
+    exit_orders = raw_exit_orders if sheet_shadow_allowed else []
     actual_positions = paper.get("positions", {}) if isinstance(paper, dict) else {}
 
     order_rows = [
@@ -231,6 +237,8 @@ def build_bridge() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFra
         },
         "orders": orders_df.to_dict(orient="records"),
         "exit_orders_from_scanner": exit_orders,
+        "source_sheet_shadow_allowed": sheet_shadow_allowed,
+        "source_sheet_block_reason": sheet_block_reason,
     }
 
     report = build_report(orders_df, positions_df, comparison_df, shadow_state, regime, sheet, actual_positions)
@@ -277,6 +285,7 @@ def build_report(
         f"The bridge created **{len(orders_df)}** shadow Pool A orders from the scanner sheet dated **{sheet.get('as_of_date', sheet.get('date', 'UNKNOWN'))}**.",
         f"Real runtime regime remains **{regime.get('regime', 'UNKNOWN')}** with `is_bull={real_is_bull}`, so real Pool A execution is still blocked by the current runtime gate.",
         f"Actual paper portfolio remains unchanged and still holds: **{actual_symbols}**.",
+        f"Source sheet shadow guard: **{'CLEAR' if trade_sheet_allows_shadow(sheet) else 'BLOCKED'}** `{diagnostic_block_reason(sheet) or 'OK'}`.",
         "",
         "## Why This Exists",
         "The scanner can produce high-quality Pool A candidates even when the runtime executor is regime-blocked. This bridge records what Pool A would have bought in a separate shadow state so early activation can be studied without forcing a regime flip or touching the real paper portfolio.",

@@ -33,6 +33,7 @@ except Exception:
     yf = None
 
 from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+from pool_a_trade_sheet_safety import diagnostic_block_reason, is_diagnostic_trade_sheet
 
 configure_utf8()
 
@@ -1928,8 +1929,11 @@ with tab2:
 
     if pool_a_ai_sheet:
         ai_date = pool_a_ai_sheet.get("date", pool_a_ai_sheet.get("as_of_date", "N/A"))
-        buy_orders = pool_a_ai_sheet.get("buy_orders_for_tomorrow", [])
-        exit_orders = pool_a_ai_sheet.get("exit_orders_for_tomorrow", [])
+        diagnostic_sheet = is_diagnostic_trade_sheet(pool_a_ai_sheet)
+        raw_buy_orders = pool_a_ai_sheet.get("buy_orders_for_tomorrow", [])
+        raw_exit_orders = pool_a_ai_sheet.get("exit_orders_for_tomorrow", [])
+        buy_orders = [] if diagnostic_sheet else raw_buy_orders
+        exit_orders = [] if diagnostic_sheet else raw_exit_orders
         top_signals = pool_a_ai_sheet.get("top_signals", [])
         max_positions = pool_a_ai_sheet.get("max_positions", 10)
 
@@ -1942,6 +1946,21 @@ with tab2:
             st.metric("Open / Max Slots", f"{len(pool_a_ai_sheet.get('open_positions', []))} / {max_positions}")
         with ts4:
             st.metric("Buy / Sell Orders", f"{len(buy_orders)} / {len(exit_orders)}")
+
+        if diagnostic_sheet:
+            st.error(
+                "Pool A scanner output is DIAGNOSTIC_ONLY. Live market features were unavailable, "
+                "so this sheet is non-tradable and must not be used for buy/sell decisions."
+            )
+            st.caption(
+                f"Diagnostic reason: {diagnostic_block_reason(pool_a_ai_sheet)} | "
+                f"Status: {pool_a_ai_sheet.get('status', 'UNKNOWN')} | "
+                f"trade_allowed={pool_a_ai_sheet.get('trade_allowed', False)} | "
+                f"paper_execution_allowed={pool_a_ai_sheet.get('paper_execution_allowed', False)} | "
+                f"shadow_allowed={pool_a_ai_sheet.get('shadow_allowed', False)}"
+            )
+            if raw_buy_orders or raw_exit_orders:
+                st.warning("Diagnostic sheet contained raw order arrays, so the dashboard suppressed them.")
 
         if exit_orders:
             exit_rows = []

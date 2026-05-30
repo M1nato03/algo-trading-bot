@@ -26,6 +26,8 @@ MAX_HEADLINES_PER_TICKER = 5
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from pool_a_trade_sheet_safety import diagnostic_block_reason, is_diagnostic_trade_sheet
+
 try:
     from sentiment_engine import analyze_headline_risk, fetch_headlines
 except Exception as exc:  # pragma: no cover - defensive runtime fallback
@@ -195,6 +197,15 @@ def append_shadow_records(records: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     sheet = load_trade_sheet()
+    if is_diagnostic_trade_sheet(sheet):
+        print("=" * 72)
+        print("Quant Sniper v8 - Shadow Risk Logger")
+        print("=" * 72)
+        print("Diagnostic Pool A sheet detected; no shadow risk records appended.")
+        print(f"Reason: {diagnostic_block_reason(sheet)}")
+        print("=" * 72)
+        return
+
     buy_orders = sheet.get("buy_orders_for_tomorrow", [])
     if not isinstance(buy_orders, list):
         raise ValueError("pool_a_daily_trade_sheet.json buy_orders_for_tomorrow must be a list.")
