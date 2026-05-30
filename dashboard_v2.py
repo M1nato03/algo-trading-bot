@@ -1244,6 +1244,32 @@ total_start = pool_a_start + pool_b_start
 total_pnl = total_equity - total_start
 total_pnl_pct = (total_pnl / total_start) * 100 if total_start else 0
 
+# Dashboard value source reconciliation.
+# Runtime accounting includes Pool A plus Pool B ledgers; V0.8 actual paper is
+# the paper_trades defensive ledger only.
+actual_paper_ledger_value = safe_float(v08_actual_value, 0)
+runtime_ledger_value = safe_float(total_equity, 0)
+runtime_vs_actual_diff = runtime_ledger_value - actual_paper_ledger_value if actual_paper_ledger_value > 0 else 0
+runtime_vs_actual_diff_pct = (
+    abs(runtime_vs_actual_diff) / actual_paper_ledger_value * 100.0
+    if actual_paper_ledger_value > 0
+    else 0
+)
+pool_a_vs_actual_diff = safe_float(pool_a_equity, 0) - actual_paper_ledger_value if actual_paper_ledger_value > 0 else 0
+pool_a_vs_actual_diff_pct = (
+    abs(pool_a_vs_actual_diff) / actual_paper_ledger_value * 100.0
+    if actual_paper_ledger_value > 0
+    else 0
+)
+value_source_mismatch = (
+    actual_paper_ledger_value > 0
+    and (abs(runtime_vs_actual_diff) > 100 or runtime_vs_actual_diff_pct > 0.1)
+)
+pool_a_price_source_mismatch = (
+    actual_paper_ledger_value > 0
+    and (abs(pool_a_vs_actual_diff) > 100 or pool_a_vs_actual_diff_pct > 0.1)
+)
+
 snapshot_date = now_ist.date().isoformat()
 latest_equity_snapshot = {
     "date": snapshot_date,
@@ -1312,21 +1338,29 @@ except Exception:
 
 c1, c2, c3 = st.columns(3)
 
+if value_source_mismatch:
+    st.warning(
+        "Portfolio value sources are not aligned. Portfolio Overview is RUNTIME_POOL_ACCOUNTING "
+        "(Pool A runtime ledger + Pool B runtime ledger), while V0.8 Actual Paper is ACTUAL_PAPER_LEDGER "
+        "from paper_trades defensive holdings. Check reports/dashboard_integrity/dashboard_value_reconciliation_report.md."
+    )
+
 with c1:
     st.markdown(f"""
     <div class="card">
-        <div class="card-label">Total Portfolio Value</div>
+        <div class="card-label">Runtime Ledger Total</div>
         <div class="card-value white">{fmt_inr(total_equity)}</div>
         <div class="card-sub">
             All-time P&L: <span class="{pnl_class}">{fmt_inr(total_pnl)} ({fmt_pct(total_pnl_pct)})</span>
+            <br><span class="muted">Source: RUNTIME_POOL_ACCOUNTING, not actual paper ledger</span>
         </div>
         <div style="margin-top:14px;display:flex;gap:20px;">
             <div>
-                <div class="card-label" style="margin-bottom:2px;">Pool A</div>
+                <div class="card-label" style="margin-bottom:2px;">Pool A Runtime Ledger</div>
                 <span class="{pool_a_pnl_class}" style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;">{fmt_inr(pool_a_equity)}</span>
             </div>
             <div>
-                <div class="card-label" style="margin-bottom:2px;">Pool B</div>
+                <div class="card-label" style="margin-bottom:2px;">Pool B Runtime Ledger</div>
                 <span class="{pool_b_pnl_class}" style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;">{fmt_inr(pool_b_equity)}</span>
             </div>
         </div>
@@ -1376,7 +1410,7 @@ with c2:
         height=180,
         margin=dict(l=10, r=10, t=10, b=10),
         annotations=[dict(
-            text=f"<b>Pool A</b>",
+            text=f"<b>Pool A Ledger</b>",
             x=0.5, y=0.5, font=dict(size=13, color="#8B949E", family="Inter"),
             showarrow=False,
         )],
@@ -1389,6 +1423,7 @@ with c2:
             <span class="card-value {mode_color}" style="font-size:1.1rem;">{mode_label}</span>
         </div>
         <div class="card-sub">{holdings_str}</div>
+        <div class="card-sub">Source: ACTUAL_PAPER_LEDGER / scanner mark-to-market</div>
     </div>
     """, unsafe_allow_html=True)
     st.plotly_chart(fig_alloc, use_container_width=True, config={"displayModeBar": False})
@@ -1406,6 +1441,7 @@ with c3:
         <div class="card-sub">
             Return: <span class="{pool_b_pnl_class}">{fmt_pct(pool_b_return)}</span>
             &nbsp;|&nbsp; Win Rate: {dip_status.get('win_rate_pct', 0):.0f}%
+            <br><span class="muted">Source: RUNTIME_POOL_ACCOUNTING, separate from paper_trades.json</span>
         </div>
         <div style="margin-top:14px;display:flex;gap:20px;">
             <div>
@@ -1569,9 +1605,9 @@ with v08_cols_2[0]:
 with v08_cols_2[1]:
     st.metric("Bharat Bond", display_weight_or_label(v08_bond_alloc))
 with v08_cols_2[2]:
-    st.metric("Shadow Value", display_money_or_label(v08_shadow_value))
+    st.metric("Shadow Baseline Ledger", display_money_or_label(v08_shadow_value))
 with v08_cols_2[3]:
-    st.metric("Actual Paper", display_money_or_label(v08_actual_value))
+    st.metric("Actual Paper Ledger", display_money_or_label(v08_actual_value))
 with v08_cols_2[4]:
     st.metric("Shadow - Actual", display_money_or_label(v08_shadow_minus_actual))
 
@@ -1593,6 +1629,9 @@ st.markdown(f"""
     </div>
     <div class="card-sub" style="margin-top:10px;word-break:break-word;">
         Reason codes: {v08_reason_codes}
+    </div>
+    <div class="card-sub" style="margin-top:8px;">
+        Source labels: SHADOW_BASELINE_LEDGER vs ACTUAL_PAPER_LEDGER. These do not include the Pool B runtime ledger shown in Portfolio Overview.
     </div>
 </div>
 """, unsafe_allow_html=True)
