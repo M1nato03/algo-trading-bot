@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-30T13:06:58+00:00",
+  "generated_at": "2026-05-30T13:42:29+00:00",
   "exit_code": 0,
   "overall_status": "WARN",
   "safety": {
@@ -12,8 +12,8 @@
       "name": "Environment and safety gates",
       "status": "WARN",
       "critical": false,
-      "started_at": "2026-05-30T13:05:03+00:00",
-      "finished_at": "2026-05-30T13:05:03+00:00",
+      "started_at": "2026-05-30T13:40:36+00:00",
+      "finished_at": "2026-05-30T13:40:36+00:00",
       "duration_sec": 0.0,
       "message": "safety env configured; optional secret(s) missing: TELEGRAM_CHAT_ID",
       "details": {
@@ -31,13 +31,13 @@
       "name": "Sentiment engine",
       "status": "PASS",
       "critical": false,
-      "started_at": "2026-05-30T13:05:03+00:00",
-      "finished_at": "2026-05-30T13:05:44+00:00",
-      "duration_sec": 41.18,
+      "started_at": "2026-05-30T13:40:36+00:00",
+      "finished_at": "2026-05-30T13:41:18+00:00",
+      "duration_sec": 41.57,
       "message": "sentiment engine completed",
       "details": {
         "returncode": 0,
-        "output_tail": "\n=================================================================\n  SENTIMENT ENGINE — DAILY RUN\n  2026-05-30 13:05:04 IST\n=================================================================\n  Universe: 5 stocks\n\n🔄 Fetching fresh headlines (last 30 days)...\n  📡 Fetching: Hindu BusinessLine Markets...\n    ✅ 60 headlines from Hindu BusinessLine Markets\n  📡 Fetching: LiveMint Markets...\n    ✅ 35 headlines from LiveMint Markets\n  📡 Fetching: Business Standard Markets...\n    ✅ 0 headlines from Business Standard Markets\n  📡 Fetching: NSE Corporate Announcements...\n    ✅ 18 announcements from NSE\n  💾 Cached 113 unique headlines\n\n📱 SOCIAL SENTIMENT MODULE\n\n============================================================\n  SOCIAL SENTIMENT — DAILY RUN\n  2026-05-30 13:05:06 IST\n============================================================\n  Universe: 5 stocks\n\n📱 REDDIT SCRAPER — 3 subreddits\n  📡 r/IndiaInvestments... ❌ Error: received 401 HTTP response\n  📡 r/IndianStockMarket... ❌ Error: received 401 HTTP response\n  📡 r/DalalStreetTalks... ❌ Error: received 401 HTTP response\n  📊 Total: 0 recent posts, 0 with mentions\n\n📲 TELEGRAM SCRAPER — 5 groups\n  📡 @CapitalVia... ✅ 0 msgs, 0 matched\n  📡 @INDIAN_STOCK_MSRKET_SR_BHARTIYA... ⚠️  Group not found (may be private)\n  📡 @BankNifty_Hero_Zero_Nifty... ⚠️  Group not found (may be private)\n  📡 @Nifty_Sensex_Intraday_Options... ⚠️  Group not found (may be private)\n  📡 @Stock_Nifty_Calls_Market... ⚠️  Group not found (may be private)\n  📊 Total: 0 messages, 0 with mentions\n\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/social_sentiment.json\n\n============================================================\n  SOCIAL SENTIMENT COMPLETE — 15.0s\n  Stocks with mentions: 0/5\n  Pump flags: 0\n============================================================\n\n\n📊 SENTIMENT SCORING — 5 stocks\n============================================================\n  📂 Using cached headlines (< 24h old)\n\n  🧠 Scoring 5 stocks against 113 headlines...\n  🧠 Loading FinBERT model: Vansh180/FinBERT-India-v1...\nWarning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n\nLoading weights:   0%|          | 0/201 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 201/201 [00:00<00:00, 8433.67it/s]\n  ✅ FinBERT loaded successfully\n  📱 Loaded social scores for 0 stocks\n  💾 Saved sentiment scores to /home/runner/work/algo-trading-bot/algo-trading-bot/sentiment_scores.json\n\n🏛️  PROMOTER PLEDGING CHECK — 5 stocks\n  📂 Using cached pledging data (5 stocks, refreshes 2026-08-18)\n\n🕵️  PUMP & DUMP SCAN — 5 stocks\n  💾 Blacklist updated: 0 new flags, 0 total active\n\n😱📈 FEAR & GREED INDEX (Indian Markets)\n============================================================\n  📊 Fetching India VIX... VIX=16.2 → 79/100\n  📊 NIFTY vs 200-SMA... gap=-5.9% → 30/100\n  📊 Advance/Decline ratio... HTTP Error 404: {\"quoteSummary\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"Quote not found for symbol: TATAMOTORS.NS\"}}}\n$TATAMOTORS.NS: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\n\n1 Failed download:\n['TATAMOTORS.NS']: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\nA/D=0.16 → 0/100\n  📊 Gold vs NIFTY 14d... spread=+4.4% → 6/100\n  📊 52w Highs vs Lows... ratio=0.00 → 0/100\n\n  ========================================\n  FEAR & GREED INDEX: 23/100 — Extreme Fear\n  ========================================\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/fear_greed.json\n\n=================================================================\n  PIPELINE COMPLETE — 39.1s\n=================================================================\n\n  📊 Stocks scored:       5\n  🚫 Active vetoes:       0 (of top 20 checked)\n  😱 Fear & Greed:        23.2/100 — Extreme Fear\n  📐 Position multiplier: 1.00×\n  ⏱️  Total time:          39.1s\n=================================================================\n\n"
+        "output_tail": "\n=================================================================\n  SENTIMENT ENGINE — DAILY RUN\n  2026-05-30 13:40:37 IST\n=================================================================\n  Universe: 5 stocks\n  📂 Using cached headlines (< 24h old)\n\n📱 SOCIAL SENTIMENT MODULE\n\n============================================================\n  SOCIAL SENTIMENT — DAILY RUN\n  2026-05-30 13:40:37 IST\n============================================================\n  Universe: 5 stocks\n\n📱 REDDIT SCRAPER — 3 subreddits\n  📡 r/IndiaInvestments... ❌ Error: received 401 HTTP response\n  📡 r/IndianStockMarket... ❌ Error: received 401 HTTP response\n  📡 r/DalalStreetTalks... ❌ Error: received 401 HTTP response\n  📊 Total: 0 recent posts, 0 with mentions\n\n📲 TELEGRAM SCRAPER — 5 groups\n  📡 @CapitalVia... ✅ 0 msgs, 0 matched\n  📡 @INDIAN_STOCK_MSRKET_SR_BHARTIYA... ⚠️  Group not found (may be private)\n  📡 @BankNifty_Hero_Zero_Nifty... ⚠️  Group not found (may be private)\n  📡 @Nifty_Sensex_Intraday_Options... ⚠️  Group not found (may be private)\n  📡 @Stock_Nifty_Calls_Market... ⚠️  Group not found (may be private)\n  📊 Total: 0 messages, 0 with mentions\n\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/social_sentiment.json\n\n============================================================\n  SOCIAL SENTIMENT COMPLETE — 18.4s\n  Stocks with mentions: 0/5\n  Pump flags: 0\n============================================================\n\n\n📊 SENTIMENT SCORING — 5 stocks\n============================================================\n  📂 Using cached headlines (< 24h old)\n\n  🧠 Scoring 5 stocks against 113 headlines...\n  🧠 Loading FinBERT model: Vansh180/FinBERT-India-v1...\nWarning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n\nLoading weights:   0%|          | 0/201 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 201/201 [00:00<00:00, 5943.87it/s]\n  ✅ FinBERT loaded successfully\n  📱 Loaded social scores for 0 stocks\n  💾 Saved sentiment scores to /home/runner/work/algo-trading-bot/algo-trading-bot/sentiment_scores.json\n\n🏛️  PROMOTER PLEDGING CHECK — 5 stocks\n  📂 Using cached pledging data (5 stocks, refreshes 2026-08-18)\n\n🕵️  PUMP & DUMP SCAN — 5 stocks\n  💾 Blacklist updated: 0 new flags, 0 total active\n\n😱📈 FEAR & GREED INDEX (Indian Markets)\n============================================================\n  📊 Fetching India VIX... VIX=16.2 → 79/100\n  📊 NIFTY vs 200-SMA... gap=-5.8% → 31/100\n  📊 Advance/Decline ratio... HTTP Error 404: {\"quoteSummary\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"Quote not found for symbol: TATAMOTORS.NS\"}}}\n$TATAMOTORS.NS: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\n\n1 Failed download:\n['TATAMOTORS.NS']: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\nA/D=0.16 → 0/100\n  📊 Gold vs NIFTY 14d... spread=+4.4% → 6/100\n  📊 52w Highs vs Lows... ratio=0.00 → 0/100\n\n  ========================================\n  FEAR & GREED INDEX: 23/100 — Extreme Fear\n  ========================================\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/fear_greed.json\n\n=================================================================\n  PIPELINE COMPLETE — 39.7s\n=================================================================\n\n  📊 Stocks scored:       5\n  🚫 Active vetoes:       0 (of top 20 checked)\n  😱 Fear & Greed:        23.3/100 — Extreme Fear\n  📐 Position multiplier: 1.00×\n  ⏱️  Total time:          39.7s\n=================================================================\n\n"
       },
       "traceback": null
     },
@@ -45,8 +45,8 @@
       "name": "State validation",
       "status": "PASS",
       "critical": true,
-      "started_at": "2026-05-30T13:05:44+00:00",
-      "finished_at": "2026-05-30T13:05:44+00:00",
+      "started_at": "2026-05-30T13:41:18+00:00",
+      "finished_at": "2026-05-30T13:41:18+00:00",
       "duration_sec": 0.01,
       "message": "state validation passed",
       "details": {},
@@ -56,9 +56,9 @@
       "name": "Pool B scanner",
       "status": "PASS",
       "critical": true,
-      "started_at": "2026-05-30T13:05:44+00:00",
-      "finished_at": "2026-05-30T13:06:49+00:00",
-      "duration_sec": 64.84,
+      "started_at": "2026-05-30T13:41:18+00:00",
+      "finished_at": "2026-05-30T13:42:20+00:00",
+      "duration_sec": 62.14,
       "message": "Pool B scanner completed",
       "details": {},
       "traceback": null
@@ -67,9 +67,9 @@
       "name": "Pool A daily scanner",
       "status": "PASS",
       "critical": true,
-      "started_at": "2026-05-30T13:06:49+00:00",
-      "finished_at": "2026-05-30T13:06:58+00:00",
-      "duration_sec": 8.8,
+      "started_at": "2026-05-30T13:42:20+00:00",
+      "finished_at": "2026-05-30T13:42:29+00:00",
+      "duration_sec": 9.36,
       "message": "Pool A scanner completed",
       "details": {
         "as_of_date": "2026-05-29",

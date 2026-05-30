@@ -160,6 +160,22 @@
       "holding_period_days": 20
     },
     {
+      "ticker": "TMPV",
+      "action": "BUY",
+      "probability": 0.9183,
+      "shares": 129,
+      "target_shares": 129,
+      "current_price": 393.9,
+      "entry_reference_price": 393.9,
+      "position_value": 50813.1,
+      "target_allocation": 50813.1,
+      "atr_14": 11.27,
+      "stop_loss_price": 371.35,
+      "take_profit_price": 427.72,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
       "ticker": "HDFCLIFE",
       "action": "BUY",
       "probability": 0.8938,
@@ -206,22 +222,6 @@
       "take_profit_price": 1610.44,
       "risk_pct": 0.1,
       "holding_period_days": 20
-    },
-    {
-      "ticker": "SBIN",
-      "action": "BUY",
-      "probability": 0.8639,
-      "shares": 52,
-      "target_shares": 52,
-      "current_price": 964.4,
-      "entry_reference_price": 964.4,
-      "position_value": 50148.8,
-      "target_allocation": 50148.8,
-      "atr_14": 20.57,
-      "stop_loss_price": 923.26,
-      "take_profit_price": 1026.11,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
     }
   ],
   "top_signals": [
@@ -251,5 +251,5 @@
       "probability": 0.9307000041007996
     }
   ],
-  "generated_at": "2026-05-30T13:06:58"
+  "generated_at": "2026-05-30T13:42:29"
 }

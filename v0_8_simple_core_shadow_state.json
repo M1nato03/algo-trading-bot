@@ -2,7 +2,7 @@
   "schema": "v0_8_simple_core_shadow_state_v1",
   "last_run": {
     "run_date": "2026-05-30",
-    "run_timestamp": "2026-05-30T13:07:02",
+    "run_timestamp": "2026-05-30T13:42:33",
     "governance_status": "SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS",
     "allowed_action": "SHADOW_ONLY",
     "tiny_paper_allowed": false,
