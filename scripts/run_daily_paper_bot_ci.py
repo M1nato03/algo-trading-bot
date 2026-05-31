@@ -235,6 +235,36 @@ def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
     return PASS, "Pool A scanner completed", details
 
 
+def stage_pre_execution_validator() -> tuple[str, str, dict[str, Any]]:
+    from research.pre_execution_stale_signal_validator import run_validation
+
+    master_regime = {}
+    regime_path = BASE_DIR / "master_regime.json"
+    if regime_path.exists():
+        try:
+            master_regime = json.loads(regime_path.read_text(encoding="utf-8"))
+        except Exception:
+            master_regime = {}
+    broad_regime = str(master_regime.get("regime") or master_regime.get("state") or "UNKNOWN")
+    result = run_validation(broad_regime=broad_regime)
+    summary = result["summary"]
+    details = {
+        "candidate_count": summary.get("candidate_count"),
+        "allow_count": summary.get("allow_count"),
+        "watch_count": summary.get("watch_count"),
+        "block_count": summary.get("block_count"),
+        "sheet_date": summary.get("sheet_date"),
+        "sheet_status": summary.get("sheet_status"),
+        "trade_sheet_type": summary.get("trade_sheet_type"),
+        "outputs": result.get("outputs", {}),
+    }
+    if summary.get("block_count", 0):
+        return WARN, "pre-execution validator blocked one or more scanner candidates", details
+    if summary.get("watch_count", 0):
+        return WARN, "pre-execution validator placed one or more scanner candidates on WATCH", details
+    return PASS, "pre-execution validator completed", details
+
+
 def write_reports(results: list[StageResult]) -> None:
     failed = [stage for stage in results if stage.status == FAIL and stage.critical]
     warned = [stage for stage in results if stage.status == WARN]
@@ -294,6 +324,7 @@ def main() -> int:
         ("State validation", stage_state_validation, True),
         ("Pool B scanner", stage_pool_b, True),
         ("Pool A daily scanner", stage_pool_a, True),
+        ("Pre-execution stale-signal validator", stage_pre_execution_validator, True),
     ]
 
     results: list[StageResult] = []
