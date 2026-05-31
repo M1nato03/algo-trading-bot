@@ -1,4 +1,13 @@
 {
+  "status": "PASS",
+  "trade_sheet_type": "SCANNER_CANDIDATES_ONLY",
+  "diagnostic_only": false,
+  "trade_allowed": false,
+  "paper_execution_allowed": false,
+  "shadow_allowed": true,
+  "contains_executable_orders": false,
+  "requires_human_review": true,
+  "order_intent": "RESEARCH_SCANNER_CANDIDATES",
   "as_of_date": "2026-05-29",
   "date": "2026-05-29",
   "max_positions": 10,
@@ -64,25 +73,9 @@
   ],
   "buy_orders_for_tomorrow": [
     {
-      "ticker": "HDFCBANK",
-      "action": "BUY",
-      "probability": 0.9423,
-      "shares": 68,
-      "target_shares": 68,
-      "current_price": 744.55,
-      "entry_reference_price": 744.55,
-      "position_value": 50629.4,
-      "target_allocation": 50629.4,
-      "atr_14": 16.12,
-      "stop_loss_price": 712.31,
-      "take_profit_price": 792.91,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
       "ticker": "INFY",
       "action": "BUY",
-      "probability": 0.9385,
+      "probability": 0.9235,
       "shares": 43,
       "target_shares": 43,
       "current_price": 1160.9,
@@ -96,9 +89,41 @@
       "holding_period_days": 20
     },
     {
+      "ticker": "HDFCBANK",
+      "action": "BUY",
+      "probability": 0.9122,
+      "shares": 68,
+      "target_shares": 68,
+      "current_price": 744.55,
+      "entry_reference_price": 744.55,
+      "position_value": 50629.4,
+      "target_allocation": 50629.4,
+      "atr_14": 16.12,
+      "stop_loss_price": 712.31,
+      "take_profit_price": 792.91,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
+      "ticker": "TMPV",
+      "action": "BUY",
+      "probability": 0.9034,
+      "shares": 129,
+      "target_shares": 129,
+      "current_price": 393.9,
+      "entry_reference_price": 393.9,
+      "position_value": 50813.1,
+      "target_allocation": 50813.1,
+      "atr_14": 11.27,
+      "stop_loss_price": 371.35,
+      "take_profit_price": 427.72,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
       "ticker": "JIOFIN",
       "action": "BUY",
-      "probability": 0.9374,
+      "probability": 0.9029,
       "shares": 212,
       "target_shares": 212,
       "current_price": 238.95,
@@ -114,7 +139,7 @@
     {
       "ticker": "MARUTI",
       "action": "BUY",
-      "probability": 0.9324,
+      "probability": 0.8976,
       "shares": 3,
       "target_shares": 3,
       "current_price": 13127.0,
@@ -130,7 +155,7 @@
     {
       "ticker": "MAXHEALTH",
       "action": "BUY",
-      "probability": 0.9307,
+      "probability": 0.8919,
       "shares": 52,
       "target_shares": 52,
       "current_price": 965.1,
@@ -146,7 +171,7 @@
     {
       "ticker": "M&M",
       "action": "BUY",
-      "probability": 0.9285,
+      "probability": 0.8791,
       "shares": 16,
       "target_shares": 16,
       "current_price": 3045.6,
@@ -160,41 +185,9 @@
       "holding_period_days": 20
     },
     {
-      "ticker": "TMPV",
-      "action": "BUY",
-      "probability": 0.9183,
-      "shares": 129,
-      "target_shares": 129,
-      "current_price": 393.9,
-      "entry_reference_price": 393.9,
-      "position_value": 50813.1,
-      "target_allocation": 50813.1,
-      "atr_14": 11.27,
-      "stop_loss_price": 371.35,
-      "take_profit_price": 427.72,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
-      "ticker": "HDFCLIFE",
-      "action": "BUY",
-      "probability": 0.8938,
-      "shares": 85,
-      "target_shares": 85,
-      "current_price": 594.8,
-      "entry_reference_price": 594.8,
-      "position_value": 50558.0,
-      "target_allocation": 50558.0,
-      "atr_14": 12.69,
-      "stop_loss_price": 569.42,
-      "take_profit_price": 632.87,
-      "risk_pct": 0.1,
-      "holding_period_days": 20
-    },
-    {
       "ticker": "ETERNAL",
       "action": "BUY",
-      "probability": 0.8808,
+      "probability": 0.8409,
       "shares": 203,
       "target_shares": 203,
       "current_price": 250.58,
@@ -208,9 +201,25 @@
       "holding_period_days": 20
     },
     {
+      "ticker": "HDFCLIFE",
+      "action": "BUY",
+      "probability": 0.8395,
+      "shares": 85,
+      "target_shares": 85,
+      "current_price": 594.8,
+      "entry_reference_price": 594.8,
+      "position_value": 50558.0,
+      "target_allocation": 50558.0,
+      "atr_14": 12.69,
+      "stop_loss_price": 569.42,
+      "take_profit_price": 632.87,
+      "risk_pct": 0.1,
+      "holding_period_days": 20
+    },
+    {
       "ticker": "TECHM",
       "action": "BUY",
-      "probability": 0.8778,
+      "probability": 0.8342,
       "shares": 34,
       "target_shares": 34,
       "current_price": 1483.9,
@@ -226,30 +235,31 @@
   ],
   "top_signals": [
     {
-      "ticker": "HDFCBANK",
-      "current_price": 744.55,
-      "probability": 0.942300021648407
-    },
-    {
       "ticker": "INFY",
       "current_price": 1160.9,
-      "probability": 0.9384999871253967
+      "probability": 0.9235000014305115
+    },
+    {
+      "ticker": "HDFCBANK",
+      "current_price": 744.55,
+      "probability": 0.9121999740600586
+    },
+    {
+      "ticker": "TMPV",
+      "current_price": 393.9,
+      "probability": 0.9034000039100647
     },
     {
       "ticker": "JIOFIN",
       "current_price": 238.95,
-      "probability": 0.9373999834060669
+      "probability": 0.902899980545044
     },
     {
       "ticker": "MARUTI",
       "current_price": 13127.0,
-      "probability": 0.9323999881744385
-    },
-    {
-      "ticker": "MAXHEALTH",
-      "current_price": 965.1,
-      "probability": 0.9307000041007996
+      "probability": 0.897599995136261
     }
   ],
-  "generated_at": "2026-05-30T13:42:29"
+  "warnings": [],
+  "generated_at": "2026-05-31T18:07:38"
 }

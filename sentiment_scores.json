@@ -1,29 +1,29 @@
 {
-  "updated_at": "2026-05-30T13:41:09.726179",
+  "updated_at": "2026-05-31T18:06:20.166517",
   "total_stocks": 5,
   "total_headlines": 113,
   "social_stocks_loaded": 0,
   "model": "FinBERT-India-v1",
   "scores": {
     "RELIANCE": {
-      "raw": -0.1377,
-      "sentiment_score": -0.1377,
-      "sentiment_label": "negative",
-      "sentiment_confidence": 0.7521,
-      "weighted": -0.0471,
-      "weighted_sentiment": -0.0471,
-      "credibility_avg": 0.86,
+      "raw": -0.0383,
+      "sentiment_score": -0.0383,
+      "sentiment_label": "neutral",
+      "sentiment_confidence": 0.7462,
+      "weighted": -0.0266,
+      "weighted_sentiment": -0.0266,
+      "credibility_avg": 0.85,
       "risk_action": "NO_ACTION",
       "risk_score": 0.0,
-      "headline_count": 19,
+      "headline_count": 16,
       "headlines_used": [
         {
-          "title": "Q4 Results Today Live: Linde India, Patanjali Foods, Gujarat Gas, PTC Ind, Jupiter Wagons, Titagarh ",
+          "title": "Q4 results highlights today: IREDA, Triveni Engg, Gujarat Energy profit dips, Zara India revenue sli",
           "source": "Hindu BusinessLine Markets",
-          "raw_score": -0.137,
-          "sentiment_label": "negative",
-          "sentiment_confidence": 0.154,
-          "weighted": -0.005,
+          "raw_score": 0.839,
+          "sentiment_label": "positive",
+          "sentiment_confidence": 0.849,
+          "weighted": 0.182,
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
@@ -73,25 +73,36 @@
           "reason": "FinBERT numeric sentiment score."
         }
       ],
-      "news_score": -0.0471,
+      "news_score": -0.0266,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0471,
+      "total_score": -0.0266,
       "pump_flag": false
     },
     "TCS": {
-      "raw": -0.8196,
-      "sentiment_score": -0.8196,
+      "raw": -0.6696,
+      "sentiment_score": -0.6696,
       "sentiment_label": "negative",
-      "sentiment_confidence": 0.8366,
-      "weighted": -0.1857,
-      "weighted_sentiment": -0.1857,
-      "credibility_avg": 0.85,
+      "sentiment_confidence": 0.8116,
+      "weighted": -0.1436,
+      "weighted_sentiment": -0.1436,
+      "credibility_avg": 0.87,
       "risk_action": "NO_ACTION",
       "risk_score": 0.0,
-      "headline_count": 4,
+      "headline_count": 8,
       "headlines_used": [
+        {
+          "title": "Defence stocks HAL, BEL, Zen Tech earn buy calls from Choice Institutional Equities",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": -0.877,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.89,
+          "weighted": -0.199,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
         {
           "title": "Broker’s Call: PNC Infratech (Accumulate)",
           "source": "Hindu BusinessLine Markets",
@@ -99,6 +110,28 @@
           "sentiment_label": "negative",
           "sentiment_confidence": 0.507,
           "weighted": -0.059,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
+        {
+          "title": "Wall Street Week Ahead: US payrolls data, tech earnings and AI events set to drive markets",
+          "source": "LiveMint Markets",
+          "raw_score": -0.431,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.483,
+          "weighted": -0.053,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
+        {
+          "title": "Upcoming IPOs: CMR Green Tech IPO, Hexagon Nutrition IPO among new issues to open next; check full l",
+          "source": "LiveMint Markets",
+          "raw_score": -0.787,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.792,
+          "weighted": -0.159,
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
@@ -113,48 +146,26 @@
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
-        },
-        {
-          "title": "US stock markets this week: S&amp;P 500 posts 9th straight weekly gain as tech stocks power markets ",
-          "source": "LiveMint Markets",
-          "raw_score": -0.974,
-          "sentiment_label": "negative",
-          "sentiment_confidence": 0.975,
-          "weighted": -0.242,
-          "risk_action": "NO_ACTION",
-          "risk_score": 0.0,
-          "reason": "FinBERT numeric sentiment score."
-        },
-        {
-          "title": "Wall Street extends rally on tech strength; Middle East deal stays in focus",
-          "source": "LiveMint Markets",
-          "raw_score": -0.858,
-          "sentiment_label": "negative",
-          "sentiment_confidence": 0.871,
-          "weighted": -0.191,
-          "risk_action": "NO_ACTION",
-          "risk_score": 0.0,
-          "reason": "FinBERT numeric sentiment score."
         }
       ],
-      "news_score": -0.1857,
+      "news_score": -0.1436,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.1857,
+      "total_score": -0.1436,
       "pump_flag": false
     },
     "HDFCBANK": {
-      "raw": 0.0794,
-      "sentiment_score": 0.0794,
+      "raw": -0.078,
+      "sentiment_score": -0.078,
       "sentiment_label": "neutral",
-      "sentiment_confidence": 0.8559,
-      "weighted": 0.1224,
-      "weighted_sentiment": 0.1224,
+      "sentiment_confidence": 0.8325,
+      "weighted": 0.0712,
+      "weighted_sentiment": 0.0712,
       "credibility_avg": 0.85,
       "risk_action": "NO_ACTION",
       "risk_score": 0.0,
-      "headline_count": 4,
+      "headline_count": 5,
       "headlines_used": [
         {
           "title": "Sensex slips 142 points as HDFC Bank, ONGC drag; metal stocks limit losses",
@@ -199,27 +210,49 @@
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
+        },
+        {
+          "title": "RBI MPC meeting to US-Iran war: Top five triggers that may dictate the Indian stock market this week",
+          "source": "LiveMint Markets",
+          "raw_score": -0.708,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.739,
+          "weighted": -0.133,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
         }
       ],
-      "news_score": 0.1224,
+      "news_score": 0.0712,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": 0.1224,
+      "total_score": 0.0712,
       "pump_flag": false
     },
     "INFY": {
-      "raw": -0.8196,
-      "sentiment_score": -0.8196,
+      "raw": -0.6696,
+      "sentiment_score": -0.6696,
       "sentiment_label": "negative",
-      "sentiment_confidence": 0.8366,
-      "weighted": -0.1857,
-      "weighted_sentiment": -0.1857,
-      "credibility_avg": 0.85,
+      "sentiment_confidence": 0.8116,
+      "weighted": -0.1436,
+      "weighted_sentiment": -0.1436,
+      "credibility_avg": 0.87,
       "risk_action": "NO_ACTION",
       "risk_score": 0.0,
-      "headline_count": 4,
+      "headline_count": 8,
       "headlines_used": [
+        {
+          "title": "Defence stocks HAL, BEL, Zen Tech earn buy calls from Choice Institutional Equities",
+          "source": "Hindu BusinessLine Markets",
+          "raw_score": -0.877,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.89,
+          "weighted": -0.199,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
         {
           "title": "Broker’s Call: PNC Infratech (Accumulate)",
           "source": "Hindu BusinessLine Markets",
@@ -227,6 +260,28 @@
           "sentiment_label": "negative",
           "sentiment_confidence": 0.507,
           "weighted": -0.059,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
+        {
+          "title": "Wall Street Week Ahead: US payrolls data, tech earnings and AI events set to drive markets",
+          "source": "LiveMint Markets",
+          "raw_score": -0.431,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.483,
+          "weighted": -0.053,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
+        {
+          "title": "Upcoming IPOs: CMR Green Tech IPO, Hexagon Nutrition IPO among new issues to open next; check full l",
+          "source": "LiveMint Markets",
+          "raw_score": -0.787,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.792,
+          "weighted": -0.159,
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
@@ -241,48 +296,26 @@
           "risk_action": "NO_ACTION",
           "risk_score": 0.0,
           "reason": "FinBERT numeric sentiment score."
-        },
-        {
-          "title": "US stock markets this week: S&amp;P 500 posts 9th straight weekly gain as tech stocks power markets ",
-          "source": "LiveMint Markets",
-          "raw_score": -0.974,
-          "sentiment_label": "negative",
-          "sentiment_confidence": 0.975,
-          "weighted": -0.242,
-          "risk_action": "NO_ACTION",
-          "risk_score": 0.0,
-          "reason": "FinBERT numeric sentiment score."
-        },
-        {
-          "title": "Wall Street extends rally on tech strength; Middle East deal stays in focus",
-          "source": "LiveMint Markets",
-          "raw_score": -0.858,
-          "sentiment_label": "negative",
-          "sentiment_confidence": 0.871,
-          "weighted": -0.191,
-          "risk_action": "NO_ACTION",
-          "risk_score": 0.0,
-          "reason": "FinBERT numeric sentiment score."
         }
       ],
-      "news_score": -0.1857,
+      "news_score": -0.1436,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.1857,
+      "total_score": -0.1436,
       "pump_flag": false
     },
     "ICICIBANK": {
-      "raw": 0.0568,
-      "sentiment_score": 0.0568,
+      "raw": -0.0961,
+      "sentiment_score": -0.0961,
       "sentiment_label": "neutral",
-      "sentiment_confidence": 0.8684,
-      "weighted": -0.0809,
-      "weighted_sentiment": -0.0809,
+      "sentiment_confidence": 0.8425,
+      "weighted": -0.0914,
+      "weighted_sentiment": -0.0914,
       "credibility_avg": 0.85,
       "risk_action": "NO_ACTION",
       "risk_score": 0.0,
-      "headline_count": 4,
+      "headline_count": 5,
       "headlines_used": [
         {
           "title": "Sensex slips 142 points as HDFC Bank, ONGC drag; metal stocks limit losses",
@@ -318,6 +351,17 @@
           "reason": "FinBERT numeric sentiment score."
         },
         {
+          "title": "RBI MPC meeting to US-Iran war: Top five triggers that may dictate the Indian stock market this week",
+          "source": "LiveMint Markets",
+          "raw_score": -0.708,
+          "sentiment_label": "negative",
+          "sentiment_confidence": 0.739,
+          "weighted": -0.133,
+          "risk_action": "NO_ACTION",
+          "risk_score": 0.0,
+          "reason": "FinBERT numeric sentiment score."
+        },
+        {
           "title": "Stocks to buy for long term: Tata Steel, EIL among 5 stocks ICICI Securities' Pankaj Pandey suggests",
           "source": "LiveMint Markets",
           "raw_score": -0.984,
@@ -329,11 +373,11 @@
           "reason": "FinBERT numeric sentiment score."
         }
       ],
-      "news_score": -0.0809,
+      "news_score": -0.0914,
       "reddit_score": 0.0,
       "telegram_score": 0.0,
       "combined_social_score": 0.0,
-      "total_score": -0.0809,
+      "total_score": -0.0914,
       "pump_flag": false
     }
   }
