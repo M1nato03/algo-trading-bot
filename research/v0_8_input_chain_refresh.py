@@ -13,6 +13,14 @@ from typing import Any
 
 import pandas as pd
 
+from data_freshness_guard import (
+    NOT_PROMOTABLE_DUE_TO_STALE_DATA,
+    PROMOTION_BLOCKED_STALE_DATA,
+    REPORT_ONLY_NOT_PROMOTABLE,
+    not_promotable_label,
+    standard_freshness_result,
+)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -254,6 +262,20 @@ def inspect_input(item: dict[str, Any], *, after_refresh: bool = False) -> dict[
         gate = "WARN"
         reason = "REBUILD_BY_RERUNNING_V0_8"
 
+    schema = standard_freshness_result(
+        max_date or (datetime.fromtimestamp(stat.st_mtime).date().isoformat() if stat else None),
+        TODAY.date().isoformat(),
+        max_allowed_lag_days=5 if item["refresh_type"] == "REFRESHED_MARKET_DATA" else 14,
+        point_in_time_safe=item["refresh_type"] != "STALE_NEEDS_REBUILD",
+        report_only=item["refresh_type"] in {"HISTORICAL_REPLAY_STATIC", "RESEARCH_DERIVED_STATIC"},
+    )
+    if gate in {"WARN", "FAIL"}:
+        schema["promotable"] = False
+        if PROMOTION_BLOCKED_STALE_DATA not in schema["reason_codes"]:
+            schema["reason_codes"].append(PROMOTION_BLOCKED_STALE_DATA)
+        if REPORT_ONLY_NOT_PROMOTABLE not in schema["reason_codes"]:
+            schema["reason_codes"].append(REPORT_ONLY_NOT_PROMOTABLE)
+
     return {
         "input_name": item["input_name"],
         "role": item["role"],
@@ -269,6 +291,14 @@ def inspect_input(item: dict[str, Any], *, after_refresh: bool = False) -> dict[
         "classification": status,
         "gate": gate,
         "reason": reason,
+        "freshness_status": schema["freshness_status"],
+        "latest_data_date": schema["latest_data_date"],
+        "as_of_date": schema["as_of_date"],
+        "max_allowed_lag_days": schema["max_allowed_lag_days"],
+        "is_trading_day_assumed": schema["is_trading_day_assumed"],
+        "promotable": bool(schema["promotable"]),
+        "promotion_status": not_promotable_label(schema),
+        "reason_codes": "|".join(schema["reason_codes"]),
     }
 
 
@@ -284,6 +314,7 @@ def build_report(inventory: pd.DataFrame, audit: pd.DataFrame) -> str:
     v08_summary = row_for("FULL_SYSTEM_V0_8_SUMMARY")
     low_vol = row_for("LOW_VOL_DAILY_EQUITY")
     freshness_cleared = fail_count == 0 and warn_count == 0
+    promotable = bool(freshness_cleared and audit["promotable"].fillna(False).astype(bool).all()) if not audit.empty else False
 
     lines = [
         "# Full System v0.8 Input Chain Refresh Report",
@@ -300,12 +331,14 @@ def build_report(inventory: pd.DataFrame, audit: pd.DataFrame) -> str:
         f"- WARN inputs: `{warn_count}`",
         f"- FAIL inputs: `{fail_count}`",
         f"- Freshness warning cleared inside this audit: `{freshness_cleared}`",
+        f"- Promotion status: `{'PROMOTABLE' if promotable else NOT_PROMOTABLE_DUE_TO_STALE_DATA}`",
         "",
         "## v0.8 status",
-        "- `V0_8_CORE_PLUS_LOWVOL_5` remains the current research baseline candidate if the rerun metrics remain consistent.",
-        "- `V0_8_SIMPLE_CORE` remains the cleaner promotion candidate because it avoids the Low-Vol PIT sector-membership blocker.",
+        "- `V0_8_CORE_PLUS_LOWVOL_5` remains a research baseline only when freshness is clear; stale/unknown inputs block promotion language.",
+        "- `V0_8_SIMPLE_CORE` remains the cleaner candidate structurally, but stale/unknown input freshness blocks promotion readiness.",
         f"- v0.8 summary input before rerun: `{v08_summary.get('reason', 'UNKNOWN')}`.",
         f"- Low-Vol input status: `{low_vol.get('classification', 'UNKNOWN')}`; PIT sector status remains a data-guard blocker outside freshness.",
+        f"- Freshness promotion reason codes include `{PROMOTION_BLOCKED_STALE_DATA}` and `{REPORT_ONLY_NOT_PROMOTABLE}` when any input is stale, missing, report-only, or point-in-time unsafe.",
         "",
         "## Remaining blockers",
         "- Corporate-action verification incomplete.",

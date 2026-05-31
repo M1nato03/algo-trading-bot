@@ -21,6 +21,25 @@ import pandas as pd
 
 from pool_a_trade_sheet_safety import is_diagnostic_trade_sheet
 
+try:
+    from research.data_freshness_guard import (
+        DATA_FRESH,
+        FRESH,
+        NOT_PROMOTABLE_DUE_TO_STALE_DATA,
+        PROMOTION_BLOCKED_STALE_DATA,
+        REPORT_ONLY_NOT_PROMOTABLE,
+        standard_freshness_result,
+    )
+except ImportError:  # pragma: no cover - supports direct script execution from research/.
+    from data_freshness_guard import (
+        DATA_FRESH,
+        FRESH,
+        NOT_PROMOTABLE_DUE_TO_STALE_DATA,
+        PROMOTION_BLOCKED_STALE_DATA,
+        REPORT_ONLY_NOT_PROMOTABLE,
+        standard_freshness_result,
+    )
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TRADE_SHEET = ROOT / "archive" / "pool_a_daily_trade_sheet.json"
@@ -259,6 +278,7 @@ def classify_candidate(
     reason_codes: list[str] = []
     classification = ALLOW
     freshness_status = "UNKNOWN"
+    freshness_schema: dict[str, Any] = {}
 
     if is_diagnostic_trade_sheet(sheet):
         reason_codes.append("DIAGNOSTIC_SHEET_NON_TRADABLE")
@@ -304,16 +324,18 @@ def classify_candidate(
         else:
             lag = trading_day_lag(latest_ohlcv_date, current_date)
             tech["ohlcv_lag_trading_days"] = lag
+            freshness_schema = standard_freshness_result(
+                latest_ohlcv_date.isoformat(),
+                current_date.isoformat(),
+                max_allowed_lag_days=cfg.max_allowed_lag_trading_days,
+            )
+            freshness_status = str(freshness_schema.get("freshness_status", "UNKNOWN"))
+            for reason in freshness_schema.get("reason_codes", []):
+                reason_codes.append(reason)
             if not is_trading_day(current_date, market_holidays):
-                freshness_status = "NEEDS_MARKET_CALENDAR"
-                reason_codes.append("NEEDS_MARKET_CALENDAR")
                 classification = max_decision(classification, WATCH)
             elif lag > cfg.max_allowed_lag_trading_days:
-                freshness_status = "STALE"
-                reason_codes.append("DATA_STALE")
                 classification = BLOCK
-            else:
-                freshness_status = "FRESH"
 
     if action in BUY_ACTIONS and external_state == "STRONG_SELL" and not cfg.override_test_mode:
         reason_codes.append("EXTERNAL_STRONG_SELL_VETO")
@@ -343,6 +365,11 @@ def classify_candidate(
         reason_codes.append("BULL_REGIME_NOT_SYMBOL_OVERRIDE")
 
     reason_codes.append(f"VALIDATION_{classification}")
+    candidate_promotable = bool(classification == ALLOW and freshness_status == FRESH)
+    if not candidate_promotable:
+        reason_codes.append(REPORT_ONLY_NOT_PROMOTABLE)
+        if freshness_status != FRESH:
+            reason_codes.append(PROMOTION_BLOCKED_STALE_DATA)
 
     return {
         "symbol": symbol,
@@ -354,6 +381,9 @@ def classify_candidate(
         "action": action,
         "classification": classification,
         "freshness_status": freshness_status,
+        "promotable": candidate_promotable,
+        "promotion_status": "PROMOTABLE" if candidate_promotable else NOT_PROMOTABLE_DUE_TO_STALE_DATA,
+        "freshness_reason_codes": "|".join(freshness_schema.get("reason_codes", [])),
         "external_technical_state": external_state,
         "broad_regime": broad_regime,
         "not_converted_to_order": True,
@@ -401,6 +431,7 @@ def summarize(rows: list[dict[str, Any]], sheet: dict[str, Any], current_date: d
     counts = {ALLOW: 0, WATCH: 0, BLOCK: 0}
     for row in rows:
         counts[row["classification"]] = counts.get(row["classification"], 0) + 1
+    non_promotable = [row for row in rows if not bool(row.get("promotable", False))]
     return {
         "generated_at": datetime.now(IST).isoformat(timespec="seconds"),
         "current_date": current_date.isoformat(),
@@ -412,6 +443,12 @@ def summarize(rows: list[dict[str, Any]], sheet: dict[str, Any], current_date: d
         "allow_count": counts.get(ALLOW, 0),
         "watch_count": counts.get(WATCH, 0),
         "block_count": counts.get(BLOCK, 0),
+        "non_promotable_count": len(non_promotable),
+        "non_promotable_due_to_freshness_count": sum(
+            1
+            for row in non_promotable
+            if PROMOTION_BLOCKED_STALE_DATA in str(row.get("reason_codes", ""))
+        ),
         "report_only": True,
         "orders_created": 0,
         "production_state_mutated": False,

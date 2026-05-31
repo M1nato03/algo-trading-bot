@@ -20,6 +20,21 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_CACHE_PATH = ROOT_DIR / "archive" / "raw_nifty500_cache.csv"
 FALLBACK_PARQUET_PATH = ROOT_DIR / "archive" / "nifty50_master_history.parquet"
 
+FRESH = "FRESH"
+STALE = "STALE"
+MISSING = "MISSING"
+NEEDS_MARKET_CALENDAR = "NEEDS_MARKET_CALENDAR"
+UNKNOWN = "UNKNOWN"
+
+DATA_FRESH = "DATA_FRESH"
+DATA_STALE = "DATA_STALE"
+DATA_MISSING = "DATA_MISSING"
+WEEKEND_OR_HOLIDAY_AMBIGUOUS = "WEEKEND_OR_HOLIDAY_AMBIGUOUS"
+POINT_IN_TIME_UNSAFE = "POINT_IN_TIME_UNSAFE"
+PROMOTION_BLOCKED_STALE_DATA = "PROMOTION_BLOCKED_STALE_DATA"
+REPORT_ONLY_NOT_PROMOTABLE = "REPORT_ONLY_NOT_PROMOTABLE"
+NOT_PROMOTABLE_DUE_TO_STALE_DATA = "NOT_PROMOTABLE_DUE_TO_STALE_DATA"
+
 
 def _base_symbol(symbol: Any) -> str:
     value = str(symbol or "").strip().upper()
@@ -129,6 +144,88 @@ def _trading_lag_days(latest_date: str | None, status_date: str | None) -> int |
     return int(np.busday_count(start, end))
 
 
+def _is_trading_day_assumed(value: str | None) -> bool:
+    """Weekend-only trading-day assumption until a full NSE holiday calendar exists."""
+    if not value:
+        return False
+    try:
+        return pd.Timestamp(value).weekday() < 5
+    except Exception:
+        return False
+
+
+def standard_freshness_result(
+    latest_data_date: str | pd.Timestamp | None,
+    as_of_date: str | pd.Timestamp | None,
+    *,
+    max_allowed_lag_days: int = 1,
+    point_in_time_safe: bool = True,
+    report_only: bool = False,
+) -> dict[str, Any]:
+    """Return the project-wide freshness schema used by research/promotion gates.
+
+    The result is intentionally conservative. Weekend or holiday ambiguity is not
+    treated as a pass because the project does not yet have a full NSE holiday
+    calendar wired into the guard.
+    """
+    latest_iso = _date_iso(latest_data_date)
+    as_of_iso = _date_iso(as_of_date)
+    is_trading_day_assumed = _is_trading_day_assumed(as_of_iso)
+    reason_codes: list[str] = []
+    lag = _trading_lag_days(latest_iso, as_of_iso)
+    status = UNKNOWN
+    promotable = False
+
+    if latest_iso is None:
+        status = MISSING
+        reason_codes.append(DATA_MISSING)
+    elif as_of_iso is None:
+        status = UNKNOWN
+        reason_codes.append(DATA_MISSING)
+    elif not is_trading_day_assumed:
+        status = NEEDS_MARKET_CALENDAR
+        reason_codes.extend([NEEDS_MARKET_CALENDAR, WEEKEND_OR_HOLIDAY_AMBIGUOUS])
+    elif lag is None:
+        status = UNKNOWN
+        reason_codes.append(DATA_MISSING)
+    elif lag > max_allowed_lag_days:
+        status = STALE
+        reason_codes.append(DATA_STALE)
+    else:
+        status = FRESH
+        reason_codes.append(DATA_FRESH)
+        promotable = True
+
+    if not point_in_time_safe:
+        reason_codes.append(POINT_IN_TIME_UNSAFE)
+        promotable = False
+    if report_only:
+        reason_codes.append(REPORT_ONLY_NOT_PROMOTABLE)
+        promotable = False
+    if not promotable:
+        reason_codes.append(PROMOTION_BLOCKED_STALE_DATA)
+        reason_codes.append(REPORT_ONLY_NOT_PROMOTABLE)
+
+    return {
+        "freshness_status": status,
+        "latest_data_date": latest_iso,
+        "as_of_date": as_of_iso,
+        "max_allowed_lag_days": int(max_allowed_lag_days),
+        "is_trading_day_assumed": bool(is_trading_day_assumed),
+        "promotable": bool(promotable),
+        "reason_codes": list(dict.fromkeys(reason_codes)),
+        "lag_days": lag,
+        "point_in_time_safe": bool(point_in_time_safe),
+    }
+
+
+def not_promotable_label(result: dict[str, Any]) -> str:
+    """Return a stable label for reports that cannot support promotion."""
+    if result.get("promotable"):
+        return "PROMOTABLE"
+    return NOT_PROMOTABLE_DUE_TO_STALE_DATA
+
+
 def compare_to_status_date(
     latest_date: str | None,
     status_date: str | None,
@@ -140,12 +237,20 @@ def compare_to_status_date(
     missing = latest_iso is None
     lag = _trading_lag_days(latest_iso, status_iso)
     stale = bool(missing or (lag is not None and lag > max_allowed_lag_trading_days))
+    standard = standard_freshness_result(
+        latest_iso,
+        status_iso,
+        max_allowed_lag_days=max_allowed_lag_trading_days,
+    )
     return {
         "status_date": status_iso,
         "latest_available_date": latest_iso,
         "lag_days": lag,
         "stale_data": stale,
         "missing_data": missing,
+        "freshness_status": standard["freshness_status"],
+        "promotable": standard["promotable"],
+        "reason_codes": "|".join(standard["reason_codes"]),
     }
 
 
@@ -200,6 +305,9 @@ def summarize_freshness(
             "lag_days",
             "stale_data",
             "missing_data",
+            "freshness_status",
+            "promotable",
+            "reason_codes",
             "forward_5d_available",
             "forward_10d_available",
             "forward_20d_available",
@@ -239,6 +347,7 @@ def format_markdown_freshness_section(summary: pd.DataFrame) -> str:
         f"- Latest available data date: `{latest_global}`",
         f"- Stale symbols count: `{len(stale)}`",
         f"- Symbols missing all forward windows: `{len(missing_forward)}`",
+        "- Promotion rule: stale, missing, unknown, weekend/holiday ambiguous, or point-in-time unsafe data is `NOT_PROMOTABLE_DUE_TO_STALE_DATA`.",
         "",
         _markdown_table(stale if not stale.empty else summary.head(0)),
     ]

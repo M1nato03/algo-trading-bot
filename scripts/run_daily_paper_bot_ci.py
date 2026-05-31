@@ -256,6 +256,8 @@ def stage_pre_execution_validator() -> tuple[str, str, dict[str, Any]]:
         "sheet_date": summary.get("sheet_date"),
         "sheet_status": summary.get("sheet_status"),
         "trade_sheet_type": summary.get("trade_sheet_type"),
+        "non_promotable_count": summary.get("non_promotable_count"),
+        "non_promotable_due_to_freshness_count": summary.get("non_promotable_due_to_freshness_count"),
         "outputs": result.get("outputs", {}),
     }
     if summary.get("block_count", 0):

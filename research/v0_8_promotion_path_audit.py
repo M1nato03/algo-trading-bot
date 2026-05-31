@@ -14,6 +14,8 @@ from typing import Iterable
 
 import pandas as pd
 
+from data_freshness_guard import NOT_PROMOTABLE_DUE_TO_STALE_DATA, PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_DIR = ROOT / "reports" / "full_system_replay"
@@ -110,7 +112,18 @@ def read_csv(path: Path) -> pd.DataFrame:
 
 
 def status_rank(status: str) -> int:
-    order = {"PASS": 0, "WARN": 1, "WARN_STALE": 1, "UNKNOWN": 2, "FAIL": 3, "FAIL_MISSING": 3}
+    order = {
+        "PASS": 0,
+        "FRESH": 0,
+        "WARN": 1,
+        "WARN_STALE": 1,
+        "STALE": 1,
+        "UNKNOWN": 2,
+        "NEEDS_MARKET_CALENDAR": 2,
+        "FAIL": 3,
+        "FAIL_MISSING": 3,
+        "MISSING": 3,
+    }
     return order.get(str(status).upper(), 2)
 
 
@@ -127,7 +140,7 @@ def yes_no(flag: bool) -> str:
 
 def classify_freshness(profile: VariantProfile, freshness: pd.DataFrame) -> tuple[str, list[str]]:
     if freshness.empty:
-        return "UNKNOWN", ["freshness_report_missing"]
+        return "UNKNOWN", ["freshness_report_missing", PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE]
 
     area_map = {
         "OLD_POOL_A_CHAMPION": "OLD_POOL_A_CHAMPION",
@@ -152,10 +165,16 @@ def classify_freshness(profile: VariantProfile, freshness: pd.DataFrame) -> tupl
             reasons.append(f"{component}:freshness_row_missing")
             statuses.append("UNKNOWN")
             continue
-        gate = str(row.iloc[0].get("freshness_gate", "UNKNOWN"))
+        first = row.iloc[0]
+        gate = str(first.get("freshness_gate", first.get("freshness_status", "UNKNOWN")))
+        promotable_value = str(first.get("promotable", "")).strip().lower()
+        promotion_status = str(first.get("promotion_status", ""))
         statuses.append(gate)
-        if gate != "PASS":
+        if gate not in {"PASS", "FRESH"} or promotable_value == "false" or promotion_status == NOT_PROMOTABLE_DUE_TO_STALE_DATA:
             reasons.append(f"{component}:{gate}")
+            reasons.append(f"{component}:{NOT_PROMOTABLE_DUE_TO_STALE_DATA}")
+            reasons.append(PROMOTION_BLOCKED_STALE_DATA)
+            reasons.append(REPORT_ONLY_NOT_PROMOTABLE)
     return worst_status(statuses), reasons
 
 
@@ -294,11 +313,11 @@ def build_summary() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, str]:
         if pit_sector_status == "FAIL":
             blockers.append("PIT_sector_status_FAIL")
 
-        blocker_count = len(dict.fromkeys(blockers))
-
         uses_lowvol = "LOW_VOL_SECTOR_ROTATION" in profile.components
         uses_poolb = "POOL_B_RECOVERY" in profile.components
         is_benchmark = variant in {"NIFTY_BUY_HOLD", "GOLD_BUY_HOLD", "DEFENSIVE_SLEEVE_ONLY"}
+        if freshness_status not in {"PASS", "FRESH"}:
+            blockers.append(NOT_PROMOTABLE_DUE_TO_STALE_DATA)
 
         research_baseline_eligible = not is_benchmark and data_guard_status != "FAIL"
         if variant == "V0_8_CORE_PLUS_LOWVOL_5":
@@ -329,6 +348,11 @@ def build_summary() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, str]:
             recommended_role = "REJECT_FOR_PROMOTION"
         if uses_lowvol and variant == "V0_8_CORE_PLUS_LOWVOL_5":
             paper_shadow_candidate = False
+
+        if freshness_status not in {"PASS", "FRESH"}:
+            paper_shadow_candidate = False
+
+        blocker_count = len(dict.fromkeys(blockers))
 
         summary_rows.append(
             {

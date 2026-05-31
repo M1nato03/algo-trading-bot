@@ -15,6 +15,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from data_freshness_guard import NOT_PROMOTABLE_DUE_TO_STALE_DATA, PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -428,7 +430,7 @@ def classify_health(engine_name: str, metrics: dict[str, Any]) -> tuple[str, str
         return status, "|".join(dict.fromkeys(reasons))
 
     if engine_name == "OLD_POOL_A_CHAMPION":
-        if freshness == "STALE":
+        if freshness in {"STALE", "STALE_WARNING"}:
             reasons.append("WATCH_STALE_DATA")
             return "WATCH", "|".join(dict.fromkeys(reasons))
         if str(quality) == "DAILY_TRUE_EXACT_REPLAY":
@@ -447,7 +449,7 @@ def classify_health(engine_name: str, metrics: dict[str, Any]) -> tuple[str, str
         return "ACTIVE", "|".join(dict.fromkeys(reasons))
 
     if engine_name == "C466_CHALLENGER":
-        if freshness == "STALE":
+        if freshness in {"STALE", "STALE_WARNING"}:
             reasons.append("STALE_CHALLENGER_DATA")
             return "WATCH", "|".join(dict.fromkeys(reasons))
         if pd.notna(benchmark_excess) and float(benchmark_excess) > 0 and pd.notna(max_dd) and float(max_dd) > -15:
@@ -457,7 +459,7 @@ def classify_health(engine_name: str, metrics: dict[str, Any]) -> tuple[str, str
         return "RESEARCH_ONLY", "|".join(dict.fromkeys(reasons))
 
     if engine_name == "POOL_B_RECOVERY":
-        if freshness == "STALE":
+        if freshness in {"STALE", "STALE_WARNING"}:
             reasons.append("STALE_POOL_B_REPLAY")
             return "WATCH", "|".join(dict.fromkeys(reasons))
         if pd.notna(trailing_6m) and float(trailing_6m) > 0:
@@ -504,6 +506,26 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     guard_warning, guard_tickers = latest_defensive_guard_warning()
     simple_core_readiness_row = first_row(v08_simple_core_readiness)
     pit_summary_row = first_row(old_pool_a_pit_summary)
+
+    def freshness_guard_reasons(area: str) -> tuple[list[str], bool]:
+        if freshness_summary.empty or "strategy_area" not in freshness_summary.columns:
+            return [f"{area}_FRESHNESS_SUMMARY_MISSING", PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE], False
+        row = first_row(freshness_summary[freshness_summary["strategy_area"].astype(str).eq(area)])
+        if row is None:
+            return [f"{area}_FRESHNESS_ROW_MISSING", PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE], False
+        gate = str(row.get("freshness_gate", "UNKNOWN"))
+        status = str(row.get("freshness_status", gate))
+        promotable = str(row.get("promotable", "False")).strip().lower() == "true"
+        promotion_status = str(row.get("promotion_status", NOT_PROMOTABLE_DUE_TO_STALE_DATA))
+        reasons = [
+            f"{area}_FRESHNESS_GATE_{gate}",
+            f"{area}_FRESHNESS_STATUS_{status}",
+            f"{area}_PROMOTION_STATUS_{promotion_status}",
+        ]
+        if not promotable or gate not in {"PASS", "FRESH"}:
+            reasons.extend([NOT_PROMOTABLE_DUE_TO_STALE_DATA, PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE])
+            promotable = False
+        return reasons, promotable
 
     old_curve = load_curve(OLD_POOL_A_CURVE, "Date", ["Total_Equity", "total_equity"])
     c466_curve = load_curve(C466_CURVE, "date", ["total_equity"])
@@ -585,10 +607,10 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         explicit_rd_score=float(pool_b_v04["return_drawdown_score"]) if pool_b_v04 is not None else None,
         explicit_benchmark_excess=float(pool_b_v04["excess_return_vs_nifty_pct"]) if pool_b_v04 is not None else None,
     )
-    if not freshness_summary.empty and "strategy_area" in freshness_summary.columns:
-        pool_b_fresh = freshness_summary[freshness_summary["strategy_area"].astype(str).eq("POOL_B_RECOVERY")]
-        if not pool_b_fresh.empty and str(pool_b_fresh.iloc[0].get("freshness_gate", "")) == "WARN_STALE":
-            pool_b_metrics["reason_codes"].append("POOL_B_STALE_WARNING")
+    pool_b_freshness_reasons, pool_b_promotable = freshness_guard_reasons("POOL_B_RECOVERY")
+    pool_b_metrics["reason_codes"].extend(pool_b_freshness_reasons)
+    if not pool_b_promotable:
+        pool_b_metrics["reason_codes"].append("POOL_B_STALE_WARNING")
     status, reasons = classify_health("POOL_B_RECOVERY", pool_b_metrics)
     pool_b_metrics["reason_codes"] = reasons
     pool_b_metrics["health_status"] = status
@@ -667,6 +689,8 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     records.append(sleeve_metrics)
 
     hmm_reasons = ["ADVISOR_CANDIDATE_RESEARCH_ONLY", "NO_LIVE_EXECUTION"]
+    hmm_freshness_reasons, hmm_freshness_promotable = freshness_guard_reasons("HMM_REGIME_DETECTOR")
+    hmm_reasons.extend(hmm_freshness_reasons)
     hmm_posture_row = first_row(hmm_posture)
     hmm_recovery_row = first_row(hmm_recovery)
     if hmm_posture_row is not None:
@@ -690,7 +714,7 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         nifty_curve,
         extra_reason_codes=hmm_reasons,
     )
-    hmm_status = "ADVISOR_CANDIDATE" if bool(hmm_metrics.get("data_available", False)) else "SHADOW_ADVISOR"
+    hmm_status = "ADVISOR_CANDIDATE" if bool(hmm_metrics.get("data_available", False)) and hmm_freshness_promotable else "SHADOW_ADVISOR"
     if hmm_posture_row is not None and str(hmm_posture_row.get("posture", "")) == "RISK_OFF":
         hmm_reasons.append("CURRENT_HMM_RISK_OFF")
     hmm_metrics["reason_codes"] = "|".join(dict.fromkeys(hmm_reasons + list(hmm_metrics.get("reason_codes", []))))
@@ -718,6 +742,8 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
             return
         source = summary_row if summary_row is not None else promotion_row
         reasons = list(extra_reasons)
+        v08_freshness_reasons, v08_freshness_promotable = freshness_guard_reasons("FULL_SYSTEM_V0_8")
+        reasons.extend(v08_freshness_reasons)
         if promotion_row is not None:
             for col in [
                 "data_guard_status",
@@ -734,6 +760,10 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
                     reasons.append(f"{col.upper()}_{value}")
         if cost_row is not None and pd.notna(cost_row.get("cost_adjusted_return_pct")):
             reasons.append(f"COST_ADJUSTED_RETURN_{float(cost_row.get('cost_adjusted_return_pct')):.2f}")
+        effective_status_name = status_name
+        if not v08_freshness_promotable and status_name in {"CURRENT_RESEARCH_BASELINE", "CLEANER_PROMOTION_CANDIDATE"}:
+            effective_status_name = "RESEARCH_ONLY"
+            reasons.append("V0_8_STATUS_DOWNGRADED_BY_STALE_FRESHNESS")
         records.append(
             blank_metric_record(
                 variant,
@@ -743,7 +773,7 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
                 V08_END.strftime("%Y-%m-%d"),
                 int(source.get("rows", 0)) if pd.notna(source.get("rows", np.nan)) else 0,
                 reasons,
-                status_name,
+                effective_status_name,
                 total_return=float(source.get("total_return_pct", source.get("raw_return_pct", np.nan))),
                 cagr=float(source.get("cagr_pct", np.nan)) if pd.notna(source.get("cagr_pct", np.nan)) else None,
                 max_dd=float(source.get("max_drawdown_pct", source.get("raw_max_drawdown_pct", np.nan))),

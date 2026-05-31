@@ -34,6 +34,11 @@ except Exception:
 
 from runtime_utils import configure_utf8, safe_load_json, safe_write_json
 from pool_a_trade_sheet_safety import diagnostic_block_reason, is_diagnostic_trade_sheet
+try:
+    from research.data_freshness_guard import NOT_PROMOTABLE_DUE_TO_STALE_DATA, standard_freshness_result
+except Exception:
+    NOT_PROMOTABLE_DUE_TO_STALE_DATA = "NOT_PROMOTABLE_DUE_TO_STALE_DATA"
+    standard_freshness_result = None
 
 configure_utf8()
 
@@ -672,6 +677,35 @@ def data_quality_counts(df):
         int(text.str.contains("PASS", na=False).sum()),
         int(text.str.contains("WARN", na=False).sum()),
         int(text.str.contains("FAIL", na=False).sum()),
+    )
+
+
+def dashboard_freshness_result(latest_date_value, max_allowed_lag_days=1):
+    """Return the shared freshness schema for dashboard-visible status dates."""
+    as_of = datetime.now(IST).date().isoformat()
+    if standard_freshness_result is not None:
+        return standard_freshness_result(
+            latest_date_value,
+            as_of,
+            max_allowed_lag_days=max_allowed_lag_days,
+        )
+    return {
+        "freshness_status": "UNKNOWN",
+        "latest_data_date": str(latest_date_value or ""),
+        "as_of_date": as_of,
+        "max_allowed_lag_days": max_allowed_lag_days,
+        "is_trading_day_assumed": datetime.now(IST).weekday() < 5,
+        "promotable": False,
+        "reason_codes": ["PROMOTION_BLOCKED_STALE_DATA", "REPORT_ONLY_NOT_PROMOTABLE"],
+    }
+
+
+def freshness_warning_message(label, result):
+    reasons = "|".join(result.get("reason_codes", []))
+    return (
+        f"{label} freshness is `{result.get('freshness_status', 'UNKNOWN')}` "
+        f"(latest={result.get('latest_data_date')}, as_of={result.get('as_of_date')}). "
+        f"{NOT_PROMOTABLE_DUE_TO_STALE_DATA}; reason_codes={reasons}"
     )
 
 
@@ -1564,6 +1598,13 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+hmm_dashboard_freshness = dashboard_freshness_result(
+    hmm_current_row.get("date") or hmm_readiness_row.get("date") or hmm_readiness_row.get("status_date"),
+    max_allowed_lag_days=1,
+)
+if hmm_data_freshness.upper() not in {"FRESH", "PASS", "CURRENT"} or not hmm_dashboard_freshness.get("promotable", False):
+    st.warning(freshness_warning_message("HMM posture/dashboard recovery state", hmm_dashboard_freshness))
+
 if not pool_a_shadow_top5.empty:
     top5_display = pool_a_shadow_top5.copy()
     top5_display["return_pct"] = pd.to_numeric(top5_display.get("current_return_pct"), errors="coerce")
@@ -1946,6 +1987,10 @@ with tab2:
             st.metric("Open / Max Slots", f"{len(pool_a_ai_sheet.get('open_positions', []))} / {max_positions}")
         with ts4:
             st.metric("Buy / Sell Orders", f"{len(buy_orders)} / {len(exit_orders)}")
+
+        ai_sheet_freshness = dashboard_freshness_result(ai_date, max_allowed_lag_days=0)
+        if not ai_sheet_freshness.get("promotable", False):
+            st.warning(freshness_warning_message("Pool A scanner trade sheet", ai_sheet_freshness))
 
         if diagnostic_sheet:
             st.error(
@@ -2444,6 +2489,7 @@ with tab5:
     ]
 
     hcols = st.columns(4)
+    stale_health_files = []
     for i, (fname, label) in enumerate(health_files):
         fpath = os.path.join(BASE, fname)
         age_str, age_days = get_file_age_str(fpath)
@@ -2452,9 +2498,11 @@ with tab5:
         if not exists:
             status = "🔴"
             color = "red"
+            stale_health_files.append(f"{label}:missing")
         elif age_days > 3:
             status = "🟡"
             color = "orange"
+            stale_health_files.append(f"{label}:{age_str}")
         else:
             status = "🟢"
             color = "green"
@@ -2478,6 +2526,13 @@ with tab5:
                 </div>
             </div>
             """, unsafe_allow_html=True)
+
+    if stale_health_files:
+        st.warning(
+            "Dashboard data freshness warning: "
+            + ", ".join(stale_health_files[:8])
+            + f". {NOT_PROMOTABLE_DUE_TO_STALE_DATA} applies to stale status conclusions."
+        )
 
     # Regime confirmation engine status
     st.markdown('<div class="section-title" style="margin-top:20px;">Regime Confirmation Engine</div>',

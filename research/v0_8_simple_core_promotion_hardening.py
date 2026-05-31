@@ -13,6 +13,8 @@ from typing import Any
 
 import pandas as pd
 
+from data_freshness_guard import NOT_PROMOTABLE_DUE_TO_STALE_DATA, PROMOTION_BLOCKED_STALE_DATA, REPORT_ONLY_NOT_PROMOTABLE
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -314,6 +316,12 @@ def build_blockers() -> pd.DataFrame:
         row = first_row(freshness[freshness["strategy_area"].astype(str).eq(area)])
         return text(row, "freshness_gate", "UNKNOWN")
 
+    def freshness_promotion_status(area: str) -> str:
+        if freshness.empty or "strategy_area" not in freshness.columns:
+            return NOT_PROMOTABLE_DUE_TO_STALE_DATA
+        row = first_row(freshness[freshness["strategy_area"].astype(str).eq(area)])
+        return text(row, "promotion_status", NOT_PROMOTABLE_DUE_TO_STALE_DATA)
+
     def health_status(engine: str) -> str:
         if health.empty or "engine_name" not in health.columns:
             return "UNKNOWN"
@@ -345,7 +353,11 @@ def build_blockers() -> pd.DataFrame:
         return text(row, "evidence", default)
 
     freshness_status = text(simple_promo, "freshness_status")
-    freshness_classification = "REDUCED_TO_WARN" if freshness_status == "WARN_STALE" else "CLEARED"
+    simple_freshness_gate = freshness_gate("FULL_SYSTEM_V0_8")
+    health_freshness_gate = freshness_gate("STRATEGY_HEALTH_MONITOR")
+    freshness_classification = "CLEARED"
+    if freshness_status not in {"PASS", "FRESH"} or simple_freshness_gate != "PASS" or health_freshness_gate != "PASS":
+        freshness_classification = "BLOCKING"
     pit_blocker_status = text(readiness_row, "pit_blocker_status", "UNKNOWN")
     readiness_status = text(readiness_row, "updated_readiness", "UNKNOWN")
     universe_source = text(pit_row, "universe_source_verdict", "UNKNOWN")
@@ -356,9 +368,14 @@ def build_blockers() -> pd.DataFrame:
         {
             "blocker": "freshness",
             "classification": freshness_classification,
-            "evidence": f"promotion_path={text(simple_promo, 'freshness_status')}; strategy_health_monitor={freshness_gate('STRATEGY_HEALTH_MONITOR')}",
+            "evidence": (
+                f"promotion_path={text(simple_promo, 'freshness_status')}; "
+                f"full_system_v0_8={simple_freshness_gate}/{freshness_promotion_status('FULL_SYSTEM_V0_8')}; "
+                f"strategy_health_monitor={health_freshness_gate}/{freshness_promotion_status('STRATEGY_HEALTH_MONITOR')}; "
+                f"reason_codes={PROMOTION_BLOCKED_STALE_DATA}|{REPORT_ONLY_NOT_PROMOTABLE}"
+            ),
             "blocks_research_baseline": "no",
-            "blocks_paper_shadow": "partial",
+            "blocks_paper_shadow": "yes" if freshness_classification == "BLOCKING" else "partial",
             "required_fix": "Refresh or rebuild stale full-system/defensive input chains, then rerun data freshness guard.",
         },
         {
