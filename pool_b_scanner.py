@@ -809,7 +809,7 @@ def _vault_t3_cash(portfolio):
     capped at ₹25,000 (half the vault) so the vault can cover at least 2 crashes.
     Returns 0 if the vault is exhausted.
     """
-    vault_bal = portfolio.get("vault_balance", 0.0)
+    vault_bal = _vault_balance_available(portfolio)
     if vault_bal <= 0:
         return 0.0
     # Deploy up to ₹25,000 per T3 rescue (max 2 deployments from the ₹50k vault)
@@ -836,6 +836,23 @@ def _estimate_tranche_fill(close, std_cash, vault_cash):
         vault_used = 0.0
     min_value = max(MIN_TRADE_VALUE, close)  # one share is enough only when price exceeds the floor
     return shares, trade_value, actual_cost, vault_used, min_value
+
+
+def _vault_balance_available(portfolio):
+    """Return a non-negative vault balance; malformed state fails closed."""
+    return max(_safe_float(portfolio.get("vault_balance"), 0.0), 0.0)
+
+
+def _standard_cash_available(portfolio):
+    """Cash available to T1/T2 without touching the emergency vault reserve."""
+    return max(_safe_float(portfolio.get("cash"), 0.0) - _vault_balance_available(portfolio), 0.0)
+
+
+def _is_report_only_or_diagnostic_state(portfolio):
+    """Block accidental tranche execution from diagnostic/report-only contexts."""
+    return bool(portfolio.get("diagnostic_only") or portfolio.get("report_only")) or str(
+        portfolio.get("trade_sheet_type", "")
+    ).upper() == "DIAGNOSTIC_ONLY"
 
 
 def _count_open_positions(portfolio):
@@ -876,6 +893,9 @@ def _validate_buy(portfolio, ticker, name, tranche_num, close):
     Returns (True, "", std_cash, vault_cash) if the trade is viable,
     or (False, reason, 0.0, 0.0) otherwise.
     """
+    if _is_report_only_or_diagnostic_state(portfolio):
+        return False, "Report-only/diagnostic state cannot access Pool B capital", 0.0, 0.0
+
     pos = portfolio["positions"].get(ticker)
     is_open = pos and pos.get("total_shares", 0) > 0
 
@@ -898,7 +918,7 @@ def _validate_buy(portfolio, ticker, name, tranche_num, close):
         std_cash = _slot_t2_cash(portfolio, ticker)
         if std_cash < margin_price:
             vault_needed = margin_price - std_cash
-            vault_bal = portfolio.get("vault_balance", 0.0)
+            vault_bal = _vault_balance_available(portfolio)
             vault_cash = min(vault_needed, vault_bal)
     elif tranche_num == 3:
         vault_cash = _vault_t3_cash(portfolio)
@@ -909,6 +929,16 @@ def _validate_buy(portfolio, ticker, name, tranche_num, close):
 
     if alloc_cash <= 0:
         return False, "Insufficient tranche budget (slot exhausted or vault empty)", 0.0, 0.0
+
+    if std_cash > 0 and _standard_cash_available(portfolio) < _apply_commission(std_cash):
+        return False, (
+            f"Insufficient standard cash without vault reserve "
+            f"(need {fmt_inr(_apply_commission(std_cash))}, "
+            f"standard cash {fmt_inr(_standard_cash_available(portfolio))})"
+        ), 0.0, 0.0
+
+    if vault_cash > 0 and _vault_balance_available(portfolio) <= 0:
+        return False, "Emergency vault unavailable", 0.0, 0.0
 
     MAX_TICKER_ALLOC = SLOT_BUDGET + 25000.0
     current_cost = pos.get("total_cost", 0.0) if pos else 0.0
@@ -958,6 +988,37 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
     """
     dist = (close - sma200) / sma200 * 100
 
+    if _is_report_only_or_diagnostic_state(portfolio):
+        log(f"⛔ SKIP {name} T{tranche_num}: report-only/diagnostic state cannot access capital")
+        return False
+
+    if tranche_num == 1 and vault_cash > 0:
+        log(f"⛔ SKIP {name} T1: emergency vault cannot fund new entries")
+        return False
+
+    pos = portfolio["positions"].get(ticker)
+    is_open = pos and pos.get("total_shares", 0) > 0
+    if tranche_num > 1 and not is_open:
+        log(f"⛔ SKIP {name} T{tranche_num}: ticker not open for add tranche")
+        return False
+    if tranche_num == 2 and not pos.get("t1"):
+        log(f"⛔ SKIP {name} T2: T1 missing")
+        return False
+    if tranche_num == 3 and not pos.get("t2"):
+        log(f"⛔ SKIP {name} T3: T2 missing")
+        return False
+    if tranche_num > 1 and pos.get(f"t{tranche_num}"):
+        log(f"⛔ SKIP {name} T{tranche_num}: tranche already executed")
+        return False
+
+    if vault_cash > 0 and vault_cash > _vault_balance_available(portfolio):
+        log(f"⛔ SKIP {name} T{tranche_num}: requested vault cash exceeds available vault")
+        return False
+
+    if std_cash > 0 and _standard_cash_available(portfolio) < _apply_commission(std_cash):
+        log(f"⛔ SKIP {name} T{tranche_num}: insufficient standard cash without vault reserve")
+        return False
+
     alloc_cash = std_cash + vault_cash
     if alloc_cash <= 0:
         return False
@@ -971,6 +1032,9 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
 
     # ── Margin-safe share calculation ─────────────────────────────────────────
     shares, trade_value, actual_cost, vault_used, min_value = _estimate_tranche_fill(close, std_cash, vault_cash)
+    if vault_used > _vault_balance_available(portfolio):
+        log(f"⛔ SKIP {name} T{tranche_num}: actual vault use exceeds available vault")
+        return False
     if shares < 1 or trade_value < min_value:
         log(
             f"⛔ SKIP {name} T{tranche_num}: trade value {fmt_inr(trade_value)} "
