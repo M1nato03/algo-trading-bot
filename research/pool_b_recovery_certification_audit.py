@@ -172,11 +172,18 @@ def load_comparison_curves(pool_b: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_summary(pool_b: pd.DataFrame, curves: pd.DataFrame, summary_src: pd.DataFrame) -> pd.DataFrame:
-    rows = []
+    rows = [
+        metrics_from_curve(
+            "POOL_B_RECOVERY",
+            pool_b["POOL_B_RECOVERY"],
+            "DAILY_TRUE_RESEARCH_REPLAY",
+            str(POOL_B_EQUITY.relative_to(ROOT)),
+        )
+    ]
     for col in curves.columns:
-        quality = "DAILY_TRUE_RESEARCH_REPLAY" if col == "POOL_B_RECOVERY" else "COMPARISON_CURVE"
-        source = str(POOL_B_EQUITY.relative_to(ROOT)) if col == "POOL_B_RECOVERY" else "comparison input"
-        rows.append(metrics_from_curve(col, curves[col], quality, source))
+        if col == "POOL_B_RECOVERY":
+            continue
+        rows.append(metrics_from_curve(col, curves[col], "COMPARISON_CURVE", "comparison input"))
     out = pd.DataFrame(rows)
     if not summary_src.empty:
         for col in ["win_rate_pct", "profit_factor", "avg_holding_days", "buy_tranches", "sell_events", "skip_events", "warning_count"]:

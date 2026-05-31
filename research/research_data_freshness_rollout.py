@@ -16,6 +16,21 @@ from typing import Any
 
 import pandas as pd
 
+from data_freshness_guard import (
+    DATA_MISSING,
+    DATA_STALE,
+    FRESH,
+    MISSING,
+    NEEDS_MARKET_CALENDAR,
+    NOT_PROMOTABLE_DUE_TO_STALE_DATA,
+    PROMOTION_BLOCKED_STALE_DATA,
+    REPORT_ONLY_NOT_PROMOTABLE,
+    STALE,
+    UNKNOWN,
+    not_promotable_label,
+    standard_freshness_result,
+)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -49,6 +64,14 @@ FRESHNESS_LIMITS = {
     "DAILY_MARKET_DATA": 5,
     "WEEKLY_RESEARCH": 14,
     "MONTHLY_REBALANCE": 45,
+}
+
+STATIC_FRESHNESS_CLASSES = {
+    "STATIC_DESIGN_DOC",
+    "HISTORICAL_BACKTEST_ARCHIVE",
+    "HISTORICAL_REPLAY_STATIC",
+    "RESEARCH_STATIC",
+    "CERTIFICATION_REPORT_STATIC",
 }
 
 DATE_COLUMN_HINTS = [
@@ -94,6 +117,12 @@ REQUIRED_BY_STRATEGY = {
         REPORTS / "full_system_replay" / "full_system_v0_7_state_allocation.csv",
         REPORTS / "full_system_replay" / "full_system_v0_7_summary.csv",
         REPORTS / "full_system_replay" / "full_system_v0_7_sanity_checks.csv",
+    ],
+    "FULL_SYSTEM_V0_8": [
+        REPORTS / "full_system_replay" / "full_system_v0_8_equity_curve.csv",
+        REPORTS / "full_system_replay" / "full_system_v0_8_summary.csv",
+        REPORTS / "full_system_replay" / "full_system_v0_8_promotion_path_summary.csv",
+        REPORTS / "full_system_replay" / "full_system_v0_8_simple_core_hardening_summary.csv",
     ],
     "TURNOVER_COST_REPORT": [
         REPORTS / "turnover_cost" / "turnover_cost_engine_summary.csv",
@@ -173,6 +202,8 @@ def strategy_area_for(path: Path) -> str:
         return "LOW_VOL_SECTOR_ROTATION"
     if "hmm_regime" in text:
         return "HMM_REGIME_DETECTOR"
+    if "full_system_replay" in text and "v0_8" in path.name:
+        return "FULL_SYSTEM_V0_8"
     if "full_system_replay" in text and "v0_7" in path.name:
         return "FULL_SYSTEM_V0_7"
     if "full_system_replay" in text:
@@ -189,6 +220,11 @@ def strategy_area_for(path: Path) -> str:
 def freshness_class_for(path: Path, area: str) -> str:
     suffix = path.suffix.lower()
     name = path.name.lower()
+    if area == "POOL_B_RECOVERY" and name in {
+        "pool_b_corporate_action_symbol_audit.csv",
+        "pool_b_price_jump_audit.csv",
+    }:
+        return "CERTIFICATION_REPORT_STATIC"
     if suffix == ".md":
         if "report" in name and area not in {"UNKNOWN", "MARKET_DATA_CACHE"}:
             return "WEEKLY_RESEARCH"
@@ -201,7 +237,7 @@ def freshness_class_for(path: Path, area: str) -> str:
         return "MONTHLY_REBALANCE"
     if area in {"OLD_POOL_A_CHAMPION"}:
         return "HISTORICAL_BACKTEST_ARCHIVE"
-    if area in {"POOL_B_RECOVERY", "HMM_REGIME_DETECTOR", "FULL_SYSTEM_V0_7", "TURNOVER_COST_REPORT"}:
+    if area in {"POOL_B_RECOVERY", "HMM_REGIME_DETECTOR", "FULL_SYSTEM_V0_7", "FULL_SYSTEM_V0_8", "TURNOVER_COST_REPORT"}:
         return "WEEKLY_RESEARCH"
     if "v0_7" in name:
         return "WEEKLY_RESEARCH"
@@ -225,10 +261,8 @@ def file_gate_status(
         return "FAIL_EMPTY", "EMPTY_FILE", None
     if row_count == 0:
         return "FAIL_EMPTY", "ZERO_ROWS", None
-    if freshness_class in {"STATIC_DESIGN_DOC"}:
+    if freshness_class in STATIC_FRESHNESS_CLASSES:
         return "PASS", "STATIC_DOC_NO_FRESHNESS_REQUIRED", None
-    if freshness_class in {"HISTORICAL_BACKTEST_ARCHIVE"}:
-        return "PASS", "HISTORICAL_ARCHIVE_DATE_COVERAGE_ONLY", None
     limit = FRESHNESS_LIMITS.get(freshness_class)
     if max_date:
         age_days = int((TODAY - pd.Timestamp(max_date).normalize()).days)
@@ -283,6 +317,24 @@ def inspect_file(path: Path) -> dict[str, Any]:
         modified_age_days,
         freshness_class,
     )
+    latest_for_schema = max_date
+    if latest_for_schema is None and modified_time and freshness_class not in STATIC_FRESHNESS_CLASSES:
+        latest_for_schema = pd.Timestamp(modified_time).date().isoformat()
+    schema = standard_freshness_result(
+        latest_for_schema,
+        TODAY.date().isoformat(),
+        max_allowed_lag_days=FRESHNESS_LIMITS.get(freshness_class, 1),
+        point_in_time_safe=freshness_class != "UNKNOWN",
+        report_only=freshness_class in STATIC_FRESHNESS_CLASSES,
+    )
+    if gate_status.startswith("FAIL"):
+        schema = standard_freshness_result(
+            None,
+            TODAY.date().isoformat(),
+            max_allowed_lag_days=FRESHNESS_LIMITS.get(freshness_class, 1),
+            point_in_time_safe=False,
+            report_only=True,
+        )
     return {
         "file_path": rel(path),
         "file_type": suffix.lstrip(".") or "unknown",
@@ -299,6 +351,14 @@ def inspect_file(path: Path) -> dict[str, Any]:
         "strategy_area": area,
         "gate_status": gate_status,
         "reason_code": reason,
+        "freshness_status": schema["freshness_status"],
+        "latest_data_date": schema["latest_data_date"],
+        "as_of_date": schema["as_of_date"],
+        "max_allowed_lag_days": schema["max_allowed_lag_days"],
+        "is_trading_day_assumed": schema["is_trading_day_assumed"],
+        "promotable": schema["promotable"],
+        "standard_reason_codes": "|".join(schema["reason_codes"]),
+        "promotion_status": not_promotable_label(schema),
     }
 
 
@@ -328,8 +388,15 @@ def strategy_summary(inventory: pd.DataFrame) -> pd.DataFrame:
         missing = [rel(path) for path in required if not path.exists()]
         stale = gate_rows[gate_rows["gate_status"].eq("WARN_STALE")]
         failed = gate_rows[gate_rows["gate_status"].isin(["FAIL_MISSING", "FAIL_EMPTY", "FAIL_DATE_PARSE"])]
-        max_dates = pd.to_datetime(gate_rows["max_date"], errors="coerce").dropna()
+        date_source = gate_rows["latest_data_date"] if "latest_data_date" in gate_rows.columns else gate_rows["max_date"]
+        max_dates = pd.to_datetime(date_source, errors="coerce").dropna()
         latest = max_dates.max().date().isoformat() if not max_dates.empty else None
+        class_limits = [
+            FRESHNESS_LIMITS[str(value)]
+            for value in gate_rows.get("expected_freshness_class", pd.Series(dtype=object)).dropna().astype(str)
+            if str(value) in FRESHNESS_LIMITS
+        ]
+        max_allowed_lag_days = max(class_limits) if class_limits else None
         if missing or not failed.empty:
             gate = "FAIL"
         elif not stale.empty:
@@ -338,15 +405,37 @@ def strategy_summary(inventory: pd.DataFrame) -> pd.DataFrame:
             gate = "NEEDS_MANUAL_REVIEW"
         else:
             gate = "PASS"
+        if gate == "PASS":
+            freshness_status = FRESH
+            promotable = True
+        elif gate == "WARN_STALE":
+            freshness_status = STALE
+            promotable = False
+        elif gate == "FAIL":
+            freshness_status = MISSING
+            promotable = False
+        elif TODAY.weekday() >= 5:
+            freshness_status = NEEDS_MARKET_CALENDAR
+            promotable = False
+        else:
+            freshness_status = UNKNOWN
+            promotable = False
         reason_codes = []
         if missing:
             reason_codes.append("MISSING_REQUIRED_FILES")
+            reason_codes.append(DATA_MISSING)
         if not stale.empty:
             reason_codes.append("STALE_FILES_PRESENT")
+            reason_codes.append(DATA_STALE)
         if not failed.empty:
             reason_codes.append("FAILED_FILE_GATES_PRESENT")
+            reason_codes.append(DATA_MISSING)
+        if not promotable:
+            reason_codes.append(PROMOTION_BLOCKED_STALE_DATA)
+            reason_codes.append(REPORT_ONLY_NOT_PROMOTABLE)
         if not reason_codes:
             reason_codes.append("REQUIRED_FILES_FOUND")
+            reason_codes.append("DATA_FRESH")
         rows.append(
             {
                 "strategy_area": area,
@@ -356,6 +445,12 @@ def strategy_summary(inventory: pd.DataFrame) -> pd.DataFrame:
                 "missing_files": int(len(missing)),
                 "latest_data_date": latest,
                 "freshness_gate": gate,
+                "freshness_status": freshness_status,
+                "as_of_date": TODAY.date().isoformat(),
+                "max_allowed_lag_days": max_allowed_lag_days,
+                "is_trading_day_assumed": bool(TODAY.weekday() < 5),
+                "promotable": bool(promotable),
+                "promotion_status": "PROMOTABLE" if promotable else NOT_PROMOTABLE_DUE_TO_STALE_DATA,
                 "reason_codes": ";".join(reason_codes),
             }
         )
@@ -400,6 +495,9 @@ def build_report(inventory: pd.DataFrame, issues: pd.DataFrame, summary: pd.Data
             "",
             "## Strategy-Level Freshness Table",
             markdown_table(summary),
+            "",
+            "## Standard Promotion Schema",
+            "`freshness_status` is one of `FRESH`, `STALE`, `MISSING`, `NEEDS_MARKET_CALENDAR`, or `UNKNOWN`. Any non-fresh status, point-in-time unsafe chain, or report-only chain is marked `NOT_PROMOTABLE_DUE_TO_STALE_DATA` and carries `PROMOTION_BLOCKED_STALE_DATA` plus `REPORT_ONLY_NOT_PROMOTABLE` reason codes.",
             "",
             "## Issues Requiring Attention",
             markdown_table(issue_view),
