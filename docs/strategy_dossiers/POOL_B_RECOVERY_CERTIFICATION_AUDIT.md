@@ -17,8 +17,8 @@ Performance is strong, but certification blockers remain around exit production 
 Do not promote Pool B automatically. This audit is evidence for governance, not a production change.
 
 ## 2. Evidence Supporting Current WATCH Status
-Pool B Recovery returned **134.53%** with max drawdown **-15.03%** over **2021-01-01 to 2026-04-30**.
-Win rate: **83.78%**. Profit factor: **25.868**. Average holding days: **162.4**.
+Pool B Recovery returned **128.33%** with max drawdown **-15.05%** over **2021-01-01 to 2026-04-30**.
+Win rate: **86.49%**. Profit factor: **27.261**. Average holding days: **156.4**.
 The evidence supports keeping Pool B as a serious candidate, but not yet ACTIVE.
 
 ## 3. What Would Be Required For ACTIVE
@@ -31,39 +31,39 @@ The evidence supports keeping Pool B as a serious candidate, but not yet ACTIVE.
 ## 4. Pool B Standalone Performance
 | variant | data_quality | source | start_date | end_date | rows | total_return_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | win_rate_pct | profit_factor | avg_holding_days | buy_tranches | sell_events | skip_events | warning_count | recommended_health_status | certification_status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| POOL_B_RECOVERY | DAILY_TRUE_RESEARCH_REPLAY | reports\pool_b_production_replay\pool_b_production_equity_curve.csv | 2021-01-01 | 2026-04-30 | 1316 | 134.53 | 17.36 | -15.03 | 8.95 | 83.78 | 25.87 | 162.40 | 86.00 | 37.00 | 6258.00 | 1.00 | WATCH_CONTINUE | ACTIVE_RESEARCH_CANDIDATE_BUT_NOT_ACTIVE_READY |
+| POOL_B_RECOVERY | DAILY_TRUE_RESEARCH_REPLAY | reports\pool_b_production_replay\pool_b_production_equity_curve.csv | 2021-01-01 | 2026-04-30 | 1316 | 128.33 | 16.77 | -15.05 | 8.53 | 86.49 | 27.26 | 156.40 | 87.00 | 37.00 | 6621.00 | 8.00 | WATCH_CONTINUE | ACTIVE_RESEARCH_CANDIDATE_BUT_NOT_ACTIVE_READY |
 | OLD_POOL_A_CHAMPION | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 170.19 | 20.52 | -25.62 | 6.64 |  |  |  |  |  |  |  |  |  |
 | DEFENSIVE_SLEEVE_ONLY | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 138.51 | 17.73 | -20.80 | 6.66 |  |  |  |  |  |  |  |  |  |
 | NIFTY_BUY_HOLD | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 71.18 | 10.62 | -17.23 | 4.13 |  |  |  |  |  |  |  |  |  |
 | GOLD_BUY_HOLD | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 181.74 | 21.47 | -24.44 | 7.44 |  |  |  |  |  |  |  |  |  |
-| OLD_POOL_A_50_POOL_B_50 | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 155.51 | 19.26 | -16.51 | 9.42 |  |  |  |  |  |  |  |  |  |
-| OLD_POOL_A_70_POOL_B_30 | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 162.22 | 19.85 | -19.37 | 8.37 |  |  |  |  |  |  |  |  |  |
+| OLD_POOL_A_50_POOL_B_50 | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 152.10 | 18.96 | -18.01 | 8.45 |  |  |  |  |  |  |  |  |  |
+| OLD_POOL_A_70_POOL_B_30 | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 160.12 | 19.66 | -20.25 | 7.91 |  |  |  |  |  |  |  |  |  |
 
 ## 5. Pool B Yearly Returns
 | year | POOL_B_RECOVERY | OLD_POOL_A_CHAMPION | DEFENSIVE_SLEEVE_ONLY | NIFTY_BUY_HOLD | GOLD_BUY_HOLD | OLD_POOL_A_50_POOL_B_50 | OLD_POOL_A_70_POOL_B_30 | bear_regime_days | buys | full_exits | pool_b_year_max_drawdown_pct |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2021.00 | 0.00 | 58.31 | -2.26 | 23.79 | -5.32 | 26.33 | 38.39 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 2022.00 | 25.23 | -10.47 | 9.31 | 2.72 | 12.13 | 6.23 | -0.72 | 88.00 | 34.00 | 13.00 | -15.03 |
-| 2023.00 | 63.97 | 64.14 | 11.80 | 19.42 | 13.76 | 64.44 | 64.41 | 18.00 | 12.00 | 11.00 | -6.20 |
-| 2024.00 | -1.02 | 8.46 | 16.27 | 8.75 | 19.26 | 4.01 | 5.86 | 11.00 | 16.00 | 0.00 | -5.89 |
-| 2025.00 | 9.19 | 6.74 | 54.14 | 10.05 | 71.11 | 8.08 | 7.57 | 73.00 | 8.00 | 11.00 | -7.35 |
-| 2026.00 | 5.87 | -2.27 | 9.47 | -8.22 | 11.68 | 1.76 | 0.14 | 52.00 | 16.00 | 2.00 | -4.56 |
+| 2022.00 | 18.15 | -10.47 | 9.31 | 2.72 | 12.13 | 3.16 | -2.45 | 88.00 | 32.00 | 12.00 | -15.05 |
+| 2023.00 | 67.81 | 64.14 | 11.80 | 19.42 | 13.76 | 66.37 | 65.58 | 18.00 | 12.00 | 11.00 | -6.55 |
+| 2024.00 | -1.06 | 8.46 | 16.27 | 8.75 | 19.26 | 3.99 | 5.85 | 11.00 | 16.00 | 0.00 | -6.09 |
+| 2025.00 | 10.30 | 6.74 | 54.14 | 10.05 | 71.11 | 8.63 | 7.90 | 73.00 | 8.00 | 12.00 | -7.60 |
+| 2026.00 | 5.70 | -2.27 | 9.47 | -8.22 | 11.68 | 1.68 | 0.09 | 63.00 | 19.00 | 2.00 | -4.79 |
 
 ## 6. Pool B Regime Performance
 | group_type | group_name | days | compounded_return_pct | avg_daily_return_pct | worst_daily_return_pct |
 | --- | --- | --- | --- | --- | --- |
-| NIFTY_SMA200 | NIFTY_BELOW_SMA200 | 242 | -2.35 | -0.01 | -3.42 |
-| NIFTY_SMA200 | NIFTY_ABOVE_SMA200 | 1084 | 140.18 | 0.08 | -2.53 |
-| VOLATILITY | HIGH_VOL_RATIO_GT_1_25 | 142 | 16.13 | 0.11 | -2.11 |
-| VOLATILITY | LOW_VOL_COOLDOWN_LT_0_85 | 331 | 29.73 | 0.08 | -2.37 |
-| VOLATILITY | NORMAL_VOL | 853 | 55.67 | 0.05 | -3.42 |
-| DEFENSIVE_CASH_STATE | DEFENSIVE_CASH | 267 | 23.36 | 0.08 | -2.11 |
-| DEFENSIVE_CASH_STATE | NORMAL_RISK_ON | 684 | 92.26 | 0.10 | -1.76 |
-| DEFENSIVE_CASH_STATE | NO_NEW_ENTRIES | 59 | 13.69 | 0.22 | -2.11 |
-| DEFENSIVE_CASH_STATE | REDUCED_EXPOSURE | 316 | -13.02 | -0.04 | -3.42 |
+| NIFTY_SMA200 | NIFTY_BELOW_SMA200 | 253 | -6.63 | -0.02 | -3.35 |
+| NIFTY_SMA200 | NIFTY_ABOVE_SMA200 | 1084 | 143.60 | 0.08 | -2.62 |
+| VOLATILITY | HIGH_VOL_RATIO_GT_1_25 | 142 | 12.61 | 0.09 | -2.25 |
+| VOLATILITY | LOW_VOL_COOLDOWN_LT_0_85 | 342 | 27.81 | 0.07 | -2.59 |
+| VOLATILITY | NORMAL_VOL | 853 | 58.02 | 0.06 | -3.35 |
+| DEFENSIVE_CASH_STATE | DEFENSIVE_CASH | 267 | 25.93 | 0.09 | -2.02 |
+| DEFENSIVE_CASH_STATE | NORMAL_RISK_ON | 684 | 89.33 | 0.09 | -1.99 |
+| DEFENSIVE_CASH_STATE | NO_NEW_ENTRIES | 59 | 7.23 | 0.12 | -2.25 |
+| DEFENSIVE_CASH_STATE | REDUCED_EXPOSURE | 327 | -11.04 | -0.03 | -3.35 |
 
 ## 7. Pool B + Old Pool A Complementarity
-Old Pool A standalone return: **170.19%**. 50/50 Old Pool A + Pool B return: **155.51%**.
+Old Pool A standalone return: **170.19%**. 50/50 Old Pool A + Pool B return: **152.1%**.
 Pool B is complementary primarily in bear/correction windows, not a replacement for Old Pool A.
 
 ## 8. Swing-Low Guard Findings
@@ -81,24 +81,23 @@ Swing-low stop experiment exists. Baseline rows: 1. Best available variant by so
 ## 9. Trade Quality
 | segment | count | win_rate_pct | profit_factor | avg_trade_return_pct | median_trade_return_pct | avg_holding_days | largest_win_pct | largest_loss_pct | avg_trade_value | vault_used_total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CLOSED_POSITIONS_OVERALL | 37 | 83.78 | 25.87 | 28.32 | 16.34 | 162.41 | 363.05 | -29.22 |  |  |
+| CLOSED_POSITIONS_OVERALL | 37 | 86.49 | 27.26 | 27.69 | 16.34 | 156.38 | 363.05 | -29.22 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 113.89 | 1 | 100.00 | inf | 111.86 | 111.86 | 273.00 | 111.86 | 111.86 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 1207.51 | 1 | 100.00 | inf | 19.80 | 19.80 | 221.00 | 19.80 | 19.80 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 1470.74 | 1 | 100.00 | inf | 16.34 | 16.34 | 245.00 | 16.34 | 16.34 |  |  |
-| EXIT_REASON::ATR_TRAILING_STOP 197.66 | 1 | 100.00 | inf | 60.50 | 60.50 | 70.00 | 60.50 | 60.50 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 300.12 | 1 | 100.00 | inf | 20.69 | 20.69 | 312.00 | 20.69 | 20.69 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 4251.36 | 1 | 100.00 | inf | 46.04 | 46.04 | 132.00 | 46.04 | 46.04 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 666.78 | 1 | 100.00 | inf | 17.78 | 17.78 | 71.00 | 17.78 | 17.78 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 734.44 | 1 | 100.00 | inf | 363.05 | 363.05 | 444.00 | 363.05 | 363.05 |  |  |
 | EXIT_REASON::ATR_TRAILING_STOP 8489.43 | 1 | 100.00 | inf | 57.18 | 57.18 | 161.00 | 57.18 | 57.18 |  |  |
-| EXIT_REASON::SMA200_BREAKDOWN_AFTER_RECOVERY | 27 | 81.48 | 21.70 | 13.48 | 12.16 | 144.56 | 70.86 | -7.21 |  |  |
+| EXIT_REASON::SMA200_BREAKDOWN_AFTER_RECOVERY | 28 | 85.71 | 30.33 | 14.33 | 13.23 | 133.93 | 70.86 | -4.83 |  |  |
 | EXIT_REASON::STOP_LOSS -29.0% | 1 | 0.00 | 0.00 | -29.22 | -29.22 | 177.00 | -29.22 | -29.22 |  |  |
-| TRANCHE_STRUCTURE::T1_ONLY | 8 | 87.50 | 34.54 | 30.73 | 21.73 | 144.50 | 111.86 | -7.21 |  |  |
-| TRANCHE_STRUCTURE::T1_T2 | 24 | 83.33 | 9.79 | 14.60 | 15.64 | 152.46 | 70.86 | -29.22 |  |  |
-| TRANCHE_STRUCTURE::T1_T2_T3 | 5 | 80.00 | 401.89 | 90.35 | 19.80 | 238.80 | 363.05 | -1.12 |  |  |
-| BUY_TRANCHE::T1 | 45 |  |  |  |  |  |  |  | 26807.44 | 0.00 |
-| BUY_TRANCHE::T2 | 35 |  |  |  |  |  |  |  | 27649.53 | 10370.04 |
-| BUY_TRANCHE::T3 | 6 |  |  |  |  |  |  |  | 21919.67 | 131781.04 |
+| TRANCHE_STRUCTURE::T1_ONLY | 8 | 100.00 | inf | 34.10 | 21.73 | 107.75 | 111.86 | 7.94 |  |  |
+| TRANCHE_STRUCTURE::T1_T2 | 23 | 82.61 | 8.17 | 12.46 | 15.08 | 157.43 | 70.86 | -29.22 |  |  |
+| TRANCHE_STRUCTURE::T1_T2_T3 | 6 | 83.33 | 414.10 | 77.56 | 16.72 | 217.17 | 363.05 | -1.12 |  |  |
+| BUY_TRANCHE::T1 | 45 |  |  |  |  |  |  |  | 26823.31 | 0.00 |
+| BUY_TRANCHE::T2 | 35 |  |  |  |  |  |  |  | 27583.11 | 940.31 |
+| BUY_TRANCHE::T3 | 7 |  |  |  |  |  |  |  | 23530.60 | 165043.62 |
 
 ## 10. Certification Checklist
 | check | status | notes |
