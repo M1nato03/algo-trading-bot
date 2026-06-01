@@ -715,3 +715,50 @@ POOL B SCANNER — 2026-05-31 18:06:29 IST
   Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
   ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.16 L | Open: 8/8
 Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.74 L | Open=8/8
+
+======================================================================
+POOL B SCANNER — 2026-06-01 09:53:26 IST
+======================================================================
+  Portfolio loaded | Cash: ₹1.74 L | Vault: ₹46,906.31 | Open positions: 8
+  NIFTY: ₹23,367 | SMA200: ₹24,977 | Gap: -6.45% | 🔴 BEAR
+  🔧 Exit mode active: baseline
+    📊 HOLD AMBUJACEM: ₹433.80 | SMA: ₹519.98 (-16.6%) | RSI: 44.6 | Days above SMA: 0 | P&L est: -0.1%
+    📊 HOLD BAJAJFINSV: ₹1,759.90 | SMA: ₹1,953.67 (-9.9%) | RSI: 45.9 | Days above SMA: 0 | P&L est: -0.4%
+    📊 HOLD BAJAJHLDNG: ₹10,246.00 | SMA: ₹11,368.32 (-9.9%) | RSI: 46.0 | Days above SMA: 0 | P&L est: +3.5%
+    📊 HOLD BPCL: ₹296.40 | SMA: ₹329.31 (-10.0%) | RSI: 47.1 | Days above SMA: 0 | P&L est: +0.7%
+    📊 HOLD BHARTIARTL: ₹1,810.20 | SMA: ₹1,956.59 (-7.5%) | RSI: 42.1 | Days above SMA: 0 | P&L est: +2.9%
+    📊 HOLD BLUESTARCO: ₹1,544.90 | SMA: ₹1,822.58 (-15.2%) | RSI: 31.1 | Days above SMA: 0 | P&L est: -7.0%
+    📊 HOLD BRITANNIA: ₹5,134.50 | SMA: ₹5,828.97 (-11.9%) | RSI: 27.1 | Days above SMA: 0 | P&L est: -4.7%
+    📊 HOLD CIPLA: ₹1,390.10 | SMA: ₹1,434.19 (-3.1%) | RSI: 56.1 | Days above SMA: 0 | P&L est: +6.5%
+  Exit check complete: 0 position(s) closed
+  Skipped 4 invalid universe symbol(s): DUMMYVEDL1.NS (dummy placeholder), DUMMYVEDL2.NS (dummy placeholder), DUMMYVEDL3.NS (dummy placeholder), DUMMYVEDL4.NS (dummy placeholder)
+  Universe: 200 stocks loaded (NIFTY 200 target)
+  DATA WARN | ticker=GROWW.NS | insufficient bars 137/220; ticker skipped
+  DATA WARN | ticker=ICICIAMC.NS | insufficient bars 110/220; ticker skipped
+  DATA WARN | ticker=LGEINDIA.NS | insufficient bars 156/220; ticker skipped
+  DATA WARN | ticker=LENSKART.NS | insufficient bars 139/220; ticker skipped
+  DATA WARN | ticker=TATACAP.NS | insufficient bars 157/220; ticker skipped
+  DATA WARN | ticker=TMCV.NS | insufficient bars 137/220; ticker skipped
+  Skipped 6 invalid/no-data symbol(s): GROWW.NS (missing/insufficient market data), ICICIAMC.NS (missing/insufficient market data), LGEINDIA.NS (missing/insufficient market data), LENSKART.NS (missing/insufficient market data), TATACAP.NS (missing/insufficient market data), TMCV.NS (missing/insufficient market data)
+  Shadow Mode: Gemini Risk Filter disabled; executing without NLP veto.
+  Swing-low guard: enabled=False shadow_mode=True pivot_n=2 atr_buffer=0.5 confirm_closes=2
+  Candidate ranking: scanned 200 symbols, eligible candidates=76
+  Top ranked Pool B candidates:
+    #01 BLUESTARCO T2 | dist -15.2% | RSI 31.1 | structure STRUCTURE_WEAK | stop ₹1,553.58 | below closes 1 | would block add
+    #02 VEDL T1 | dist -38.3% | RSI 33.5 | structure STRUCTURE_OK | stop ₹320.70 | below closes 0 | no add block
+    #03 SWIGGY T1 | dist -29.7% | RSI 40.9 | structure STRUCTURE_OK | stop ₹244.28 | below closes 0 | no add block
+    #04 KALYANKJIL T1 | dist -23.8% | RSI 31.9 | structure STRUCTURE_OK | stop ₹329.44 | below closes 0 | no add block
+    #05 RVNL T1 | dist -23.2% | RSI 23.2 | structure STRUCTURE_BROKEN | stop ₹260.39 | below closes 4 | no add block
+    #06 KPITTECH T1 | dist -22.7% | RSI 64.5 | structure STRUCTURE_OK | stop ₹676.74 | below closes 0 | no add block
+    #07 JUBLFOOD T1 | dist -22.7% | RSI 34.6 | structure STRUCTURE_WEAK | stop ₹415.13 | below closes 0 | no add block
+    #08 SBICARD T1 | dist -21.7% | RSI 34.0 | structure STRUCTURE_OK | stop ₹605.42 | below closes 0 | no add block
+    #09 IRCTC T1 | dist -19.3% | RSI 34.7 | structure STRUCTURE_BROKEN | stop ₹516.28 | below closes 2 | no add block
+    #10 ITC T1 | dist -19.1% | RSI 28.0 | structure STRUCTURE_BROKEN | stop ₹290.61 | below closes 2 | no add block
+    SHADOW SWING-LOW GATE: BLUESTARCO T2 would be blocked | state=STRUCTURE_WEAK | stop=₹1,553.58 | below_closes=1
+    ⛔ SKIP BLUESTARCO T2: trade value ₹1,544.90 below minimum meaningful value ₹5,000.00
+    ℹ️  Skipped 75 new candidates — all 8 slots occupied: VEDL, SWIGGY, KALYANKJIL, RVNL, KPITTECH (+70 more)
+  Entry scan complete: T1=0  T2=0  T3=0 | Cash deployed: ₹0.00
+  Price sync complete: 8 open position(s) marked to market
+  Portfolio saved → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_trades.json
+  ✅ Status exported → /home/runner/work/algo-trading-bot/algo-trading-bot/dip_buyer_status.json | Equity: ₹5.12 L | Open: 8/8
+Exits=0 | Entries=0 (T1=0, T2=0, T3=0) | Cash=₹1.74 L | Open=8/8
