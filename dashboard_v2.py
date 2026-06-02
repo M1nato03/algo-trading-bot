@@ -2804,6 +2804,12 @@ with tab7:
     guard_report, guard_report_err = safe_read_text(
         os.path.join(data_integrity_dir, "corporate_action_data_guard_report.md")
     )
+    integrity_checklist_df, integrity_checklist_err = safe_read_csv(
+        os.path.join(data_integrity_dir, "data_integrity_promotion_checklist.csv")
+    )
+    integrity_checklist_report, integrity_checklist_report_err = safe_read_text(
+        os.path.join(data_integrity_dir, "data_integrity_promotion_checklist.md")
+    )
 
     report_warnings = [
         err for err in [
@@ -2812,6 +2818,7 @@ with tab7:
             review_journal_err, fundamental_scores_err, data_quality_report_err,
             data_quality_summary_err, valuation_snapshot_err, valuation_report_err,
             guard_snapshot_err, guard_review_queue_err, guard_report_err,
+            integrity_checklist_err, integrity_checklist_report_err,
         ]
         if err
     ]
@@ -3248,6 +3255,28 @@ with tab7:
     )
 
     if guard_snapshot_df is not None and not guard_snapshot_df.empty and "guard_state" in guard_snapshot_df.columns:
+        if integrity_checklist_df is not None and not integrity_checklist_df.empty:
+            integrity_counts = integrity_checklist_df["integrity_status"].astype(str).value_counts().to_dict()
+            non_promotable = integrity_checklist_df[
+                integrity_checklist_df.get("promotable", pd.Series(dtype=object)).astype(str).str.lower().ne("true")
+            ]
+            st.warning(
+                "DATA_INTEGRITY_WARN: "
+                f"{len(non_promotable)} module(s) are RESEARCH_ONLY_NOT_PROMOTABLE. "
+                f"Status counts: {integrity_counts}"
+            )
+            show_cols = [
+                col
+                for col in ["module", "integrity_status", "promotable", "module_status_label", "reason_codes", "next_required_fix"]
+                if col in integrity_checklist_df.columns
+            ]
+            st.dataframe(integrity_checklist_df[show_cols], use_container_width=True, hide_index=True)
+            with st.expander("Data Integrity Promotion Checklist", expanded=False):
+                if integrity_checklist_report:
+                    st.markdown(integrity_checklist_report)
+                else:
+                    st.info("Promotion checklist markdown is not available yet.")
+
         guard_state_counts = guard_snapshot_df["guard_state"].value_counts().to_dict()
         blocks_now = len(
             guard_snapshot_df[
