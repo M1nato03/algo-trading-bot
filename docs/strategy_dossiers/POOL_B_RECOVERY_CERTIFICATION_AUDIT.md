@@ -17,7 +17,7 @@ Performance is strong, but certification blockers remain around exit production 
 Do not promote Pool B automatically. This audit is evidence for governance, not a production change.
 
 ## 2. Evidence Supporting Current WATCH Status
-Pool B Recovery returned **128.33%** with max drawdown **-15.05%** over **2021-01-01 to 2026-04-30**.
+Pool B Recovery returned **127.44%** with max drawdown **-15.05%** over **2021-01-01 to 2026-05-29**.
 Win rate: **86.49%**. Profit factor: **27.261**. Average holding days: **156.4**.
 The evidence supports keeping Pool B as a serious candidate, but not yet ACTIVE.
 
@@ -31,7 +31,7 @@ The evidence supports keeping Pool B as a serious candidate, but not yet ACTIVE.
 ## 4. Pool B Standalone Performance
 | variant | data_quality | source | start_date | end_date | rows | total_return_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | win_rate_pct | profit_factor | avg_holding_days | buy_tranches | sell_events | skip_events | warning_count | recommended_health_status | certification_status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| POOL_B_RECOVERY | DAILY_TRUE_RESEARCH_REPLAY | reports\pool_b_production_replay\pool_b_production_equity_curve.csv | 2021-01-01 | 2026-04-30 | 1316 | 128.33 | 16.77 | -15.05 | 8.53 | 86.49 | 27.26 | 156.40 | 87.00 | 37.00 | 6621.00 | 8.00 | WATCH_CONTINUE | ACTIVE_RESEARCH_CANDIDATE_BUT_NOT_ACTIVE_READY |
+| POOL_B_RECOVERY | DAILY_TRUE_RESEARCH_REPLAY | reports\pool_b_production_replay\pool_b_production_equity_curve.csv | 2021-01-01 | 2026-05-29 | 1337 | 127.44 | 16.42 | -15.05 | 8.47 | 86.49 | 27.26 | 156.40 | 87.00 | 37.00 | 6621.00 | 8.00 | WATCH_CONTINUE | ACTIVE_RESEARCH_CANDIDATE_BUT_NOT_ACTIVE_READY |
 | OLD_POOL_A_CHAMPION | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 170.19 | 20.52 | -25.62 | 6.64 |  |  |  |  |  |  |  |  |  |
 | DEFENSIVE_SLEEVE_ONLY | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 138.51 | 17.73 | -20.80 | 6.66 |  |  |  |  |  |  |  |  |  |
 | NIFTY_BUY_HOLD | COMPARISON_CURVE | comparison input | 2021-01-01 | 2026-04-30 | 1316 | 71.18 | 10.62 | -17.23 | 4.13 |  |  |  |  |  |  |  |  |  |

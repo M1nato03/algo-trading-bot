@@ -73,7 +73,9 @@ def test_current_day_fresh_buy_with_good_technicals_allowed():
         external_technical_states={"ITC": "NEUTRAL"},
     )
     assert row["classification"] == ALLOW
+    assert row["promotable"] is True
     assert "FRESH_SIGNAL" in row["reason_codes"]
+    assert "DATA_FRESH" in row["reason_codes"]
     assert "VALIDATION_ALLOW" in row["reason_codes"]
 
 
@@ -117,6 +119,7 @@ def test_missing_ohlcv_blocks_candidate():
     current = date(2026, 5, 29)
     row = first_row(buy_sheet(current), current, provider_from({}))
     assert row["classification"] == BLOCK
+    assert row["promotable"] is False
     assert "DATA_MISSING" in row["reason_codes"]
 
 
@@ -128,7 +131,9 @@ def test_stale_ohlcv_blocks_candidate():
         provider_from({"ITC": make_ohlcv(current - timedelta(days=3))}),
     )
     assert row["classification"] == BLOCK
+    assert row["promotable"] is False
     assert "DATA_STALE" in row["reason_codes"]
+    assert "PROMOTION_BLOCKED_STALE_DATA" in row["reason_codes"]
 
 
 def test_sell_exit_orders_are_reported_not_converted_to_buy():

@@ -6,6 +6,8 @@ Use `research/data_freshness_guard.py` for reusable checks:
 
 - `get_latest_available_date(symbol, data_source, cache_path)` returns the latest OHLCV date for one symbol.
 - `compare_to_status_date(latest_date, status_date, max_allowed_lag_trading_days=1)` flags missing or stale data against a report/status date.
+- `standard_freshness_result(latest_data_date, as_of_date, ...)` returns the promotion-gate schema: `freshness_status`, `latest_data_date`, `as_of_date`, `max_allowed_lag_days`, `is_trading_day_assumed`, `promotable`, and `reason_codes`.
+- `not_promotable_label(result)` returns `NOT_PROMOTABLE_DUE_TO_STALE_DATA` when a report must not support promotion language.
 - `summarize_freshness(symbols, status_date)` creates a table with `symbol`, `status_date`, `latest_available_date`, `lag_days`, `stale_data`, `missing_data`, and forward-window availability.
 - `format_markdown_freshness_section(summary)` renders the freshness table for research reports.
 
@@ -24,6 +26,8 @@ The rollout classifies files as `DAILY_MARKET_DATA`, `WEEKLY_RESEARCH`, `MONTHLY
 ## Conservative Rule
 
 Stale data must force a conservative recommendation. A report may keep collecting evidence, but it should not promote a guard, strategy, or execution rule when the symbols being evaluated have stale or missing OHLCV data.
+
+Any stale, missing, unknown, weekend/holiday ambiguous, report-only, or point-in-time unsafe chain must be marked `NOT_PROMOTABLE_DUE_TO_STALE_DATA` with `PROMOTION_BLOCKED_STALE_DATA` and `REPORT_ONLY_NOT_PROMOTABLE` reason codes.
 
 No strategy promotion should happen when forward windows are unavailable. If 5D, 10D, or 20D forward behavior cannot be measured because the cache ends before or near the status date, the report should use a defensive label such as `KEEP_SHADOW_MODE_DATA_STALE`.
 
