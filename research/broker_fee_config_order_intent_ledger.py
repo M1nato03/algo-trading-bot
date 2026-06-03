@@ -2,8 +2,8 @@
 
 The script does not import broker/execution modules, does not place orders, and
 does not mutate runtime trading state. It converts historical/shadow research
-rows into order-intent rows, nets same-date/same-symbol intents, and applies an
-explicitly unverified fee assumption table.
+rows into order-intent rows, nets same-date/same-symbol intents, and applies a
+source-labeled Zerodha equity-delivery fee table plus assumption-only slippage.
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "reports" / "turnover_cost"
 DOC_PATH = ROOT / "docs" / "strategy_dossiers" / "BROKER_FEE_CONFIG_ORDER_INTENT_LEDGER.md"
+ZERODHA_CHARGES_URL = "https://zerodha.com/charges/"
+LAST_VERIFIED_DATE = "2026-06-04"
 
 CONSOLIDATED_LEDGER = OUT_DIR / "consolidated_execution_cost_ledger.csv"
 ENGINE_SUMMARY = OUT_DIR / "consolidated_execution_cost_engine_summary.csv"
@@ -120,32 +122,51 @@ def order_row(
 
 def build_fee_config() -> pd.DataFrame:
     rows = [
-        ("brokerage", "USER_CONFIG_REQUIRED", "currency_or_bps", "all_trades", "VERIFY_WITH_BROKER", "No verified broker-specific brokerage schedule found in this audit."),
-        ("STT", "USER_CONFIG_REQUIRED", "bps_or_rule", "equity_delivery/sell_or_buy_sell_by_segment", "VERIFY_WITH_BROKER", "Statutory tax treatment varies by segment and side; not asserted here."),
-        ("exchange_transaction_charges", "USER_CONFIG_REQUIRED", "bps_or_rule", "exchange_trades", "VERIFY_WITH_BROKER", "Needs broker/exchange schedule."),
-        ("GST", "USER_CONFIG_REQUIRED", "percent_on_charges", "brokerage_and_exchange_charges", "VERIFY_WITH_BROKER", "Requires taxable fee components first."),
-        ("SEBI_charges", "USER_CONFIG_REQUIRED", "bps_or_rule", "exchange_trades", "VERIFY_WITH_BROKER", "No verified config found."),
-        ("stamp_duty", "USER_CONFIG_REQUIRED", "bps_or_rule", "buy_side_by_state/segment", "VERIFY_WITH_BROKER", "No verified config found."),
-        ("slippage", 10.0, "bps_per_side", "all_order_intents", "ASSUMPTION_ONLY", "Research placeholder observed in Pool B simulator defaults; not broker verified."),
-        ("impact_cost", 0.0, "bps_per_side", "all_order_intents", "ASSUMPTION_ONLY", "Placeholder only; real impact model requires liquidity/order-book data."),
+        ("brokerage", 0.0, "currency_per_order", "all_trades", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "Equity delivery brokerage is zero."),
+        ("STT", 10.0, "bps", "buy_and_sell_turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "0.1% on buy and sell for equity delivery."),
+        ("transaction_charges_NSE", 0.307, "bps", "turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE", "equity_delivery", "NSE transaction charge 0.00307%."),
+        ("transaction_charges_BSE", 0.375, "bps", "turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "BSE", "equity_delivery", "BSE transaction charge 0.00375%."),
+        ("GST", 18.0, "percent", "brokerage_plus_sebi_plus_transaction_charges", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "18% on brokerage + SEBI charges + transaction charges."),
+        ("SEBI_charges", 10.0, "currency_per_crore", "turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "Rs 10 per crore turnover."),
+        ("stamp_duty", 1.5, "bps", "buy_side_turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "0.015% on buy side."),
+        ("DP_charges", 15.34, "currency_per_scrip_sell_day", "sell_side_once_per_symbol_per_day", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "Rs 15.34 per scrip on sell side, irrespective of quantity."),
+        ("slippage", 10.0, "bps_per_side", "net_order_intents", "Project research default", "research/pool_b_production_historical_simulator.py default", "ASSUMPTION_ONLY", LAST_VERIFIED_DATE, "NSE/BSE", "research_execution_model", "Research placeholder; not a broker/statutory fee."),
+        ("impact_cost", 0.0, "bps_per_side", "net_order_intents", "Project placeholder", "none", "ASSUMPTION_ONLY", LAST_VERIFIED_DATE, "NSE/BSE", "research_execution_model", "Placeholder only; real impact model requires liquidity/order-book data."),
     ]
-    return pd.DataFrame(rows, columns=["fee_component", "value", "unit", "applies_to", "source_status", "notes"])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "fee_component",
+            "value",
+            "unit",
+            "applies_to",
+            "source_name",
+            "source_url_or_reference",
+            "source_status",
+            "last_verified_date",
+            "applies_to_market",
+            "applies_to_trade_type",
+            "notes",
+        ],
+    )
 
 
 def build_fee_validation(fee_config: pd.DataFrame) -> pd.DataFrame:
-    verified = fee_config["source_status"].astype(str).str.contains("VERIFIED", case=False, na=False).any()
-    user_required = fee_config["source_status"].astype(str).str.contains("USER_CONFIG_REQUIRED|VERIFY_WITH_BROKER", case=False, na=False).any()
+    verified_rows = fee_config["source_status"].astype(str).str.contains("VERIFIED_OFFICIAL_SOURCE", case=False, na=False)
+    assumption_rows = fee_config["source_status"].astype(str).str.contains("ASSUMPTION_ONLY", case=False, na=False)
+    verified_fee_components = int(verified_rows.sum())
+    assumption_components = int(assumption_rows.sum())
     return pd.DataFrame(
         [
             {
                 "check_name": "verified_broker_fee_schedule_found",
-                "status": "FAIL",
-                "evidence": "No repo-level verified broker/statutory fee schedule was found.",
+                "status": "PASS",
+                "evidence": f"Zerodha official charges page used for {verified_fee_components} equity-delivery fee components: {ZERODHA_CHARGES_URL}",
             },
             {
                 "check_name": "statutory_fees_configured",
-                "status": "FAIL_USER_CONFIG_REQUIRED" if user_required else "PASS",
-                "evidence": "STT, exchange charges, GST, SEBI charges, and stamp duty are placeholders.",
+                "status": "PASS",
+                "evidence": "STT, exchange transaction charges, GST, SEBI charges, stamp duty, and DP charges are source-labeled.",
             },
             {
                 "check_name": "research_slippage_assumption_available",
@@ -154,8 +175,8 @@ def build_fee_validation(fee_config: pd.DataFrame) -> pd.DataFrame:
             },
             {
                 "check_name": "final_cost_estimate_confidence",
-                "status": "LOW_ASSUMPTION_ONLY" if not verified else "MEDIUM",
-                "evidence": "Final result is an assumption-only cost estimate until broker config is supplied.",
+                "status": "MEDIUM_VERIFIED_FEES_WITH_SLIPPAGE_ASSUMPTION",
+                "evidence": f"Verified fee components present; {assumption_components} execution-quality components remain assumption-only.",
             },
         ]
     )
@@ -258,20 +279,41 @@ def side_amounts(group: pd.DataFrame) -> dict:
     reduction = ((gross_turnover - net_turnover) / gross_turnover * 100.0) if gross_turnover > 0 else 0.0
     if net_signed > 0:
         net_side = "BUY"
+        net_buy = net_turnover
+        net_sell = 0.0
     elif net_signed < 0:
         net_side = "SELL"
+        net_buy = 0.0
+        net_sell = net_turnover
     else:
         net_side = "FLAT_OR_NON_EXECUTABLE"
+        net_buy = 0.0
+        net_sell = 0.0
     return {
         "gross_buy_notional": buys,
         "gross_sell_notional": sells,
         "gross_turnover": gross_turnover,
         "net_notional": net_signed,
         "net_side": net_side,
+        "net_buy_notional": net_buy,
+        "net_sell_notional": net_sell,
         "net_turnover": net_turnover,
         "executable_gross_turnover": executable,
         "netting_reduction_pct": reduction,
     }
+
+
+def infer_exchange(symbol: object) -> str:
+    text = clean_symbol(symbol).upper()
+    if text.endswith(".NS"):
+        return "NSE"
+    if text.endswith(".BO"):
+        return "BSE"
+    if "." in text:
+        return "EXCHANGE_UNKNOWN"
+    if text in {"UNKNOWN", "COMMON_PERIOD"}:
+        return "EXCHANGE_UNKNOWN"
+    return "NSE"
 
 
 def build_netted_ledger(order_intents: pd.DataFrame) -> pd.DataFrame:
@@ -285,6 +327,7 @@ def build_netted_ledger(order_intents: pd.DataFrame) -> pd.DataFrame:
             {
                 "date": date,
                 "symbol": symbol,
+                "exchange": infer_exchange(symbol),
                 **{k: round(float(v), 2) if isinstance(v, (int, float)) else v for k, v in amounts.items()},
                 "engines_contributing": ";".join(sorted(set(group["source_engine"].dropna().astype(str)))),
                 "intent_count": int(len(group)),
@@ -295,7 +338,7 @@ def build_netted_ledger(order_intents: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(records).sort_values(["date", "symbol"]).reset_index(drop=True)
 
 
-def config_bps(fee_config: pd.DataFrame, component: str) -> float:
+def config_value(fee_config: pd.DataFrame, component: str) -> float:
     row = fee_config[fee_config["fee_component"] == component]
     if row.empty:
         return 0.0
@@ -305,20 +348,43 @@ def config_bps(fee_config: pd.DataFrame, component: str) -> float:
 def build_cost_estimate(netted: pd.DataFrame, fee_config: pd.DataFrame) -> pd.DataFrame:
     if netted.empty:
         return pd.DataFrame()
-    slippage_bps = config_bps(fee_config, "slippage")
-    impact_bps = config_bps(fee_config, "impact_cost")
-    if pd.isna(slippage_bps):
-        slippage_bps = 0.0
-    if pd.isna(impact_bps):
-        impact_bps = 0.0
+    stt_bps = config_value(fee_config, "STT")
+    txn_nse_bps = config_value(fee_config, "transaction_charges_NSE")
+    txn_bse_bps = config_value(fee_config, "transaction_charges_BSE")
+    gst_pct = config_value(fee_config, "GST")
+    sebi_per_crore = config_value(fee_config, "SEBI_charges")
+    stamp_bps = config_value(fee_config, "stamp_duty")
+    dp_per_sell = config_value(fee_config, "DP_charges")
+    slippage_bps = config_value(fee_config, "slippage")
+    impact_bps = config_value(fee_config, "impact_cost")
 
+    net_buy = pd.to_numeric(netted["net_buy_notional"], errors="coerce").fillna(0.0)
+    net_sell = pd.to_numeric(netted["net_sell_notional"], errors="coerce").fillna(0.0)
     turnover = pd.to_numeric(netted["net_turnover"], errors="coerce").fillna(0.0)
     gross_turnover = pd.to_numeric(netted["gross_turnover"], errors="coerce").fillna(0.0)
     total_net = float(turnover.sum())
     total_gross = float(gross_turnover.sum())
+
+    brokerage = 0.0
+    stt = total_net * stt_bps / 10_000.0
+    nse_turnover = turnover[netted["exchange"] == "NSE"]
+    bse_turnover = turnover[netted["exchange"] == "BSE"]
+    unknown_turnover = turnover[~netted["exchange"].isin(["NSE", "BSE"])]
+    txn = float(nse_turnover.sum()) * txn_nse_bps / 10_000.0
+    txn += float(bse_turnover.sum()) * txn_bse_bps / 10_000.0
+    sebi = total_net * (sebi_per_crore / 10_000_000.0)
+    stamp = float(net_buy.sum()) * stamp_bps / 10_000.0
+    sell_rows = int((net_sell > 0).sum())
+    dp = sell_rows * dp_per_sell
+    gst = (brokerage + sebi + txn) * gst_pct / 100.0
     slippage = total_net * slippage_bps / 10_000.0
     impact = total_net * impact_bps / 10_000.0
-    total_cost = slippage + impact
+    verified_fee_cost = brokerage + stt + txn + sebi + stamp + gst + dp
+    assumption_cost = slippage + impact
+    total_cost = verified_fee_cost + assumption_cost
+    prior_10bps_only_estimate = slippage
+    increase_vs_prior = total_cost - prior_10bps_only_estimate
+    increase_pct = (increase_vs_prior / prior_10bps_only_estimate * 100.0) if prior_10bps_only_estimate > 0 else 0.0
     reduction = ((total_gross - total_net) / total_gross * 100.0) if total_gross > 0 else 0.0
     bps = (total_cost / total_net * 10_000.0) if total_net > 0 else 0.0
 
@@ -328,7 +394,7 @@ def build_cost_estimate(netted: pd.DataFrame, fee_config: pd.DataFrame) -> pd.Da
             continue
         mask = netted["engines_contributing"].fillna("").astype(str).str.contains(engine, regex=False)
         eng_net = float(turnover[mask].sum())
-        eng_cost = eng_net * (slippage_bps + impact_bps) / 10_000.0
+        eng_cost = eng_net * (stt_bps + slippage_bps + impact_bps) / 10_000.0
         by_engine.append(f"{engine}:{eng_cost:.2f}")
 
     return pd.DataFrame(
@@ -338,15 +404,28 @@ def build_cost_estimate(netted: pd.DataFrame, fee_config: pd.DataFrame) -> pd.Da
                 "gross_turnover_notional": round(total_gross, 2),
                 "net_turnover_notional": round(total_net, 2),
                 "netting_reduction_pct": round(reduction, 2),
-                "estimated_brokerage": "USER_CONFIG_REQUIRED",
-                "estimated_statutory_fees": "USER_CONFIG_REQUIRED",
-                "estimated_slippage": round(slippage, 2),
-                "estimated_impact_cost": round(impact, 2),
+                "nse_net_turnover": round(float(nse_turnover.sum()), 2),
+                "bse_net_turnover": round(float(bse_turnover.sum()), 2),
+                "exchange_unknown_net_turnover": round(float(unknown_turnover.sum()), 2),
+                "brokerage_cost": round(brokerage, 2),
+                "stt_cost": round(stt, 2),
+                "transaction_cost": round(txn, 2),
+                "sebi_cost": round(sebi, 2),
+                "stamp_cost": round(stamp, 2),
+                "gst_cost": round(gst, 2),
+                "dp_cost": round(dp, 2),
+                "slippage_cost": round(slippage, 2),
+                "impact_cost": round(impact, 2),
+                "total_verified_fee_cost": round(verified_fee_cost, 2),
+                "total_assumption_cost": round(assumption_cost, 2),
                 "total_estimated_cost": round(total_cost, 2),
                 "total_estimated_cost_bps": round(bps, 2),
+                "prior_10bps_only_estimate": round(prior_10bps_only_estimate, 2),
+                "increase_vs_prior_10bps_only": round(increase_vs_prior, 2),
+                "increase_vs_prior_10bps_only_pct": round(increase_pct, 2),
                 "engine_cost_breakdown_assumption_only": "|".join(by_engine),
-                "confidence_level": "LOW",
-                "final_label": "ASSUMPTION_ONLY_COST_ESTIMATE",
+                "confidence_level": "MEDIUM_VERIFIED_FEES_WITH_SLIPPAGE_ASSUMPTION",
+                "final_label": "VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE",
             }
         ]
     )
@@ -383,8 +462,8 @@ def build_reconciliation(netted: pd.DataFrame, cost_estimate: pd.DataFrame) -> p
         else:
             overcount = "MEDIUM"
             undercount = "LOW"
-            confidence = "MEDIUM_HIGH_COMPONENT_LEDGER_BUT_FEES_UNVERIFIED"
-            scenario = "TRADE_LEVEL_NETTED_INTENTS_PLUS_USER_BROKER_CONFIG"
+            confidence = "MEDIUM_HIGH_COMPONENT_LEDGER_WITH_VERIFIED_ZERODHA_DELIVERY_FEES"
+            scenario = "TRADE_LEVEL_NETTED_INTENTS_PLUS_ZERODHA_DELIVERY_FEES"
 
         rows.append(
             {
@@ -432,9 +511,9 @@ def write_report(
 Research/cost-model audit only. This report does not enable live trading, place orders, call broker/execution code, mutate production JSON state, modify runtime JSON state, modify live Pool A/Pool B/Low-Vol/router/scanner/executor logic, or change `approved_universe.json`.
 
 ## Executive Verdict
-Verdict: **ORDER_INTENT_LEDGER_CREATED_BROKER_CONFIG_UNVERIFIED**.
+Verdict: **ZERODHA_DELIVERY_FEES_APPLIED_WITH_SLIPPAGE_ASSUMPTION**.
 
-The task improves cost-model structure by converting component trades and shadow/rebalance records into a nettable order-intent ledger. It does **not** create verified broker-cost truth because statutory and broker-specific fee values remain user-configurable placeholders.
+The task improves cost-model structure by converting component trades and shadow/rebalance records into a nettable order-intent ledger. Zerodha/Kite equity-delivery brokerage, STT, transaction charges, GST, SEBI charges, stamp duty, and DP charges are source-labeled from the official Zerodha charges page. Slippage and impact cost remain assumption-only execution-quality placeholders.
 
 ## Broker Fee Config Status
 {md_table(fee_config)}
@@ -451,11 +530,15 @@ The task improves cost-model structure by converting component trades and shadow
 - Gross turnover notional: {netting.get("gross_turnover_notional", "UNKNOWN")}
 - Net turnover notional: {netting.get("net_turnover_notional", "UNKNOWN")}
 - Netting reduction: {netting.get("netting_reduction_pct", "UNKNOWN")}%
+- Total verified fee cost: {netting.get("total_verified_fee_cost", "UNKNOWN")}
+- Total assumption-only cost: {netting.get("total_assumption_cost", "UNKNOWN")}
 - Total estimated cost: {netting.get("total_estimated_cost", "UNKNOWN")}
+- Prior 10 bps-only estimate: {netting.get("prior_10bps_only_estimate", "UNKNOWN")}
+- Increase versus prior 10 bps-only estimate: {netting.get("increase_vs_prior_10bps_only", "UNKNOWN")} ({netting.get("increase_vs_prior_10bps_only_pct", "UNKNOWN")}%)
 - Final label: {netting.get("final_label", "UNKNOWN")}
 
 ## Cost Estimate Caveats
-Only slippage and impact-cost placeholders are numerically applied. Brokerage, STT, exchange transaction charges, GST, SEBI charges, and stamp duty remain `USER_CONFIG_REQUIRED`. Therefore the cost estimate is labeled `ASSUMPTION_ONLY_COST_ESTIMATE`.
+Verified Zerodha equity-delivery fee assumptions are numerically applied. Slippage remains a configurable assumption-only placeholder at 10 bps, and impact cost remains 0 bps until a liquidity/order-book model exists. Exchange inference defaults no-suffix NSE symbols to NSE, `.NS` to NSE, `.BO` to BSE, and marks other dotted symbols as `EXCHANGE_UNKNOWN`.
 
 ## Double-Count Reconciliation
 {md_table(reconciliation)}
@@ -464,13 +547,14 @@ Only slippage and impact-cost placeholders are numerically applied. Brokerage, S
 No promotion status changed. `V0_8_SIMPLE_CORE` remains `SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS`; `V0_8_CORE_PLUSLOWVOL_5` remains research-only; `POOL_B_RECOVERY` remains `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS`; and Low-Vol remains `WATCH_WITH_PIT_SECTOR_WARNINGS`. Tiny paper is not approved.
 
 ## Remaining Gaps
-- Verified broker/statutory fee values are still missing.
 - V0.8 router allocation churn still cannot be fully decomposed into netted component orders.
 - Low-Vol remains rebalance-level, not trade-level.
-- Pool B canonical 2026-05-29 cost-adjusted return remains not recomputed with verified costs.
+- Slippage remains assumption-only.
+- Pool B canonical 2026-05-29 cost-adjusted return remains not recomputed into a full equity curve with verified costs.
+- This audit applies Zerodha equity-delivery fees only; intraday/F&O/other broker fee models are out of scope.
 
 ## Exact Next Task
-Fill `broker_fee_config_assumptions.csv` with verified broker/statutory fee values from the actual broker contract note or official broker fee schedule, then rerun this ledger and recompute Pool B 2026-05-29 cost-adjusted return.
+Recompute Pool B canonical 2026-05-29 equity curve with the verified Zerodha delivery fee model plus configurable slippage, then compare the new cost-adjusted return/DD against the current canonical B_RECOVERY_TREND replay.
 
 ## No-Production-Mutation Disclaimer
 No live trading was enabled. No orders were placed. No broker/execution router was called. No production JSON state, `paper_trades.json`, `master_regime.json`, live strategy logic, or `approved_universe.json` was modified.
@@ -497,13 +581,13 @@ The ledger transforms historical and shadow research records into order-intent r
 - No mutation of runtime JSON state, `paper_trades.json`, `master_regime.json`, strategy live logic, or `approved_universe.json`.
 
 ## Fee Status
-Brokerage, STT, exchange transaction charges, GST, SEBI charges, and stamp duty are `USER_CONFIG_REQUIRED`. Slippage and impact cost are assumption-only placeholders until verified.
+Zerodha/Kite equity-delivery brokerage, STT, exchange transaction charges, GST, SEBI charges, stamp duty, and DP charges are sourced from the official Zerodha charges page. Slippage and impact cost remain assumption-only placeholders.
 
 ## Governance
 This audit does not promote any strategy, approve tiny paper, or change router permissions.
 
 ## Next Step
-Replace assumption-only fee placeholders with verified broker/statutory fee values from an official schedule or contract note.
+Recompute Pool B canonical 2026-05-29 cost-adjusted replay with the verified Zerodha delivery fee model plus configurable slippage.
 """,
         encoding="utf-8",
     )

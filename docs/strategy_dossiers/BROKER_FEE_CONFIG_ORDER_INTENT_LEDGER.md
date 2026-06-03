@@ -12,10 +12,10 @@ The ledger transforms historical and shadow research records into order-intent r
 - No mutation of runtime JSON state, `paper_trades.json`, `master_regime.json`, strategy live logic, or `approved_universe.json`.
 
 ## Fee Status
-Brokerage, STT, exchange transaction charges, GST, SEBI charges, and stamp duty are `USER_CONFIG_REQUIRED`. Slippage and impact cost are assumption-only placeholders until verified.
+Zerodha/Kite equity-delivery brokerage, STT, exchange transaction charges, GST, SEBI charges, stamp duty, and DP charges are sourced from the official Zerodha charges page. Slippage and impact cost remain assumption-only placeholders.
 
 ## Governance
 This audit does not promote any strategy, approve tiny paper, or change router permissions.
 
 ## Next Step
-Replace assumption-only fee placeholders with verified broker/statutory fee values from an official schedule or contract note.
+Recompute Pool B canonical 2026-05-29 cost-adjusted replay with the verified Zerodha delivery fee model plus configurable slippage.
