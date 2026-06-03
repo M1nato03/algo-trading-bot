@@ -255,17 +255,17 @@ jobs:
 
           git status --short
 
+          # Explicit allowlist of tracked state files to update
           for path in \
-            *.json \
-            *.txt \
-            daily_bot_ci_report.md \
-            daily_bot_ci_report.json \
-            reports/pre_execution/pre_execution_validation.json \
-            reports/pre_execution/pre_execution_validation.csv \
-            reports/pre_execution/pre_execution_validation_report.md \
-            archive/pool_a_daily_trade_sheet.json; do
+            paper_trades.json \
+            master_regime.json \
+            archive/pool_a_daily_trade_sheet.json \
+            pool_b_history.json \
+            pool_b_analytics.json \
+            dip_buyer_status.json \
+            dip_buyer_trades.json; do
             if [ -e "$path" ]; then
-              git add -f "$path"
+              git add -u "$path"
             fi
           done
 
