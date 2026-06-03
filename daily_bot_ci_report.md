@@ -1,6 +1,6 @@
 # Daily Paper Bot CI Report
 
-- Generated: `2026-06-02T13:07:17+00:00`
+- Generated: `2026-06-03T09:54:33+00:00`
 - Overall status: `WARN`
 - Exit code: `0`
 - Trading mode: `paper`
@@ -12,11 +12,11 @@
 | Stage | Status | Critical | Duration | Message |
 | --- | --- | --- | ---: | --- |
 | Environment and safety gates | `WARN` | False | 0.00s | safety env configured; optional secret(s) missing: TELEGRAM_CHAT_ID |
-| Sentiment engine | `PASS` | False | 38.97s | sentiment engine completed |
+| Sentiment engine | `PASS` | False | 43.21s | sentiment engine completed |
 | State validation | `PASS` | True | 0.01s | state validation passed |
-| Pool B scanner | `PASS` | True | 76.47s | Pool B scanner completed |
-| Pool A daily scanner | `PASS` | True | 7.52s | Pool A scanner completed |
-| Pre-execution stale-signal validator | `WARN` | True | 3.22s | pre-execution validator blocked one or more scanner candidates |
+| Pool B scanner | `PASS` | True | 53.12s | Pool B scanner completed |
+| Pool A daily scanner | `PASS` | True | 7.84s | Pool A scanner completed |
+| Pre-execution stale-signal validator | `WARN` | True | 0.98s | pre-execution validator blocked one or more scanner candidates |
 
 ## Tracebacks
 
