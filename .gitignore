@@ -1,5 +1,7 @@
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc
 .env
 *.env
@@ -7,6 +9,7 @@ logs/
 data/
 models/
 data_cache/
+_runtime_conflict_backup/
 archive/finbert_model/
 archive/*.csv
 *.csv
@@ -26,19 +29,21 @@ dip_buyer_log_*.txt
 # State and Runtime files
 *.json
 !*.example.json
-!paper_trades.json
-!dip_buyer_trades.json
-!dip_buyer_status.json
-!pool_b_history.json
-!pool_b_analytics.json
-!portfolio_summary.json
-!equity_history.json
-!sentiment_scores.json
-!news_sentiment.json
-!social_sentiment.json
-!archive/pool_a_daily_trade_sheet.json
 !archive/xgboost_meta_classifier.json
 !archive/universe_metadata.json
+paper_trades.json
+master_regime.json
+approved_universe.json
+dip_buyer_trades.json
+dip_buyer_status.json
+pool_b_history.json
+pool_b_analytics.json
+portfolio_summary.json
+equity_history.json
+sentiment_scores.json
+news_sentiment.json
+social_sentiment.json
+archive/pool_a_daily_trade_sheet.json
 *.session
 *.session-journal
 
@@ -49,3 +54,6 @@ dip_buyer_log_*.txt
 # Research reports and outputs
 reports/
 !reports/.gitkeep
+reports/**/*.csv
+reports/**/*.json
+reports/**/*.md
