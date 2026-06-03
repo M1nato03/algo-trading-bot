@@ -57,3 +57,5 @@ reports/
 reports/**/*.csv
 reports/**/*.json
 reports/**/*.md
+
+validation_report.txt

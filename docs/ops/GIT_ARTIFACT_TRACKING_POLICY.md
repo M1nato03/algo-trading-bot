@@ -95,6 +95,40 @@ git restore --staged -- reports/
 git restore --staged -- paper_trades.json master_regime.json
 ```
 
+## Daily Workflow Commit Allowlist
+
+The Daily Paper Trading Bot workflow must never use broad staging commands such as:
+
+- `git add -A`
+- `git add .`
+- `git add *.json`
+- `git add *.txt`
+- `git add *.log`
+- `git add reports/`
+- `git add -f archive/pool_a_daily_trade_sheet.json`
+
+Broad staging is forbidden because it can re-track files protected by `.gitignore`, including generated reports, logs, stale scanner sheets, model binaries, parquet caches, and runtime dashboard exports.
+
+The current temporary workflow allowlist is:
+
+```bash
+git add -u -- paper_trades.json
+git add -u -- dip_buyer_trades.json
+git add -u -- master_regime.json
+```
+
+This is intentionally update-only (`git add -u`) so the workflow can update already-tracked paper-state files without introducing new ignored files. These three files remain a temporary bootstrap-state exception while the project still uses Git as the paper-state persistence layer.
+
+The workflow must run a staged-file guard before committing. If staged files include generated artifacts such as `reports/`, `*.log`, `daily_bot_ci_report.json`, `validation_report_*.json`, `archive/pool_a_daily_trade_sheet.json`, `pool_b_analytics.json`, `pool_b_history.json`, sentiment/news cache JSONs, `_runtime_conflict_backup/`, `extended_data_cache/`, `*.parquet`, or `*.pkl`, it must print:
+
+```text
+DISALLOWED_GENERATED_ARTIFACT_STAGED
+```
+
+and exit before committing or pushing.
+
+Future task: move runtime state persistence away from Git. Once a proper bootstrap/state-store design exists, remove the temporary paper-state exception and untrack `paper_trades.json`, `dip_buyer_trades.json`, and `master_regime.json`.
+
 ## Tracked Artifact Cleanup Plan
 
 Some generated artifacts may already be tracked historically. Do not remove them blindly. First list them:

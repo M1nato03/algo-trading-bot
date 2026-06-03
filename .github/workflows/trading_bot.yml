@@ -246,34 +246,43 @@ jobs:
             *.log
             archive/pool_a_daily_trade_sheet.json
 
-      - name: Commit runtime outputs
+      - name: Commit allowed state updates
         if: always()
         run: |
           set -euxo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          echo "## Git status before allowed staging"
           git status --short
 
-          # Explicit allowlist of tracked state files to update
-          for path in \
-            paper_trades.json \
-            master_regime.json \
-            archive/pool_a_daily_trade_sheet.json \
-            pool_b_history.json \
-            pool_b_analytics.json \
-            dip_buyer_status.json \
-            dip_buyer_trades.json; do
-            if [ -e "$path" ]; then
-              git add -u "$path"
-            fi
+          # Temporary Git-backed paper-state persistence.
+          # Use update-only staging so ignored/untracked runtime files are never
+          # reintroduced. Remove this allowlist after a proper bootstrap/state
+          # persistence design replaces Git as the paper-state store.
+          for path in paper_trades.json dip_buyer_trades.json master_regime.json; do
+            git add -u -- "$path"
           done
 
+          echo "## Staged files after allowed staging"
+          git diff --cached --name-only
+
+          disallowed_staged="$(
+            git diff --cached --name-only | grep -E \
+              '(^reports/|\.log$|daily_bot_ci_report\.json$|validation_report_[0-9_]+\.json$|archive/pool_a_daily_trade_sheet\.json$|pool_b_analytics\.json$|pool_b_history\.json$|dip_buyer_status\.json$|equity_history\.json$|portfolio_summary\.json$|sentiment_scores\.json$|news_sentiment\.json$|social_sentiment\.json$|news_cache\.json$|^_runtime_conflict_backup/|^extended_data_cache/|\.parquet$|\.pkl$)' \
+              || true
+          )"
+          if [ -n "$disallowed_staged" ]; then
+            echo "DISALLOWED_GENERATED_ARTIFACT_STAGED"
+            echo "$disallowed_staged"
+            exit 1
+          fi
+
           if git diff --cached --quiet; then
-            echo "No runtime changes to commit."
+            echo "No allowed state changes to commit."
             exit 0
           fi
 
-          git commit -m "Automated paper trading update"
+          git commit -m "Automated paper state update"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
