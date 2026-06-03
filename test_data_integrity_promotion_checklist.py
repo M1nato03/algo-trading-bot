@@ -11,9 +11,11 @@ from research.data_integrity_promotion_checklist import (
     WARN,
     dashboard_integrity_label,
     evaluate_integrity_schema,
+    old_pool_a_stress_evidence,
     pool_b_fake_split_like_dip_check,
     pool_b_stress_evidence,
 )
+from research.old_pool_a_survivorship_pit_stress_audit import old_pool_a_stress_promotion_status
 from research.old_pool_a_survivorship_symbol_audit import (
     POINT_IN_TIME_UNSAFE,
     SURVIVORSHIP_RISK,
@@ -218,6 +220,75 @@ def test_old_pool_a_forensics_keeps_champion_non_promotable():
     assert audit["recommended_data_integrity_status"] == FAIL
     assert audit["recommended_promotion_status"] == RESEARCH_ONLY_NOT_PROMOTABLE
     assert not findings.empty
+
+
+def test_old_pool_a_missing_pit_stress_cannot_become_cleared():
+    result = old_pool_a_stress_promotion_status(
+        pit_evidence_verdict="PARTIAL_EVIDENCE_FOUND",
+        survivorship_blocker_status="WATCH_BLOCKER",
+        stress_resilient=True,
+        static_universe_filtered=True,
+        symbol_change_resolved=False,
+        adjusted_ohlcv_resolved=False,
+        close_execution_realism_addressed=False,
+    )
+
+    assert result["promotable"] is False
+    assert result["decision"] == "PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS"
+    assert "missing_pit_universe_evidence" in result["blockers"]
+
+
+def test_old_pool_a_stress_resilience_alone_cannot_make_promotable():
+    result = old_pool_a_stress_promotion_status(
+        pit_evidence_verdict="NO_PIT_EVIDENCE_FOUND",
+        survivorship_blocker_status="WATCH_BLOCKER",
+        stress_resilient=True,
+    )
+
+    assert result["promotable"] is False
+    assert result["research_only_not_promotable"] is True
+    assert result["decision"] == "PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS"
+
+
+def test_old_pool_a_static_approved_universe_history_remains_blocker():
+    result = old_pool_a_stress_promotion_status(
+        pit_evidence_verdict="PIT_EVIDENCE_FOUND",
+        survivorship_blocker_status="CLEARED",
+        stress_resilient=True,
+        static_universe_filtered=True,
+        symbol_change_resolved=True,
+        adjusted_ohlcv_resolved=True,
+        close_execution_realism_addressed=True,
+    )
+
+    assert result["promotable"] is False
+    assert "static_approved_universe_filtered_history" in result["blockers"]
+
+
+def test_old_pool_a_may_remain_provisional_benchmark_not_production_promotable():
+    result = old_pool_a_stress_promotion_status(
+        pit_evidence_verdict="PARTIAL_EVIDENCE_FOUND",
+        survivorship_blocker_status="WATCH_BLOCKER",
+        stress_resilient=True,
+    )
+
+    assert result["decision"] == "PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS"
+    assert result["promotable"] is False
+
+
+def test_central_checklist_reads_old_pool_a_stress_output_correctly():
+    status, reasons, evidence = old_pool_a_stress_evidence(
+        {
+            "updated_old_pool_a_benchmark_recommendation": "PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS",
+            "pit_evidence_verdict": "PARTIAL_EVIDENCE_FOUND",
+            "old_pool_a_promoted": False,
+            "remaining_blockers": "missing_pit_universe_evidence|static_approved_universe_filtered_history",
+        }
+    )
+
+    assert status == FAIL
+    assert SURVIVORSHIP_BIAS_RISK in reasons
+    assert "PARTIAL_EVIDENCE_FOUND" in evidence
 
 
 def test_partial_evidence_can_warn_but_not_pass_until_all_blockers_resolved():

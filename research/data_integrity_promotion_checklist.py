@@ -35,6 +35,8 @@ OLD_POOL_A_SCORECARD = OUT_DIR / "old_pool_a_pit_evidence_scorecard.csv"
 OLD_POOL_A_MISSING_DELISTED = OUT_DIR / "old_pool_a_missing_delisted_symbol_audit.csv"
 OLD_POOL_A_FORENSICS_JSON = OUT_DIR / "old_pool_a_survivorship_symbol_audit.json"
 OLD_POOL_A_FORENSICS_CSV = OUT_DIR / "old_pool_a_survivorship_symbol_audit.csv"
+OLD_POOL_A_STRESS_SUMMARY = OUT_DIR / "old_pool_a_survivorship_pit_stress_summary.csv"
+OLD_POOL_A_STRESS_BLOCKER_UPDATE = OUT_DIR / "old_pool_a_survivorship_pit_blocker_update.csv"
 POOL_B_SUMMARY = REPORTS / "pool_b_certification" / "pool_b_pit_survivorship_summary.csv"
 POOL_B_MANUAL_REVIEW_SUMMARY = REPORTS / "pool_b_certification" / "pool_b_corporate_action_manual_review_summary.csv"
 POOL_B_BLOCKER_UPDATE = REPORTS / "pool_b_certification" / "pool_b_corporate_action_blocker_update.csv"
@@ -293,6 +295,45 @@ def pool_b_stress_evidence(
     return PASS, [], evidence
 
 
+def old_pool_a_stress_evidence(
+    stress_row: dict[str, Any] | None,
+    stress_blockers: pd.DataFrame | None = None,
+) -> tuple[str, list[str], str]:
+    """Classify Old Pool A survivorship/PIT stress evidence for promotion gating."""
+    if not stress_row:
+        return UNKNOWN, [SURVIVORSHIP_BIAS_RISK, POINT_IN_TIME_UNSAFE], "Old Pool A survivorship/PIT stress summary missing."
+    decision = str(stress_row.get("updated_old_pool_a_benchmark_recommendation", "UNKNOWN")).upper()
+    pit = str(stress_row.get("pit_evidence_verdict", "UNKNOWN")).upper()
+    promoted = str(stress_row.get("old_pool_a_promoted", "False")).lower() == "true"
+    blockers = str(stress_row.get("remaining_blockers", ""))
+    static_universe_evidence = ""
+    if stress_blockers is not None and not stress_blockers.empty:
+        rows = stress_blockers[stress_blockers.get("blocker", pd.Series(dtype=str)).astype(str).eq("PIT_universe_evidence")]
+        if not rows.empty:
+            static_universe_evidence = str(rows.iloc[0].get("evidence", ""))
+    evidence = (
+        f"stress_decision={decision}; pit_evidence={pit}; promoted={promoted}; "
+        f"remaining_blockers={blockers}; {static_universe_evidence}"
+    )
+    reasons = [
+        SURVIVORSHIP_BIAS_RISK,
+        POINT_IN_TIME_UNSAFE,
+        SYMBOL_CHANGE_RISK,
+        DELISTED_SYMBOL_RISK,
+        ADJUSTED_OHLCV_ASSUMPTION,
+        CLOSE_EXECUTION_NOT_PROVEN,
+    ]
+    if promoted:
+        reasons.append(PROMOTION_BLOCKED_DATA_INTEGRITY)
+    if "SURVIVORSHIP_WARNINGS" in decision or "WATCH_BLOCKER" in decision:
+        return FAIL, reasons, evidence
+    if pit != "PIT_EVIDENCE_FOUND":
+        return FAIL, reasons, evidence
+    if blockers and blockers.lower() not in {"none", "nan"}:
+        return FAIL, reasons, evidence
+    return PASS, [], evidence
+
+
 def first_row(df: pd.DataFrame, column: str, value: str) -> dict[str, Any] | None:
     if df.empty or column not in df.columns:
         return None
@@ -320,6 +361,8 @@ def build_evidence_context() -> dict[str, Any]:
         "old_pool_a_missing_delisted": read_csv(OLD_POOL_A_MISSING_DELISTED),
         "old_pool_a_forensics": read_json(OLD_POOL_A_FORENSICS_JSON),
         "old_pool_a_forensics_findings": read_csv(OLD_POOL_A_FORENSICS_CSV),
+        "old_pool_a_stress_summary": read_csv(OLD_POOL_A_STRESS_SUMMARY),
+        "old_pool_a_stress_blocker_update": read_csv(OLD_POOL_A_STRESS_BLOCKER_UPDATE),
         "pool_b_summary": read_csv(POOL_B_SUMMARY),
         "pool_b_manual_review_summary": read_csv(POOL_B_MANUAL_REVIEW_SUMMARY),
         "pool_b_blocker_update": read_csv(POOL_B_BLOCKER_UPDATE),
@@ -372,6 +415,7 @@ def old_pool_a_evidence(context: dict[str, Any]) -> dict[str, Any]:
     scorecard = context["old_pool_a_scorecard"]
     missing = context["old_pool_a_missing_delisted"]
     forensics = context.get("old_pool_a_forensics", {})
+    stress = context["old_pool_a_stress_summary"].iloc[0].to_dict() if not context["old_pool_a_stress_summary"].empty else {}
     forensic_pit = str(forensics.get("pit_universe_status", "")).upper()
     forensic_survivorship = str(forensics.get("survivorship_status", "")).upper()
     pit_status = scalar(scorecard, "criterion", "Universe membership PIT proof", "status", "UNKNOWN")
@@ -394,6 +438,11 @@ def old_pool_a_evidence(context: dict[str, Any]) -> dict[str, Any]:
         "forensics_universe_source_classification": forensics.get("universe_source_classification", "UNKNOWN"),
         "forensics_survivorship_status": forensics.get("survivorship_status", "UNKNOWN"),
         "forensics_pit_universe_status": forensics.get("pit_universe_status", "UNKNOWN"),
+        "stress_recommendation": stress.get("updated_old_pool_a_benchmark_recommendation", "UNKNOWN"),
+        "stress_pit_evidence_verdict": stress.get("pit_evidence_verdict", "UNKNOWN"),
+        "stress_remaining_blockers": stress.get("remaining_blockers", ""),
+        "stress_top10_removed_return_pct": stress.get("top10_removed_return_pct", ""),
+        "stress_random30_worst_return_pct": stress.get("random30_worst_return_pct", ""),
     }
 
 
@@ -432,20 +481,33 @@ def build_module_record(module: str, context: dict[str, Any]) -> dict[str, Any]:
 
     if module == "Old Pool A Champion":
         old = old_pool_a_evidence(context)
+        stress_row = context["old_pool_a_stress_summary"].iloc[0].to_dict() if not context["old_pool_a_stress_summary"].empty else None
+        stress_status, stress_reasons, stress_evidence = old_pool_a_stress_evidence(
+            stress_row,
+            context["old_pool_a_stress_blocker_update"],
+        )
         checks["point_in_time_safe"] = normalize_status(old["pit_status"])
         checks["delisted_symbol_handling"] = normalize_status(old["delisted_symbol_status"])
         checks["survivorship_bias"] = normalize_status(old["survivorship_status"])
         checks["universe_reconstruction"] = FAIL if old.get("forensics_universe_source_classification") == "STATIC_APPROVED_UNIVERSE_FILTERED_HISTORY" else WARN
+        if stress_status == FAIL:
+            checks["symbol_change_handling"] = FAIL
+            checks["delisted_symbol_handling"] = FAIL
+            checks["close_execution_realism"] = FAIL
+        extra_reasons.extend(stress_reasons)
         evidence_files.extend([
             rel(OLD_POOL_A_SUMMARY),
             rel(OLD_POOL_A_SCORECARD),
             rel(OLD_POOL_A_MISSING_DELISTED),
             rel(OLD_POOL_A_FORENSICS_JSON),
             rel(OLD_POOL_A_FORENSICS_CSV),
+            rel(OLD_POOL_A_STRESS_SUMMARY),
+            rel(OLD_POOL_A_STRESS_BLOCKER_UPDATE),
         ])
         blockers.append(
             "Old Pool A exact-replays archived OOS signals, but the parent master history is static-approved-universe filtered; PIT, delisted/symbol-change, and survivorship risks remain unresolved."
         )
+        blockers.append(f"Old Pool A survivorship/PIT stress integration: {stress_evidence}")
         next_fix = "Build or source date-by-date historical universe membership and symbol-change mapping evidence for Old Pool A."
     elif module == "Pool B Recovery":
         pool_b_row = context["pool_b_summary"].iloc[0].to_dict() if not context["pool_b_summary"].empty else None
@@ -645,6 +707,11 @@ def build_markdown_report(records: list[dict[str, Any]], gaps: list[dict[str, st
         f"- Delisted/symbol-change status: `{old_pool_a.get('delisted_symbol_status')}`",
         f"- Survivorship status: `{old_pool_a.get('survivorship_status')}`",
         f"- PIT status: `{old_pool_a.get('pit_status')}`",
+        f"- Survivorship/PIT stress recommendation: `{old_pool_a.get('stress_recommendation')}`",
+        f"- Stress PIT evidence verdict: `{old_pool_a.get('stress_pit_evidence_verdict')}`",
+        f"- Stress top-10 removal return: `{old_pool_a.get('stress_top10_removed_return_pct')}`%",
+        f"- Stress random 30% removal worst return: `{old_pool_a.get('stress_random30_worst_return_pct')}`%",
+        f"- Stress remaining blockers: `{old_pool_a.get('stress_remaining_blockers')}`",
         "- Blunt read: old walk-forward edge remains useful research evidence, but it is not promotion-safe until delisted/symbol-change representation is proven.",
         "",
         "## Pool B Corporate-Action/Split Safety",
