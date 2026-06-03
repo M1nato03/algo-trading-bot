@@ -77,8 +77,8 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: strong signal quality, promising with regime filters, not production-ready.
   - Recommended mode: research / shadow / paper-only.
 - Pool A Champion preservation plan: `docs/strategy_dossiers/POOL_A_CHAMPION_PRESERVATION_PLAN.md`
-  - Current verdict: old walk-forward engine remains the Pool A Champion until C466 or another challenger beats it on the same 2017-2026 battlefield.
-  - Recommended mode: preserve old edge, then run champion/challenger comparison.
+  - Current verdict: old walk-forward engine is `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS`, not a clean production-ready champion.
+  - Recommended mode: preserve raw Old Pool A as a historical reference, compare challengers against NIFTY, raw Old Pool A, a 20-25% haircut Old Pool A reference, and top-winner-removal stress interpretation.
 - Old Pool A Champion integration design: `docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
   - Current verdict: integrate the old champion through a research-only adapter interface before any router or dashboard execution changes.
   - Recommended next script: `research/old_pool_a_champion_adapter.py`.
@@ -95,8 +95,8 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: v0.7 is the research baseline candidate, but P0 reliability work remains before any governance-baseline promotion.
   - Recommended next step: cross-engine turnover/cost sensitivity, data freshness rollout, corporate-action guard promotion checklist, Pool B certification, HMM persistence, then v0.8.
 - Pool B current-universe governance scope: `docs/strategy_dossiers/POOL_B_CURRENT_UNIVERSE_GOVERNANCE_SCOPE.md`
-  - Current verdict: Pool B `B_RECOVERY_TREND` is fresh and corporate-action materiality is cleared, but it remains current-universe research-only WATCH with survivorship/PIT stress warnings.
-  - Permission: research reports and shadow comparison only; tiny paper needs explicit approval and stronger PIT/survivorship evidence.
+  - Current verdict: Pool B `B_RECOVERY_TREND` remains `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` and `RESEARCH_ONLY_NOT_PROMOTABLE`.
+  - Permission: research reports and shadow comparison only; no tiny paper, ACTIVE label, or router inclusion until central checklist clears all blockers.
 - Master remaining-tasks ledger: `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`
   - Current verdict: the active blocker stack is now data integrity, stale-signal prevention, source-of-truth accounting, workflow verification, and proof that shadow outputs cannot leak into execution.
   - Recommended next step: follow the ledger's exact next 20 tasks before any subscription/tooling migration or router promotion.
@@ -110,7 +110,7 @@ The current master remaining-task ledger is tracked in `docs/strategy_dossiers/M
 - Remaining P0 tasks in the master ledger: 18.
 - Remaining P1 tasks in the master ledger: 19.
 - Current cleaner shadow-baseline candidate: `V0_8_SIMPLE_CORE`, with restrictions.
-- Immediate rule: do not treat v0.7 or v0.8 as production-ready until freshness, corporate-action, source-of-truth accounting, shadow-output isolation, cost, and certification checks are complete.
+- Immediate rule: do not treat Old Pool A, Pool B, v0.7, or v0.8 as production-ready until central data-integrity/freshness checklist clearance, source-of-truth accounting, shadow-output isolation, cost, PIT/survivorship, and certification checks are complete.
 
 ## Feature Implementation Order
 
@@ -121,7 +121,7 @@ These features protect the current paper system and support the next evidence-ba
 | Feature | Status | Why It Is P0 |
 |---|---|---|
 | Strategy health monitor / router governance | existing | Prevents stale or underperforming engines from quietly receiving allocation forever and gives the router explicit promotion/demotion rules. |
-| Pool A Champion preservation / old edge migration | existing (research/design) | Freezes the old walk-forward engine as champion and prevents unproven C466/router changes from destroying the proven edge. |
+| Pool A Champion preservation / old edge migration | existing (research/design) | Preserves raw Old Pool A as a provisional benchmark with survivorship/PIT warnings and prevents unproven C466/router changes from destroying known reference behavior. |
 | Old Pool A Champion adapter interface | existing (research) | Converts the old champion into normalized candidate decisions without changing production execution. |
 | Pool A legacy momentum rotation | existing | Must remain available for champion/challenger comparison. |
 | Pool A defensive Gold/Debt rotation | existing | Core capital-preservation behavior. |

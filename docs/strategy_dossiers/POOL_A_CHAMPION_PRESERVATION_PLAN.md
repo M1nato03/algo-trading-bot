@@ -4,11 +4,21 @@
 
 This document defines how the old Quant Sniper v8 walk-forward engine should be preserved or migrated into the new multi-model architecture without destroying its edge.
 
+## 2026-06-03 Governance Update
+
+The old walk-forward engine is no longer described as a clean production-ready champion. After the survivorship/PIT stress audit, its label is:
+
+`PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS`
+
+Raw Old Pool A remains useful as a historical reference and challenger benchmark, but central data-integrity status remains `FAIL / RESEARCH_ONLY_NOT_PROMOTABLE` because PIT evidence is partial, survivorship is a WATCH blocker, and symbol-change/delisted evidence is still blocking.
+
+Future reports must compare new strategies against NIFTY, raw Old Pool A, Old Pool A with a 20-25% survivorship haircut, and Old Pool A top-winner-removal stress interpretation.
+
 The key rule is simple:
 
 **POOL_A_CHAMPION is the best proven bull/momentum engine. It is not automatically C466.**
 
-As of this plan, the old walk-forward engine remains the Pool A Champion because it is the strongest proven reference over the 2017-2026 daily walk-forward battlefield:
+As of this update, the old walk-forward engine remains the provisional Pool A benchmark because it is the strongest available historical reference over the 2017-2026 daily walk-forward battlefield, not because it is production-clean:
 
 | Metric | Old Walk-Forward Engine |
 |---|---:|
@@ -82,7 +92,7 @@ Current status:
 
 | Engine | Status | Reason |
 |---|---|---|
-| Old walk-forward engine | Champion | Proven 2017-2026 daily walk-forward reference. |
+| Old walk-forward engine | Provisional benchmark with survivorship/PIT warnings | Strongest 2017-2026 historical reference, but not production-promotable until PIT/symbol-lineage/integrity blockers clear. |
 | C466 breakout engine | Challenger | Strong research, not yet proven better on same battlefield. |
 | C466 + regime filters | Challenger | Promising, but still needs apples-to-apples comparison. |
 | Sector rotation | Complement | Choppy-market support model, not Pool A replacement. |
@@ -202,9 +212,9 @@ Required metrics:
 
 ## 9. Final Verdict
 
-The old walk-forward engine remains the Pool A Champion.
+The old walk-forward engine remains the provisional Pool A benchmark, not a clean production-ready champion.
 
-C466 is a serious challenger, but it must earn promotion. The new multi-model architecture should preserve the old champion's selectivity, sizing, exits, and validation discipline while testing whether C466, Pool B, Sector Rotation, and the Defensive Sleeve improve the full portfolio.
+C466 is a serious challenger, but it must earn promotion. The new multi-model architecture should preserve the old engine's selectivity, sizing, exits, and validation discipline while testing whether C466, Pool B, Sector Rotation, and the Defensive Sleeve improve the full portfolio under the benchmark governance policy.
 
 The next implementation task is:
 

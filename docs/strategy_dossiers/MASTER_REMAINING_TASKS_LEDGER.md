@@ -46,9 +46,9 @@ Backlog files checked:
 
 | System | Current status | Evidence | Main caveat / blocker |
 |---|---:|---|---|
-| Old Pool A Champion | `ACTIVE_REFERENCE` / preserved champion | `reports/pool_a_champion_comparison/pool_a_comparison_report.md`, `reports/full_system_replay/full_system_v0_8_simple_core_hardening_report.md` | Still needs final survivorship/delisted-symbol evidence and promotion-grade data guard before becoming router substrate. |
+| Old Pool A Champion | `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS` | `reports/data_integrity/old_pool_a_survivorship_pit_stress_report.md`, `reports/data_integrity/data_integrity_promotion_checklist.md` | Raw Old Pool A is historical reference only. PIT evidence is partial, survivorship is WATCH_BLOCKER, symbol-change/delisted evidence is BLOCKING, and central checklist remains FAIL / RESEARCH_ONLY_NOT_PROMOTABLE. |
 | C466 Challenger | `RESEARCH_ONLY` | `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | Better drawdown than champion but far weaker return; not a replacement. |
-| Pool B Recovery | `WATCH_CONTINUE` | `docs/strategy_dossiers/POOL_B_RECOVERY_CERTIFICATION_AUDIT.md` | `B_RECOVERY_TREND` not production-certified; current-universe, corporate-action, stale-data, and exit-policy caveats remain. |
+| Pool B Recovery | `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` | `docs/strategy_dossiers/POOL_B_RECOVERY_CERTIFICATION_AUDIT.md`, `reports/data_integrity/data_integrity_promotion_checklist.md` | `B_RECOVERY_TREND` remains RESEARCH_ONLY_NOT_PROMOTABLE; PIT/current-universe/default-variant/corporate-action/close-execution blockers remain. |
 | Defensive Sleeve | `ACTIVE_RISK_SLEEVE` | `MULTI_MODEL_ARCHITECTURE.md`, full-system replay reports | Should not be treated as cash; needs benchmark/dividend/bond-price assumptions documented in promotion gates. |
 | Low-Vol Sector Rotation | `WATCH` / research satellite | `docs/strategy_dossiers/V0_8_PROMOTION_PATH_AUDIT.md` | Adds return in v0.8 research, but PIT sector membership evidence is blocking. Keep out of promotion path. |
 | HMM Regime Detector | `ADVISOR_CANDIDATE` | `reports/hmm_regime/hmm_3_train_expanding_persistence_report.md`, `reports/hmm_regime/hmm_current_posture_report.md` | HMM_3_TRAIN_EXPANDING was reproduced and persisted, but still needs focused leakage/freshness checklist before paper-shadow routing. Current posture remains `RISK_OFF`. |
@@ -62,7 +62,7 @@ Backlog files checked:
 
 | # | Task | Completion evidence | Caveat |
 |---:|---|---|---|
-| 1 | Old Pool A Champion preserved as reference | `MULTI_MODEL_ARCHITECTURE.md`, `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | Router promotion still blocked by data integrity and survivorship evidence. |
+| 1 | Old Pool A preserved as provisional benchmark | `MULTI_MODEL_ARCHITECTURE.md`, `reports/data_integrity/old_pool_a_survivorship_pit_stress_report.md` | Raw result remains useful, but not clean champion or production-ready. Future reports must compare against NIFTY, raw Old Pool A, haircut Old Pool A, and top-winner-removal stress. |
 | 2 | Old Pool A vs C466 comparison | `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | C466 not a replacement. |
 | 3 | C466 challenger dossier / shadow lineage | `docs/strategy_dossiers/`, `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | Needs longer forward evidence. |
 | 4 | Breakout shadow tracker | `research/breakout_shadow_tracker.py` | Shadow only. |
@@ -199,9 +199,9 @@ P3/archive means do not spend serious project energy unless the system direction
 
 | Engine | Natural talent | Best environment | Worst environment | Current health state | Blocker | Next task | Promotion / demotion rule |
 |---|---|---|---|---|---|---|---|
-| Old Pool A Champion | Medium-term momentum with proven long OOS history | Broad bullish/rotational markets | Crash, stale data, high friction | `ACTIVE_REFERENCE` | PIT/survivorship and data guard evidence | Delisted-symbol evidence and exact cost ledger | Promote only inside guarded router; demote if cost-adjusted edge disappears. |
+| Old Pool A Champion | Medium-term momentum with long OOS history, now treated as provisional benchmark | Broad bullish/rotational markets | Crash, stale data, high friction, survivorship/PIT uncertainty | `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS` | PIT/survivorship, symbol-change/delisted, and data guard evidence | Delisted-symbol evidence, PIT universe reconstruction, and exact cost ledger | Never label production-ready while central checklist is FAIL/UNKNOWN/not promotable. |
 | C466 Challenger | Tighter drawdown breakout/momentum profile | Clean breakouts with volume confirmation | Long bull trend where old champion compounds better | `RESEARCH_ONLY` | Underperforms old champion return | Continue shadow comparison only | Promote only if it beats champion net of cost over forward window. |
-| Pool B Recovery | Dip/recovery capture | Bear/recovery transitions, mean reversion after stress | Structural downtrends, bad corporate actions, stale data | `WATCH_CONTINUE` | Certification and current-universe bias | A_BASELINE vs B_RECOVERY_TREND certification | Enable only after data/certification pass; demote if false recovery adds dominate. |
+| Pool B Recovery | Dip/recovery capture | Bear/recovery transitions, mean reversion after stress | Structural downtrends, bad corporate actions, stale data | `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` | Certification, current-universe bias, and default-variant blocker | A_BASELINE vs B_RECOVERY_TREND certification plus PIT evidence | Enable only after central checklist clears all blockers; never display as ACTIVE before then. |
 | Defensive Sleeve | Risk-off capital preservation | Stress, high vol, HMM risk-off | Strong runaway equity bull market | `ACTIVE_RISK_SLEEVE` | Benchmark/dividend assumptions | Clean defensive sleeve accounting | Keep if it reduces DD without excessive cash drag. |
 | Low-Vol Sector Rotation | Stable compounding satellite | Low-dispersion defensive sector leadership | PIT sector data uncertainty, high turnover | `WATCH` | PIT sector membership FAIL | PIT sector evidence | Promote only if PIT evidence clears; otherwise keep research-only. |
 | HMM Regime Detector | Allocation posture and recovery state detection | Clear volatility/regime transitions | Choppy false state flips | `ADVISOR_CANDIDATE` | Formal leakage/freshness checklist | HMM approval checklist | Use only as scaler/advisor; never hard bypass Strategy Health. |

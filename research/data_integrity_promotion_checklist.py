@@ -10,14 +10,30 @@ state, modify Pool A/Pool B execution, or edit approved_universe.json.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+try:
+    from research.benchmark_governance import benchmark_policy_metadata
+except Exception:
+    def benchmark_policy_metadata(checklist=None, old_pool_a_stress_summary=None):
+        return {
+            "benchmark_policy_version": "BENCHMARK_GOVERNANCE_UNAVAILABLE",
+            "old_pool_a_status": "PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS",
+            "old_pool_a_haircut_reference": "REQUIRED_20-25%_UNTIL_PIT_EVIDENCE_CLEARS",
+            "nifty_reference": "REQUIRED",
+            "data_integrity_promotable": False,
+        }
+
+
 REPORTS = ROOT / "reports"
 OUT_DIR = REPORTS / "data_integrity"
 DOC_PATH = ROOT / "docs" / "ops" / "CORPORATE_ACTION_DATA_INTEGRITY_PROMOTION_CHECKLIST.md"
@@ -661,6 +677,7 @@ def markdown_table(df: pd.DataFrame, max_rows: int | None = None) -> str:
 
 
 def module_rows_for_csv(records: list[dict[str, Any]]) -> pd.DataFrame:
+    policy = benchmark_policy_metadata()
     rows = []
     for record in records:
         row = {
@@ -673,6 +690,11 @@ def module_rows_for_csv(records: list[dict[str, Any]]) -> pd.DataFrame:
             "evidence_files": "|".join(record["evidence_files"]),
             "unresolved_blockers": " | ".join(record["unresolved_blockers"]),
             "next_required_fix": record["next_required_fix"],
+            "benchmark_policy_version": policy.get("benchmark_policy_version", ""),
+            "old_pool_a_status": policy.get("old_pool_a_status", ""),
+            "old_pool_a_haircut_reference": policy.get("old_pool_a_haircut_reference", ""),
+            "nifty_reference": policy.get("nifty_reference", ""),
+            "data_integrity_promotable": record["promotable"],
         }
         for check_name in CHECK_COLUMNS:
             row[check_name] = record["checks"].get(check_name, UNKNOWN)
@@ -684,6 +706,7 @@ def build_markdown_report(records: list[dict[str, Any]], gaps: list[dict[str, st
     summary = module_rows_for_csv(records)
     non_promotable = summary[summary["promotable"].astype(str).str.lower().ne("true")]
     fail_or_unknown = summary[summary["integrity_status"].isin([FAIL, UNKNOWN])]
+    policy = benchmark_policy_metadata(summary, pd.DataFrame([old_pool_a]))
     lines = [
         "# Data Integrity Promotion Checklist",
         "",
@@ -694,6 +717,13 @@ def build_markdown_report(records: list[dict[str, Any]], gaps: list[dict[str, st
         f"- Non-promotable modules: `{len(non_promotable)}`",
         f"- FAIL/UNKNOWN modules: `{len(fail_or_unknown)}`",
         "- No strategy is marked production-ready from uncertain data.",
+        "",
+        "## Benchmark Governance Metadata",
+        f"- benchmark_policy_version: `{policy.get('benchmark_policy_version')}`",
+        f"- nifty_reference: `{policy.get('nifty_reference')}`",
+        f"- old_pool_a_status: `{old_pool_a.get('stress_recommendation', policy.get('old_pool_a_status'))}`",
+        f"- old_pool_a_haircut_reference: `{policy.get('old_pool_a_haircut_reference')}`",
+        f"- data_integrity_promotable: `{policy.get('data_integrity_promotable')}`",
         "",
         "## Module-Level Status",
         markdown_table(summary[["module", "integrity_status", "promotable", "module_status_label", "reason_codes", "next_required_fix"]]),
@@ -806,10 +836,15 @@ def write_outputs(records: list[dict[str, Any]], gaps: list[dict[str, str]], con
         "stress_status": pool_b_stress_status,
         "stress_evidence": pool_b_stress_detail,
     }
+    benchmark_meta = benchmark_policy_metadata(
+        module_rows_for_csv(records),
+        context.get("old_pool_a_stress_summary"),
+    )
 
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "schema_version": "2026-06-02",
+        "benchmark_governance": benchmark_meta,
         "safety": {
             "live_trading_enabled": False,
             "broker_execution_called": False,

@@ -2,7 +2,7 @@
 
 This document defines the model families inside the algorithmic trading system, their interactions, their data requirements, and their current implementation status.
 
-Historical P0/P1 remaining work is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`. The current master remaining-tasks ledger is `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`. The cleaner current shadow-baseline candidate is `V0_8_SIMPLE_CORE`, but it remains restricted to shadow/research until freshness, corporate-action, source-of-truth accounting, shadow-output isolation, cost, HMM, and Pool B certification checks are complete.
+Historical P0/P1 remaining work is tracked in `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`. The current master remaining-tasks ledger is `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`. Benchmark governance is defined in `docs/ops/BENCHMARK_GOVERNANCE_POLICY.md`. The cleaner current shadow-baseline candidate is `V0_8_SIMPLE_CORE`, but it remains restricted to shadow/research until freshness, corporate-action, PIT/survivorship, source-of-truth accounting, shadow-output isolation, cost, HMM, and Pool B certification checks are complete.
 
 ## System Interaction Flow
 
@@ -24,25 +24,25 @@ Data (Price, Fundamentals, Sentiment)
 
 ### 0. Pool A Champion / Bull-Momentum Engine
 **Role:** Allocate Pool A risk capital to the best proven bull/momentum engine.
-- **Current Champion:** Old Quant Sniper v8 walk-forward engine.
+- **Current benchmark label:** `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS` for the Old Quant Sniper v8 walk-forward engine.
 - **Current Challenger:** Config 466 breakout engine and any C466 variants.
-- **Definition:** Pool A Champion is the best proven bull/momentum engine. It is **not automatically C466**.
+- **Definition:** Pool A Champion is now a governance role, not a clean production label. Old Pool A remains the provisional benchmark, not a production-ready champion.
 - **Evidence Standard:** A challenger must beat the old walk-forward engine on the same 2017-2026 battlefield with identical costs, benchmark, drawdown, and trade reporting.
 - **Strategy Dossier:** `docs/strategy_dossiers/POOL_A_CHAMPION_PRESERVATION_PLAN.md`
 - **Integration Design:** `docs/strategy_dossiers/OLD_POOL_A_CHAMPION_INTEGRATION_DESIGN.md`
 - **Health Governance:** `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`
 - **Preserve:** ranked probability entries, SMA200-aware probability gates, ATR risk sizing, max position/capital caps, volume veto, hard TP/SL/time exits, and walk-forward discipline.
-- **Can affect execution:** **Paper/Champion Reference** until a challenger is promoted by evidence.
+- **Can affect execution:** **Historical/provisional benchmark reference only** until central data-integrity checklist blockers clear. New reports must compare against NIFTY, raw Old Pool A, Old Pool A with a 20-25% survivorship haircut, and top-winner-removal stress interpretation.
 - **Future:** Build `research/old_pool_a_champion_adapter.py` so the old champion can emit a normalized research-only interface before any router integration.
 
 ### 1. Pool B Dip-Buying Model
 **Role:** Accumulate fundamentally strong, oversold stocks during broad market or sector-specific weakness.
 - **Inputs:** Broad market regime, sector breadth, stock-level distance from SMA200, RSI.
 - **Outputs:** T1/T2/T3 entry signals, candidate ranking.
-- **Current governance scope:** `B_RECOVERY_TREND` is canonical research replay but remains current-universe-derived WATCH with survivorship/PIT stress warnings. Research reports and shadow comparison are allowed; tiny paper requires explicit approval and stronger PIT/survivorship evidence; real paper, ACTIVE allocation, and V0.8 Simple Core inclusion are blocked.
+- **Current governance scope:** `B_RECOVERY_TREND` is canonical research replay but remains `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` and `RESEARCH_ONLY_NOT_PROMOTABLE`. Research reports and shadow comparison are allowed; tiny paper, real paper, ACTIVE allocation, and V0.8 Simple Core inclusion are blocked until the central checklist clears freshness, PIT/survivorship, corporate-action, close-execution, and default-variant blockers.
 - **Current Status:** Whole-market BEAR activation operational. Ranking and Emergency Vault rules implemented.
 - **Risks:** Over-concentration in a collapsing sector and falling-knife risk.
-- **Can affect execution:** **Paper/Production** for the current whole-market version.
+- **Can affect execution:** **Runtime/reporting only under existing safe paper context; not ACTIVE promotion and not router substrate** until central checklist clearance.
 - **Future:** Sector-level activation via `sector_breadth_diagnostics.py`, volatility-aware tranche sizing, and exposure caps.
 
 ### 2. Breakout Momentum Model

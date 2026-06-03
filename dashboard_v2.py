@@ -35,6 +35,33 @@ except Exception:
 from runtime_utils import configure_utf8, safe_load_json, safe_write_json
 from pool_a_trade_sheet_safety import diagnostic_block_reason, is_diagnostic_trade_sheet
 try:
+    from research.benchmark_governance import (
+        BENCHMARK_POLICY_VERSION,
+        actionable_dashboard_orders_from_trade_sheet,
+        benchmark_policy_metadata,
+        dashboard_governance_snapshot,
+    )
+except Exception:
+    BENCHMARK_POLICY_VERSION = "BENCHMARK_GOVERNANCE_UNAVAILABLE"
+
+    def actionable_dashboard_orders_from_trade_sheet(payload):
+        return []
+
+    def benchmark_policy_metadata(checklist=None, old_pool_a_stress_summary=None):
+        return {
+            "benchmark_policy_version": BENCHMARK_POLICY_VERSION,
+            "data_integrity_promotable": False,
+        }
+
+    def dashboard_governance_snapshot(checklist=None, old_pool_a_stress_summary=None, pool_b_stress_summary=None):
+        return {
+            "benchmark_policy_version": BENCHMARK_POLICY_VERSION,
+            "old_pool_a_dashboard_label": "DATA_INTEGRITY_UNKNOWN | RESEARCH_ONLY_NOT_PROMOTABLE",
+            "pool_b_dashboard_label": "DATA_INTEGRITY_UNKNOWN | RESEARCH_ONLY_NOT_PROMOTABLE",
+            "all_major_modules_promotable": False,
+            "required_benchmark_set": ["NIFTY", "RAW_OLD_POOL_A", "HAIRCUT_OLD_POOL_A"],
+        }
+try:
     from research.data_freshness_guard import NOT_PROMOTABLE_DUE_TO_STALE_DATA, standard_freshness_result
 except Exception:
     NOT_PROMOTABLE_DUE_TO_STALE_DATA = "NOT_PROMOTABLE_DUE_TO_STALE_DATA"
@@ -754,6 +781,24 @@ v08_shadow_report_text, v08_shadow_report_err = safe_read_text(
 )
 v08_shadow_decision_path = os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_decision.json")
 v08_shadow_decision = load_json(v08_shadow_decision_path)
+dashboard_integrity_checklist_df, dashboard_integrity_checklist_err = safe_read_csv(
+    os.path.join(BASE, "reports", "data_integrity", "data_integrity_promotion_checklist.csv")
+)
+dashboard_old_pool_a_stress_df, dashboard_old_pool_a_stress_err = safe_read_csv(
+    os.path.join(BASE, "reports", "data_integrity", "old_pool_a_survivorship_pit_stress_summary.csv")
+)
+dashboard_pool_b_stress_df, dashboard_pool_b_stress_err = safe_read_csv(
+    os.path.join(BASE, "reports", "pool_b_certification", "pool_b_survivorship_pit_stress_summary.csv")
+)
+dashboard_governance = dashboard_governance_snapshot(
+    dashboard_integrity_checklist_df,
+    dashboard_old_pool_a_stress_df,
+    dashboard_pool_b_stress_df,
+)
+dashboard_benchmark_policy = benchmark_policy_metadata(
+    dashboard_integrity_checklist_df,
+    dashboard_old_pool_a_stress_df,
+)
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -928,6 +973,19 @@ st.markdown(f"""
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 2 — PORTFOLIO OVERVIEW (3 cards)
 # ═══════════════════════════════════════════════════════════════════════════════
+
+if not dashboard_governance.get("all_major_modules_promotable", False):
+    st.warning(
+        "Benchmark governance: Old Pool A is a provisional benchmark with survivorship/PIT warnings, "
+        "Pool B is WATCH with survivorship/PIT stress warnings, and central data-integrity checks "
+        "currently block production-promotion labels."
+    )
+    st.caption(
+        f"Policy={dashboard_governance.get('benchmark_policy_version', BENCHMARK_POLICY_VERSION)} | "
+        f"Old Pool A={dashboard_governance.get('old_pool_a_dashboard_label')} | "
+        f"Pool B={dashboard_governance.get('pool_b_dashboard_label')} | "
+        f"Required benchmarks={', '.join(dashboard_governance.get('required_benchmark_set', []))}"
+    )
 
 st.markdown('<div class="section-title">📊 Portfolio Overview</div>', unsafe_allow_html=True)
 
@@ -1477,6 +1535,7 @@ with c3:
             Return: <span class="{pool_b_pnl_class}">{fmt_pct(pool_b_return)}</span>
             &nbsp;|&nbsp; Win Rate: {dip_status.get('win_rate_pct', 0):.0f}%
             <br><span class="muted">Source: RUNTIME_POOL_ACCOUNTING, separate from paper_trades.json</span>
+            <br><span class="orange">{dashboard_governance.get('pool_b_dashboard_label')}</span>
         </div>
         <div style="margin-top:14px;display:flex;gap:20px;">
             <div>
@@ -1640,6 +1699,7 @@ with v08_cols_1[3]:
     st.metric("Old Pool A", display_weight_or_label(v08_old_pool_a_alloc))
 with v08_cols_1[4]:
     st.metric("Defensive", display_weight_or_label(v08_defensive_alloc))
+st.caption(f"Old Pool A benchmark governance: {dashboard_governance.get('old_pool_a_dashboard_label')}")
 
 v08_cols_2 = st.columns(5)
 with v08_cols_2[0]:
@@ -1973,7 +2033,7 @@ with tab2:
         diagnostic_sheet = is_diagnostic_trade_sheet(pool_a_ai_sheet)
         raw_buy_orders = pool_a_ai_sheet.get("buy_orders_for_tomorrow", [])
         raw_exit_orders = pool_a_ai_sheet.get("exit_orders_for_tomorrow", [])
-        buy_orders = [] if diagnostic_sheet else raw_buy_orders
+        buy_orders = actionable_dashboard_orders_from_trade_sheet(pool_a_ai_sheet)
         exit_orders = [] if diagnostic_sheet else raw_exit_orders
         top_signals = pool_a_ai_sheet.get("top_signals", [])
         max_positions = pool_a_ai_sheet.get("max_positions", 10)
