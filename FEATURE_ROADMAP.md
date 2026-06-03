@@ -94,6 +94,9 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
 - P0/P1 remaining roadmap audit: `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`
   - Current verdict: v0.7 is the research baseline candidate, but P0 reliability work remains before any governance-baseline promotion.
   - Recommended next step: cross-engine turnover/cost sensitivity, data freshness rollout, corporate-action guard promotion checklist, Pool B certification, HMM persistence, then v0.8.
+- Pool B current-universe governance scope: `docs/strategy_dossiers/POOL_B_CURRENT_UNIVERSE_GOVERNANCE_SCOPE.md`
+  - Current verdict: Pool B `B_RECOVERY_TREND` is fresh and corporate-action materiality is cleared, but it remains current-universe research-only WATCH with survivorship/PIT stress warnings.
+  - Permission: research reports and shadow comparison only; tiny paper needs explicit approval and stronger PIT/survivorship evidence.
 - Master remaining-tasks ledger: `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`
   - Current verdict: the active blocker stack is now data integrity, stale-signal prevention, source-of-truth accounting, workflow verification, and proof that shadow outputs cannot leak into execution.
   - Recommended next step: follow the ledger's exact next 20 tasks before any subscription/tooling migration or router promotion.
@@ -149,6 +152,7 @@ Near action:
 2. Roll out the Data Freshness Guard across major research reports and resolve current data-quality failures. Initial rollout completed via `research/research_data_freshness_rollout.py`; current stale gates must be resolved before promotion.
 3. Create the Corporate Action/Data Guard promotion checklist before any broader router trust claim.
 4. Run the deeper Pool B production-certification pass while keeping production Pool B exits unchanged.
+   - Latest scope: Pool B remains current-universe research-only WATCH; next Pool B task is PIT universe reconstruction or explicit current-universe-only labeling.
 5. HMM_3_TRAIN_EXPANDING persistence is complete; next is a focused leakage/freshness approval checklist before using it in any paper-shadow router.
 6. Build Full System v0.8 only after the cost, freshness, corporate-action, Pool B, and HMM persistence checks.
 7. Keep all work research/paper/dry-run unless explicitly approved.

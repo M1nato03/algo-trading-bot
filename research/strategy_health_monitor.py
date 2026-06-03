@@ -53,6 +53,8 @@ CORP_GUARD_PROMOTION_SUMMARY = REPORTS / "data_integrity" / "corporate_action_da
 DATA_FRESHNESS_GATE_SUMMARY = REPORTS / "data_freshness" / "research_data_freshness_gate_summary.csv"
 CORP_GUARD_REPORT = REPORTS / "data_integrity" / "corporate_action_data_guard_report.md"
 CORP_GUARD_SNAPSHOT = REPORTS / "data_integrity" / "corporate_action_data_guard_snapshot.csv"
+POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY = REPORTS / "pool_b_certification" / "pool_b_current_universe_scope_summary.csv"
+POOL_B_SURVIVORSHIP_WARNING_LABELS = REPORTS / "pool_b_certification" / "pool_b_survivorship_warning_labels.csv"
 
 SNAPSHOT_PATH = OUTPUT_DIR / "strategy_health_snapshot.csv"
 HISTORY_PATH = OUTPUT_DIR / "strategy_health_history.csv"
@@ -337,6 +339,8 @@ def build_input_inventory() -> pd.DataFrame:
         DATA_FRESHNESS_GATE_SUMMARY,
         CORP_GUARD_REPORT,
         CORP_GUARD_SNAPSHOT,
+        POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY,
+        POOL_B_SURVIVORSHIP_WARNING_LABELS,
     ]:
         rows.append(
             {
@@ -503,6 +507,8 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     shadow_monitor = read_csv_safe(POOL_A_SHADOW_MONITOR_SUMMARY)
     corp_promotion = read_csv_safe(CORP_GUARD_PROMOTION_SUMMARY)
     freshness_summary = read_csv_safe(DATA_FRESHNESS_GATE_SUMMARY)
+    pool_b_scope_summary = read_csv_safe(POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY)
+    pool_b_warning_labels = read_csv_safe(POOL_B_SURVIVORSHIP_WARNING_LABELS)
     guard_warning, guard_tickers = latest_defensive_guard_warning()
     simple_core_readiness_row = first_row(v08_simple_core_readiness)
     pit_summary_row = first_row(old_pool_a_pit_summary)
@@ -611,6 +617,18 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     pool_b_metrics["reason_codes"].extend(pool_b_freshness_reasons)
     if not pool_b_promotable:
         pool_b_metrics["reason_codes"].append("POOL_B_STALE_WARNING")
+    pool_b_scope_row = first_row(pool_b_scope_summary)
+    if pool_b_scope_row is not None:
+        governance_status = str(pool_b_scope_row.get("governance_status", "UNKNOWN"))
+        pool_b_metrics["reason_codes"].append(f"POOL_B_GOVERNANCE_STATUS_{governance_status}")
+        reason_codes = str(pool_b_scope_row.get("reason_codes", ""))
+        pool_b_metrics["reason_codes"].extend([code for code in reason_codes.split("|") if code])
+        tiny_status = str(pool_b_scope_row.get("tiny_paper_status", "UNKNOWN"))
+        pool_b_metrics["reason_codes"].append(f"TINY_PAPER_STATUS_{tiny_status}")
+        pool_b_metrics["reason_codes"].append("V0_8_SIMPLE_CORE_INCLUSION_NOT_ALLOWED")
+    if not pool_b_warning_labels.empty and "label" in pool_b_warning_labels.columns:
+        labels = pool_b_warning_labels["label"].dropna().astype(str).tolist()
+        pool_b_metrics["reason_codes"].extend(labels)
     status, reasons = classify_health("POOL_B_RECOVERY", pool_b_metrics)
     pool_b_metrics["reason_codes"] = reasons
     pool_b_metrics["health_status"] = status
@@ -959,7 +977,7 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
         "- `HMM_REGIME_DETECTOR` remains an advisor candidate only; it cannot bypass Strategy Health Monitor and cannot hard-gate production routing.",
         "- `POOL_A_RECOVERY_SHADOW` is warning-only shadow evidence while HMM posture remains RISK_OFF.",
         "- `LOW_VOL_SECTOR_ROTATION` now has a reconstructed daily MTM curve and rebalance audit, but remains WATCH because point-in-time sector constituents, survivorship/current-universe bias, and corporate-action guard coverage are not fully certified.",
-        "- `POOL_B_RECOVERY` remains research-grade until production-faithful replay is certified.",
+        "- `POOL_B_RECOVERY` is scoped as current-universe research-only WATCH with survivorship/PIT stress warnings; tiny paper still needs explicit approval and stronger PIT evidence.",
         "- `C466_CHALLENGER` has evidence, but not champion-replacement evidence on the same battlefield.",
         "- `FUTURE_*` engines are placeholders only and intentionally remain report-only.",
         "- Freshness is based on the latest available research curves and benchmark caches, not live execution state.",

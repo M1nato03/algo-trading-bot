@@ -39,6 +39,7 @@ Data (Price, Fundamentals, Sentiment)
 **Role:** Accumulate fundamentally strong, oversold stocks during broad market or sector-specific weakness.
 - **Inputs:** Broad market regime, sector breadth, stock-level distance from SMA200, RSI.
 - **Outputs:** T1/T2/T3 entry signals, candidate ranking.
+- **Current governance scope:** `B_RECOVERY_TREND` is canonical research replay but remains current-universe-derived WATCH with survivorship/PIT stress warnings. Research reports and shadow comparison are allowed; tiny paper requires explicit approval and stronger PIT/survivorship evidence; real paper, ACTIVE allocation, and V0.8 Simple Core inclusion are blocked.
 - **Current Status:** Whole-market BEAR activation operational. Ranking and Emergency Vault rules implemented.
 - **Risks:** Over-concentration in a collapsing sector and falling-knife risk.
 - **Can affect execution:** **Paper/Production** for the current whole-market version.
