@@ -89,8 +89,8 @@ Detailed research evidence for promoted strategy candidates is tracked under `do
   - Current verdict: build Sector Rotation / Relative Strength research first.
   - Recommended mode: documentation / research-only.
 - HMM regime detector research plan: `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`
-  - Current verdict: ADVISOR_CANDIDATE, research-only. v0.7 used `HMM_3_STATE_RECOVERY_SCORE_GE_4` as a scaler, but HMM still cannot hard-gate routing or bypass Strategy Health Monitor.
-  - Recommended next step: persist HMM_3_TRAIN_EXPANDING daily state/posture curves before reconsidering that stronger candidate.
+  - Current verdict: `SHADOW_ONLY / HARD_GATE_BLOCKED` after `reports/hmm/hmm_regime_detector_validation_report.md`.
+  - Recommended next step: refresh HMM chain, clear freshness/data-integrity blockers, and rerun validation before reconsidering advisor/scaler status.
 - P0/P1 remaining roadmap audit: `docs/strategy_dossiers/P0_P1_REMAINING_ROADMAP_AUDIT.md`
   - Current verdict: v0.7 is the research baseline candidate, but P0 reliability work remains before any governance-baseline promotion.
   - Recommended next step: cross-engine turnover/cost sensitivity, data freshness rollout, corporate-action guard promotion checklist, Pool B certification, HMM persistence, then v0.8.
@@ -153,7 +153,7 @@ Near action:
 3. Create the Corporate Action/Data Guard promotion checklist before any broader router trust claim.
 4. Run the deeper Pool B production-certification pass while keeping production Pool B exits unchanged.
    - Latest scope: Pool B remains current-universe research-only WATCH; next Pool B task is PIT universe reconstruction or explicit current-universe-only labeling.
-5. HMM_3_TRAIN_EXPANDING persistence is complete; next is a focused leakage/freshness approval checklist before using it in any paper-shadow router.
+5. HMM_3_TRAIN_EXPANDING persistence and validation are complete; current role is `SHADOW_ONLY`, not advisor/scaler, because freshness/integrity/leakage/stability are not clean.
 6. Build Full System v0.8 only after the cost, freshness, corporate-action, Pool B, and HMM persistence checks.
 7. Keep all work research/paper/dry-run unless explicitly approved.
 
@@ -166,7 +166,7 @@ New research priority from Config 466 losing-year forensics:
 - Build `research/sector_rotation_relative_strength_experiment.py` as the first complementary model for `CHOPPY_WEAK_BULL` environments.
 - **Sector Rotation Experiment Verdict (2026-05-22):** Certified. Daily MTM reconstruction produced 151.04% return with -23.87% max drawdown. Promoted to `WATCH`.
 
-- **HMM Regime Detector Verdict (2026-05-22):** Completed via `research/full_system_historical_replay_v0.py` v0.7. Current status is ADVISOR_CANDIDATE, research-only. It may scale risk in research replays but cannot hard-gate routing or bypass Strategy Health Monitor.
+- **HMM Regime Detector Verdict (2026-06-03):** Completed via `research/hmm_regime_detector_validation.py`. Current status is `SHADOW_ONLY / HARD_GATE_BLOCKED`; it may annotate dashboards and shadow simulations only. It cannot become advisor/scaler until freshness, central integrity, leakage, and stability all clear.
 - **Defensive Cash Allocation Experiment Verdict (2026-05-22):** Implementation complete and tested via `research/defensive_cash_allocation_experiment.py`. Overlay simulation validated.
 
 - This remains research-only and must not alter Pool A, Pool B, live routing, or approved universe state.
@@ -192,7 +192,7 @@ New research priority from Config 466 losing-year forensics:
 | Walk-forward portfolio simulation | partial |
 | Feature importance telemetry | partial |
 | Delivery percentage Z-score | partial |
-| Hidden Markov regime detector | existing (research, ADVISOR_CANDIDATE) |
+| Hidden Markov regime detector | existing (research, SHADOW_ONLY) |
 
 Near action:
 
@@ -250,7 +250,7 @@ These are powerful but dangerous if rushed. They belong after stabilization, his
 
 | Feature | Status |
 |---|---|
-| Hidden Markov regime engine | existing (research, ADVISOR_CANDIDATE) |
+| Hidden Markov regime engine | existing (research, SHADOW_ONLY) |
 | Grid/Sector Matrix multi-brain setup | missing |
 | Walk-forward optimization scheduler | partial |
 | SMOTE for crash data | missing |

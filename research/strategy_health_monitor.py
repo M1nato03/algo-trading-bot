@@ -8,6 +8,7 @@ state, modify Pool A or Pool B execution, or change approved_universe.json.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,7 @@ OLD_POOL_A_PIT_SCORECARD = REPORTS / "data_integrity" / "old_pool_a_pit_evidence
 HMM_TRAIN_EXPANDING_EQUITY = REPORTS / "hmm_regime" / "hmm_3_train_expanding_equity_curve.csv"
 HMM_CURRENT_POSTURE = REPORTS / "hmm_regime" / "hmm_current_posture.csv"
 HMM_RECOVERY_READINESS = REPORTS / "hmm_regime" / "hmm_recovery_state_readiness.csv"
+HMM_VALIDATION_REPORT = REPORTS / "hmm" / "hmm_regime_detector_validation_report.json"
 POOL_A_SHADOW_MONITOR_SUMMARY = REPORTS / "pool_a_activation" / "pool_a_shadow_daily_monitor_summary.csv"
 POOL_A_SHADOW_MONITOR_DECISION = REPORTS / "pool_a_activation" / "pool_a_shadow_daily_monitor_decision.json"
 CORP_GUARD_PROMOTION_SUMMARY = REPORTS / "data_integrity" / "corporate_action_data_guard_promotion_summary.csv"
@@ -55,6 +57,8 @@ CORP_GUARD_REPORT = REPORTS / "data_integrity" / "corporate_action_data_guard_re
 CORP_GUARD_SNAPSHOT = REPORTS / "data_integrity" / "corporate_action_data_guard_snapshot.csv"
 POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY = REPORTS / "pool_b_certification" / "pool_b_current_universe_scope_summary.csv"
 POOL_B_SURVIVORSHIP_WARNING_LABELS = REPORTS / "pool_b_certification" / "pool_b_survivorship_warning_labels.csv"
+LOW_VOL_PIT_SECTOR_SUMMARY = REPORTS / "sector_rotation_certification" / "low_vol_pit_sector_summary.csv"
+LOW_VOL_PIT_SECTOR_BLOCKERS = REPORTS / "sector_rotation_certification" / "low_vol_pit_sector_blocker_update.csv"
 
 SNAPSHOT_PATH = OUTPUT_DIR / "strategy_health_snapshot.csv"
 HISTORY_PATH = OUTPUT_DIR / "strategy_health_history.csv"
@@ -98,6 +102,16 @@ def read_csv_safe(path: Path, **kwargs: Any) -> pd.DataFrame:
         return pd.read_csv(path, **kwargs)
     except Exception:
         return pd.DataFrame()
+
+
+def read_json_safe(path: Path) -> dict[str, Any]:
+    if not path.exists() or path.stat().st_size <= 2:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def normalize_index(df: pd.DataFrame, date_col: str) -> pd.DataFrame:
@@ -227,6 +241,7 @@ def permission_for_status(status: str) -> str:
         "DISABLED": "zero_allocation",
         "RESEARCH_ONLY": "reports_only",
         "ADVISOR_CANDIDATE": "research_advisor_only_no_hard_gate",
+        "ADVISOR_SCALER_CANDIDATE": "research_advisor_scaler_only_no_hard_gate",
         "SHADOW_ADVISOR": "shadow_advisor_only",
         "CURRENT_RESEARCH_BASELINE": "research_baseline_not_production",
         "CLEANER_PROMOTION_CANDIDATE": "shadow_only_baseline_candidate_with_restrictions",
@@ -341,6 +356,8 @@ def build_input_inventory() -> pd.DataFrame:
         CORP_GUARD_SNAPSHOT,
         POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY,
         POOL_B_SURVIVORSHIP_WARNING_LABELS,
+        LOW_VOL_PIT_SECTOR_SUMMARY,
+        LOW_VOL_PIT_SECTOR_BLOCKERS,
     ]:
         rows.append(
             {
@@ -504,11 +521,14 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     old_summary = read_csv_safe(OLD_POOL_A_SUMMARY)
     hmm_posture = read_csv_safe(HMM_CURRENT_POSTURE)
     hmm_recovery = read_csv_safe(HMM_RECOVERY_READINESS)
+    hmm_validation = read_json_safe(HMM_VALIDATION_REPORT)
     shadow_monitor = read_csv_safe(POOL_A_SHADOW_MONITOR_SUMMARY)
     corp_promotion = read_csv_safe(CORP_GUARD_PROMOTION_SUMMARY)
     freshness_summary = read_csv_safe(DATA_FRESHNESS_GATE_SUMMARY)
     pool_b_scope_summary = read_csv_safe(POOL_B_CURRENT_UNIVERSE_SCOPE_SUMMARY)
     pool_b_warning_labels = read_csv_safe(POOL_B_SURVIVORSHIP_WARNING_LABELS)
+    low_vol_pit_summary = read_csv_safe(LOW_VOL_PIT_SECTOR_SUMMARY)
+    low_vol_pit_blockers = read_csv_safe(LOW_VOL_PIT_SECTOR_BLOCKERS)
     guard_warning, guard_tickers = latest_defensive_guard_warning()
     simple_core_readiness_row = first_row(v08_simple_core_readiness)
     pit_summary_row = first_row(old_pool_a_pit_summary)
@@ -660,6 +680,22 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         v08_lowvol = v08_promotion_summary[v08_promotion_summary["variant"].astype(str).eq("V0_8_CORE_PLUS_LOWVOL_5")]
         if not v08_lowvol.empty and str(v08_lowvol.iloc[0].get("PIT_sector_status", "")).upper() == "FAIL":
             sector_reasons.extend(["LOW_VOL_PIT_SECTOR_FAIL", "PROMOTION_BLOCKED_DATA_GUARD"])
+    low_vol_pit_row = first_row(low_vol_pit_summary)
+    if low_vol_pit_row is not None:
+        sector_reasons.extend(
+            [
+                f"LOW_VOL_GOVERNANCE_STATUS_{low_vol_pit_row.get('updated_strategy_health_recommendation', 'UNKNOWN')}",
+                f"LOW_VOL_SECTOR_SOURCE_{low_vol_pit_row.get('sector_source_verdict', 'UNKNOWN')}",
+                f"LOW_VOL_PIT_SECTOR_BLOCKER_{low_vol_pit_row.get('pit_sector_blocker_status', 'UNKNOWN')}",
+                "LOW_VOL_PROMOTION_PATH_BLOCKED",
+                "V0_8_CORE_PLUS_LOWVOL_5_RESEARCH_ONLY",
+            ]
+        )
+    if not low_vol_pit_blockers.empty and "blocker" in low_vol_pit_blockers.columns:
+        for _, blocker_row in low_vol_pit_blockers.iterrows():
+            sector_reasons.append(
+                f"{str(blocker_row.get('blocker', 'UNKNOWN')).upper()}_{str(blocker_row.get('status', 'UNKNOWN')).upper()}"
+            )
     sector_curve_for_health = low_vol_daily_curve if not low_vol_daily_curve.empty else sector_curve
     sector_quality = (
         str(low_vol_daily_row.get("daily_curve_quality_label", "DAILY_MTM_RECONSTRUCTED"))
@@ -706,7 +742,19 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
     sleeve_metrics["router_permission"] = permission_for_status(status)
     records.append(sleeve_metrics)
 
-    hmm_reasons = ["ADVISOR_CANDIDATE_RESEARCH_ONLY", "NO_LIVE_EXECUTION"]
+    hmm_validation_decision = hmm_validation.get("decision", {}) if isinstance(hmm_validation, dict) else {}
+    hmm_validation_freshness = hmm_validation.get("freshness", {}) if isinstance(hmm_validation, dict) else {}
+    hmm_validation_integrity = hmm_validation.get("integrity", {}) if isinstance(hmm_validation, dict) else {}
+    hmm_reasons = ["SHADOW_ONLY_VALIDATION", "HARD_GATE_BLOCKED", "NO_LIVE_EXECUTION"]
+    if hmm_validation_decision:
+        hmm_reasons.extend(
+            [
+                f"VALIDATION_ROLE_{hmm_validation_decision.get('final_role_decision', 'UNKNOWN')}",
+                f"HARD_GATE_{hmm_validation_decision.get('hard_gate_status', 'HARD_GATE_BLOCKED')}",
+                f"VALIDATION_FRESHNESS_{hmm_validation_freshness.get('freshness_status', 'UNKNOWN')}",
+                f"VALIDATION_INTEGRITY_{hmm_validation_integrity.get('integrity_status', 'UNKNOWN')}",
+            ]
+        )
     hmm_freshness_reasons, hmm_freshness_promotable = freshness_guard_reasons("HMM_REGIME_DETECTOR")
     hmm_reasons.extend(hmm_freshness_reasons)
     hmm_posture_row = first_row(hmm_posture)
@@ -732,7 +780,11 @@ def build_snapshot() -> tuple[pd.DataFrame, pd.DataFrame]:
         nifty_curve,
         extra_reason_codes=hmm_reasons,
     )
-    hmm_status = "ADVISOR_CANDIDATE" if bool(hmm_metrics.get("data_available", False)) and hmm_freshness_promotable else "SHADOW_ADVISOR"
+    hmm_status = str(hmm_validation_decision.get("final_role_decision", "")).strip() or "SHADOW_ONLY"
+    if hmm_status not in {"REJECT", "RESEARCH_ONLY", "SHADOW_ONLY", "ADVISOR_SCALER_CANDIDATE"}:
+        hmm_status = "SHADOW_ONLY"
+    if not hmm_freshness_promotable and hmm_status == "ADVISOR_SCALER_CANDIDATE":
+        hmm_status = "SHADOW_ONLY"
     if hmm_posture_row is not None and str(hmm_posture_row.get("posture", "")) == "RISK_OFF":
         hmm_reasons.append("CURRENT_HMM_RISK_OFF")
     hmm_metrics["reason_codes"] = "|".join(dict.fromkeys(hmm_reasons + list(hmm_metrics.get("reason_codes", []))))
@@ -933,6 +985,7 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
             {"health_status": "DISABLED", "rule_summary": "Zero allocation when data is invalid or the engine is operationally broken."},
             {"health_status": "RESEARCH_ONLY", "rule_summary": "Reports only until validation tier improves."},
             {"health_status": "ADVISOR_CANDIDATE", "rule_summary": "Research advisor/scaler candidate only; cannot bypass Strategy Health or hard-gate routing."},
+            {"health_status": "ADVISOR_SCALER_CANDIDATE", "rule_summary": "Research advisor/scaler candidate only after clean validation; cannot bypass Strategy Health, freshness, or hard-gate routing."},
             {"health_status": "CURRENT_RESEARCH_BASELINE", "rule_summary": "Current research baseline, not production or paper-shadow promoted."},
             {"health_status": "CLEANER_PROMOTION_CANDIDATE", "rule_summary": "Cleaner paper-shadow candidate, blocked until data/corporate-action/freshness guards clear."},
             {"health_status": "SHADOW_ONLY", "rule_summary": "Warning-only shadow monitoring; no real or paper portfolio mutation."},
@@ -974,7 +1027,7 @@ def write_report(snapshot: pd.DataFrame, history: pd.DataFrame, inventory: pd.Da
         "## 10. Data Limitations",
         "- `V0_8_CORE_PLUS_LOWVOL_5` is the current research baseline, but it is not production/paper-shadow promoted because data-guard and PIT sector-membership blockers remain.",
         "- `V0_8_SIMPLE_CORE` is the cleaner promotion candidate, but still needs freshness, corporate-action, dividend, survivorship, and PIT-universe evidence before paper-shadow promotion.",
-        "- `HMM_REGIME_DETECTOR` remains an advisor candidate only; it cannot bypass Strategy Health Monitor and cannot hard-gate production routing.",
+        "- `HMM_REGIME_DETECTOR` is currently SHADOW_ONLY by validation; it cannot become advisor/scaler until freshness, data-integrity, leakage, and stability checks are clean, and it can never hard-gate production routing from this report.",
         "- `POOL_A_RECOVERY_SHADOW` is warning-only shadow evidence while HMM posture remains RISK_OFF.",
         "- `LOW_VOL_SECTOR_ROTATION` now has a reconstructed daily MTM curve and rebalance audit, but remains WATCH because point-in-time sector constituents, survivorship/current-universe bias, and corporate-action guard coverage are not fully certified.",
         "- `POOL_B_RECOVERY` is scoped as current-universe research-only WATCH with survivorship/PIT stress warnings; tiny paper still needs explicit approval and stronger PIT evidence.",

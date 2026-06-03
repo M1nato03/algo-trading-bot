@@ -20,7 +20,7 @@ Purpose: Short pasteable handoff for another AI/tooling environment.
 - Pool B Recovery: promising recovery/dip engine, currently `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` and `RESEARCH_ONLY_NOT_PROMOTABLE`.
 - Defensive Sleeve: active risk-off sleeve; treat as risk asset, not cash.
 - Low-Vol Sector Rotation: useful research satellite, but PIT sector-membership blocker keeps it out of promotion.
-- HMM Regime Detector: advisor/scaler candidate. HMM_3_TRAIN_EXPANDING was reproduced and persisted. Current refreshed posture remains `RISK_OFF`.
+- HMM Regime Detector: `SHADOW_ONLY / HARD_GATE_BLOCKED`. HMM_3_TRAIN_EXPANDING was reproduced and persisted, but validation blocks advisor/scaler status because freshness is STALE, central integrity is FAIL, leakage is WARN, and switching stability is WARN. Current refreshed posture remains `RISK_OFF`.
 - Strategy Health Monitor: research governance layer; needs rolling/cost/freshness rules.
 - Daily GitHub Workflow: cron is `50 9 * * 1-5` = 3:20 PM IST weekdays. Reliability patch exists, manual Actions verification still needed.
 - Dashboard/accounting: audit found mixed source-of-truth risk between runtime pool accounting and actual paper ledger.
@@ -32,6 +32,7 @@ Purpose: Short pasteable handoff for another AI/tooling environment.
 - v0.7 and v0.8 full-system research replays completed.
 - v0.8 Simple Core identified as cleaner shadow candidate with restrictions.
 - HMM_3_TRAIN_EXPANDING daily state/posture/equity persistence completed.
+- HMM regime validation completed; final role is `SHADOW_ONLY`, not advisor/scaler.
 - HMM current posture refresh completed; old 2026-05-15 posture was stale, latest 2026-05-27 remains `RISK_OFF`.
 - Turnover/cost sensitivity report completed, but exact cost ledger is still needed.
 - Data freshness guard and rollout exist.
@@ -63,10 +64,10 @@ Purpose: Short pasteable handoff for another AI/tooling environment.
 5. Rerun data freshness rollout after latest chain refresh.
 6. Rerun corporate-action promotion checklist and close blockers.
 7. Collect Old Pool A delisted/symbol-change and date-by-date PIT universe evidence.
-8. Run focused HMM_3_TRAIN_EXPANDING approval checklist.
+8. Refresh HMM chain and rerun validation; current result blocks advisor/scaler status.
 9. Re-run v0.8 Simple Core readiness after blockers.
 10. Complete Pool B production recovery certification.
 
 ## Short Verdict
 
-The project should not chase more models yet. The hard edge now is governance: freshness, corporate actions, PIT/survivorship, source-of-truth accounting, no-shadow-leakage, and exact cost realism. Keep raw Old Pool A as a provisional benchmark, compare new strategies against NIFTY plus raw/haircut/stressed Old Pool A, keep Pool B and C466 under controlled shadow/research, and use HMM only as an advisor/scaler until the approval checklist is clean.
+The project should not chase more models yet. The hard edge now is governance: freshness, corporate actions, PIT/survivorship, source-of-truth accounting, no-shadow-leakage, and exact cost realism. Keep raw Old Pool A as a provisional benchmark, compare new strategies against NIFTY plus raw/haircut/stressed Old Pool A, keep Pool B and C466 under controlled shadow/research, and keep HMM shadow-only until freshness, integrity, leakage, and switching stability are clean.

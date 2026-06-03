@@ -93,13 +93,13 @@ Data (Price, Fundamentals, Sentiment)
 - **Future:** Sector-specific volatility states and regime contradiction warnings.
 
 ### 5B. HMM Regime Detector Challenger
-**Role:** Detect hidden market regimes as a routing advisor, not direct trade alpha.
+**Role:** Detect hidden market regimes as a shadow routing/risk-posture signal, not direct trade alpha.
 - **Inputs:** NIFTY return, rolling volatility, vol20/vol60 ratio, SMA50/SMA200 distance, 252D drawdown, 20D/60D/120D momentum, optional sector leadership churn, and optional India VIX.
 - **Outputs:** Shadow regime labels such as `BULL_TREND`, `WEAK_BULL_CHOP`, `BEAR_CORRECTION`, and `HIGH_VOL_STRESS`.
-- **Current Status:** ADVISOR_CANDIDATE, research-only. v0.7 used `HMM_3_STATE_RECOVERY_SCORE_GE_4` as a risk scaler and passed the current sanity/attribution audit.
+- **Current Status:** `SHADOW_ONLY` after `reports/hmm/hmm_regime_detector_validation_report.md`. HMM_3_TRAIN_EXPANDING is strong in research, but HMM freshness is stale, central data integrity is FAIL, leakage is WARN, and switching stability is WARN.
 - **Risks:** Overfitting, unstable state labels, lagging detection, too many switches, and worse bull participation than simple SMA/trend rules.
-- **Can affect execution:** **No live execution.** It cannot place trades, cannot bypass Strategy Health Monitor, cannot override health caps, and cannot hard-gate routing. Its current role is research-only advisor/scaler.
-- **Future:** HMM_3_TRAIN_EXPANDING daily state/posture persistence is complete; next run a focused leakage/freshness approval checklist, then compare in a v0.8 research router only after P0 data/cost guard work.
+- **Can affect execution:** **No live execution.** It cannot place trades, cannot bypass Strategy Health Monitor, cannot override health caps, cannot override freshness/pre-execution validators, and cannot hard-gate routing. Its current allowed role is shadow annotation/dashboard warning/shadow-router simulation only.
+- **Future:** Refresh HMM through current data, rerun freshness/data-integrity checks, then rerun validation before reconsidering advisor/scaler candidacy. Hard-gate authority remains blocked.
 
 ### 5A. Strategy Health Monitor / Router Governance
 **Role:** Decide whether each engine is allowed normal allocation, capped allocation, shadow-only treatment, or zero allocation.
@@ -159,7 +159,7 @@ Data (Price, Fundamentals, Sentiment)
 | 6 | Post-trade journaling agent | Pending sufficient shadow position sample data |
 | 7 | Dashboard: surface path-dependent volatility and sector activation states | Planned |
 | 8 | Strategy Health Monitor / Router Governance | Implemented as research governance - `docs/strategy_dossiers/STRATEGY_HEALTH_MONITOR_DESIGN.md`; next: rolling health history plus cost/freshness-aware status rules |
-| 9 | HMM Regime Detector Challenger | ADVISOR_CANDIDATE research-only - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_RESEARCH_PLAN.md`; next: persist HMM_3_TRAIN_EXPANDING daily state/posture curves before reconsideration |
+| 9 | HMM Regime Detector Challenger | SHADOW_ONLY - `docs/strategy_dossiers/HMM_REGIME_DETECTOR_VALIDATION.md`; next: refresh HMM chain and rerun freshness/integrity validation before reconsidering advisor/scaler status |
 | 10 | Master Remaining Tasks Ledger | Current ordering source - `docs/strategy_dossiers/MASTER_REMAINING_TASKS_LEDGER.md`; next: workflow verification, shadow-output isolation, stale-signal validator, data freshness closure, corporate-action checklist closure, Pool B certification, HMM checklist, then v0.8 readiness |
 
 > [!NOTE]

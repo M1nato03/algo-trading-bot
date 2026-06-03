@@ -767,6 +767,7 @@ hmm_current_posture_df, hmm_current_posture_err = safe_read_csv(
 hmm_recovery_readiness_df, hmm_recovery_readiness_err = safe_read_csv(
     os.path.join(BASE, "reports", "hmm_regime", "hmm_recovery_state_readiness.csv")
 )
+hmm_validation_report = load_json(os.path.join(BASE, "reports", "hmm", "hmm_regime_detector_validation_report.json"))
 v08_shadow_history_df, v08_shadow_history_err = safe_read_csv(
     os.path.join(BASE, "reports", "v0_8_simple_core_shadow", "v0_8_simple_core_shadow_history.csv")
 )
@@ -1663,6 +1664,15 @@ hmm_dashboard_freshness = dashboard_freshness_result(
 )
 if hmm_data_freshness.upper() not in {"FRESH", "PASS", "CURRENT"} or not hmm_dashboard_freshness.get("promotable", False):
     st.warning(freshness_warning_message("HMM posture/dashboard recovery state", hmm_dashboard_freshness))
+if hmm_validation_report:
+    hmm_decision = hmm_validation_report.get("decision", {})
+    hmm_integrity = hmm_validation_report.get("integrity", {})
+    st.caption(
+        "HMM validation: "
+        f"{hmm_decision.get('final_role_decision', 'UNKNOWN')} | "
+        f"{hmm_decision.get('hard_gate_status', 'HARD_GATE_BLOCKED')} | "
+        f"{hmm_integrity.get('module_status_label', 'RESEARCH_ONLY_NOT_PROMOTABLE')}"
+    )
 
 if not pool_a_shadow_top5.empty:
     top5_display = pool_a_shadow_top5.copy()

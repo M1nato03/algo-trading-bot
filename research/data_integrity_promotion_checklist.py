@@ -60,6 +60,7 @@ POOL_B_STRESS_SUMMARY = REPORTS / "pool_b_certification" / "pool_b_survivorship_
 POOL_B_STRESS_BLOCKER_UPDATE = REPORTS / "pool_b_certification" / "pool_b_survivorship_pit_blocker_update.csv"
 FRESHNESS_SUMMARY = REPORTS / "data_freshness" / "research_data_freshness_gate_summary.csv"
 STRATEGY_HEALTH = REPORTS / "strategy_health" / "strategy_health_snapshot.csv"
+HMM_VALIDATION_JSON = REPORTS / "hmm" / "hmm_regime_detector_validation_report.json"
 
 PASS = "PASS"
 WARN = "WARN"
@@ -386,6 +387,7 @@ def build_evidence_context() -> dict[str, Any]:
         "pool_b_stress_blocker_update": read_csv(POOL_B_STRESS_BLOCKER_UPDATE),
         "freshness": read_csv(FRESHNESS_SUMMARY),
         "strategy_health": read_csv(STRATEGY_HEALTH),
+        "hmm_validation": read_json(HMM_VALIDATION_JSON),
     }
 
 
@@ -570,7 +572,20 @@ def build_module_record(module: str, context: dict[str, Any]) -> dict[str, Any]:
         checks["point_in_time_safe"] = WARN
         checks["universe_reconstruction"] = PASS
         checks["survivorship_bias"] = WARN
+        hmm_validation = context.get("hmm_validation", {})
+        hmm_decision = hmm_validation.get("decision", {}) if isinstance(hmm_validation, dict) else {}
+        hmm_freshness = hmm_validation.get("freshness", {}) if isinstance(hmm_validation, dict) else {}
+        hmm_integrity = hmm_validation.get("integrity", {}) if isinstance(hmm_validation, dict) else {}
+        evidence_files.append(rel(HMM_VALIDATION_JSON))
         blockers.append("HMM inherits Old Pool A/Defensive Sleeve assumptions and its persisted posture chain is stale.")
+        if hmm_decision:
+            blockers.append(
+                "HMM validation decision: "
+                f"{hmm_decision.get('final_role_decision', 'UNKNOWN')} / "
+                f"{hmm_decision.get('hard_gate_status', 'HARD_GATE_BLOCKED')}; "
+                f"freshness={hmm_freshness.get('freshness_status', 'UNKNOWN')}; "
+                f"integrity={hmm_integrity.get('integrity_status', 'UNKNOWN')}."
+            )
         next_fix = "Run focused HMM leakage/freshness approval checklist after refreshing posture."
     elif module in {"Full System v0.7", "Full System v0.8"}:
         checks["point_in_time_safe"] = WARN
