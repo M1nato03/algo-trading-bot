@@ -1,8 +1,11 @@
 from research.pool_b_runtime_dashboard_reconciliation import (
     DERIVED_CACHE_RESET_REASON,
     MTM_UNAVAILABLE,
+    POSITION_DATA_INCOMPLETE,
     SOURCE_LABEL,
+    load_pool_b_runtime_view,
     reconcile_pool_b_dashboard_status,
+    slot_grid_audit,
 )
 
 
@@ -51,6 +54,26 @@ def test_missing_derived_cache_reconstructs_open_positions():
     assert status["current_equity"] == 511000.0
 
 
+def test_slot_grid_uses_unified_runtime_view():
+    view = load_pool_b_runtime_view(sample_ledger(), {})
+    assert view["status"]["open_positions"] == 2
+    assert len([slot for slot in view["slots"] if slot.get("Status") == "OPEN"]) == 2
+    assert view["slots"][0]["Source"] == SOURCE_LABEL
+    assert view["source"] == SOURCE_LABEL
+
+
+def test_slot_grid_has_real_values_not_zero_defaults():
+    view = load_pool_b_runtime_view(sample_ledger(), {})
+    open_slots = [slot for slot in view["slots"] if slot.get("Status") == "OPEN"]
+    assert open_slots
+    for slot in open_slots:
+        assert slot["Entry INR"] not in (None, 0)
+        assert slot["Current INR"] not in (None, 0)
+        assert slot["Invested INR"] not in (None, 0)
+        assert slot["Current Value INR"] not in (None, 0)
+        assert not (slot["Entry INR"] == 0 and slot["Current INR"] == 0)
+
+
 def test_default_derived_cache_emits_reset_warning():
     default_status = {"current_equity": 500000, "open_positions": 0, "positions": []}
     status, summary = reconcile_pool_b_dashboard_status(sample_ledger(), default_status)
@@ -67,6 +90,9 @@ def test_mtm_unavailable_is_not_fake_zero_return():
     assert status["mtm_status"] == MTM_UNAVAILABLE
     assert status["total_return_pct"] is None
     assert MTM_UNAVAILABLE in status["reason_codes"]
+    view = load_pool_b_runtime_view(ledger, {})
+    open_slots = [slot for slot in view["slots"] if slot.get("Status") == "OPEN"]
+    assert all(slot["MTM Status"] == MTM_UNAVAILABLE for slot in open_slots)
 
 
 def test_good_status_not_replaced():
@@ -75,6 +101,34 @@ def test_good_status_not_replaced():
     assert summary["used_fallback"] is False
     assert status["current_equity"] == 512000
     assert status["dashboard_source"] == "DIP_BUYER_STATUS_JSON"
+
+
+def test_missing_entry_data_marks_position_incomplete():
+    ledger = sample_ledger()
+    ledger["positions"]["BROKEN.NS"] = {
+        "name": "BROKEN",
+        "ticker": "BROKEN.NS",
+        "total_shares": 3,
+        "current_price": 100.0,
+    }
+    view = load_pool_b_runtime_view(ledger, {})
+    broken = [slot for slot in view["slots"] if slot.get("Ticker") == "BROKEN.NS"][0]
+    assert broken["Data Status"] == POSITION_DATA_INCOMPLETE
+
+
+def test_realized_pnl_excludes_unrealized_gains():
+    status, _ = reconcile_pool_b_dashboard_status(sample_ledger(), {})
+    assert status["realized_pnl"] == 100.0
+    assert status["unrealized_pnl"] != status["realized_pnl"]
+    assert status["unrealized_pnl"] == -350.0
+
+
+def test_slot_grid_audit_reports_same_source_and_counts():
+    view = load_pool_b_runtime_view(sample_ledger(), {})
+    audit = slot_grid_audit(view["status"])
+    assert audit["slot_source"] == SOURCE_LABEL
+    assert audit["open_slot_count"] == 2
+    assert audit["fake_zero_suppression_count"] == 0
 
 
 def test_empty_ledger_does_not_fake_positions():

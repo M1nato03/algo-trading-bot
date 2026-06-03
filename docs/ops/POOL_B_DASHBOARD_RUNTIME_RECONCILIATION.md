@@ -23,6 +23,15 @@ When `dip_buyer_status.json` was missing, `dashboard_v2.py` loaded an empty dict
 
 That was misleading because `dip_buyer_trades.json` still had real Pool B ledger state and open positions.
 
+## Slot Grid Root Cause
+
+The first dashboard fix reconstructed the headline Pool B card, but the Slot Grid still consumed `dip_status["slots"]` independently. The reconstructed slot entries initially contained only symbol/status fields, while the old renderer expected derived-cache keys such as entry price and current price. Missing numeric fields defaulted to zero, so real positions appeared as:
+
+- `+0.00%`
+- `₹0 → ₹0`
+
+That was a source mismatch inside the dashboard: the headline card used reconstructed ledger accounting, while Slot Grid still behaved like a derived-cache renderer.
+
 ## Source-Of-Truth Hierarchy
 
 Pool B dashboard/accounting should use this hierarchy:
@@ -33,6 +42,24 @@ Pool B dashboard/accounting should use this hierarchy:
 4. Generated cache/report files should stay local/ignored by default.
 
 The dashboard must not show a clean 0-position default if the source-of-truth ledger has open positions.
+
+## Unified Runtime View Rule
+
+Every Pool B dashboard widget must use the same runtime view:
+
+- headline card
+- realized/unrealized P&L metrics
+- open/max slots
+- vault balance
+- Slot Grid
+- equity curve labels
+- trade history source labels
+
+The unified view is built from `dip_buyer_trades.json` first, with derived files treated as optional cache. If derived cache is missing/reset, the view is labelled:
+
+```text
+RECONSTRUCTED_FROM_DIP_BUYER_TRADES
+```
 
 ## Dashboard Behavior Now
 
@@ -45,6 +72,37 @@ If the derived status is missing/reset but the ledger has activity, the dashboar
 - labels the source as `RECONSTRUCTED_FROM_DIP_BUYER_TRADES`
 - uses ledger positions for the Pool B card, holdings table, slots, and equity curve
 - avoids displaying `0.00%` return when MTM is unavailable
+
+## Realized Vs Unrealized
+
+Definitions used by the dashboard:
+
+- Realized P&L: closed `SELL` rows only.
+- Unrealized / MTM P&L: open position mark-to-market gain/loss.
+- Total Pool B P&L: realized plus unrealized when current prices are available, or the ledger's current equity delta when present.
+
+Open-position MTM is no longer labelled as realized P&L.
+
+## Fake-Zero Display Ban
+
+For a real open position, the dashboard must never show:
+
+- `₹0 → ₹0`
+- `+0.00%`
+
+unless entry value and current value genuinely prove a zero return.
+
+If current price/value is missing, show:
+
+```text
+MTM_UNAVAILABLE
+```
+
+If entry price/shares are missing, show:
+
+```text
+POSITION_DATA_INCOMPLETE
+```
 
 If current prices / market values are unavailable, return is shown as:
 

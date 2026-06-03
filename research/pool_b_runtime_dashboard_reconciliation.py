@@ -29,6 +29,7 @@ VAULT_TOTAL = 50_000.0
 DERIVED_CACHE_RESET_REASON = "POOL_B_DERIVED_CACHE_MISSING_OR_RESET"
 SOURCE_LABEL = "RECONSTRUCTED_FROM_DIP_BUYER_TRADES"
 MTM_UNAVAILABLE = "MTM_UNAVAILABLE"
+POSITION_DATA_INCOMPLETE = "POSITION_DATA_INCOMPLETE"
 
 
 def safe_float(value: Any, default: float = 0.0) -> float:
@@ -105,9 +106,12 @@ def _position_to_status_row(ticker: str, pos: dict[str, Any]) -> tuple[dict[str,
     current_price = safe_float(pos.get("current_price", pos.get("last_price", 0.0)))
     total_cost = safe_float(pos.get("total_cost"), shares * avg_entry)
     market_value = safe_float(pos.get("market_value"), shares * current_price if current_price else 0.0)
-    has_mtm = shares > 0 and current_price > 0 and market_value > 0
+    position_complete = shares > 0 and avg_entry > 0
+    has_mtm = position_complete and current_price > 0 and market_value > 0
     unrealized = safe_float(pos.get("unrealized_pnl"), market_value - total_cost if has_mtm else 0.0)
     pnl_pct = (unrealized / total_cost * 100.0) if total_cost > 0 and has_mtm else None
+    mtm_status = "MTM_AVAILABLE" if has_mtm else MTM_UNAVAILABLE
+    data_status = "POSITION_DATA_OK" if position_complete else POSITION_DATA_INCOMPLETE
 
     row = {
         "ticker": pos.get("ticker", ticker),
@@ -119,12 +123,61 @@ def _position_to_status_row(ticker: str, pos: dict[str, Any]) -> tuple[dict[str,
         "entry_price": round(avg_entry, 4),
         "current_price": round(current_price, 4) if current_price else None,
         "market_value": round(market_value, 2) if has_mtm else None,
+        "invested_value": round(total_cost, 2) if position_complete else None,
         "unrealized_pnl": round(unrealized, 2) if has_mtm else None,
         "unrealized_pnl_pct": round(pnl_pct, 4) if pnl_pct is not None else None,
         "entry_date": pos.get("entry_date", ""),
+        "t1": bool(pos.get("t1") or safe_int(pos.get("shares_t1"), 0) > 0),
+        "t2": bool(pos.get("t2") or safe_int(pos.get("shares_t2"), 0) > 0),
+        "t3": bool(pos.get("t3") or safe_int(pos.get("shares_t3"), 0) > 0),
+        "tranche": _tranche_label(pos),
+        "sma200": safe_float(pos.get("sma200"), 0.0),
+        "rsi": safe_float(pos.get("rsi"), 0.0),
+        "dist_to_sma200_pct": safe_float(pos.get("dist_to_sma200_pct"), 0.0),
+        "mtm_status": mtm_status,
+        "data_status": data_status,
         "source": SOURCE_LABEL,
     }
     return row, has_mtm
+
+
+def _tranche_label(pos: dict[str, Any]) -> str:
+    labels = []
+    if pos.get("t1") or safe_int(pos.get("shares_t1"), 0) > 0:
+        labels.append("T1")
+    if pos.get("t2") or safe_int(pos.get("shares_t2"), 0) > 0:
+        labels.append("T2")
+    if pos.get("t3") or safe_int(pos.get("shares_t3"), 0) > 0:
+        labels.append("T3")
+    return "+".join(labels) if labels else "UNKNOWN"
+
+
+def position_row_to_slot(pos: dict[str, Any], slot_number: int) -> dict[str, Any]:
+    slot = {
+        "Slot": slot_number,
+        "Symbol": pos.get("symbol", pos.get("ticker", "")),
+        "Ticker": pos.get("ticker", ""),
+        "Status": "OPEN",
+        "Entry Date": pos.get("entry_date", ""),
+        "Shares": pos.get("shares"),
+        "Entry INR": pos.get("entry_price"),
+        "Current INR": pos.get("current_price"),
+        "Invested INR": pos.get("invested_value"),
+        "Current Value INR": pos.get("market_value"),
+        "PnL INR": pos.get("unrealized_pnl"),
+        "PnL Pct": pos.get("unrealized_pnl_pct"),
+        "MTM Status": pos.get("mtm_status", MTM_UNAVAILABLE),
+        "Data Status": pos.get("data_status", POSITION_DATA_INCOMPLETE),
+        "Source": pos.get("source", SOURCE_LABEL),
+        "T1": bool(pos.get("t1")),
+        "T2": bool(pos.get("t2")),
+        "T3": bool(pos.get("t3")),
+        "Tranche": pos.get("tranche", "UNKNOWN"),
+        # Backward-compatible keys used by the older dashboard slot renderer.
+        "Entry \u20b9": pos.get("entry_price"),
+        "Current \u20b9": pos.get("current_price"),
+    }
+    return slot
 
 
 def reconstruct_status_from_trades(trades_state: dict[str, Any]) -> dict[str, Any]:
@@ -172,9 +225,9 @@ def reconstruct_status_from_trades(trades_state: dict[str, Any]) -> dict[str, An
     for idx in range(MAX_POSITIONS):
         if idx < len(position_rows):
             pos = position_rows[idx]
-            slots.append({"Slot": idx + 1, "Symbol": pos["symbol"], "Status": "OPEN", "source": SOURCE_LABEL})
+            slots.append(position_row_to_slot(pos, idx + 1))
         else:
-            slots.append({"Slot": idx + 1, "Symbol": "Cash", "Status": "EMPTY", "source": SOURCE_LABEL})
+            slots.append({"Slot": idx + 1, "Symbol": "Cash", "Status": "EMPTY", "Source": SOURCE_LABEL})
 
     warnings = [DERIVED_CACHE_RESET_REASON, SOURCE_LABEL]
     if mtm_status == MTM_UNAVAILABLE:
@@ -186,6 +239,7 @@ def reconstruct_status_from_trades(trades_state: dict[str, Any]) -> dict[str, An
         "cash": round(cash, 2),
         "total_pnl": round(total_pnl, 2) if total_pnl is not None else None,
         "realized_pnl": round(realized_pnl, 2),
+        "unrealized_pnl": round(sum(safe_float(row.get("unrealized_pnl"), 0.0) for row in position_rows), 2) if has_any_mtm else None,
         "total_return_pct": round(total_return_pct, 4) if total_return_pct is not None else None,
         "open_positions": len(position_rows),
         "max_positions": MAX_POSITIONS,
@@ -204,6 +258,21 @@ def reconstruct_status_from_trades(trades_state: dict[str, Any]) -> dict[str, An
         "warnings": warnings,
         "reason_codes": warnings,
         "derived_cache_warning": DERIVED_CACHE_RESET_REASON,
+    }
+
+
+def load_pool_b_runtime_view(
+    trades_state: dict[str, Any],
+    status_state: dict[str, Any] | None,
+) -> dict[str, Any]:
+    status, reconciliation = reconcile_pool_b_dashboard_status(trades_state, status_state)
+    return {
+        "status": status,
+        "positions": status.get("positions", []) if isinstance(status, dict) else [],
+        "slots": status.get("slots", []) if isinstance(status, dict) else [],
+        "reconciliation": reconciliation,
+        "source": reconciliation.get("source", status.get("dashboard_source", "UNKNOWN") if isinstance(status, dict) else "UNKNOWN"),
+        "warnings": status.get("warnings", []) if isinstance(status, dict) else [],
     }
 
 
@@ -267,6 +336,42 @@ def compare_reconstructed_to_derived(reconstructed: dict[str, Any], derived: dic
     }
 
 
+def slot_grid_audit(status: dict[str, Any]) -> dict[str, Any]:
+    slots = status.get("slots", []) if isinstance(status, dict) else []
+    open_slots = [slot for slot in slots if isinstance(slot, dict) and slot.get("Status") == "OPEN"]
+    incomplete = [
+        slot for slot in open_slots
+        if slot.get("Data Status") == POSITION_DATA_INCOMPLETE
+    ]
+    mtm_unavailable = [
+        slot for slot in open_slots
+        if slot.get("MTM Status") == MTM_UNAVAILABLE
+    ]
+    fake_zero_suppressed = [
+        slot for slot in open_slots
+        if (
+            (slot.get("Entry INR") in (None, 0) or slot.get("Current INR") in (None, 0))
+            and slot.get("MTM Status") != "MTM_AVAILABLE"
+        )
+    ]
+    proven_zero_return = [
+        slot for slot in open_slots
+        if slot.get("Entry INR") not in (None, 0)
+        and slot.get("Current INR") not in (None, 0)
+        and safe_float(slot.get("PnL Pct"), 999.0) == 0.0
+    ]
+    return {
+        "slot_source": status.get("dashboard_source", "UNKNOWN"),
+        "slot_count": len(slots),
+        "open_slot_count": len(open_slots),
+        "position_data_incomplete_count": len(incomplete),
+        "mtm_unavailable_count": len(mtm_unavailable),
+        "fake_zero_suppression_count": len(fake_zero_suppressed),
+        "proven_zero_return_count": len(proven_zero_return),
+        "open_symbols": [slot.get("Symbol") for slot in open_slots],
+    }
+
+
 def write_outputs(payload: dict[str, Any]) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     json_path = OUT_DIR / "pool_b_runtime_dashboard_reconciliation.json"
@@ -278,7 +383,8 @@ def write_outputs(payload: dict[str, Any]) -> None:
     rows = payload.get("positions", [])
     fieldnames = [
         "ticker", "symbol", "shares", "avg_entry", "current_price", "market_value",
-        "unrealized_pnl", "unrealized_pnl_pct", "entry_date", "source",
+        "invested_value", "unrealized_pnl", "unrealized_pnl_pct", "entry_date",
+        "tranche", "mtm_status", "data_status", "source",
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
@@ -287,6 +393,7 @@ def write_outputs(payload: dict[str, Any]) -> None:
             writer.writerow({key: row.get(key) for key in fieldnames})
 
     summary = payload.get("summary", {})
+    slot_audit = payload.get("slot_grid_audit", {})
     file_rows = payload.get("file_summaries", [])
     lines = [
         "# Pool B Runtime Dashboard Reconciliation",
@@ -309,6 +416,17 @@ def write_outputs(payload: dict[str, Any]) -> None:
         f"- Open positions: `{payload.get('reconstructed_status', {}).get('open_positions')}/{payload.get('reconstructed_status', {}).get('max_positions')}`",
         f"- Vault balance: `{payload.get('reconstructed_status', {}).get('vault_balance')}`",
         f"- Dashboard source: `{payload.get('reconstructed_status', {}).get('dashboard_source')}`",
+        f"- Realized P&L: `{payload.get('reconstructed_status', {}).get('realized_pnl')}`",
+        f"- Unrealized / MTM P&L: `{payload.get('reconstructed_status', {}).get('unrealized_pnl')}`",
+        "",
+        "## Slot Grid Audit",
+        "",
+        f"- Slot source: `{slot_audit.get('slot_source')}`",
+        f"- Open slots: `{slot_audit.get('open_slot_count')}`",
+        f"- Position data incomplete count: `{slot_audit.get('position_data_incomplete_count')}`",
+        f"- MTM unavailable count: `{slot_audit.get('mtm_unavailable_count')}`",
+        f"- Fake-zero suppression count: `{slot_audit.get('fake_zero_suppression_count')}`",
+        f"- Open symbols: `{', '.join(slot_audit.get('open_symbols', []))}`",
         "",
         "## File Inspection",
         "",
@@ -345,6 +463,7 @@ def build_reconciliation_payload() -> dict[str, Any]:
             file_summary(ROOT / "equity_history.json"),
         ],
         "comparison": compare_reconstructed_to_derived(reconstructed_status, status_state if isinstance(status_state, dict) else {}),
+        "slot_grid_audit": slot_grid_audit(reconstructed_status),
         "reconstructed_status": reconstructed_status,
         "positions": reconstructed_status.get("positions", []),
     }

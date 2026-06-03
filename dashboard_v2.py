@@ -70,12 +70,15 @@ try:
     from research.pool_b_runtime_dashboard_reconciliation import (
         DERIVED_CACHE_RESET_REASON,
         MTM_UNAVAILABLE,
+        POSITION_DATA_INCOMPLETE,
         SOURCE_LABEL as POOL_B_RECONSTRUCTED_SOURCE,
+        load_pool_b_runtime_view,
         reconcile_pool_b_dashboard_status,
     )
 except Exception:
     DERIVED_CACHE_RESET_REASON = "POOL_B_DERIVED_CACHE_MISSING_OR_RESET"
     MTM_UNAVAILABLE = "MTM_UNAVAILABLE"
+    POSITION_DATA_INCOMPLETE = "POSITION_DATA_INCOMPLETE"
     POOL_B_RECONSTRUCTED_SOURCE = "RECONSTRUCTED_FROM_DIP_BUYER_TRADES"
 
     def reconcile_pool_b_dashboard_status(trades_state, status_state):
@@ -84,6 +87,17 @@ except Exception:
             "reason_code": "POOL_B_RECONCILIATION_UNAVAILABLE",
             "source": "DIP_BUYER_STATUS_JSON",
             "mtm_status": "UNKNOWN",
+        }
+
+    def load_pool_b_runtime_view(trades_state, status_state):
+        status, reconciliation = reconcile_pool_b_dashboard_status(trades_state, status_state)
+        return {
+            "status": status,
+            "positions": status.get("positions", []) if isinstance(status, dict) else [],
+            "slots": status.get("slots", []) if isinstance(status, dict) else [],
+            "reconciliation": reconciliation,
+            "source": reconciliation.get("source", "DIP_BUYER_STATUS_JSON"),
+            "warnings": status.get("warnings", []) if isinstance(status, dict) else [],
         }
 
 configure_utf8()
@@ -1340,7 +1354,11 @@ if v08_shadow_history_df is not None and not v08_shadow_history_df.empty:
     if "shadow_excess_vs_actual_pct" in v08_history_table.columns:
         v08_history_table["shadow_excess_vs_actual_pct"] = v08_history_table["shadow_excess_vs_actual_pct"].map(display_pct_or_label)
 
-dip_status, pool_b_reconciliation = reconcile_pool_b_dashboard_status(dip_trades, dip_status)
+pool_b_runtime_view = load_pool_b_runtime_view(dip_trades, dip_status)
+dip_status = pool_b_runtime_view["status"]
+pool_b_reconciliation = pool_b_runtime_view["reconciliation"]
+pool_b_slots = pool_b_runtime_view["slots"]
+pool_b_view_positions = pool_b_runtime_view["positions"]
 pool_b_reconstructed_from_ledger = bool(pool_b_reconciliation.get("used_fallback"))
 if pool_b_reconstructed_from_ledger:
     st.warning(
@@ -1355,12 +1373,15 @@ pool_b_equity = dip_status.get("current_equity", 500000)
 pool_b_cash = dip_status.get("cash", 0)
 pool_b_start = dip_status.get("starting_capital", 500000)
 pool_b_pnl = dip_status.get("total_pnl", 0)
+pool_b_realized_pnl = dip_status.get("realized_pnl", 0)
+pool_b_unrealized_pnl = dip_status.get("unrealized_pnl")
 pool_b_return = dip_status.get("total_return_pct", 0)
 pool_b_open = dip_status.get("open_positions", 0)
 pool_b_max = dip_status.get("max_positions", 8)
 pool_b_source_label = dip_status.get("dashboard_source", "DIP_BUYER_STATUS_JSON")
 pool_b_mtm_status = dip_status.get("mtm_status", "MTM_AVAILABLE")
 pool_b_return_text = MTM_UNAVAILABLE if pool_b_mtm_status == MTM_UNAVAILABLE else fmt_pct(pool_b_return)
+pool_b_unrealized_text = MTM_UNAVAILABLE if pool_b_unrealized_pnl is None else fmt_inr(pool_b_unrealized_pnl)
 
 # Total portfolio
 total_equity = pool_a_equity + pool_b_equity
@@ -2205,17 +2226,18 @@ with tab3:
     st.markdown("#### Pool B — Dip Buyer Engine")
 
     # Summary row
-    db1, db2, db3, db4 = st.columns(4)
+    db1, db2, db3, db4, db5 = st.columns(5)
     with db1:
         st.metric("Pool B Equity", fmt_inr(pool_b_equity))
     with db2:
-        st.metric("Realized P&L", fmt_inr(pool_b_pnl),
-                   delta=pool_b_return_text)
+        st.metric("Realized P&L", fmt_inr(pool_b_realized_pnl))
     with db3:
-        st.metric("Open / Max Slots", f"{pool_b_open} / {pool_b_max}")
+        st.metric("Unrealized / MTM P&L", pool_b_unrealized_text)
     with db4:
+        st.metric("Total P&L", fmt_inr(pool_b_pnl), delta=pool_b_return_text)
+    with db5:
         vault_delta = fmt_inr(vault_total - vault_balance) if vault_total != vault_balance else "Fully charged"
-        st.metric("Vault Balance", fmt_inr(vault_balance), delta=f"{vault_pct:.0f}%")
+        st.metric("Open / Vault", f"{pool_b_open}/{pool_b_max}", delta=fmt_inr(vault_balance))
 
     if pool_b_reconstructed_from_ledger:
         st.warning(
@@ -2229,12 +2251,13 @@ with tab3:
     st.markdown('<div class="section-title" style="margin-top:20px;">Slot Grid</div>',
                 unsafe_allow_html=True)
 
-    slots = dip_status.get("slots", [])
+    slots = pool_b_slots
     if slots:
         slot_cols = st.columns(min(len(slots), 4))
         for i, slot in enumerate(slots):
             sym = slot.get("Symbol", "—")
             is_empty = sym in ["— empty —", "—", ""]
+            is_empty = slot.get("Status") == "EMPTY" or sym in ["Cash", "", "N/A"]
             col_idx = i % len(slot_cols)
             with slot_cols[col_idx]:
                 if is_empty:
@@ -2248,12 +2271,36 @@ with tab3:
                 else:
                     entry = slot.get("Entry ₹", 0) or 0
                     curr = slot.get("Current ₹", 0) or 0
-                    pnl_s = ((curr - entry)/entry*100) if entry > 0 else 0
-                    pc = "green" if pnl_s >= 0 else "red"
+                    pnl_s = ((curr - entry)/entry*100) if entry > 0 and curr > 0 else None
+                    mtm_status = slot.get("MTM Status", MTM_UNAVAILABLE)
+                    data_status = slot.get("Data Status", POSITION_DATA_INCOMPLETE)
+                    if data_status == POSITION_DATA_INCOMPLETE or entry <= 0:
+                        pc = "orange"
+                        pnl_line = POSITION_DATA_INCOMPLETE
+                        value_line = POSITION_DATA_INCOMPLETE
+                    elif mtm_status == MTM_UNAVAILABLE or curr <= 0:
+                        pc = "orange"
+                        pnl_line = MTM_UNAVAILABLE
+                        value_line = f"Entry {fmt_inr(entry)} | Current: MTM unavailable"
+                    else:
+                        pc = "green" if pnl_s >= 0 else "red"
+                        pnl_line = f"{pnl_s:+.2f}% | {fmt_inr(slot.get('PnL INR'))}"
+                        value_line = (
+                            f"{fmt_inr(entry)} -> {fmt_inr(curr)} | "
+                            f"Val {fmt_inr(slot.get('Invested INR'))} -> {fmt_inr(slot.get('Current Value INR'))}"
+                        )
                     t_badges = ""
                     if slot.get("T1"): t_badges += '<span class="badge badge-bull" style="font-size:0.6rem;margin-right:3px;">T1</span>'
                     if slot.get("T2"): t_badges += '<span class="badge" style="font-size:0.6rem;background:rgba(210,153,34,0.15);color:#D29922;margin-right:3px;">T2</span>'
                     if slot.get("T3"): t_badges += '<span class="badge badge-bear" style="font-size:0.6rem;">T3</span>'
+                    st.markdown(f"""
+                    <div class="card" style="height:128px;">
+                        <div class="card-label">Slot {slot.get('Slot', i+1)} - {sym} {t_badges}</div>
+                        <div class="card-value {pc}" style="font-size:0.95rem;">{pnl_line}</div>
+                        <div class="card-sub">{value_line}<br>{slot.get('Shares', 'N/A')} sh | {slot.get('Entry Date', 'N/A')} | {slot.get('Source', '')}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    continue
                     st.markdown(f"""
                     <div class="card" style="height:110px;">
                         <div class="card-label">Slot {slot.get('Slot', i+1)} · {sym} {t_badges}</div>
@@ -2265,6 +2312,11 @@ with tab3:
     # Pool B equity curve from trade history plus today's live mark-to-market.
     st.markdown('<div class="section-title" style="margin-top:24px;">Pool B Equity Curve</div>',
                 unsafe_allow_html=True)
+    if pool_b_reconstructed_from_ledger:
+        st.caption(
+            f"Equity curve source: {POOL_B_RECONSTRUCTED_SOURCE}. "
+            "Derived Pool B cache is missing/reset, so the curve is reconstructed from trade history plus current ledger MTM."
+        )
 
     equity_b_series = (
         pool_b_equity_curve.copy()
