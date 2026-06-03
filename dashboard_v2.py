@@ -66,6 +66,25 @@ try:
 except Exception:
     NOT_PROMOTABLE_DUE_TO_STALE_DATA = "NOT_PROMOTABLE_DUE_TO_STALE_DATA"
     standard_freshness_result = None
+try:
+    from research.pool_b_runtime_dashboard_reconciliation import (
+        DERIVED_CACHE_RESET_REASON,
+        MTM_UNAVAILABLE,
+        SOURCE_LABEL as POOL_B_RECONSTRUCTED_SOURCE,
+        reconcile_pool_b_dashboard_status,
+    )
+except Exception:
+    DERIVED_CACHE_RESET_REASON = "POOL_B_DERIVED_CACHE_MISSING_OR_RESET"
+    MTM_UNAVAILABLE = "MTM_UNAVAILABLE"
+    POOL_B_RECONSTRUCTED_SOURCE = "RECONSTRUCTED_FROM_DIP_BUYER_TRADES"
+
+    def reconcile_pool_b_dashboard_status(trades_state, status_state):
+        return status_state if isinstance(status_state, dict) else {}, {
+            "used_fallback": False,
+            "reason_code": "POOL_B_RECONCILIATION_UNAVAILABLE",
+            "source": "DIP_BUYER_STATUS_JSON",
+            "mtm_status": "UNKNOWN",
+        }
 
 configure_utf8()
 
@@ -1321,6 +1340,14 @@ if v08_shadow_history_df is not None and not v08_shadow_history_df.empty:
     if "shadow_excess_vs_actual_pct" in v08_history_table.columns:
         v08_history_table["shadow_excess_vs_actual_pct"] = v08_history_table["shadow_excess_vs_actual_pct"].map(display_pct_or_label)
 
+dip_status, pool_b_reconciliation = reconcile_pool_b_dashboard_status(dip_trades, dip_status)
+pool_b_reconstructed_from_ledger = bool(pool_b_reconciliation.get("used_fallback"))
+if pool_b_reconstructed_from_ledger:
+    st.warning(
+        f"{DERIVED_CACHE_RESET_REASON}: Pool B derived dashboard cache is missing/reset. "
+        f"Using {POOL_B_RECONSTRUCTED_SOURCE} so open positions are not displayed as a clean default."
+    )
+
 dip_status, pool_b_live_refreshed = apply_pool_b_live_price_overlay(dip_status)
 
 # Pool B value
@@ -1331,6 +1358,9 @@ pool_b_pnl = dip_status.get("total_pnl", 0)
 pool_b_return = dip_status.get("total_return_pct", 0)
 pool_b_open = dip_status.get("open_positions", 0)
 pool_b_max = dip_status.get("max_positions", 8)
+pool_b_source_label = dip_status.get("dashboard_source", "DIP_BUYER_STATUS_JSON")
+pool_b_mtm_status = dip_status.get("mtm_status", "MTM_AVAILABLE")
+pool_b_return_text = MTM_UNAVAILABLE if pool_b_mtm_status == MTM_UNAVAILABLE else fmt_pct(pool_b_return)
 
 # Total portfolio
 total_equity = pool_a_equity + pool_b_equity
@@ -1533,9 +1563,9 @@ with c3:
         <div class="card-label">Pool B — Mean Reversion</div>
         <div class="card-value {pool_b_pnl_class}" style="font-size:1.2rem;">{fmt_inr(pool_b_equity)}</div>
         <div class="card-sub">
-            Return: <span class="{pool_b_pnl_class}">{fmt_pct(pool_b_return)}</span>
+            Return: <span class="{pool_b_pnl_class}">{pool_b_return_text}</span>
             &nbsp;|&nbsp; Win Rate: {dip_status.get('win_rate_pct', 0):.0f}%
-            <br><span class="muted">Source: RUNTIME_POOL_ACCOUNTING, separate from paper_trades.json</span>
+            <br><span class="muted">Source: {pool_b_source_label}, separate from paper_trades.json</span>
             <br><span class="orange">{dashboard_governance.get('pool_b_dashboard_label')}</span>
         </div>
         <div style="margin-top:14px;display:flex;gap:20px;">
@@ -1948,7 +1978,7 @@ with tab1:
     with mc2:
         st.metric("Pool A Return", fmt_pct((pool_a_equity/pool_a_start - 1) * 100))
     with mc3:
-        st.metric("Pool B Return", fmt_pct(pool_b_return))
+        st.metric("Pool B Return", pool_b_return_text)
     with mc4:
         st.metric("Win Rate (Pool B)", f"{dip_status.get('win_rate_pct', 0):.0f}%")
 
@@ -2180,12 +2210,20 @@ with tab3:
         st.metric("Pool B Equity", fmt_inr(pool_b_equity))
     with db2:
         st.metric("Realized P&L", fmt_inr(pool_b_pnl),
-                   delta=fmt_pct(pool_b_return))
+                   delta=pool_b_return_text)
     with db3:
         st.metric("Open / Max Slots", f"{pool_b_open} / {pool_b_max}")
     with db4:
         vault_delta = fmt_inr(vault_total - vault_balance) if vault_total != vault_balance else "Fully charged"
         st.metric("Vault Balance", fmt_inr(vault_balance), delta=f"{vault_pct:.0f}%")
+
+    if pool_b_reconstructed_from_ledger:
+        st.warning(
+            f"{DERIVED_CACHE_RESET_REASON}: summary reconstructed from dip_buyer_trades.json. "
+            "Rebuild derived Pool B dashboard caches separately if you want refreshed local cache files."
+        )
+    if pool_b_mtm_status == MTM_UNAVAILABLE:
+        st.warning("MTM_UNAVAILABLE: Pool B prices are not available, so return is not shown as a fake 0.00%.")
 
     # Slot status — visual
     st.markdown('<div class="section-title" style="margin-top:20px;">Slot Grid</div>',
