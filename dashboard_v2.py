@@ -912,6 +912,34 @@ def _set_slot_price(slot, label_prefix, value):
             return
 
 
+def _slot_value_by_prefix(slot, *prefixes, default=None):
+    for prefix in prefixes:
+        for key, value in slot.items():
+            if str(key).startswith(prefix):
+                return value
+    return default
+
+
+def _pool_b_slot_numbers(slot):
+    entry = safe_float(_slot_value_by_prefix(slot, "Entry", default=0))
+    current = safe_float(_slot_value_by_prefix(slot, "Current", default=0))
+    shares = int(safe_float(_slot_value_by_prefix(slot, "Shares", default=0)))
+    invested = safe_float(_slot_value_by_prefix(slot, "Invested", default=0))
+    current_value = safe_float(_slot_value_by_prefix(slot, "Current Value", "Value", default=0))
+    pnl = safe_float(_slot_value_by_prefix(slot, "PnL", "P&L", default=0))
+
+    if shares <= 0:
+        shares = int(safe_float(slot.get("total_shares", slot.get("shares", 0))))
+    if invested <= 0 and entry > 0 and shares > 0:
+        invested = entry * shares
+    if current_value <= 0 and current > 0 and shares > 0:
+        current_value = current * shares
+    if pnl == 0 and current_value > 0 and invested > 0:
+        pnl = current_value - invested
+
+    return entry, current, shares, invested, current_value, pnl
+
+
 def apply_pool_b_live_price_overlay(status):
     """
     Overlay fresh quotes on Pool B dashboard data.
@@ -2271,9 +2299,12 @@ with tab3:
                 else:
                     entry = slot.get("Entry ₹", 0) or 0
                     curr = slot.get("Current ₹", 0) or 0
+                    entry, curr, shares, invested, current_value, pnl_inr = _pool_b_slot_numbers(slot)
                     pnl_s = ((curr - entry)/entry*100) if entry > 0 and curr > 0 else None
                     mtm_status = slot.get("MTM Status", MTM_UNAVAILABLE)
                     data_status = slot.get("Data Status", POSITION_DATA_INCOMPLETE)
+                    if data_status == POSITION_DATA_INCOMPLETE and entry > 0:
+                        data_status = "OK"
                     if data_status == POSITION_DATA_INCOMPLETE or entry <= 0:
                         pc = "orange"
                         pnl_line = POSITION_DATA_INCOMPLETE
@@ -2289,6 +2320,15 @@ with tab3:
                             f"{fmt_inr(entry)} -> {fmt_inr(curr)} | "
                             f"Val {fmt_inr(slot.get('Invested INR'))} -> {fmt_inr(slot.get('Current Value INR'))}"
                         )
+                    if pnl_s is not None and mtm_status != MTM_UNAVAILABLE and curr > 0:
+                        pc = "green" if pnl_s >= 0 else "red"
+                        pnl_line = f"{pnl_s:+.2f}% | {fmt_inr(pnl_inr)}"
+                        value_line = (
+                            f"{fmt_inr(entry)} -> {fmt_inr(curr)} | "
+                            f"Val {fmt_inr(invested)} -> {fmt_inr(current_value)}"
+                        )
+                    if shares > 0:
+                        slot["Shares"] = shares
                     t_badges = ""
                     if slot.get("T1"): t_badges += '<span class="badge badge-bull" style="font-size:0.6rem;margin-right:3px;">T1</span>'
                     if slot.get("T2"): t_badges += '<span class="badge" style="font-size:0.6rem;background:rgba(210,153,34,0.15);color:#D29922;margin-right:3px;">T2</span>'
