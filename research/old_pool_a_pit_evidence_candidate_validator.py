@@ -187,6 +187,7 @@ def validate_candidates(candidates: pd.DataFrame) -> pd.DataFrame:
         evidence_type = record["evidence_type"].strip().upper()
         source_conf = record["source_confidence"].strip().upper()
         source_ref = record["source_url_or_file"]
+        source_ref_missing = source_ref in {"", "NEEDS_EXACT_SOURCE"}
         reasons: list[str] = []
         status = "INVALID"
 
@@ -208,7 +209,7 @@ def validate_candidates(candidates: pd.DataFrame) -> pd.DataFrame:
         else:
             if not symbol:
                 reasons.append("SYMBOL_MISSING")
-            if not source_ref:
+            if source_ref_missing:
                 reasons.append("SOURCE_REFERENCE_MISSING")
             if source_conf and source_conf not in pit.ALLOWED_MANUAL_CONFIDENCE:
                 reasons.append("SOURCE_CONFIDENCE_INVALID")
@@ -226,8 +227,11 @@ def validate_candidates(candidates: pd.DataFrame) -> pd.DataFrame:
             if source_conf in {"LOW_UNVERIFIED", "REJECTED"}:
                 status = "LOW_CONFIDENCE_NOT_ACCEPTED"
                 reasons.append("LOW_CONFIDENCE_NOT_ACCEPTED")
-            elif not source_ref:
+            elif source_ref_missing:
                 status = "NEEDS_SOURCE"
+            elif evidence_type not in pit.MEMBERSHIP_ELIGIBLE_EVIDENCE_TYPES:
+                status = "INVALID"
+                reasons.append("STRICT_MEMBERSHIP_EVIDENCE_TYPE_NOT_ELIGIBLE")
             elif not membership_start and evidence_type in pit.MEMBERSHIP_ELIGIBLE_EVIDENCE_TYPES:
                 status = "NEEDS_DATE"
                 reasons.append("MEMBERSHIP_START_REQUIRED")
