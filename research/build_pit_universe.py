@@ -26,10 +26,15 @@ except Exception:  # pragma: no cover - optional dependency
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "pit_universe_raw"
 PRESS_RELEASE_DIR = RAW_DIR / "niftyindices_press_releases"
+MANUAL_EVIDENCE_DIR = RAW_DIR / "manual_evidence"
+MANUAL_EVIDENCE_PATH = MANUAL_EVIDENCE_DIR / "manual_pit_membership_evidence_template.csv"
 OUT_DIR = ROOT / "reports" / "pit_universe"
 DOC_PATH = ROOT / "docs" / "ops" / "OLD_POOL_A_DATA_FORENSICS_AUDIT.md"
 SELECTED_PDF_SOURCES = OUT_DIR / "pit_press_release_selected_sources.csv"
 PIT_RELEVANCE_AUDIT = OUT_DIR / "pit_press_release_relevance_audit.csv"
+MANUAL_VALIDATION_OUT = OUT_DIR / "manual_pit_evidence_validation.csv"
+MANUAL_IMPACT_OUT = OUT_DIR / "manual_pit_evidence_coverage_impact.csv"
+MANUAL_REPORT_OUT = OUT_DIR / "manual_pit_evidence_report.md"
 
 INDEX_WORKBOOK_PATH = RAW_DIR / "IndexInclExcl.xlsx"
 FIGSHARE_PATH = RAW_DIR / "figshare_nifty50_weights.csv"
@@ -44,6 +49,7 @@ EXPECTED_SOURCES = [
     ("nse_company_name_changes", NAME_CHANGES_PATH, "csv", "NSE company name changes"),
     ("nse_delisted_companies", DELISTED_PATH, "csv", "NSE delisted companies"),
     ("niftyindices_press_releases", PRESS_RELEASE_DIR, "pdf_folder", "Nifty Indices press releases"),
+    ("manual_pit_evidence", MANUAL_EVIDENCE_PATH, "csv", "Manual PIT evidence intake template"),
 ]
 
 PIT_COLUMNS = [
@@ -150,6 +156,68 @@ PDF_AUDIT_COLUMNS = [
     "table_extraction_status",
     "notes",
 ]
+
+MANUAL_EVIDENCE_COLUMNS = [
+    "symbol",
+    "index_name",
+    "membership_start",
+    "membership_end",
+    "evidence_type",
+    "source_name",
+    "source_url_or_file",
+    "source_date",
+    "source_confidence",
+    "notes",
+]
+
+MANUAL_VALIDATION_COLUMNS = [
+    "row_number",
+    "symbol",
+    "index_name_input",
+    "index_name_normalized",
+    "membership_start",
+    "membership_end",
+    "evidence_type",
+    "source_name",
+    "source_url_or_file",
+    "source_date",
+    "source_confidence",
+    "validation_status",
+    "accepted_for_membership",
+    "accepted_for_lineage",
+    "accepted_for_delisted",
+    "reason_codes",
+    "notes",
+]
+
+ALLOWED_MANUAL_EVIDENCE_TYPES = {
+    "INDEX_MEMBERSHIP_INTERVAL",
+    "INDEX_ENTRY_ANNOUNCEMENT",
+    "INDEX_EXIT_ANNOUNCEMENT",
+    "IPO_INDEX_ENTRY",
+    "SYMBOL_RENAME_LINEAGE",
+    "MERGER_LINEAGE",
+    "DELISTING_PROOF",
+    "MANUAL_REVIEW_NOTE",
+}
+
+ALLOWED_MANUAL_CONFIDENCE = {
+    "HIGH_OFFICIAL",
+    "MEDIUM_OFFICIAL_DERIVED",
+    "MEDIUM_PUBLIC_ARCHIVE",
+    "LOW_UNVERIFIED",
+    "REJECTED",
+}
+
+ACCEPTED_MEMBERSHIP_CONFIDENCE = {"HIGH_OFFICIAL", "MEDIUM_OFFICIAL_DERIVED"}
+MEMBERSHIP_ELIGIBLE_EVIDENCE_TYPES = {
+    "INDEX_MEMBERSHIP_INTERVAL",
+    "INDEX_ENTRY_ANNOUNCEMENT",
+    "INDEX_EXIT_ANNOUNCEMENT",
+    "IPO_INDEX_ENTRY",
+}
+LINEAGE_ELIGIBLE_EVIDENCE_TYPES = {"SYMBOL_RENAME_LINEAGE", "MERGER_LINEAGE"}
+DELISTED_ELIGIBLE_EVIDENCE_TYPES = {"DELISTING_PROOF"}
 
 NAME_STOPWORDS = {
     "LIMITED",
@@ -1036,6 +1104,304 @@ def parse_press_releases() -> tuple[pd.DataFrame, list[dict], pd.DataFrame]:
     return pd.DataFrame(columns=PIT_COLUMNS), provenance_rows, pd.DataFrame(pdf_audit_rows, columns=PDF_AUDIT_COLUMNS)
 
 
+def parse_manual_pit_evidence() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+    validation_rows: list[dict] = []
+    membership_rows: list[dict] = []
+    lineage_rows: list[dict] = []
+    delisted_rows: list[dict] = []
+
+    if not MANUAL_EVIDENCE_PATH.exists():
+        validation = pd.DataFrame(
+            [
+                {
+                    "row_number": 0,
+                    "symbol": "",
+                    "index_name_input": "",
+                    "index_name_normalized": "",
+                    "membership_start": "",
+                    "membership_end": "",
+                    "evidence_type": "",
+                    "source_name": "",
+                    "source_url_or_file": "",
+                    "source_date": "",
+                    "source_confidence": "",
+                    "validation_status": "MISSING_FILE",
+                    "accepted_for_membership": False,
+                    "accepted_for_lineage": False,
+                    "accepted_for_delisted": False,
+                    "reason_codes": "MANUAL_EVIDENCE_FILE_MISSING",
+                    "notes": f"{MANUAL_EVIDENCE_PATH.name} not found.",
+                }
+            ],
+            columns=MANUAL_VALIDATION_COLUMNS,
+        )
+        return (
+            pd.DataFrame(columns=PIT_COLUMNS),
+            pd.DataFrame(columns=LINEAGE_COLUMNS),
+            pd.DataFrame(columns=DELISTED_COLUMNS),
+            validation,
+            {"status": "MISSING_FILE", "notes": f"{MANUAL_EVIDENCE_PATH.name} not found."},
+        )
+
+    evidence, status = safe_read_csv(MANUAL_EVIDENCE_PATH)
+    if evidence.empty and status != "PARSED":
+        validation = pd.DataFrame(
+            [
+                {
+                    "row_number": 0,
+                    "symbol": "",
+                    "index_name_input": "",
+                    "index_name_normalized": "",
+                    "membership_start": "",
+                    "membership_end": "",
+                    "evidence_type": "",
+                    "source_name": "",
+                    "source_url_or_file": "",
+                    "source_date": "",
+                    "source_confidence": "",
+                    "validation_status": "UNREADABLE",
+                    "accepted_for_membership": False,
+                    "accepted_for_lineage": False,
+                    "accepted_for_delisted": False,
+                    "reason_codes": "MANUAL_EVIDENCE_UNREADABLE",
+                    "notes": status,
+                }
+            ],
+            columns=MANUAL_VALIDATION_COLUMNS,
+        )
+        return (
+            pd.DataFrame(columns=PIT_COLUMNS),
+            pd.DataFrame(columns=LINEAGE_COLUMNS),
+            pd.DataFrame(columns=DELISTED_COLUMNS),
+            validation,
+            {"status": status, "notes": "Manual PIT evidence CSV unreadable."},
+        )
+
+    missing_columns = [col for col in MANUAL_EVIDENCE_COLUMNS if col not in evidence.columns]
+    if missing_columns:
+        validation = pd.DataFrame(
+            [
+                {
+                    "row_number": 0,
+                    "symbol": "",
+                    "index_name_input": "",
+                    "index_name_normalized": "",
+                    "membership_start": "",
+                    "membership_end": "",
+                    "evidence_type": "",
+                    "source_name": "",
+                    "source_url_or_file": "",
+                    "source_date": "",
+                    "source_confidence": "",
+                    "validation_status": "MISSING_REQUIRED_COLUMNS",
+                    "accepted_for_membership": False,
+                    "accepted_for_lineage": False,
+                    "accepted_for_delisted": False,
+                    "reason_codes": "MANUAL_EVIDENCE_SCHEMA_MISMATCH",
+                    "notes": "Missing columns: " + ", ".join(missing_columns),
+                }
+            ],
+            columns=MANUAL_VALIDATION_COLUMNS,
+        )
+        return (
+            pd.DataFrame(columns=PIT_COLUMNS),
+            pd.DataFrame(columns=LINEAGE_COLUMNS),
+            pd.DataFrame(columns=DELISTED_COLUMNS),
+            validation,
+            {"status": "MISSING_REQUIRED_COLUMNS", "notes": "Manual PIT evidence schema mismatch."},
+        )
+
+    for row_number, row in evidence.fillna("").iterrows():
+        record = {col: str(row.get(col, "")).strip() for col in MANUAL_EVIDENCE_COLUMNS}
+        symbol = normalize_symbol(record["symbol"])
+        index_name_input = record["index_name"]
+        index_name_normalized = normalize_index(index_name_input) if index_name_input else ""
+        membership_start = parse_date(record["membership_start"])
+        membership_end = parse_date(record["membership_end"])
+        source_date = parse_date(record["source_date"])
+        evidence_type = record["evidence_type"].strip().upper()
+        source_confidence = record["source_confidence"].strip().upper()
+        source_name = record["source_name"]
+        source_ref = record["source_url_or_file"]
+        notes = record["notes"]
+
+        empty_payload = not any(record.values())
+        reason_codes: list[str] = []
+        accepted_for_membership = False
+        accepted_for_lineage = False
+        accepted_for_delisted = False
+        validation_status = "REJECTED_INVALID"
+
+        if empty_payload:
+            validation_status = "TEMPLATE_PLACEHOLDER"
+            reason_codes.append("EMPTY_TEMPLATE_ROW")
+        else:
+            placeholder_without_evidence = (
+                not source_name
+                and not source_ref
+                and not source_date
+                and not source_confidence
+                and not membership_start
+                and not membership_end
+            )
+            if placeholder_without_evidence:
+                validation_status = "TEMPLATE_PLACEHOLDER"
+                reason_codes.append("TEMPLATE_AWAITING_MANUAL_EVIDENCE")
+                validation_rows.append(
+                    {
+                        "row_number": row_number + 1,
+                        "symbol": symbol,
+                        "index_name_input": index_name_input,
+                        "index_name_normalized": index_name_normalized,
+                        "membership_start": membership_start,
+                        "membership_end": membership_end,
+                        "evidence_type": evidence_type,
+                        "source_name": source_name,
+                        "source_url_or_file": source_ref,
+                        "source_date": source_date,
+                        "source_confidence": source_confidence,
+                        "validation_status": validation_status,
+                        "accepted_for_membership": False,
+                        "accepted_for_lineage": False,
+                        "accepted_for_delisted": False,
+                        "reason_codes": "|".join(reason_codes),
+                        "notes": notes,
+                    }
+                )
+                continue
+
+            if not symbol:
+                reason_codes.append("SYMBOL_MISSING")
+            if not evidence_type:
+                reason_codes.append("EVIDENCE_TYPE_MISSING")
+            elif evidence_type not in ALLOWED_MANUAL_EVIDENCE_TYPES:
+                reason_codes.append("EVIDENCE_TYPE_INVALID")
+            if not source_confidence:
+                reason_codes.append("SOURCE_CONFIDENCE_MISSING")
+            elif source_confidence not in ALLOWED_MANUAL_CONFIDENCE:
+                reason_codes.append("SOURCE_CONFIDENCE_INVALID")
+            if not source_ref:
+                reason_codes.append("SOURCE_REFERENCE_MISSING")
+            if evidence_type in MEMBERSHIP_ELIGIBLE_EVIDENCE_TYPES:
+                if not index_name_input:
+                    reason_codes.append("INDEX_NAME_MISSING")
+                elif index_name_normalized in {"", "UNKNOWN_INDEX"}:
+                    reason_codes.append("INDEX_NAME_UNNORMALIZED")
+                if not membership_start:
+                    reason_codes.append("MEMBERSHIP_START_INVALID")
+                if record["membership_end"] and not membership_end:
+                    reason_codes.append("MEMBERSHIP_END_INVALID")
+            else:
+                if record["membership_start"] and not membership_start:
+                    reason_codes.append("MEMBERSHIP_START_INVALID")
+                if record["membership_end"] and not membership_end:
+                    reason_codes.append("MEMBERSHIP_END_INVALID")
+            if record["source_date"] and not source_date:
+                reason_codes.append("SOURCE_DATE_INVALID")
+
+            if source_confidence in {"LOW_UNVERIFIED", "REJECTED"}:
+                validation_status = "IGNORED_LOW_CONFIDENCE" if source_confidence == "LOW_UNVERIFIED" else "REJECTED_INVALID"
+                reason_codes.append("LOW_CONFIDENCE_NOT_PROMOTABLE" if source_confidence == "LOW_UNVERIFIED" else "REJECTED_CONFIDENCE")
+
+            if not reason_codes and source_confidence in ACCEPTED_MEMBERSHIP_CONFIDENCE:
+                if evidence_type in MEMBERSHIP_ELIGIBLE_EVIDENCE_TYPES:
+                    accepted_for_membership = True
+                    validation_status = "ACCEPTED_MEMBERSHIP"
+                    membership_rows.append(
+                        {
+                            "symbol": symbol,
+                            "company_name_raw": "",
+                            "index_name": index_name_normalized,
+                            "inclusion_date": membership_start,
+                            "exclusion_date": membership_end,
+                            "membership_start": membership_start,
+                            "membership_end": membership_end,
+                            "source_id": "manual_pit_evidence",
+                            "source_sheet_or_file": MANUAL_EVIDENCE_PATH.name,
+                            "source_confidence": source_confidence,
+                            "symbol_resolution_status": "MANUAL_EVIDENCE_ACCEPTED",
+                            "symbol_resolution_candidates": symbol,
+                            "notes": f"{evidence_type} | {source_name} | {source_ref} | {notes}".strip(" |"),
+                        }
+                    )
+                elif evidence_type in LINEAGE_ELIGIBLE_EVIDENCE_TYPES:
+                    accepted_for_lineage = True
+                    validation_status = "ACCEPTED_LINEAGE"
+                    lineage_rows.append(
+                        {
+                            "old_symbol": symbol if evidence_type == "MERGER_LINEAGE" else symbol,
+                            "new_symbol": symbol,
+                            "effective_date": membership_start or source_date,
+                            "change_type": evidence_type,
+                            "company_name_before": "",
+                            "company_name_after": "",
+                            "source_id": "manual_pit_evidence",
+                            "source_confidence": source_confidence,
+                            "notes": f"{source_name} | {source_ref} | {notes}".strip(" |"),
+                        }
+                    )
+                elif evidence_type in DELISTED_ELIGIBLE_EVIDENCE_TYPES:
+                    accepted_for_delisted = True
+                    validation_status = "ACCEPTED_DELISTED"
+                    delisted_rows.append(
+                        {
+                            "symbol": symbol,
+                            "company_name": "",
+                            "delisting_date": membership_end or source_date,
+                            "delisting_reason": evidence_type,
+                            "source_id": "manual_pit_evidence",
+                            "source_confidence": source_confidence,
+                            "notes": f"{source_name} | {source_ref} | {notes}".strip(" |"),
+                        }
+                    )
+                else:
+                    validation_status = "VALID_NOTE_NO_MEMBERSHIP_EFFECT"
+                    reason_codes.append("NON_MEMBERSHIP_EVIDENCE_TYPE")
+            elif not reason_codes:
+                validation_status = "VALID_BUT_NOT_ACCEPTED"
+                reason_codes.append("CONFIDENCE_NOT_ELIGIBLE_FOR_STRICT_MEMBERSHIP")
+
+        validation_rows.append(
+            {
+                "row_number": row_number + 1,
+                "symbol": symbol,
+                "index_name_input": index_name_input,
+                "index_name_normalized": index_name_normalized,
+                "membership_start": membership_start,
+                "membership_end": membership_end,
+                "evidence_type": evidence_type,
+                "source_name": source_name,
+                "source_url_or_file": source_ref,
+                "source_date": source_date,
+                "source_confidence": source_confidence,
+                "validation_status": validation_status,
+                "accepted_for_membership": accepted_for_membership,
+                "accepted_for_lineage": accepted_for_lineage,
+                "accepted_for_delisted": accepted_for_delisted,
+                "reason_codes": "|".join(reason_codes),
+                "notes": notes,
+            }
+        )
+
+    validation = pd.DataFrame(validation_rows, columns=MANUAL_VALIDATION_COLUMNS)
+    note = {
+        "status": "PARSED",
+        "notes": (
+            f"Manual PIT evidence rows={len(validation)}; "
+            f"accepted membership rows={len(membership_rows)}; "
+            f"accepted lineage rows={len(lineage_rows)}; "
+            f"accepted delisted rows={len(delisted_rows)}."
+        ),
+    }
+    return (
+        pd.DataFrame(membership_rows, columns=PIT_COLUMNS),
+        pd.DataFrame(lineage_rows, columns=LINEAGE_COLUMNS),
+        pd.DataFrame(delisted_rows, columns=DELISTED_COLUMNS),
+        validation,
+        note,
+    )
+
+
 def build_source_provenance(inventory: pd.DataFrame, parser_notes: dict[str, dict], extra_rows: list[dict]) -> pd.DataFrame:
     rows: list[dict] = []
     for _, record in inventory.iterrows():
@@ -1285,8 +1651,98 @@ Generated: {datetime.now().isoformat(timespec="seconds")}
     (OUT_DIR / "old_pool_a_pit_universe_loader_report.md").write_text(report, encoding="utf-8")
 
 
+def build_manual_evidence_impact(
+    validation: pd.DataFrame,
+    strict_pre: float,
+    loose_pre: float,
+    strict_post: float,
+    loose_post: float,
+    missing_pre: int,
+    missing_post: int,
+) -> pd.DataFrame:
+    accepted_membership = int(validation["accepted_for_membership"].fillna(False).sum()) if not validation.empty else 0
+    accepted_lineage = int(validation["accepted_for_lineage"].fillna(False).sum()) if not validation.empty else 0
+    accepted_delisted = int(validation["accepted_for_delisted"].fillna(False).sum()) if not validation.empty else 0
+    low_conf_ignored = int((validation["validation_status"] == "IGNORED_LOW_CONFIDENCE").sum()) if not validation.empty else 0
+    placeholder_rows = int((validation["validation_status"] == "TEMPLATE_PLACEHOLDER").sum()) if not validation.empty else 0
+    rejected_rows = int(
+        validation["validation_status"].isin(
+            ["REJECTED_INVALID", "MISSING_REQUIRED_COLUMNS", "MISSING_FILE", "UNREADABLE"]
+        ).sum()
+    ) if not validation.empty else 0
+    return pd.DataFrame(
+        [
+            {
+                "strict_coverage_pct_pre_manual": strict_pre,
+                "strict_coverage_pct_post_manual": strict_post,
+                "strict_coverage_delta_pct": round(strict_post - strict_pre, 2),
+                "loose_coverage_pct_pre_manual": loose_pre,
+                "loose_coverage_pct_post_manual": loose_post,
+                "loose_coverage_delta_pct": round(loose_post - loose_pre, 2),
+                "missing_symbols_pre_manual": missing_pre,
+                "missing_symbols_post_manual": missing_post,
+                "missing_symbol_delta": missing_post - missing_pre,
+                "manual_rows_total": len(validation),
+                "manual_rows_placeholder": placeholder_rows,
+                "manual_rows_accepted_membership": accepted_membership,
+                "manual_rows_accepted_lineage": accepted_lineage,
+                "manual_rows_accepted_delisted": accepted_delisted,
+                "manual_rows_low_confidence_ignored": low_conf_ignored,
+                "manual_rows_rejected": rejected_rows,
+                "coverage_changed": bool(strict_post != strict_pre or loose_post != loose_pre),
+                "coverage_change_requires_valid_manual_evidence": True,
+                "low_confidence_counted_as_membership": False,
+            }
+        ]
+    )
+
+
+def write_manual_evidence_report(
+    validation: pd.DataFrame,
+    impact: pd.DataFrame,
+    accepted_membership: pd.DataFrame,
+    verdict: str,
+) -> None:
+    impact_row = impact.iloc[0].to_dict() if not impact.empty else {}
+    accepted_view = accepted_membership[
+        ["symbol", "index_name", "membership_start", "membership_end", "source_confidence", "notes"]
+    ] if not accepted_membership.empty else pd.DataFrame(
+        columns=["symbol", "index_name", "membership_start", "membership_end", "source_confidence", "notes"]
+    )
+    report = f"""# Manual PIT Evidence Intake Report
+
+Research/data-integrity evidence intake only. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, or live strategy logic was modified.
+
+## Current Status
+- Manual evidence file: `{rel(MANUAL_EVIDENCE_PATH)}`
+- Loader verdict after valid manual evidence only: **{verdict}**
+- Strict coverage before manual evidence: **{impact_row.get('strict_coverage_pct_pre_manual', 0):.2f}%**
+- Strict coverage after manual evidence: **{impact_row.get('strict_coverage_pct_post_manual', 0):.2f}%**
+- Coverage changed: **{"Yes" if impact_row.get("coverage_changed") else "No"}**
+
+## Validation Rules
+- Only `HIGH_OFFICIAL` and `MEDIUM_OFFICIAL_DERIVED` rows can count toward strict PIT membership.
+- `LOW_UNVERIFIED` and `REJECTED` rows are never counted as PIT membership.
+- Membership rows require a normalized index, parsable membership start, non-empty symbol, and source reference.
+- Lineage and delisting evidence may be accepted into auxiliary maps, but they do not automatically clear the PIT blocker.
+
+## Validation Summary
+{markdown_table(validation, max_rows=60)}
+
+## Accepted Manual Membership Rows
+{markdown_table(accepted_view, max_rows=60)}
+
+## Coverage Impact
+{markdown_table(impact, max_rows=20)}
+
+Generated: {datetime.now().isoformat(timespec="seconds")}
+"""
+    MANUAL_REPORT_OUT.write_text(report, encoding="utf-8")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    MANUAL_EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
 
     inventory = inventory_sources()
     alias_to_symbols, _, alias_debug_rows = build_name_symbol_aliases()
@@ -1327,6 +1783,29 @@ def main() -> None:
         ),
     }
 
+    baseline_membership = pd.concat(membership_parts, ignore_index=True) if membership_parts else pd.DataFrame(columns=PIT_COLUMNS)
+    baseline_membership = baseline_membership.drop_duplicates().reindex(columns=PIT_COLUMNS)
+    baseline_lineage = pd.concat(lineage_parts, ignore_index=True) if lineage_parts else pd.DataFrame(columns=LINEAGE_COLUMNS)
+    baseline_lineage = baseline_lineage.drop_duplicates().reindex(columns=LINEAGE_COLUMNS)
+    baseline_delisted = pd.concat(delisted_parts, ignore_index=True) if delisted_parts else pd.DataFrame(columns=DELISTED_COLUMNS)
+    baseline_delisted = baseline_delisted.drop_duplicates().reindex(columns=DELISTED_COLUMNS)
+    baseline_coverage, baseline_missing, strict_pre_manual, loose_pre_manual = build_coverage_audit(
+        baseline_membership,
+        baseline_lineage,
+        baseline_delisted,
+    )
+
+    (
+        manual_membership,
+        manual_lineage,
+        manual_delisted,
+        manual_validation,
+        parser_notes["manual_pit_evidence"],
+    ) = parse_manual_pit_evidence()
+    membership_parts.append(manual_membership)
+    lineage_parts.append(manual_lineage)
+    delisted_parts.append(manual_delisted)
+
     membership = pd.concat(membership_parts, ignore_index=True) if membership_parts else pd.DataFrame(columns=PIT_COLUMNS)
     membership = membership.drop_duplicates().reindex(columns=PIT_COLUMNS)
     lineage = pd.concat(lineage_parts, ignore_index=True) if lineage_parts else pd.DataFrame(columns=LINEAGE_COLUMNS)
@@ -1345,6 +1824,15 @@ def main() -> None:
 
     provenance = build_source_provenance(inventory, parser_notes, pdf_provenance)
     coverage, missing, strict_pct, loose_pct = build_coverage_audit(membership, lineage, delisted_map)
+    manual_impact = build_manual_evidence_impact(
+        validation=manual_validation,
+        strict_pre=strict_pre_manual,
+        loose_pre=loose_pre_manual,
+        strict_post=strict_pct,
+        loose_post=loose_pct,
+        missing_pre=len(baseline_missing),
+        missing_post=len(missing),
+    )
 
     missing_pdf_periods: list[str] = []
     shortlist_path = OUT_DIR / "pit_press_release_download_shortlist.csv"
@@ -1372,8 +1860,19 @@ def main() -> None:
                 "workbook_membership_rows": len(workbook_membership),
                 "figshare_membership_rows": len(figshare_membership),
                 "pdf_membership_rows": len(pdf_membership),
+                "manual_membership_rows": len(manual_membership),
                 "parsed_lineage_rows": len(lineage),
+                "manual_lineage_rows": len(manual_lineage),
                 "parsed_delisted_rows": len(delisted_map),
+                "manual_delisted_rows": len(manual_delisted),
+                "manual_validation_rows": len(manual_validation),
+                "manual_accepted_membership_rows": int(manual_validation["accepted_for_membership"].fillna(False).sum())
+                if not manual_validation.empty
+                else 0,
+                "manual_low_confidence_ignored_rows": int((manual_validation["validation_status"] == "IGNORED_LOW_CONFIDENCE").sum())
+                if not manual_validation.empty
+                else 0,
+                "strict_pit_membership_coverage_pct_pre_manual": strict_pre_manual,
                 "selected_press_release_manifest_present": SELECTED_PDF_SOURCES.exists(),
                 "old_pool_a_symbols_audited": total_symbols,
                 "strict_pit_membership_symbols_covered": strict_covered_symbols,
@@ -1400,6 +1899,8 @@ def main() -> None:
     sheet_inventory.to_csv(OUT_DIR / "pit_indexincl_excl_sheet_inventory.csv", index=False)
     figshare_audit.to_csv(OUT_DIR / "pit_figshare_weights_format_audit.csv", index=False)
     pdf_audit.to_csv(OUT_DIR / "pit_pdf_table_extraction_audit.csv", index=False)
+    manual_validation.to_csv(MANUAL_VALIDATION_OUT, index=False)
+    manual_impact.to_csv(MANUAL_IMPACT_OUT, index=False)
 
     write_report(
         inventory=inventory,
@@ -1415,6 +1916,12 @@ def main() -> None:
         strict_pct=strict_pct,
         loose_pct=loose_pct,
         missing_pdf_periods=missing_pdf_periods,
+    )
+    write_manual_evidence_report(
+        validation=manual_validation,
+        impact=manual_impact,
+        accepted_membership=manual_membership,
+        verdict=verdict,
     )
     write_doc()
     print(f"Wrote PIT universe loader outputs to {rel(OUT_DIR)}")
