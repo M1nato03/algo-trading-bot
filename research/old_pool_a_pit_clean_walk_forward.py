@@ -597,7 +597,14 @@ def open_new_positions(
 
     current_equity = total_equity(cash, open_positions, daily_prices)
     open_tickers = {position["ticker"] for position in open_positions}
-    ranked = day_signals.sort_values(["probability_score", "candidate_symbol"], ascending=[False, True], kind="mergesort")
+    if "archived_signal_row_id" in day_signals.columns:
+        ranked = day_signals.sort_values(
+            ["probability_score", "archived_signal_row_id"],
+            ascending=[False, True],
+            kind="mergesort",
+        )
+    else:
+        ranked = day_signals.sort_values(["probability_score", "candidate_symbol"], ascending=[False, True], kind="mergesort")
 
     for _, signal in ranked.iterrows():
         ticker = clean_ticker(signal["candidate_symbol"])
@@ -780,15 +787,15 @@ def open_new_positions(
                 "probability": float(signal["probability_score"]),
                 "entry_threshold": float(signal["threshold_used"]),
                 "entry_regime": str(signal.get("regime_state", "UNKNOWN")),
-                "dist_sma_200": np.nan,
-                "entry_volume": np.nan,
+                "dist_sma_200": float(signal.get("dist_sma_200", np.nan)),
+                "entry_volume": float(signal.get("entry_volume", np.nan)),
                 "risk_amount": risk_amount,
                 "risk_per_share": risk_per_share,
                 "capital_cap": capital_cap,
                 "last_close": entry_price,
                 "holding_days": 0,
-                "fold": None,
-                "test_year": None,
+                "fold": int(signal["fold"]) if "fold" in signal.index and pd.notna(signal["fold"]) else None,
+                "test_year": int(signal["test_year"]) if "test_year" in signal.index and pd.notna(signal["test_year"]) else None,
                 "carry_in_position": False,
                 "pit_policy_class": pit_policy_class,
                 "pit_gate_status": pit_gate_status,

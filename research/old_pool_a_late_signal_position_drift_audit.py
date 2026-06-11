@@ -31,7 +31,7 @@ REPLAY_REJECTIONS = PIT_REPORTS / "old_pool_a_pit_clean_full_span_rejected_signa
 TRADE_DIFF = PIT_REPORTS / "old_pool_a_full_span_replay_trade_diff.csv"
 PRICE_ALIGNMENT = PIT_REPORTS / "old_pool_a_full_span_replay_price_alignment_audit.csv"
 CAPITAL_PATH = PIT_REPORTS / "old_pool_a_full_span_replay_capital_path_diff.csv"
-SIGNALS = POOL_A_ADAPTER / "old_pool_a_champion_signals.csv"
+SIGNALS = PIT_REPORTS / "old_pool_a_archived_oos_signals_export.csv"
 
 FIRST_WINDOW_OUT = PIT_REPORTS / "old_pool_a_late_drift_first_divergence_window.csv"
 SIGNAL_RANK_OUT = PIT_REPORTS / "old_pool_a_late_drift_signal_rank_diff.csv"
@@ -45,6 +45,7 @@ REPLAY_VARIANT = "ORIGINAL_REPLAY_FULL_SPAN"
 FIRST_DIVERGENCE_DATE = pd.Timestamp("2018-07-24")
 SUBSTANTIVE_DIVERGENCE_ABS = 10_000.0
 MATERIAL_SHARE_DIFF = 10
+AUTHORITATIVE_SIGNAL_SOURCE = "reports/pit_universe/old_pool_a_archived_oos_signals_export.csv"
 
 
 def configure_stdout() -> None:
@@ -87,6 +88,26 @@ def numeric(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
         if col in out.columns:
             out[col] = pd.to_numeric(out[col], errors="coerce")
     return out
+
+
+def load_authoritative_signal_context() -> pd.DataFrame:
+    signals = read_csv_required(SIGNALS)
+    required = ["archived_signal_row_id", "Date", "Ticker", "Probability"]
+    missing = [col for col in required if col not in signals.columns]
+    if missing:
+        raise ValueError(f"Authoritative signal export missing columns: {missing}")
+    out = signals[required].copy()
+    out["date"] = pd.to_datetime(out["Date"], errors="coerce").dt.tz_localize(None)
+    out["candidate_symbol"] = out["Ticker"].map(clean_symbol)
+    out["probability_score"] = pd.to_numeric(out["Probability"], errors="coerce")
+    out["archived_signal_row_id"] = pd.to_numeric(out["archived_signal_row_id"], errors="coerce")
+    out["reason_codes"] = "AUTHORITATIVE_ARCHIVED_OOS_SIGNAL"
+    out = out.dropna(subset=["date", "candidate_symbol", "probability_score", "archived_signal_row_id"])
+    return out.sort_values(
+        ["date", "probability_score", "archived_signal_row_id"],
+        ascending=[True, False, True],
+        kind="mergesort",
+    ).reset_index(drop=True)
 
 
 def symbols_join(values: pd.Series) -> str:
@@ -133,9 +154,7 @@ def load_inputs() -> dict[str, pd.DataFrame]:
     rejections = parse_dates(read_csv_required(REPLAY_REJECTIONS), ["date"])
     if "variant" in rejections.columns:
         rejections = rejections[rejections["variant"].astype(str).eq(REPLAY_VARIANT)].copy()
-    signals = parse_dates(read_csv_required(SIGNALS), ["date"])
-    if "candidate_symbol" in signals.columns:
-        signals["candidate_symbol"] = signals["candidate_symbol"].map(clean_symbol)
+    signals = load_authoritative_signal_context()
 
     return {
         "archive_trades": archive_trades,
@@ -172,7 +191,8 @@ def candidate_context(signals: pd.DataFrame, date_value: pd.Timestamp) -> dict[s
             "allowed_candidates": "",
             "allowed_count": 0,
         }
-    day = day.sort_values(["probability_score", "candidate_symbol"], ascending=[False, True], kind="mergesort")
+    sort_cols = ["probability_score", "archived_signal_row_id"] if "archived_signal_row_id" in day.columns else ["probability_score", "candidate_symbol"]
+    day = day.sort_values(sort_cols, ascending=[False, True], kind="mergesort")
     allowed = day[day.get("entry_allowed", False).astype(bool)] if "entry_allowed" in day.columns else pd.DataFrame()
     return {
         "candidate_count": int(len(day)),
@@ -245,7 +265,8 @@ def nearest_candidate_rank(signals: pd.DataFrame, date_value: pd.Timestamp, symb
     day = signals[signals["date"].eq(date_value)].copy()
     if day.empty:
         return None, np.nan, "NO_SIGNAL_ROWS_FOR_DATE"
-    day = day.sort_values(["probability_score", "candidate_symbol"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
+    sort_cols = ["probability_score", "archived_signal_row_id"] if "archived_signal_row_id" in day.columns else ["probability_score", "candidate_symbol"]
+    day = day.sort_values(sort_cols, ascending=[False, True], kind="mergesort").reset_index(drop=True)
     day["rank"] = np.arange(1, len(day) + 1)
     hit = day[day["candidate_symbol"].eq(clean_symbol(symbol))]
     if hit.empty:
@@ -258,7 +279,7 @@ def classify_pairing(row: pd.Series) -> str:
     status = str(row.get("match_status", ""))
     if status in {"MISSING_IN_RECONSTRUCTION", "EXTRA_RECONSTRUCTED"}:
         if pd.Timestamp(row.get("entry_date")).year >= 2025:
-            return "SIGNAL_SURFACE_MISMATCH"
+            return "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV"
         return "CASH_SLOT_STATE_MISMATCH"
     if abs(float(row.get("shares_diff", 0.0) or 0.0)) >= MATERIAL_SHARE_DIFF:
         if abs(float(row.get("entry_price_diff", 0.0) or 0.0)) <= 0.01 and abs(float(row.get("exit_price_diff", 0.0) or 0.0)) <= 0.01:
@@ -460,10 +481,10 @@ def build_root_cause_summary(
     for cause, group in material.groupby("classification", observed=True):
         if cause == "NO_MATERIAL_DRIFT":
             continue
-        confidence = "HIGH" if cause in {"POSITION_SIZE_MISMATCH", "SIGNAL_SURFACE_MISMATCH"} else "MEDIUM"
+        confidence = "HIGH" if cause in {"POSITION_SIZE_MISMATCH", "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV"} else "MEDIUM"
         required_fix = {
             "POSITION_SIZE_MISMATCH": "Reconcile late-period current-equity/cash-before-entry and exact sizing fields against archived engine.",
-            "SIGNAL_SURFACE_MISMATCH": "Recover archived late-period selected-signal/rank export or wrap archived engine to compare candidate ordering.",
+            "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV": "Build a read-only archived simulator wrapper that emits pre-entry cash/open slots; authoritative OOS rows are now available, so remaining missing/extra trades likely follow prior path divergence.",
             "CASH_SLOT_STATE_MISMATCH": "Trace open-slot state before missing/extra trade dates.",
             "PRICE_CACHE_DATE_SHIFT": "Compare adjusted OHLCV close surface and date alignment for affected rows.",
         }.get(str(cause), "Needs manual engine artifact comparison.")
@@ -497,12 +518,14 @@ def final_conclusion(root: pd.DataFrame, position_size: pd.DataFrame, signal_ran
     if root.empty:
         return "DRIFT_ACCEPTABLE_ONLY_FOR_DIRECTIONAL_RESEARCH"
     top = str(root.iloc[0]["cause"])
-    unresolved_signal = not signal_rank.empty and (signal_rank["classification"] == "SIGNAL_SURFACE_MISMATCH").any()
+    unresolved_signal = not signal_rank.empty and (
+        signal_rank["classification"] == "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV"
+    ).any()
     large_size = not position_size.empty and position_size["net_pnl_diff"].abs().sum() > 100_000
     if top == "POSITION_SIZE_MISMATCH" and large_size and not unresolved_signal:
         return "CLEAR_PATCH_AVAILABLE_POSITION_SIZING"
-    if top == "SIGNAL_SURFACE_MISMATCH" and unresolved_signal:
-        return "NEEDS_ARCHIVED_SIGNAL_EXPORT_WITH_RANKS"
+    if top == "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV" and unresolved_signal:
+        return "NEEDS_READ_ONLY_ARCHIVED_ENGINE_WRAPPER_FOR_CASH_SLOT_STATE"
     if large_size and unresolved_signal:
         return "NEEDS_ARCHIVED_ENGINE_WRAPPER"
     return "REPLAY_NOT_TRUSTWORTHY"
@@ -547,9 +570,12 @@ Research-only replay fidelity audit. No live trading was enabled. No orders were
 - First substantive divergence equity diff: `{first_info.get('first_substantive_total_equity_diff', 0.0):.2f}`
 - Top root cause: `{top_cause.get('cause', '')}`
 - Top root-cause absolute PnL drift: `{top_cause.get('abs_pnl_drift', 0.0)}`
+- Signal source for rank context: `{AUTHORITATIVE_SIGNAL_SOURCE}`
+- Rank tie-break: `Probability descending, archived_signal_row_id ascending`
 
 ## What Changed After Start-State Fix
 - The 2017-01-02 start state is no longer the cause: archived and reconstructed first-day equity now align.
+- The authoritative archived OOS signal CSV is now available and used for rank context, so remaining late missing/extra trades should not be described as a missing signal-export problem.
 - The first `>1` rupee divergence is tiny and begins around 2018-07-24, consistent with accumulated rounding rather than the main 2025 return gap.
 - The economically material drift is late-period, concentrated in 2025/2026 missing/extra selections and large share-count mismatches.
 

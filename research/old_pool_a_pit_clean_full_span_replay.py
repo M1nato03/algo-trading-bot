@@ -10,7 +10,7 @@ archive/walk_forward_portfolio_sim.py because those scripts hardcode canonical
 archive output paths. Instead, it reuses the validated event-driven replay
 helpers from research/old_pool_a_pit_clean_walk_forward.py with:
 
-- canonical exported Old Pool A signals from CSV, and
+- authoritative exported archived Old Pool A OOS signals from CSV, and
 - merged local OHLCV from data_cache/*.csv plus archive/raw_nifty500_cache.csv.
 """
 
@@ -39,7 +39,9 @@ REPORTS = ROOT / "reports"
 PIT_REPORTS = REPORTS / "pit_universe"
 ADAPTER_REPORTS = REPORTS / "pool_a_champion_adapter"
 
-SIGNALS_CSV = ADAPTER_REPORTS / "old_pool_a_champion_signals.csv"
+ARCHIVED_OOS_SIGNALS_CSV = PIT_REPORTS / "old_pool_a_archived_oos_signals_export.csv"
+ARCHIVED_OOS_SIGNALS_MANIFEST = PIT_REPORTS / "old_pool_a_archived_oos_signals_export_manifest.csv"
+LEGACY_ADAPTER_SIGNALS_CSV = ADAPTER_REPORTS / "old_pool_a_champion_signals.csv"
 RAW_PRICE_CSV = ARCHIVE / "raw_nifty500_cache.csv"
 ORIGINAL_TRADES_CSV = ARCHIVE / "walk_forward_trades.csv"
 ORIGINAL_EQUITY_CSV = ARCHIVE / "walk_forward_equity.csv"
@@ -67,6 +69,7 @@ DROP_KNOWN_ONLY = "DROP_KNOWN_VIOLATION_ONLY_FULL_SPAN"
 VARIANTS = [ORIGINAL_REPLAY, PIT_SAFE_ONLY, PIT_SAFE_DIAGNOSTIC, DROP_KNOWN_ONLY]
 
 MERGED_PRICE_SOURCE = "data_cache/*.csv + archive/raw_nifty500_cache.csv"
+AUTHORITATIVE_SIGNAL_SOURCE = "reports/pit_universe/old_pool_a_archived_oos_signals_export.csv"
 ARCHIVED_ORIGINAL_RETURN_PCT = 251.40
 ARCHIVED_ORIGINAL_CAGR_PCT = 14.43
 ARCHIVED_ORIGINAL_MAX_DD_PCT = -25.62
@@ -281,17 +284,89 @@ def patched_pit_gate(
 
 
 def signal_export_status() -> tuple[bool, str]:
-    if not SIGNALS_CSV.exists():
-        return False, f"SIGNAL_EXPORT_UNREADABLE: missing {rel(SIGNALS_CSV)}"
+    if not ARCHIVED_OOS_SIGNALS_CSV.exists():
+        return False, f"SIGNAL_EXPORT_UNREADABLE: missing {rel(ARCHIVED_OOS_SIGNALS_CSV)}"
     try:
-        head = pd.read_csv(SIGNALS_CSV, nrows=5)
+        head = pd.read_csv(ARCHIVED_OOS_SIGNALS_CSV, nrows=5)
     except Exception as exc:
         return False, f"SIGNAL_EXPORT_UNREADABLE: {type(exc).__name__}: {exc}"
-    required = {"date", "candidate_symbol", "probability_score", "threshold_used", "stop_loss", "take_profit"}
+    required = {"archived_signal_row_id", "Date", "Ticker", "Close", "ATR_14", "Probability"}
     missing = sorted(required - set(head.columns))
     if missing:
         return False, f"SIGNAL_EXPORT_UNREADABLE: missing columns {missing}"
-    return True, "READABLE_CANONICAL_SIGNAL_CSV"
+    manifest = read_csv_safe(ARCHIVED_OOS_SIGNALS_MANIFEST).fillna("")
+    manifest_status = ""
+    if not manifest.empty and "status" in manifest.columns:
+        manifest_status = wf.safe_str(manifest.iloc[0].get("status"))
+    if manifest_status and manifest_status != "EXPORT_SUCCEEDED":
+        return False, f"SIGNAL_EXPORT_UNREADABLE: manifest status {manifest_status}"
+    return True, "READABLE_AUTHORITATIVE_ARCHIVED_OOS_SIGNAL_CSV"
+
+
+def load_authoritative_archived_signals(prices: pd.DataFrame) -> pd.DataFrame:
+    raw = read_csv_safe(ARCHIVED_OOS_SIGNALS_CSV)
+    if raw.empty:
+        raise FileNotFoundError(f"Missing authoritative archived OOS signal CSV: {ARCHIVED_OOS_SIGNALS_CSV}")
+
+    required = ["archived_signal_row_id", "Date", "Ticker", "Close", "ATR_14", "Probability"]
+    missing = [col for col in required if col not in raw.columns]
+    if missing:
+        raise ValueError(f"Authoritative archived OOS signal CSV missing columns: {missing}")
+
+    signals = raw[required + [col for col in ["Fold", "Train_Start_Year", "Train_End_Year", "Test_Year"] if col in raw.columns]].copy()
+    signals["archived_signal_row_id"] = pd.to_numeric(signals["archived_signal_row_id"], errors="coerce")
+    signals["date"] = pd.to_datetime(signals["Date"], errors="coerce").dt.tz_localize(None)
+    signals["candidate_symbol"] = signals["Ticker"].map(clean_ticker)
+    signals["entry_price"] = pd.to_numeric(signals["Close"], errors="coerce")
+    signals["atr_14"] = pd.to_numeric(signals["ATR_14"], errors="coerce")
+    signals["probability_score"] = pd.to_numeric(signals["Probability"], errors="coerce")
+    signals["stop_loss"] = signals["entry_price"] - (wf.STOP_LOSS_MULTIPLIER * signals["atr_14"])
+    signals["take_profit"] = signals["entry_price"] + (wf.TAKE_PROFIT_MULTIPLIER * signals["atr_14"])
+
+    trend = prices[["Date", "Ticker", "Close", "Volume"]].copy()
+    trend = trend.sort_values(["Ticker", "Date"]).reset_index(drop=True)
+    trend["SMA_200"] = trend.groupby("Ticker", observed=True)["Close"].transform(
+        lambda series: series.rolling(wf.SMA_WINDOW if hasattr(wf, "SMA_WINDOW") else 200, min_periods=200).mean()
+    )
+    trend["dist_sma_200"] = (trend["Close"] - trend["SMA_200"]) / trend["SMA_200"]
+    trend = trend[["Date", "Ticker", "Volume", "dist_sma_200"]].rename(
+        columns={"Date": "date", "Ticker": "candidate_symbol", "Volume": "entry_volume"}
+    )
+
+    signals = signals.merge(trend, on=["date", "candidate_symbol"], how="left")
+    signals["entry_volume"] = pd.to_numeric(signals["entry_volume"], errors="coerce")
+    signals["regime_state"] = np.where(signals["dist_sma_200"] > 0, "BULL", "BEAR")
+    signals["threshold_used"] = np.where(signals["dist_sma_200"] > 0, 0.50, 0.65)
+    signals["volume_pass"] = signals["entry_volume"].ge(wf.MIN_ENTRY_VOLUME)
+    signals["volume_veto_result"] = np.where(signals["volume_pass"], "PASS_VOLUME_VETO", "FAIL_VOLUME_VETO")
+    signals["probability_gate_pass"] = signals["probability_score"].ge(signals["threshold_used"])
+    signals["entry_allowed"] = (
+        signals["probability_gate_pass"]
+        & signals["volume_pass"]
+        & signals["entry_price"].gt(0)
+        & signals["atr_14"].gt(0)
+    )
+    signals["gate_allowed"] = signals["entry_allowed"]
+    signals["reason_codes"] = np.where(
+        signals["entry_allowed"],
+        "AUTHORITATIVE_ARCHIVED_OOS_SIGNAL|ENTRY_ALLOWED_BY_ARCHIVE_RULES",
+        "AUTHORITATIVE_ARCHIVED_OOS_SIGNAL|ENTRY_REJECTED_BY_ARCHIVE_RULES",
+    )
+    signals["signal_source"] = AUTHORITATIVE_SIGNAL_SOURCE
+
+    for col in ["Fold", "Train_Start_Year", "Train_End_Year", "Test_Year"]:
+        if col in signals.columns:
+            signals[col.lower()] = pd.to_numeric(signals[col], errors="coerce")
+
+    signals = signals.dropna(
+        subset=["archived_signal_row_id", "date", "candidate_symbol", "probability_score", "threshold_used", "entry_price", "atr_14"]
+    )
+    signals = signals.sort_values(
+        ["date", "probability_score", "archived_signal_row_id"],
+        ascending=[True, False, True],
+        kind="mergesort",
+    ).reset_index(drop=True)
+    return signals
 
 
 def compute_archived_original_metrics(original_trades: pd.DataFrame, original_equity: pd.DataFrame) -> dict[str, Any]:
@@ -440,8 +515,8 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
     if not ok:
         raise RuntimeError(status)
 
-    signals = wf.load_signals()
     prices, data_join_audit = load_merged_prices()
+    signals = load_authoritative_archived_signals(prices)
     symbol_policy = wf.load_symbol_policy()
     membership_intervals = wf.load_membership_intervals()
     original_trades, original_equity = wf.load_original_context()
@@ -451,7 +526,7 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
     prices = prices[(prices["Date"] >= replay_start) & (prices["Date"] <= replay_end)].copy()
     signals = signals[(signals["date"] >= replay_start) & (signals["date"] <= replay_end)].copy()
     if signals.empty:
-        raise RuntimeError("SIGNAL_EXPORT_UNREADABLE: no canonical signal rows inside full replay window.")
+        raise RuntimeError("SIGNAL_EXPORT_UNREADABLE: no authoritative archived OOS signal rows inside full replay window.")
     if prices.empty:
         raise RuntimeError("NO_MERGED_OHLCV_ROWS: no OHLCV rows inside full replay window.")
 
@@ -530,7 +605,7 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
                 "dd_delta_vs_archived_pct_points": round(float(metrics["max_drawdown_pct"]) - float(archive_metrics["max_drawdown_pct"]), 4),
                 "trade_count_delta_vs_archived": int(metrics["trade_count"]) - int(archive_metrics["trade_count"]),
                 "original_replay_match_status": replay_match,
-                "notes": "Full-span canonical-signal event-driven replay using merged local OHLCV.",
+                "notes": "Full-span event-driven replay using authoritative archived OOS signal CSV and merged local OHLCV.",
             }
         )
 
@@ -549,6 +624,7 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
         "archive_metrics": archive_metrics,
         "signal_status": status,
         "signals": signals,
+        "signal_source": AUTHORITATIVE_SIGNAL_SOURCE,
         "runs": runs,
     }
     return data_join_audit, symbol_policy, trades_df, equity_df, rejected_df, metrics_df, comparison_df, extra
@@ -621,12 +697,12 @@ def write_report(
         )
     drift_explanation = (
         "The 2017-01-02 start-state bug is resolved by seeding from the archived post-entry cash row plus "
-        "the same-day POWERGRID opening position. The full-span original replay still has MATERIAL_DRIFT "
-        "versus the archive: trade count now matches, 2017-2024 is near-exact, but late-period 2025/2026 "
-        "position sizing and signal alignment drift remains. The remaining drift requires a separate "
-        "late-period sizing/signal-surface reconciliation before this replay can be trusted as a shadow baseline."
+        "the same-day POWERGRID opening position. The full-span original replay now uses the authoritative "
+        "archived OOS signal CSV with `archived_signal_row_id` as the stable tie-break. Remaining drift, if any, "
+        "is therefore more likely from merged local OHLCV differences, cash-before-entry path effects, or "
+        "position-sizing state than from reconstructed signal-surface mismatch."
         if comparison_original["original_replay_match_status"] == "MATERIAL_DRIFT"
-        else "The original full-span replay matched the archived original within the configured tolerance after same-day start-state seeding."
+        else "The original full-span replay matched the archived original within the configured tolerance after same-day start-state seeding and authoritative OOS signal CSV adoption."
     )
 
     edge_survives = bool(float(pit_safe["total_return_pct"]) > 0.0 and float(pit_safe["final_equity"]) > 1_000_000.0)
@@ -646,6 +722,8 @@ Research-only event-driven replay. No live trading was enabled. No orders were p
 ## Executive Verdict
 - Full 2017-2026 replay possible: `True`
 - Signal export status: `{extra['signal_status']}`
+- Signal source: `{extra['signal_source']}`
+- Signal ranking: `Probability descending, archived_signal_row_id ascending as stable tie-break`
 - Replay scope: `{extra['replay_start'].date()} to {extra['replay_end'].date()}`
 - Original replay match status: `{comparison_original['original_replay_match_status']}`
 - Original full-span replay return / CAGR / DD: `{original['total_return_pct']:.4f}%` / `{original['cagr_pct']:.4f}%` / `{original['max_drawdown_pct']:.4f}%`
@@ -662,6 +740,7 @@ Research-only event-driven replay. No live trading was enabled. No orders were p
 - Promotion reason: strict PIT evidence is still incomplete and all replay variants remain research-only.
 
 ## Data Join
+- Signal source: `{AUTHORITATIVE_SIGNAL_SOURCE}`
 - Price source: `{MERGED_PRICE_SOURCE}`
 - Data-cache files read: `{int((data_join_audit['source_kind'] == 'data_cache').sum()) if not data_join_audit.empty else 0}`
 - Raw-cache symbol rows audited: `{int((data_join_audit['source_kind'] == 'raw_cache').sum()) if not data_join_audit.empty else 0}`
@@ -693,7 +772,7 @@ Research-only event-driven replay. No live trading was enabled. No orders were p
 {markdown_table(medanta_rejections[['variant', 'date', 'candidate_symbol', 'rejection_reason', 'detail']], max_rows=40) if not medanta_rejections.empty else '_No MEDANTA pre-membership rejection rows found._'}
 
 ## Interpretation
-- `ORIGINAL_REPLAY_FULL_SPAN` is the closest replay of the archived Old Pool A using canonical exported signals and merged local OHLCV.
+- `ORIGINAL_REPLAY_FULL_SPAN` is the closest replay of the archived Old Pool A using the authoritative archived OOS signal CSV and merged local OHLCV.
 - `PIT_SAFE_ONLY_FULL_SPAN` blocks unresolved PIT evidence gaps and known pre-membership violations.
 - `PIT_SAFE_PLUS_PENDING_HIGH_PRIORITY_DIAGNOSTIC` is diagnostic only and re-allows unresolved high-priority names to measure evidence sensitivity.
 - `DROP_KNOWN_VIOLATION_ONLY_FULL_SPAN` isolates the effect of known PIT violations without treating unresolved symbols as blocked.

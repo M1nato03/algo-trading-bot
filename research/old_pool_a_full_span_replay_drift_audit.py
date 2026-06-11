@@ -455,7 +455,7 @@ def build_capital_path_diff(archive_equity: pd.DataFrame, replay_equity: pd.Data
         "nearby_archived_trade_count": int(len(nearby_archive)),
         "nearby_reconstructed_trade_count": int(len(nearby_replay)),
         "compounds_afterward": bool((merged.loc[merged["Date"] > first_date, "abs_total_equity_diff"] > abs(float(first.get("total_equity_diff", 0))) + 1000).any()) if pd.notna(first_date) else False,
-        "likely_capital_path_cause": "START_CASH_SEEDED_FROM_POST_ENTRY_ARCHIVE_ROW" if pd.notna(first_date) and first_date.date().isoformat() == "2017-01-02" else "LATE_POSITION_SIZE_OR_SIGNAL_ALIGNMENT_DRIFT" if first else "NO_MATERIAL_CAPITAL_PATH_DRIFT",
+        "likely_capital_path_cause": "START_CASH_SEEDED_FROM_POST_ENTRY_ARCHIVE_ROW" if pd.notna(first_date) and first_date.date().isoformat() == "2017-01-02" else "LATE_POSITION_SIZE_OR_PORTFOLIO_PATH_DRIFT_AFTER_AUTHORITATIVE_SIGNAL_CSV" if first else "NO_MATERIAL_CAPITAL_PATH_DRIFT",
     }
     return merged, summary
 
@@ -560,12 +560,12 @@ def write_report(
 - Next task: patch the full-span replay start state so replay start uses pre-entry initial capital or recreates same-day opening positions before evaluating drift again."""
     elif s["conclusion"] == "MATERIAL_DRIFT_REMAINS":
         interpretation = """- The 2017-01-02 start-state bug is resolved: archived and reconstructed first-day total equity now align within tolerance.
-- Trade count now matches, and the early capital path is near-exact, but material drift remains later in the run.
-- The remaining drift is concentrated in late-period position sizing / signal alignment, especially 2025, where matched rows often have aligned prices but materially different share counts.
-- This replay is not yet trustworthy for shadow baseline governance until late-period sizing/signal-surface drift is reconciled."""
+- The full-span replay now uses the authoritative archived OOS signal CSV with preserved row order.
+- Material drift remains later in the run, concentrated in late-period position sizing and portfolio path divergence, especially 2025, where matched rows often have aligned prices but materially different share counts.
+- This replay is not yet trustworthy for shadow baseline governance until late-period cash-before-entry/open-slot/sizing state is reconciled."""
         final_recommendation = """- Start-state seeding is fixed, but material drift remains.
 - Do not treat the current full-span `ORIGINAL_REPLAY_FULL_SPAN` as an exact archive replica or shadow governance baseline.
-- Next task: reconcile late-2025/2026 position-size and signal-surface differences against the archived engine inputs."""
+- Next task: build a read-only archived simulator wrapper that emits pre-entry cash, open slots, selected candidates, and sizing fields for late-2025/2026."""
     else:
         interpretation = """- The reconstructed replay matches the archived capital path within the configured tolerance.
 - Price, size, and trade-count drift are small enough for shadow baseline research use, subject to the broader PIT/data-integrity governance labels."""
