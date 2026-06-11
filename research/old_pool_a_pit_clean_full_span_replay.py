@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from research import old_pool_a_archived_simulator_trace_wrapper as sim
 from research import old_pool_a_pit_clean_walk_forward as wf
 
 
@@ -510,52 +511,482 @@ def match_status(replay: dict[str, Any], archive: dict[str, Any]) -> str:
     return "MATERIAL_DRIFT"
 
 
+def full_span_rejection_row(
+    *,
+    variant: str,
+    current_date: pd.Timestamp,
+    signal: pd.Series,
+    pit_policy_class: str,
+    rejection_stage: str,
+    rejection_reason: str,
+    detail: str,
+    cash: float,
+    open_positions: list[dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "variant": variant,
+        "date": current_date.strftime("%Y-%m-%d"),
+        "candidate_symbol": clean_ticker(signal.get("Ticker", "")),
+        "probability_score": signal.get("Probability", np.nan),
+        "threshold_used": signal.get("Dynamic_Threshold", np.nan),
+        "regime_state": signal.get("Trend_Regime", "UNKNOWN"),
+        "archived_signal_row_id": signal.get("archived_signal_row_id", np.nan),
+        "pit_policy_class": pit_policy_class,
+        "rejection_stage": rejection_stage,
+        "rejection_reason": rejection_reason,
+        "detail": detail,
+        "cash": round(float(cash), 2),
+        "open_positions": len(open_positions),
+        "source_reason_codes": "AUTHORITATIVE_ARCHIVED_OOS_SIGNAL",
+    }
+
+
+def close_position_full_span(
+    *,
+    variant: str,
+    position: dict[str, Any],
+    exit_date: pd.Timestamp,
+    exit_price: float,
+    exit_reason: str,
+    cash: float,
+    trades: list[dict[str, Any]],
+) -> float:
+    before = len(trades)
+    events: list[dict[str, Any]] = []
+    new_cash = sim.append_exit_trade(
+        position=position,
+        exit_date=exit_date,
+        exit_price=exit_price,
+        exit_reason=exit_reason,
+        cash=cash,
+        trades=trades,
+        events=events,
+    )
+    if len(trades) > before:
+        trades[-1].update(
+            {
+                "variant": variant,
+                "carry_in_position": False,
+                "pit_policy_class": position.get("pit_policy_class", ""),
+                "pit_gate_status": position.get("pit_gate_status", ""),
+                "signal_source": AUTHORITATIVE_SIGNAL_SOURCE,
+                "price_source": MERGED_PRICE_SOURCE,
+            }
+        )
+    return new_cash
+
+
+def process_exits_full_span(
+    *,
+    variant: str,
+    current_date: pd.Timestamp,
+    open_positions: list[dict[str, Any]],
+    ticker_frames: dict[str, pd.DataFrame],
+    row_lookup: dict[tuple[str, pd.Timestamp], int],
+    cash: float,
+    trades: list[dict[str, Any]],
+) -> float:
+    survivors: list[dict[str, Any]] = []
+    for position in open_positions:
+        ticker = position["ticker"]
+        ticker_df = ticker_frames.get(ticker)
+        current_idx = row_lookup.get((ticker, current_date))
+        if ticker_df is None or current_idx is None:
+            survivors.append(position)
+            continue
+
+        entry_idx = int(position["entry_index"])
+        days_held = int(current_idx) - entry_idx
+        if days_held <= 0:
+            survivors.append(position)
+            continue
+
+        row = ticker_df.iloc[current_idx]
+        high = float(row["High"])
+        low = float(row["Low"])
+        close = float(row["Close"])
+        position["last_close"] = close
+        position["holding_days"] = days_held
+
+        exit_reason = None
+        exit_price = None
+        if low <= position["stop_loss_price"]:
+            exit_reason = "STOP_LOSS"
+            exit_price = position["stop_loss_price"]
+        elif high >= position["take_profit_price"]:
+            exit_reason = "TAKE_PROFIT"
+            exit_price = position["take_profit_price"]
+        elif days_held >= sim.HOLD_DAYS:
+            exit_reason = "TIME_EXIT"
+            exit_price = close
+
+        if exit_reason is None:
+            survivors.append(position)
+            continue
+
+        cash = close_position_full_span(
+            variant=variant,
+            position=position,
+            exit_date=current_date,
+            exit_price=float(exit_price),
+            exit_reason=exit_reason,
+            cash=cash,
+            trades=trades,
+        )
+    open_positions[:] = survivors
+    return cash
+
+
+def open_new_positions_full_span(
+    *,
+    variant: str,
+    current_date: pd.Timestamp,
+    day_signals: pd.DataFrame,
+    cash: float,
+    open_positions: list[dict[str, Any]],
+    daily_prices: dict[str, dict[str, float]],
+    ticker_frames: dict[str, pd.DataFrame],
+    row_lookup: dict[tuple[str, pd.Timestamp], int],
+    trades: list[dict[str, Any]],
+    rejections: list[dict[str, Any]],
+    policy_map: dict[str, dict[str, Any]],
+    membership_intervals: dict[str, list[tuple[pd.Timestamp, pd.Timestamp, str]]],
+) -> float:
+    if day_signals.empty:
+        return cash
+
+    current_equity = sim.total_equity(cash, open_positions, daily_prices)
+    open_tickers = {position["ticker"] for position in open_positions}
+    ranked = day_signals.sort_values(
+        ["Probability", "archived_signal_row_id"],
+        ascending=[False, True],
+        kind="mergesort",
+    ).reset_index(drop=True)
+    candidates = ranked[
+        (ranked["Probability"] >= ranked["Dynamic_Threshold"])
+        & (ranked["Volume"] >= sim.MIN_ENTRY_VOLUME)
+        & (~ranked["Ticker"].isin(open_tickers))
+    ].copy()
+
+    for _, signal in candidates.iterrows():
+        if len(open_positions) >= sim.MAX_OPEN_POSITIONS:
+            break
+
+        ticker = clean_ticker(signal["Ticker"])
+        pit_allowed, pit_gate_status, pit_policy_class = patched_pit_gate(
+            symbol=ticker,
+            date_value=current_date,
+            variant=variant,
+            policy_map=policy_map,
+            membership_intervals=membership_intervals,
+        )
+        if not pit_allowed:
+            rejections.append(
+                full_span_rejection_row(
+                    variant=variant,
+                    current_date=current_date,
+                    signal=signal,
+                    pit_policy_class=pit_policy_class,
+                    rejection_stage="PIT_GATE",
+                    rejection_reason=pit_gate_status,
+                    detail="Signal blocked by PIT evidence eligibility rule inside archived simulator loop.",
+                    cash=cash,
+                    open_positions=open_positions,
+                )
+            )
+            continue
+
+        if ticker in {position["ticker"] for position in open_positions}:
+            continue
+
+        entry_idx = row_lookup.get((ticker, current_date))
+        if entry_idx is None or ticker not in ticker_frames:
+            rejections.append(
+                full_span_rejection_row(
+                    variant=variant,
+                    current_date=current_date,
+                    signal=signal,
+                    pit_policy_class=pit_policy_class,
+                    rejection_stage="PORTFOLIO_GATE",
+                    rejection_reason="MISSING_PRICE",
+                    detail="No matching OHLCV row for ticker/date in merged local cache.",
+                    cash=cash,
+                    open_positions=open_positions,
+                )
+            )
+            continue
+
+        entry_price = float(signal["Close"])
+        atr_value = float(signal["ATR_14"])
+        if entry_price <= 0 or atr_value <= 0 or not np.isfinite(entry_price + atr_value):
+            rejections.append(
+                full_span_rejection_row(
+                    variant=variant,
+                    current_date=current_date,
+                    signal=signal,
+                    pit_policy_class=pit_policy_class,
+                    rejection_stage="PORTFOLIO_GATE",
+                    rejection_reason="INVALID_SIZE_INPUT",
+                    detail="Cannot derive positive entry price and ATR for sizing.",
+                    cash=cash,
+                    open_positions=open_positions,
+                )
+            )
+            continue
+
+        risk_amount = current_equity * sim.RISK_PER_TRADE_PCT
+        risk_per_share = sim.STOP_LOSS_MULTIPLIER * atr_value
+        capital_cap = current_equity * sim.MAX_POSITION_FRACTION
+        risk_shares = math.floor(risk_amount / risk_per_share)
+        cap_shares = math.floor(capital_cap / entry_price)
+        cash_shares = math.floor(cash / entry_price)
+        shares = min(risk_shares, cap_shares, cash_shares)
+        if shares <= 0:
+            rejections.append(
+                full_span_rejection_row(
+                    variant=variant,
+                    current_date=current_date,
+                    signal=signal,
+                    pit_policy_class=pit_policy_class,
+                    rejection_stage="PORTFOLIO_GATE",
+                    rejection_reason="CASH_OR_SIZE_LIMIT",
+                    detail=f"Computed shares <= 0. risk_shares={risk_shares}, cap_shares={cap_shares}, cash_shares={cash_shares}.",
+                    cash=cash,
+                    open_positions=open_positions,
+                )
+            )
+            continue
+
+        entry_value = shares * entry_price
+        initial_stop = entry_price - (sim.STOP_LOSS_MULTIPLIER * atr_value)
+        cash -= entry_value
+        open_positions.append(
+            {
+                "ticker": ticker,
+                "entry_date": current_date,
+                "entry_index": int(entry_idx),
+                "entry_price": entry_price,
+                "shares": int(shares),
+                "entry_value": entry_value,
+                "atr_14": atr_value,
+                "initial_stop_loss_price": initial_stop,
+                "stop_loss_price": initial_stop,
+                "take_profit_price": entry_price + (sim.TAKE_PROFIT_MULTIPLIER * atr_value),
+                "probability": float(signal["Probability"]),
+                "entry_threshold": float(signal["Dynamic_Threshold"]),
+                "entry_regime": str(signal["Trend_Regime"]),
+                "dist_sma_200": float(signal["Dist_SMA_200"]) if pd.notna(signal["Dist_SMA_200"]) else np.nan,
+                "entry_volume": float(signal["Volume"]),
+                "risk_amount": risk_amount,
+                "risk_per_share": risk_per_share,
+                "capital_cap": capital_cap,
+                "trail_state": "NONE",
+                "last_close": entry_price,
+                "holding_days": 0,
+                "fold": int(signal["Fold"]) if "Fold" in signal.index and pd.notna(signal["Fold"]) else None,
+                "test_year": int(signal["Test_Year"]) if "Test_Year" in signal.index and pd.notna(signal["Test_Year"]) else None,
+                "carry_in_position": False,
+                "pit_policy_class": pit_policy_class,
+                "pit_gate_status": pit_gate_status,
+                "archived_signal_row_id": int(signal["archived_signal_row_id"]),
+            }
+        )
+    return cash
+
+
+def run_archived_loop_variant(
+    *,
+    variant: str,
+    signals: pd.DataFrame,
+    ticker_frames: dict[str, pd.DataFrame],
+    row_lookup: dict[tuple[str, pd.Timestamp], int],
+    daily_lookup: dict[pd.Timestamp, dict[str, dict[str, float]]],
+    replay_start: pd.Timestamp,
+    replay_end: pd.Timestamp,
+    policy_map: dict[str, dict[str, Any]],
+    membership_intervals: dict[str, list[tuple[pd.Timestamp, pd.Timestamp, str]]],
+) -> wf.VariantRun:
+    signals_by_date = {pd.Timestamp(date): group.copy() for date, group in signals.groupby("Date", sort=True)}
+    final_signal_date = pd.Timestamp(signals["Date"].max())
+    all_dates = sorted(date for date in daily_lookup.keys() if replay_start <= date <= replay_end)
+
+    cash = sim.INITIAL_CAPITAL
+    open_positions: list[dict[str, Any]] = []
+    trades: list[dict[str, Any]] = []
+    rejections: list[dict[str, Any]] = []
+    equity_rows: list[dict[str, Any]] = []
+
+    for current_date in all_dates:
+        daily_prices = daily_lookup.get(current_date, {})
+        cash = process_exits_full_span(
+            variant=variant,
+            current_date=current_date,
+            open_positions=open_positions,
+            ticker_frames=ticker_frames,
+            row_lookup=row_lookup,
+            cash=cash,
+            trades=trades,
+        )
+        if current_date <= final_signal_date:
+            cash = open_new_positions_full_span(
+                variant=variant,
+                current_date=current_date,
+                day_signals=signals_by_date.get(current_date, pd.DataFrame()),
+                cash=cash,
+                open_positions=open_positions,
+                daily_prices=daily_prices,
+                ticker_frames=ticker_frames,
+                row_lookup=row_lookup,
+                trades=trades,
+                rejections=rejections,
+                policy_map=policy_map,
+                membership_intervals=membership_intervals,
+            )
+        open_market_value = sim.mark_to_market(open_positions, daily_prices)
+        total = cash + open_market_value
+        equity_rows.append(
+            {
+                "variant": variant,
+                "Date": current_date.strftime("%Y-%m-%d"),
+                "Cash": round(cash, 2),
+                "Open_Positions": len(open_positions),
+                "Open_Market_Value": round(open_market_value, 2),
+                "Total_Equity": round(total, 2),
+            }
+        )
+
+    final_date = all_dates[-1]
+    if open_positions:
+        for position in list(open_positions):
+            ticker = position["ticker"]
+            ticker_df = ticker_frames.get(ticker)
+            if ticker_df is None:
+                continue
+            current_idx = row_lookup.get((ticker, final_date))
+            if current_idx is None:
+                current_idx = len(ticker_df) - 1
+            row = ticker_df.iloc[current_idx]
+            position["holding_days"] = max(0, int(current_idx) - int(position["entry_index"]))
+            cash = close_position_full_span(
+                variant=variant,
+                position=position,
+                exit_date=pd.Timestamp(row["Date"]),
+                exit_price=float(row["Close"]),
+                exit_reason="FORCED_FINAL_EXIT",
+                cash=cash,
+                trades=trades,
+            )
+        open_positions.clear()
+        equity_rows.append(
+            {
+                "variant": variant,
+                "Date": final_date.strftime("%Y-%m-%d"),
+                "Cash": round(cash, 2),
+                "Open_Positions": 0,
+                "Open_Market_Value": 0.0,
+                "Total_Equity": round(cash, 2),
+            }
+        )
+
+    trades_df = pd.DataFrame(trades)
+    equity_df = pd.DataFrame(equity_rows)
+    rejections_df = pd.DataFrame(rejections)
+    if not equity_df.empty:
+        equity_df["Date"] = pd.to_datetime(equity_df["Date"])
+        equity_df = equity_df.drop_duplicates(subset=["variant", "Date"], keep="last").sort_values("Date")
+        equity_df["Running_Max"] = equity_df["Total_Equity"].cummax()
+        equity_df["Drawdown_Pct"] = (equity_df["Total_Equity"] / equity_df["Running_Max"] - 1.0) * 100.0
+
+    metrics = compute_variant_metrics(
+        variant=variant,
+        trades=trades_df,
+        equity=equity_df,
+        rejections=rejections_df,
+        replay_start=replay_start,
+        replay_end=replay_end,
+    )
+    return wf.VariantRun(trades=trades_df, equity=equity_df, rejections=rejections_df, metrics=metrics, carry_notes=[])
+
+
+def compute_variant_metrics(
+    *,
+    variant: str,
+    trades: pd.DataFrame,
+    equity: pd.DataFrame,
+    rejections: pd.DataFrame,
+    replay_start: pd.Timestamp,
+    replay_end: pd.Timestamp,
+) -> dict[str, Any]:
+    if equity.empty:
+        final_equity = sim.INITIAL_CAPITAL
+        max_dd = 0.0
+    else:
+        final_equity = float(equity["Total_Equity"].iloc[-1])
+        max_dd = float(equity["Drawdown_Pct"].min())
+    trade_count = int(len(trades))
+    win_rate = float((trades["net_pnl"] > 0).mean() * 100.0) if trade_count and "net_pnl" in trades.columns else math.nan
+    turnover = 0.0
+    if trade_count:
+        turnover = float(pd.to_numeric(trades.get("entry_value", 0), errors="coerce").fillna(0).sum())
+        turnover += float(pd.to_numeric(trades.get("exit_value", 0), errors="coerce").fillna(0).sum())
+    return {
+        "variant": variant,
+        "start_date": replay_start.strftime("%Y-%m-%d"),
+        "end_date": replay_end.strftime("%Y-%m-%d"),
+        "trade_count": trade_count,
+        "rejected_signal_count": int(len(rejections)),
+        "final_equity": round(final_equity, 2),
+        "total_return_pct": round(wf.pct_return(sim.INITIAL_CAPITAL, final_equity), 4),
+        "cagr_pct": round(wf.cagr_pct(sim.INITIAL_CAPITAL, final_equity, replay_start, replay_end), 4),
+        "max_drawdown_pct": round(max_dd, 4),
+        "win_rate_pct": round(win_rate, 4) if pd.notna(win_rate) else math.nan,
+        "turnover": round(turnover, 2),
+        "promotion_eligible": False,
+        "reconstruction_status": "ARCHIVED_SIMULATOR_LOOP_REPRODUCED" if variant == ORIGINAL_REPLAY else "PIT_GATED_ARCHIVED_SIMULATOR_LOOP",
+        "reconstruction_scope": f"{replay_start.date()} to {replay_end.date()}",
+        "carry_start_exact": True,
+        "carry_notes": "From-scratch archived simulator loop; no seeded carry state.",
+    }
+
+
 def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     ok, status = signal_export_status()
     if not ok:
         raise RuntimeError(status)
 
-    prices, data_join_audit = load_merged_prices()
-    signals = load_authoritative_archived_signals(prices)
+    # Use the exact safe-copy loader proven by old_pool_a_archived_simulator_trace_wrapper.py.
+    prices = sim.load_prices()
+    _, data_join_audit = load_merged_prices()
+    signals = sim.load_signals(prices)
     symbol_policy = wf.load_symbol_policy()
     membership_intervals = wf.load_membership_intervals()
     original_trades, original_equity = wf.load_original_context()
 
-    replay_start = max(FULL_SPAN_START, pd.Timestamp(signals["date"].min()), pd.Timestamp(prices["Date"].min()))
+    replay_start = max(FULL_SPAN_START, pd.Timestamp(signals["Date"].min()), pd.Timestamp(prices["Date"].min()))
     replay_end = min(FULL_SPAN_END, pd.Timestamp(prices["Date"].max()))
     prices = prices[(prices["Date"] >= replay_start) & (prices["Date"] <= replay_end)].copy()
-    signals = signals[(signals["date"] >= replay_start) & (signals["date"] <= replay_end)].copy()
+    signals = signals[(signals["Date"] >= replay_start) & (signals["Date"] <= replay_end)].copy()
     if signals.empty:
         raise RuntimeError("SIGNAL_EXPORT_UNREADABLE: no authoritative archived OOS signal rows inside full replay window.")
     if prices.empty:
         raise RuntimeError("NO_MERGED_OHLCV_ROWS: no OHLCV rows inside full replay window.")
 
     policy_map = {row["symbol"]: row.to_dict() for _, row in symbol_policy.iterrows()}
-    ticker_frames, row_lookup, daily_lookup = wf.build_price_lookups(prices)
+    ticker_frames, row_lookup, daily_lookup = sim.build_price_lookups(prices)
 
-    original_gate = wf.pit_gate
-    original_initial_state = wf.build_initial_state
-    wf.pit_gate = patched_pit_gate
-    wf.build_initial_state = build_full_span_initial_state
-    try:
-        runs: dict[str, wf.VariantRun] = {}
-        for variant in VARIANTS:
-            runs[variant] = wf.run_variant(
-                variant=variant,
-                signals=signals,
-                prices=prices,
-                ticker_frames=ticker_frames,
-                row_lookup=row_lookup,
-                daily_lookup=daily_lookup,
-                replay_start=replay_start,
-                policy_map=policy_map,
-                membership_intervals=membership_intervals,
-                original_trades=original_trades,
-                original_equity=original_equity,
-            )
-    finally:
-        wf.pit_gate = original_gate
-        wf.build_initial_state = original_initial_state
+    runs: dict[str, wf.VariantRun] = {}
+    for variant in VARIANTS:
+        runs[variant] = run_archived_loop_variant(
+            variant=variant,
+            signals=signals,
+            ticker_frames=ticker_frames,
+            row_lookup=row_lookup,
+            daily_lookup=daily_lookup,
+            replay_start=replay_start,
+            replay_end=replay_end,
+            policy_map=policy_map,
+            membership_intervals=membership_intervals,
+        )
 
     archive_metrics = compute_archived_original_metrics(original_trades, original_equity)
     baseline = runs[ORIGINAL_REPLAY].metrics.copy()
@@ -582,7 +1013,11 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
         metrics["return_delta_vs_original"] = round(float(metrics["total_return_pct"]) - float(baseline["total_return_pct"]), 4)
         metrics["drawdown_delta_vs_original"] = round(float(metrics["max_drawdown_pct"]) - float(baseline["max_drawdown_pct"]), 4)
         metrics["merged_price_source"] = MERGED_PRICE_SOURCE
-        metrics["reconstruction_status"] = "START_STATE_EXACT_LOCAL_OHLCV_REPLAY" if metrics.get("carry_start_exact") else "PARTIAL_FULL_SPAN_CARRY_APPROXIMATION"
+        metrics["reconstruction_status"] = (
+            "ARCHIVED_SIMULATOR_LOOP_REPRODUCED"
+            if variant == ORIGINAL_REPLAY
+            else "PIT_GATED_ARCHIVED_SIMULATOR_LOOP"
+        )
         metrics["promotion_eligible"] = False
         metrics["reconstruction_scope"] = f"{replay_start.date()} to {replay_end.date()}"
         metrics_rows.append(metrics)
@@ -696,13 +1131,10 @@ def write_report(
             ).sum()
         )
     drift_explanation = (
-        "The 2017-01-02 start-state bug is resolved by seeding from the archived post-entry cash row plus "
-        "the same-day POWERGRID opening position. The full-span original replay now uses the authoritative "
-        "archived OOS signal CSV with `archived_signal_row_id` as the stable tie-break. Remaining drift, if any, "
-        "is therefore more likely from merged local OHLCV differences, cash-before-entry path effects, or "
-        "position-sizing state than from reconstructed signal-surface mismatch."
+        "The original replay still has material drift even after adopting the exact archived simulator loop; "
+        "inspect drift reports before using it as a reference."
         if comparison_original["original_replay_match_status"] == "MATERIAL_DRIFT"
-        else "The original full-span replay matched the archived original within the configured tolerance after same-day start-state seeding and authoritative OOS signal CSV adoption."
+        else "The original full-span replay exactly matches the archived simulator using the reproduced from-scratch cash/slot/sizing loop and authoritative OOS signal CSV."
     )
 
     edge_survives = bool(float(pit_safe["total_return_pct"]) > 0.0 and float(pit_safe["final_equity"]) > 1_000_000.0)
@@ -758,7 +1190,7 @@ Research-only event-driven replay. No live trading was enabled. No orders were p
 - Trade-count delta versus archived original: `{comparison_original['trade_count_delta_vs_archived']}`
 - Return delta versus archived original: `{comparison_original['return_delta_vs_archived_pct_points']:.4f}` percentage points
 - Drawdown delta versus archived original: `{comparison_original['dd_delta_vs_archived_pct_points']:.4f}` percentage points
-- Start-state convention: seed from archived first-day post-entry cash plus positions already open on the replay start date, including same-day entries.
+- Replay convention: from-scratch archived simulator loop with exits before entries, archive threshold/volume filters, preserved `archived_signal_row_id` row order, and exact cash/slot/sizing state.
 - Explanation: {drift_explanation}
 
 ## PIT-Rejected Signals Summary

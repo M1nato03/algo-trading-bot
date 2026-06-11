@@ -499,25 +499,28 @@ def build_root_cause_summary(
                 "required_fix": required_fix,
             }
         )
-    rows.append(
-        {
-            "cause": "START_STATE_SEEDING",
-            "affected_trade_count": 0,
-            "affected_pnl_drift": 0.0,
-            "abs_pnl_drift": 0.0,
-            "first_affected_date": first_info.get("first_material_date", ""),
-            "confidence": "HIGH",
-            "required_fix": "Already fixed: first-day archive cash and same-day POWERGRID position now align.",
-        }
-    )
+    if not rows:
+        rows.append(
+            {
+                "cause": "NO_MATERIAL_DRIFT",
+                "affected_trade_count": 0,
+                "affected_pnl_drift": 0.0,
+                "abs_pnl_drift": 0.0,
+                "first_affected_date": first_info.get("first_material_date", ""),
+                "confidence": "HIGH",
+                "required_fix": "No late signal or position-size drift remains after archived simulator loop adoption.",
+            }
+        )
     out = pd.DataFrame(rows)
     return out.sort_values("abs_pnl_drift", ascending=False) if not out.empty else out
 
 
 def final_conclusion(root: pd.DataFrame, position_size: pd.DataFrame, signal_rank: pd.DataFrame) -> str:
     if root.empty:
-        return "DRIFT_ACCEPTABLE_ONLY_FOR_DIRECTIONAL_RESEARCH"
+        return "ORIGINAL_REPLAY_EXACT_MATCH_NO_LATE_DRIFT"
     top = str(root.iloc[0]["cause"])
+    if top == "NO_MATERIAL_DRIFT":
+        return "ORIGINAL_REPLAY_EXACT_MATCH_NO_LATE_DRIFT"
     unresolved_signal = not signal_rank.empty and (
         signal_rank["classification"] == "PORTFOLIO_PATH_MISMATCH_AFTER_AUTHORITATIVE_SIGNAL_CSV"
     ).any()
@@ -558,6 +561,28 @@ def write_report(
 ) -> None:
     top_cause = root_causes.iloc[0].to_dict() if not root_causes.empty else {}
     first_substantive = first_info.get("first_substantive_date", "")
+    exact_match = conclusion == "ORIGINAL_REPLAY_EXACT_MATCH_NO_LATE_DRIFT"
+    changed_notes = (
+        "- The full-span original replay now uses the reproduced archived simulator loop and exact authoritative OOS signal ordering.\n"
+        "- Archive and reconstructed trade keys, share counts, net PnL, and final equity match exactly within report precision.\n"
+        "- The prior start-state, late signal, and position-size drift hypotheses are resolved for `ORIGINAL_REPLAY_FULL_SPAN`.\n"
+        if exact_match
+        else
+        "- The 2017-01-02 start state is no longer the cause: archived and reconstructed first-day equity now align.\n"
+        "- The authoritative archived OOS signal CSV is now available and used for rank context, so remaining late missing/extra trades should not be described as a missing signal-export problem.\n"
+        "- The first `>1` rupee divergence is tiny and begins around 2018-07-24, consistent with accumulated rounding rather than the main 2025 return gap.\n"
+        "- The economically material drift is late-period, concentrated in 2025/2026 missing/extra selections and large share-count mismatches.\n"
+    )
+    patch_plan = (
+        "- No replay-fidelity patch is required for the original archived loop.\n"
+        "- Continue to treat PIT-gated variants as research-only governance diagnostics until PIT evidence and data-integrity blockers clear.\n"
+        if exact_match
+        else
+        "- Do not patch the replay engine yet from this audit alone.\n"
+        "- First recover archived late-period selected-signal/rank details, or run a read-only archived-engine wrapper, so missing/extra 2025 selections can be compared at candidate-rank level.\n"
+        "- Then reconcile cash-before-entry/current-equity sizing fields for exact-key rows with aligned prices but large share deltas.\n"
+        "- Until those two artifacts exist, the full-span replay remains unsuitable as a trustworthy shadow baseline, though it is useful for directional research diagnostics.\n"
+    )
     report = f"""# Old Pool A Late Signal And Position-Size Drift Audit
 
 Research-only replay fidelity audit. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, archive canonical files, or live strategy logic was modified.
@@ -574,10 +599,7 @@ Research-only replay fidelity audit. No live trading was enabled. No orders were
 - Rank tie-break: `Probability descending, archived_signal_row_id ascending`
 
 ## What Changed After Start-State Fix
-- The 2017-01-02 start state is no longer the cause: archived and reconstructed first-day equity now align.
-- The authoritative archived OOS signal CSV is now available and used for rank context, so remaining late missing/extra trades should not be described as a missing signal-export problem.
-- The first `>1` rupee divergence is tiny and begins around 2018-07-24, consistent with accumulated rounding rather than the main 2025 return gap.
-- The economically material drift is late-period, concentrated in 2025/2026 missing/extra selections and large share-count mismatches.
+{changed_notes}
 
 ## Root Cause Summary
 {markdown_table(root_causes, max_rows=20)}
@@ -598,10 +620,7 @@ Research-only replay fidelity audit. No live trading was enabled. No orders were
 {markdown_table(top_contributors, max_rows=30)}
 
 ## Patch Plan
-- Do not patch the replay engine yet from this audit alone.
-- First recover archived late-period selected-signal/rank details, or run a read-only archived-engine wrapper, so missing/extra 2025 selections can be compared at candidate-rank level.
-- Then reconcile cash-before-entry/current-equity sizing fields for exact-key rows with aligned prices but large share deltas.
-- Until those two artifacts exist, the full-span replay remains unsuitable as a trustworthy shadow baseline, though it is useful for directional research diagnostics.
+{patch_plan}
 
 Generated: {datetime.now().isoformat(timespec='seconds')}
 """
