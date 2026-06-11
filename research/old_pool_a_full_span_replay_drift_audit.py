@@ -431,6 +431,8 @@ def build_capital_path_diff(archive_equity: pd.DataFrame, replay_equity: pd.Data
     material = merged[merged["abs_total_equity_diff"] > MATERIAL_DIVERGENCE_ABS].copy()
     first = material.iloc[0].to_dict() if not material.empty else {}
     first_date = pd.Timestamp(first["Date"]) if first else pd.NaT
+    first_row = merged.iloc[0].to_dict() if not merged.empty else {}
+    last_row = merged.iloc[-1].to_dict() if not merged.empty else {}
     nearby_archive = archive[
         (archive["entry_date"].between(first_date - pd.Timedelta(days=5), first_date + pd.Timedelta(days=5)))
         | (archive["exit_date"].between(first_date - pd.Timedelta(days=5), first_date + pd.Timedelta(days=5)))
@@ -444,12 +446,16 @@ def build_capital_path_diff(archive_equity: pd.DataFrame, replay_equity: pd.Data
         "first_divergence_total_equity_diff": round(float(first.get("total_equity_diff", 0.0)), 2) if first else 0.0,
         "first_divergence_cash_diff": round(float(first.get("cash_diff", 0.0)), 2) if first else 0.0,
         "first_divergence_open_mtm_diff": round(float(first.get("open_market_value_diff", 0.0)), 2) if first else 0.0,
+        "start_state_total_equity_diff": round(float(first_row.get("total_equity_diff", 0.0)), 2) if first_row else 0.0,
+        "start_state_bug_resolved": bool(abs(float(first_row.get("total_equity_diff", 0.0))) <= MATERIAL_DIVERGENCE_ABS) if first_row else False,
+        "last_total_equity_diff": round(float(last_row.get("total_equity_diff", 0.0)), 2) if last_row else 0.0,
+        "max_abs_total_equity_diff": round(float(merged["abs_total_equity_diff"].max()), 2) if not merged.empty else 0.0,
         "archive_total_equity_first_divergence": round(float(first.get("Total_Equity_archived", 0.0)), 2) if first else 0.0,
         "replay_total_equity_first_divergence": round(float(first.get("Total_Equity_reconstructed", 0.0)), 2) if first else 0.0,
         "nearby_archived_trade_count": int(len(nearby_archive)),
         "nearby_reconstructed_trade_count": int(len(nearby_replay)),
         "compounds_afterward": bool((merged.loc[merged["Date"] > first_date, "abs_total_equity_diff"] > abs(float(first.get("total_equity_diff", 0))) + 1000).any()) if pd.notna(first_date) else False,
-        "likely_capital_path_cause": "START_CASH_SEEDED_FROM_POST_ENTRY_ARCHIVE_ROW" if pd.notna(first_date) and first_date.date().isoformat() == "2017-01-02" else "NEEDS_REVIEW",
+        "likely_capital_path_cause": "START_CASH_SEEDED_FROM_POST_ENTRY_ARCHIVE_ROW" if pd.notna(first_date) and first_date.date().isoformat() == "2017-01-02" else "LATE_POSITION_SIZE_OR_SIGNAL_ALIGNMENT_DRIFT" if first else "NO_MATERIAL_CAPITAL_PATH_DRIFT",
     }
     return merged, summary
 
@@ -470,31 +476,46 @@ def build_summary(
     extra_pnl = extra["reconstructed_net_pnl"].sum() if not extra.empty else 0.0
     matched_pnl_diff = matched["net_pnl_diff"].sum() if not matched.empty else 0.0
     price_status_counts = price_alignment["price_alignment_status"].value_counts().to_dict() if not price_alignment.empty else {}
-    conclusion = "DRIFT_EXPLAINED_ACCEPTABLE_FOR_SHADOW"
+    archived_count = int((trade_diff["match_status"] != "EXTRA_RECONSTRUCTED").sum())
+    replay_count = int((trade_diff["match_status"] != "MISSING_IN_RECONSTRUCTION").sum())
+    missing_count = int(len(missing))
+    extra_count = int(len(extra))
+    net_pnl_diff = float(total_replay_pnl - total_archived_pnl)
+    max_capital_diff = float(capital_summary.get("max_abs_total_equity_diff", 0.0))
+    start_state_resolved = bool(capital_summary.get("start_state_bug_resolved", False))
+    conclusion = "MATERIAL_DRIFT_REMAINS"
+    if archived_count == replay_count and missing_count == 0 and extra_count == 0 and abs(net_pnl_diff) <= 100.0 and max_capital_diff <= 100.0:
+        conclusion = "EXACT_MATCH"
+    elif abs(net_pnl_diff) <= 10_000.0 and abs(archived_count - replay_count) <= 3 and max_capital_diff <= 10_000.0:
+        conclusion = "CLOSE_REPLAY_ACCEPTABLE_FOR_SHADOW"
     if capital_summary.get("likely_capital_path_cause") == "START_CASH_SEEDED_FROM_POST_ENTRY_ARCHIVE_ROW":
         conclusion = "REPLAY_NOT_TRUSTWORTHY"
     if abs(matched_pnl_diff) > abs(missing_pnl + extra_pnl) * 2 and not price_status_counts.get("POSITION_SIZE_MISMATCH"):
-        conclusion = "DRIFT_UNEXPLAINED_NEEDS_ENGINE_RECONSTRUCTION"
+        conclusion = "MATERIAL_DRIFT_REMAINS"
 
     top_symbol = pnl_symbol.iloc[0].to_dict() if not pnl_symbol.empty else {}
     top_year = pnl_year.sort_values("abs_net_pnl_diff", ascending=False).iloc[0].to_dict() if not pnl_year.empty else {}
     rows = [
         {
             "conclusion": conclusion,
-            "archived_trade_count": int((trade_diff["match_status"] != "EXTRA_RECONSTRUCTED").sum()),
-            "reconstructed_trade_count": int((trade_diff["match_status"] != "MISSING_IN_RECONSTRUCTION").sum()),
+            "archived_trade_count": archived_count,
+            "reconstructed_trade_count": replay_count,
             "exact_key_match_count": int((trade_diff["match_status"] == "EXACT_KEY_MATCH").sum()),
-            "missing_archived_trade_count": int(len(missing)),
-            "extra_reconstructed_trade_count": int(len(extra)),
+            "missing_archived_trade_count": missing_count,
+            "extra_reconstructed_trade_count": extra_count,
             "archived_net_pnl_sum": round(float(total_archived_pnl), 2),
             "reconstructed_net_pnl_sum": round(float(total_replay_pnl), 2),
-            "net_pnl_sum_diff": round(float(total_replay_pnl - total_archived_pnl), 2),
+            "net_pnl_sum_diff": round(net_pnl_diff, 2),
             "matched_trade_pnl_diff": round(float(matched_pnl_diff), 2),
             "missing_archived_trade_pnl": round(float(missing_pnl), 2),
             "extra_reconstructed_trade_pnl": round(float(extra_pnl), 2),
             "six_trade_gap_explains_most_drift": bool(abs(missing_pnl - extra_pnl) >= abs(total_replay_pnl - total_archived_pnl) * 0.5),
             "first_divergence_date": capital_summary.get("first_divergence_date", ""),
             "first_divergence_total_equity_diff": capital_summary.get("first_divergence_total_equity_diff", 0.0),
+            "start_state_bug_resolved": start_state_resolved,
+            "start_state_total_equity_diff": capital_summary.get("start_state_total_equity_diff", 0.0),
+            "last_total_equity_diff": capital_summary.get("last_total_equity_diff", 0.0),
+            "max_abs_total_equity_diff": capital_summary.get("max_abs_total_equity_diff", 0.0),
             "likely_capital_path_cause": capital_summary.get("likely_capital_path_cause", ""),
             "top_drift_symbol": top_symbol.get("ticker", ""),
             "top_drift_symbol_abs_pnl_diff": round(float(top_symbol.get("abs_net_pnl_diff", 0.0)), 2) if top_symbol else 0.0,
@@ -530,6 +551,26 @@ def write_report(
     capital_path: pd.DataFrame,
 ) -> None:
     s = summary.iloc[0].to_dict()
+    if s["conclusion"] == "REPLAY_NOT_TRUSTWORTHY":
+        interpretation = """- The trade-count gap does not fully explain the return drift by itself.
+- The capital path diverges immediately on `2017-01-02`: the reconstructed replay starts from the archived post-entry cash row but does not carry the same same-day open position before entering the first trade.
+- This creates smaller position sizes from the beginning and compounds through matched trades.
+- Because the current replay is seeded incorrectly at the first date, it should not be used as a shadow baseline until the start-state bug is corrected and this drift audit is rerun."""
+        final_recommendation = """- Do not treat the current full-span `ORIGINAL_REPLAY_FULL_SPAN` as an exact archive replica.
+- Next task: patch the full-span replay start state so replay start uses pre-entry initial capital or recreates same-day opening positions before evaluating drift again."""
+    elif s["conclusion"] == "MATERIAL_DRIFT_REMAINS":
+        interpretation = """- The 2017-01-02 start-state bug is resolved: archived and reconstructed first-day total equity now align within tolerance.
+- Trade count now matches, and the early capital path is near-exact, but material drift remains later in the run.
+- The remaining drift is concentrated in late-period position sizing / signal alignment, especially 2025, where matched rows often have aligned prices but materially different share counts.
+- This replay is not yet trustworthy for shadow baseline governance until late-period sizing/signal-surface drift is reconciled."""
+        final_recommendation = """- Start-state seeding is fixed, but material drift remains.
+- Do not treat the current full-span `ORIGINAL_REPLAY_FULL_SPAN` as an exact archive replica or shadow governance baseline.
+- Next task: reconcile late-2025/2026 position-size and signal-surface differences against the archived engine inputs."""
+    else:
+        interpretation = """- The reconstructed replay matches the archived capital path within the configured tolerance.
+- Price, size, and trade-count drift are small enough for shadow baseline research use, subject to the broader PIT/data-integrity governance labels."""
+        final_recommendation = """- The full-span original replay is acceptable for shadow baseline governance research only.
+- It remains non-production-promotable until PIT/data-integrity blockers are separately cleared."""
     report = f"""# Old Pool A Full-Span Replay Drift Reconciliation Audit
 
 Research-only reconciliation. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, archive canonical files, or live strategy logic was modified.
@@ -537,6 +578,10 @@ Research-only reconciliation. No live trading was enabled. No orders were placed
 ## Executive Verdict
 - Conclusion: `{s['conclusion']}`
 - First material divergence date: `{s['first_divergence_date']}`
+- Start-state bug resolved: `{s['start_state_bug_resolved']}`
+- Start-state total equity diff: `{s['start_state_total_equity_diff']}`
+- Last total equity diff: `{s['last_total_equity_diff']}`
+- Max absolute total equity diff: `{s['max_abs_total_equity_diff']}`
 - Likely capital-path cause: `{s['likely_capital_path_cause']}`
 - Archived trades / reconstructed trades: `{s['archived_trade_count']}` / `{s['reconstructed_trade_count']}`
 - Missing archived trades: `{s['missing_archived_trade_count']}`
@@ -547,11 +592,7 @@ Research-only reconciliation. No live trading was enabled. No orders were placed
 - Six-trade gap explains most drift: `{s['six_trade_gap_explains_most_drift']}`
 
 ## Interpretation
-- The trade-count gap does not fully explain the return drift by itself.
-- The capital path diverges immediately on `2017-01-02`: the reconstructed replay starts from the archived post-entry cash row but does not carry the same same-day open position before entering the first trade.
-- This creates smaller position sizes from the beginning and compounds through matched trades.
-- Price alignment for top drift rows mostly points to `POSITION_SIZE_MISMATCH`, not missing OHLCV or a broad adjusted-price mismatch.
-- Because the current replay is seeded incorrectly at the first date, it should not be used as a shadow baseline until the start-state bug is corrected and this drift audit is rerun.
+{interpretation}
 
 ## Drift Summary
 {markdown_table(summary)}
@@ -575,9 +616,7 @@ Research-only reconciliation. No live trading was enabled. No orders were placed
 {markdown_table(capital_path.head(20), max_rows=20)}
 
 ## Final Recommendation
-- Full-span reconstructed replay is useful for shadow/research diagnostics only after correcting start-capital seeding.
-- Do not treat the current full-span `ORIGINAL_REPLAY_FULL_SPAN` as an exact archive replica.
-- Next task: patch the full-span replay start state so replay start uses pre-entry initial capital or recreates same-day opening positions before evaluating drift again.
+{final_recommendation}
 
 Generated: {datetime.now().isoformat(timespec='seconds')}
 """

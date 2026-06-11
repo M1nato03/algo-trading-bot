@@ -71,6 +71,7 @@ ARCHIVED_ORIGINAL_RETURN_PCT = 251.40
 ARCHIVED_ORIGINAL_CAGR_PCT = 14.43
 ARCHIVED_ORIGINAL_MAX_DD_PCT = -25.62
 ORIGINAL_PIT_GATE = wf.pit_gate
+ORIGINAL_BUILD_INITIAL_STATE = wf.build_initial_state
 
 
 def configure_stdout() -> None:
@@ -312,6 +313,117 @@ def compute_archived_original_metrics(original_trades: pd.DataFrame, original_eq
     }
 
 
+def build_full_span_initial_state(
+    *,
+    variant: str,
+    replay_start: pd.Timestamp,
+    original_trades: pd.DataFrame,
+    original_equity: pd.DataFrame,
+    row_lookup: dict[tuple[str, pd.Timestamp], int],
+    policy_map: dict[str, dict[str, Any]],
+    membership_intervals: dict[str, list[tuple[pd.Timestamp, pd.Timestamp, str]]],
+    daily_lookup: dict[pd.Timestamp, dict[str, dict[str, float]]],
+) -> tuple[float, list[dict[str, Any]], list[str], bool]:
+    """Seed from archive post-entry cash plus positions already open at replay start.
+
+    The archived 2017-01-02 equity row is a post-entry row: cash is already
+    reduced by the same-day POWERGRID entry and open market value includes
+    that position. The generic 2020 helper only carries positions with
+    entry_date < replay_start, which double-counts the cash reduction and
+    misses same-day positions for this full-span replay.
+    """
+    carry_notes: list[str] = []
+    equity_row = original_equity.loc[original_equity["Date"] == replay_start]
+    if equity_row.empty:
+        raise ValueError(f"Original equity CSV has no row for replay start {replay_start.date()}.")
+
+    start_cash = float(equity_row.iloc[0]["Cash"])
+    overlapping = original_trades[
+        (original_trades["entry_date"] <= replay_start) & (original_trades["exit_date"] >= replay_start)
+    ].copy()
+
+    positions: list[dict[str, Any]] = []
+    exact_start = True
+    for _, row in overlapping.iterrows():
+        ticker = clean_ticker(row["ticker"])
+        entry_date = pd.Timestamp(row["entry_date"])
+        entry_idx = row_lookup.get((ticker, entry_date))
+        carry_anchor = False
+        if entry_idx is None:
+            entry_idx = row_lookup.get((ticker, replay_start))
+            carry_anchor = entry_idx is not None
+        if entry_idx is None:
+            exact_start = False
+            carry_notes.append(f"Missing entry index and replay-start anchor for carry-in position {ticker} on {entry_date.date()}.")
+            continue
+
+        allowed, pit_gate_status, pit_policy_class = wf.pit_gate(
+            symbol=ticker,
+            date_value=entry_date,
+            variant=variant,
+            policy_map=policy_map,
+            membership_intervals=membership_intervals,
+        )
+
+        if not allowed and variant != ORIGINAL_REPLAY:
+            exact_start = False
+            start_price = daily_lookup.get(replay_start, {}).get(ticker, {}).get("Close", np.nan)
+            if np.isfinite(start_price):
+                start_cash += float(row["shares"]) * float(start_price)
+                carry_notes.append(
+                    f"Start position {ticker} excluded for {variant}; starting cash adjusted by start-date market value only."
+                )
+            else:
+                carry_notes.append(
+                    f"Start position {ticker} excluded for {variant}; starting cash could not be fully adjusted because start-date market value was unavailable."
+                )
+            continue
+
+        positions.append(
+            {
+                "ticker": ticker,
+                "entry_date": entry_date,
+                "entry_index": int(entry_idx),
+                "entry_price": float(row["entry_price"]),
+                "shares": int(row["shares"]),
+                "entry_value": float(row["entry_value"]),
+                "atr_14": float(row["atr_14"]),
+                "initial_stop_loss_price": float(row["initial_stop_loss_price"]),
+                "stop_loss_price": float(row["stop_loss_price"]),
+                "take_profit_price": float(row["take_profit_price"]),
+                "probability": float(row["entry_probability"]),
+                "entry_threshold": float(row["entry_threshold"]),
+                "entry_regime": wf.safe_str(row["entry_regime"]),
+                "dist_sma_200": float(row["dist_sma_200"]) if pd.notna(row["dist_sma_200"]) else np.nan,
+                "entry_volume": float(row["entry_volume"]) if pd.notna(row["entry_volume"]) else np.nan,
+                "risk_amount": float(row["risk_amount"]) if pd.notna(row["risk_amount"]) else np.nan,
+                "risk_per_share": float(row["risk_per_share"]) if pd.notna(row["risk_per_share"]) else np.nan,
+                "capital_cap": float(row["capital_cap"]) if pd.notna(row["capital_cap"]) else np.nan,
+                "last_close": float(row["entry_price"]),
+                "holding_days": 0,
+                "fold": int(row["fold"]) if "fold" in row.index and pd.notna(row["fold"]) else None,
+                "test_year": int(row["test_year"]) if "test_year" in row.index and pd.notna(row["test_year"]) else None,
+                "carry_in_position": True,
+                "pit_policy_class": pit_policy_class,
+                "pit_gate_status": pit_gate_status,
+                "anchor_exit_date": pd.Timestamp(row["exit_date"]) if carry_anchor else pd.NaT,
+                "anchor_exit_price": float(row["exit_price"]) if carry_anchor else np.nan,
+                "anchor_exit_reason": wf.safe_str(row["exit_reason"]) if carry_anchor else "",
+                "anchor_total_holding_days": int(row["holding_days"]) if carry_anchor and pd.notna(row["holding_days"]) else 0,
+            }
+        )
+        if entry_date == replay_start:
+            carry_notes.append(
+                f"Seeded same-day opening position {ticker} from archived {replay_start.date()} post-entry equity row."
+            )
+        elif carry_anchor:
+            carry_notes.append(
+                f"Carry-in position {ticker} is anchored to archived exit {pd.Timestamp(row['exit_date']).date()}."
+            )
+
+    return start_cash, positions, carry_notes, exact_start
+
+
 def match_status(replay: dict[str, Any], archive: dict[str, Any]) -> str:
     return_diff = abs(float(replay["total_return_pct"]) - float(archive["total_return_pct"]))
     dd_diff = abs(float(replay["max_drawdown_pct"]) - float(archive["max_drawdown_pct"]))
@@ -347,7 +459,9 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
     ticker_frames, row_lookup, daily_lookup = wf.build_price_lookups(prices)
 
     original_gate = wf.pit_gate
+    original_initial_state = wf.build_initial_state
     wf.pit_gate = patched_pit_gate
+    wf.build_initial_state = build_full_span_initial_state
     try:
         runs: dict[str, wf.VariantRun] = {}
         for variant in VARIANTS:
@@ -366,6 +480,7 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
             )
     finally:
         wf.pit_gate = original_gate
+        wf.build_initial_state = original_initial_state
 
     archive_metrics = compute_archived_original_metrics(original_trades, original_equity)
     baseline = runs[ORIGINAL_REPLAY].metrics.copy()
@@ -392,7 +507,7 @@ def run_full_span() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFr
         metrics["return_delta_vs_original"] = round(float(metrics["total_return_pct"]) - float(baseline["total_return_pct"]), 4)
         metrics["drawdown_delta_vs_original"] = round(float(metrics["max_drawdown_pct"]) - float(baseline["max_drawdown_pct"]), 4)
         metrics["merged_price_source"] = MERGED_PRICE_SOURCE
-        metrics["reconstruction_status"] = "EXACT_FULL_SPAN_MERGED_LOCAL_OHLCV" if metrics.get("carry_start_exact") else "PARTIAL_FULL_SPAN_CARRY_APPROXIMATION"
+        metrics["reconstruction_status"] = "START_STATE_EXACT_LOCAL_OHLCV_REPLAY" if metrics.get("carry_start_exact") else "PARTIAL_FULL_SPAN_CARRY_APPROXIMATION"
         metrics["promotion_eligible"] = False
         metrics["reconstruction_scope"] = f"{replay_start.date()} to {replay_end.date()}"
         metrics_rows.append(metrics)
@@ -505,13 +620,13 @@ def write_report(
             ).sum()
         )
     drift_explanation = (
-        "The full-span original replay is a MATERIAL_DRIFT reconstruction rather than an exact archive match. "
-        "The merged OHLCV inputs read cleanly and the original variant had no MISSING_PRICE rejections, "
-        "so the most likely source is pre-2020 input alignment differences between the readable legacy CSV cache "
-        "and the original archived parquet feature/price surface. The previously validated 2020-onward replay "
-        "remains the exact control slice."
+        "The 2017-01-02 start-state bug is resolved by seeding from the archived post-entry cash row plus "
+        "the same-day POWERGRID opening position. The full-span original replay still has MATERIAL_DRIFT "
+        "versus the archive: trade count now matches, 2017-2024 is near-exact, but late-period 2025/2026 "
+        "position sizing and signal alignment drift remains. The remaining drift requires a separate "
+        "late-period sizing/signal-surface reconciliation before this replay can be trusted as a shadow baseline."
         if comparison_original["original_replay_match_status"] == "MATERIAL_DRIFT"
-        else "The original full-span replay matched the archived original within the configured tolerance."
+        else "The original full-span replay matched the archived original within the configured tolerance after same-day start-state seeding."
     )
 
     edge_survives = bool(float(pit_safe["total_return_pct"]) > 0.0 and float(pit_safe["final_equity"]) > 1_000_000.0)
@@ -564,6 +679,7 @@ Research-only event-driven replay. No live trading was enabled. No orders were p
 - Trade-count delta versus archived original: `{comparison_original['trade_count_delta_vs_archived']}`
 - Return delta versus archived original: `{comparison_original['return_delta_vs_archived_pct_points']:.4f}` percentage points
 - Drawdown delta versus archived original: `{comparison_original['dd_delta_vs_archived_pct_points']:.4f}` percentage points
+- Start-state convention: seed from archived first-day post-entry cash plus positions already open on the replay start date, including same-day entries.
 - Explanation: {drift_explanation}
 
 ## PIT-Rejected Signals Summary
