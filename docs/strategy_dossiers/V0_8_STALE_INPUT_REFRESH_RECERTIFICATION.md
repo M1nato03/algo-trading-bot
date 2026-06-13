@@ -150,4 +150,4 @@ Stale or missing inputs after refresh: `30`. The cost blocker remains reduced to
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-12T17:37:23
+Generated: 2026-06-13T16:47:09
