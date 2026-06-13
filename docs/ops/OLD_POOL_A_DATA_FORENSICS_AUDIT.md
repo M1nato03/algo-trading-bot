@@ -1,19 +1,17 @@
 # Old Pool A Data Forensics Audit
 
-## Current Verdict
-`SURVIVORSHIP_RISK` and `POINT_IN_TIME_UNSAFE`.
+This file is updated by the PIT loader to document the current status of point-in-time universe reconstruction.
 
-Old Pool A remains the champion benchmark, but not a data-integrity-promotable production engine.
-
-## Core Finding
-`archive/build_master_dataset.py` builds the historical master dataset by filtering to `approved_universe.json`. That is static universe reuse unless a separate PIT constituent source is provided.
-
-## Required Before Promotion
-- Historical constituent membership by date.
-- Delisted/renamed/merged symbol mapping evidence.
-- Corporate-action and dividend handling proof beyond adjusted-price proxy.
-- Near-close/next-open execution realism report.
-- Rerun the data-integrity promotion checklist.
+## Scope
+- Research-only PIT membership extraction
+- Old Pool A coverage audit
+- Source-provenance tracking
 
 ## Safety
-No live trading, broker calls, production JSON mutation, or `approved_universe.json` edits are permitted by this audit.
+- No live trading.
+- No order placement.
+- No broker or execution-router calls.
+- No mutation of `approved_universe.json`, `paper_trades.json`, `master_regime.json`, or live strategy logic.
+
+## Current Rule
+Lineage or delisted evidence may help explain a symbol, but it does **not** count as true PIT membership coverage.

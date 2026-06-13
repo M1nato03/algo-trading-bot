@@ -73,7 +73,7 @@ MEDANTA is the known likely real timing issue: pre-2024-09-30 signals/trades are
 ## Certification Summary
 | archive_replay_match_status | archived_return | archived_final_equity | archived_max_dd | archived_trade_count | exact_trade_matches | trace_conclusion | late_drift_status | pit_safe_return | pit_safe_cagr | pit_safe_max_dd | pit_safe_trade_count | pit_safe_rejected_signals | unresolved_symbol_count | known_violation_count | review_required_violation_count | medanta_status | strict_pit_coverage_after_manual_pct | pit_blocker_verdict | promotion_status | tiny_paper_status | final_governance_label | old_pool_a_role | v0_8_interpretation | missing_input_count | missing_inputs | generated_at |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EXACT_MATCH | 251.4024 | 3514023.77 | -25.6246 | 965 | 965 | ARCHIVED_SIMULATOR_TRACE_REPRODUCED | NO_MATERIAL_DRIFT | 286.983 | 15.6221 | -25.9079 | 886 | 783 | 12 | 1 | 4 | PRE_MEMBERSHIP_TRADE_REJECTED | 84.21 | PIT_BLOCKER_REMAINS_WITH_DOCUMENTATION | RESEARCH_ONLY_NOT_PROMOTABLE | NOT_APPROVED | ACCEPT_AS_SHADOW_BASELINE_ONLY | TRUSTED_HISTORICAL_REFERENCE_NOT_EXECUTION_AUTHORITY | trusted historical reference, not execution authority | 0 |  | 2026-06-12T03:20:39 |
+| EXACT_MATCH | 251.4024 | 3514023.77 | -25.6246 | 965 | 965 | ARCHIVED_SIMULATOR_TRACE_REPRODUCED | NO_MATERIAL_DRIFT | 286.983 | 15.6221 | -25.9079 | 886 | 783 | 12 | 1 | 4 | PRE_MEMBERSHIP_TRADE_REJECTED | 84.21 | PIT_BLOCKER_REMAINS_WITH_DOCUMENTATION | RESEARCH_ONLY_NOT_PROMOTABLE | NOT_APPROVED | ACCEPT_AS_SHADOW_BASELINE_ONLY | TRUSTED_HISTORICAL_REFERENCE_NOT_EXECUTION_AUTHORITY | trusted historical reference, not execution authority | 0 |  | 2026-06-13T16:46:37 |
 
 ## Source Evidence
 - `reports/pit_universe/old_pool_a_pit_clean_full_span_metrics.csv`
@@ -91,4 +91,4 @@ MEDANTA is the known likely real timing issue: pre-2024-09-30 signals/trades are
 
 Missing input reports: `NONE`
 
-Generated: 2026-06-12T03:20:39
+Generated: 2026-06-13T16:46:37
