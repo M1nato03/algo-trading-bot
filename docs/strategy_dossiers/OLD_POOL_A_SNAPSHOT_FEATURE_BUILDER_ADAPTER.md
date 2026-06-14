@@ -3,14 +3,14 @@
 Research-only feature-builder adapter. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
 ## Executive Verdict
-- Readiness decision: `OLD_POOL_A_FEATURE_BUILDER_REQUIRES_DEPENDENCIES`
+- Readiness decision: `OLD_POOL_A_FEATURE_BUILDER_BLOCKED_SIDE_EFFECT_RISK`
 - Feature builder ready: `False`
 - Feature sample emitted: `True`
 - Feature columns count: `16`
 - Model contract available: `True`
 - Scaler contract available: `False`
 - PIT universe available: `True`
-- Missing dependencies: `xgboost;sklearn;pyarrow_or_fastparquet`
+- Missing dependencies: ``
 - Side-effect risk: `True`
 - Hard warning: `This does not authorize live trading, broker execution, tiny paper, or production routing.`
 
@@ -54,7 +54,7 @@ The archive feature formulas were mirrored into a research-only adapter without 
 | READ_ARCHIVE_FEATURE_CONTRACT | COMPLETED | reports/full_system_replay_snapshot_components/old_pool_a_snapshot_feature_contract.csv | False | Parsed FEATURE_COLUMNS from archive/walk_forward_engine.py without importing the module. |
 | MIRROR_FEATURE_FORMULAS | COMPLETED | reports/full_system_replay_snapshot_components/old_pool_a_snapshot_feature_contract.csv | False | Implemented minimal formulas in research adapter; archive module was not imported. |
 | BUILD_SNAPSHOT_FEATURE_SAMPLE | COMPLETED | reports/full_system_replay_snapshot_components/old_pool_a_snapshot_feature_sample.csv | False | Rows=150 from 5 requested symbols. |
-| CHECK_RESEARCH_DEPENDENCIES | BLOCKED | reports/full_system_replay_snapshot_components/old_pool_a_snapshot_feature_builder_readiness.csv | False | xgboost=False; sklearn=False; pyarrow_or_fastparquet=False |
+| CHECK_RESEARCH_DEPENDENCIES | COMPLETED | reports/full_system_replay_snapshot_components/old_pool_a_snapshot_feature_builder_readiness.csv | False | xgboost=True; sklearn=True; pyarrow_or_fastparquet=True |
 
 ## Feature Sample
 | Date | symbol | data_source_mode | RSI_14 | MACD_Hist | HV_20 | Dist_SMA_200 | india_vix | brent_crude_pct | usdinr_change | volume_ratio_20d | price_to_52w_high | sector_relative_strength | Sector | Log_Market_Cap | Sector_Relative_RSI | BBW_20 | OBV_ROC_5D | Sentiment_Score_Lag1 | ATR_14 | Is_Prof_20D |
@@ -83,7 +83,7 @@ The archive feature formulas were mirrored into a research-only adapter without 
 ## Readiness
 | feature_builder_ready | readiness_decision | feature_sample_emitted | feature_columns_count | missing_feature_columns | sample_missing_symbols | model_contract_available | scaler_contract_available | pit_universe_available | missing_dependencies | side_effect_risk | exact_next_task | hard_warning | generated_at |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| False | OLD_POOL_A_FEATURE_BUILDER_REQUIRES_DEPENDENCIES | True | 16 |  |  | True | False | True | xgboost;sklearn;pyarrow_or_fastparquet | True | INSTALL_RESEARCH_DEPENDENCIES_AND_RERUN | This does not authorize live trading, broker execution, tiny paper, or production routing. | 2026-06-15T03:13:43 |
+| False | OLD_POOL_A_FEATURE_BUILDER_BLOCKED_SIDE_EFFECT_RISK | True | 16 |  |  | True | False | True |  | True | STOP_AT_CERTIFIED_ARCHIVE_REFERENCE | This does not authorize live trading, broker execution, tiny paper, or production routing. | 2026-06-15T03:17:05 |
 
 ## Exact Next Task
-INSTALL_RESEARCH_DEPENDENCIES_AND_RERUN
+STOP_AT_CERTIFIED_ARCHIVE_REFERENCE
