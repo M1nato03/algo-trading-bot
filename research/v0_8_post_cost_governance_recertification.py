@@ -8,6 +8,7 @@ logic.
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,10 @@ DOC_PATH = ROOT / "docs" / "strategy_dossiers" / "V0_8_POST_COST_GOVERNANCE_RECE
 COST_SUMMARY = OUT_DIR / "v0_8_verified_component_cost_summary.csv"
 PERFORMANCE = OUT_DIR / "v0_8_cost_adjusted_performance_comparison.csv"
 COST_BLOCKERS = OUT_DIR / "v0_8_verified_component_cost_blocker_update.csv"
+SNAPSHOT_COST_SUMMARY = OUT_DIR / "v0_8_snapshot_verified_component_cost_summary.csv"
+SNAPSHOT_PERFORMANCE = OUT_DIR / "v0_8_snapshot_cost_adjusted_performance_comparison.csv"
+SNAPSHOT_COST_BLOCKERS = OUT_DIR / "v0_8_snapshot_verified_component_cost_blocker_update.csv"
+SNAPSHOT_REPLAY_METRICS = OUT_DIR / "v0_8_snapshot_replay_order_intent_metrics.csv"
 ORDER_INTENT_METRICS = OUT_DIR / "v0_8_replay_order_intent_metrics.csv"
 SIMPLE_RECERT = OUT_DIR / "v0_8_simple_core_recertification_summary.csv"
 HMM_COST_RECERT = OUT_DIR / "hmm_v0_8_freshness_cost_recertification_summary.csv"
@@ -36,6 +41,7 @@ REPORT_OUT = OUT_DIR / "v0_8_post_cost_governance_report.md"
 
 FINAL_LABELS = {
     "V0.8 Simple Core": "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_STALE_WARNING",
+    "V0.8 Simple Core Snapshot": "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT",
     "Full System": "RESEARCH_OR_SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_NOT_PROMOTABLE",
     "HMM": "SHADOW_ADVISOR_ONLY_HARD_GATE_BLOCKED",
     "Old Pool A": "ACCEPT_AS_SHADOW_BASELINE_ONLY",
@@ -75,8 +81,8 @@ def scenario_row(performance: pd.DataFrame, variant: str, scenario: str) -> pd.S
     return rows.iloc[0] if not rows.empty else pd.Series(dtype=object)
 
 
-def build_performance_table() -> pd.DataFrame:
-    perf = read_csv(PERFORMANCE)
+def build_performance_table(performance_path: Path = PERFORMANCE) -> pd.DataFrame:
+    perf = read_csv(performance_path)
     rows: list[dict[str, Any]] = []
     for variant, display_name in [
         ("V0_8_SIMPLE_CORE", "V0.8 Simple Core"),
@@ -109,15 +115,15 @@ def build_performance_table() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_blocker_ledger() -> pd.DataFrame:
+def build_blocker_ledger(cost_blockers_path: Path = COST_BLOCKERS, use_snapshot: bool = False) -> pd.DataFrame:
     rows = [
         {
             "blocker_id": "WARN_STALE",
             "affected_system": "V0_8_SIMPLE_CORE;FULL_SYSTEM;HMM",
             "severity": "BLOCKING_FOR_TINY_PAPER",
-            "current_status": "OPEN",
+            "current_status": "COMPONENT_CURVE_CAVEAT" if use_snapshot else "OPEN",
             "evidence": rel(HMM_COST_RECERT),
-            "required_resolution": "Refresh stale inputs and rerun freshness/data-integrity recertification.",
+            "required_resolution": "Build full component-snapshot rebuild and rerun freshness/data-integrity recertification." if use_snapshot else "Refresh stale inputs and rerun freshness/data-integrity recertification.",
             "dashboard_shadow_allowed": True,
             "tiny_paper_allowed": False,
             "production_allowed": False,
@@ -127,7 +133,7 @@ def build_blocker_ledger() -> pd.DataFrame:
             "affected_system": "V0_8_SIMPLE_CORE;FULL_SYSTEM",
             "severity": "BLOCKING_FOR_EXECUTION_CERTIFICATION",
             "current_status": "OPEN",
-            "evidence": rel(COST_BLOCKERS),
+            "evidence": rel(cost_blockers_path),
             "required_resolution": "Build child-order execution ledger for underlying component symbols.",
             "dashboard_shadow_allowed": True,
             "tiny_paper_allowed": False,
@@ -203,18 +209,18 @@ def build_blocker_ledger() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_summary(performance_table: pd.DataFrame, blockers: pd.DataFrame) -> pd.DataFrame:
+def build_summary(performance_table: pd.DataFrame, blockers: pd.DataFrame, use_snapshot: bool = False) -> pd.DataFrame:
     simple_recert = read_csv(SIMPLE_RECERT)
     hmm_recert = read_csv(HMM_COST_RECERT)
-    cost_blockers = read_csv(COST_BLOCKERS)
-    cost_summary = read_csv(COST_SUMMARY)
+    cost_blockers = read_csv(SNAPSHOT_COST_BLOCKERS if use_snapshot else COST_BLOCKERS)
+    cost_summary = read_csv(SNAPSHOT_COST_SUMMARY if use_snapshot else COST_SUMMARY)
     simple_cost = cost_summary[cost_summary["variant_name"].astype(str) == "V0_8_SIMPLE_CORE"] if not cost_summary.empty else pd.DataFrame()
     full_cost = cost_summary[cost_summary["variant_name"].astype(str) == "V0_8_CORE_PLUS_LOWVOL_5"] if not cost_summary.empty else pd.DataFrame()
     return pd.DataFrame(
         [
             {
                 "recertification_scope": "POST_COST_V0_8_GOVERNANCE",
-                "v0_8_simple_core_label": FINAL_LABELS["V0.8 Simple Core"],
+                "v0_8_simple_core_label": FINAL_LABELS["V0.8 Simple Core Snapshot"] if use_snapshot else FINAL_LABELS["V0.8 Simple Core"],
                 "full_system_label": FINAL_LABELS["Full System"],
                 "hmm_label": FINAL_LABELS["HMM"],
                 "old_pool_a_label": FINAL_LABELS["Old Pool A"],
@@ -229,13 +235,16 @@ def build_summary(performance_table: pd.DataFrame, blockers: pd.DataFrame) -> pd
                 "production_allowed": False,
                 "live_router_allowed": False,
                 "hmm_hard_gate_allowed": False,
-                "freshness_status": first_value(hmm_recert, "freshness_status", "WARN_STALE"),
+                "freshness_status": "SNAPSHOT_VALIDATED_WITH_COMPONENT_CAVEAT" if use_snapshot else first_value(hmm_recert, "freshness_status", "WARN_STALE"),
+                "snapshot_replay_validated": bool(use_snapshot),
+                "component_curve_source_mode": "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS" if use_snapshot else "DEFAULT",
+                "component_curve_caveat": bool(use_snapshot),
                 "simple_core_cost_scenarios": int(len(simple_cost)),
                 "full_system_cost_scenarios": int(len(full_cost)),
                 "open_blocker_count": int((blockers["current_status"] == "OPEN").sum()) if not blockers.empty else 0,
                 "simple_previous_label": first_value(simple_recert, "final_label", ""),
-                "verified_cost_blocker_evidence": rel(COST_BLOCKERS),
-                "exact_next_task": "REFRESH_STALE_INPUTS_AND_RERUN_RECERTIFICATION",
+                "verified_cost_blocker_evidence": rel(SNAPSHOT_COST_BLOCKERS if use_snapshot else COST_BLOCKERS),
+                "exact_next_task": "BUILD_FULL_COMPONENT_SNAPSHOT_REBUILD_OR_CHILD_ORDER_EXECUTION_LEDGER" if use_snapshot else "REFRESH_STALE_INPUTS_AND_RERUN_RECERTIFICATION",
                 "hard_warning": "This does not authorize live trading, broker execution, tiny paper, or production routing.",
                 "generated_at": datetime.now().isoformat(timespec="seconds"),
             }
@@ -268,6 +277,9 @@ Research-only governance recertification. No live trading was enabled. No orders
 - Old Pool A label: `{row.get('old_pool_a_label', '')}`
 - Current cost quality: `{row.get('current_cost_quality', '')}`
 - Cost caveat: `{row.get('cost_caveat', '')}`
+- Snapshot replay validated: `{row.get('snapshot_replay_validated', False)}`
+- Component curve source mode: `{row.get('component_curve_source_mode', '')}`
+- Component curve caveat: `{row.get('component_curve_caveat', False)}`
 - Exact next task: `{row.get('exact_next_task', '')}`
 
 ## What Improved
@@ -301,12 +313,15 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run post-cost V0.8 governance recertification.")
+    parser.add_argument("--use-snapshot", action="store_true", help="Use snapshot verified-cost outputs and labels.")
+    args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    performance_table = build_performance_table()
-    blockers = build_blocker_ledger()
-    summary = build_summary(performance_table, blockers)
+    performance_table = build_performance_table(SNAPSHOT_PERFORMANCE if args.use_snapshot else PERFORMANCE)
+    blockers = build_blocker_ledger(SNAPSHOT_COST_BLOCKERS if args.use_snapshot else COST_BLOCKERS, use_snapshot=args.use_snapshot)
+    summary = build_summary(performance_table, blockers, use_snapshot=args.use_snapshot)
     report = build_report(summary, performance_table, blockers)
 
     summary.to_csv(SUMMARY_OUT, index=False)

@@ -3,18 +3,22 @@
 Research-only freshness/data-integrity recertification. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, runtime dashboard state, archive canonical files, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
 ## Executive Verdict
-- Final label: `SHADOW_ONLY_WITH_STALE_WARNING`
+- Final label: `SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT`
 - Dashboard shadow allowed: `True`
 - Tiny paper allowed: `False`
 - Production allowed: `False`
 - Live router allowed: `False`
+- Snapshot replay validated: `True`
+- Snapshot latest data date: `2026-06-12`
+- Component curve source mode: `DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS`
+- Component curve caveat: `True`
 - Hard warning: `This does not authorize live trading, broker execution, tiny paper, or production routing.`
 
 ## What Changed Since V0.8 Governance Certification
 This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol, full-system aggregate promotion effects, live router, executor, and tiny paper are explicitly excluded. The prior governance label is refined to a Simple Core shadow-display decision based on the latest local evidence. Verified broker-fee assumptions now exist at component/order-intent level, but child-order execution proof and stale replay inputs still block tiny paper or promotion.
 
 ## Freshness Status
-- Result: `WARN_STALE`
+- Result: `SNAPSHOT_VALIDATED_WITH_COMPONENT_CAVEAT`
 - Warning rows: `29`
 - Blocking rows: `0`
 
@@ -77,9 +81,9 @@ This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol
 | DASHBOARD_SHADOW_DISPLAY | WATCH | Dashboard shadow display evidence exists; keep warning labels visible. | False | True | True | 0 |
 
 ## Cost Quality
-| variant | cost_quality | cost_quality_detail | cost_model | cost_bps | verified_fee_cost | assumption_only_slippage | raw_return_pct | cost_adjusted_return_pct | raw_max_drawdown_pct | cost_adjusted_max_drawdown_pct | net_equity_method | remaining_caveat | tiny_paper_blocked_by_cost_quality | production_blocked_by_cost_quality | notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V0_8_SIMPLE_CORE | VERIFIED_BROKER_FEE_MODEL | VERIFIED_COMPONENT_LEVEL_COST_MODEL | ZERODHA_VERIFIED_FEES_COMPONENT_LEVEL_ORDER_INTENT | 11.374 | 387073.69 | 340314.35 | 304.3966 | 266.124 | -20.8212 | -22.8053 | NET_EQUITY_APPROX_COMPONENT_LEVEL | CHILD_ORDER_EXECUTION_COST_PROOF_MISSING | True | True | Verified broker-fee assumptions are applied at component/order-intent level, but child-order execution proof is still missing; this does not authorize tiny paper. |
+| variant | cost_quality | cost_quality_detail | cost_model | cost_bps | verified_fee_cost | assumption_only_slippage | raw_return_pct | cost_adjusted_return_pct | raw_max_drawdown_pct | cost_adjusted_max_drawdown_pct | net_equity_method | remaining_caveat | snapshot_replay_validated | snapshot_latest_data_date | component_curve_source_mode | component_curve_caveat | tiny_paper_blocked_by_cost_quality | production_blocked_by_cost_quality | notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V0_8_SIMPLE_CORE | VERIFIED_BROKER_FEE_MODEL | VERIFIED_COMPONENT_LEVEL_COST_MODEL | SNAPSHOT_ZERODHA_VERIFIED_FEES_COMPONENT_LEVEL_ORDER_INTENT | 11.3631 | 404385.31 | 355876.34 | 346.9321 | 306.9768 | -23.0639 | -25.0852 | NET_EQUITY_APPROX_COMPONENT_LEVEL | CHILD_ORDER_EXECUTION_COST_PROOF_MISSING | True | 2026-06-12 | DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS | True | True | True | Snapshot-aware verified costs use component-level order-intent rows; component curve caveat remains unless full component rebuild is proven. |
 
 ## Input Inventory
 | component | simple_core_component | file_path | input_role | artifact_type | file_status | date_column | min_date | max_date | row_count | guard_status | blocker_status | notes | should_commit |
@@ -145,6 +149,6 @@ This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol
 - Stale Simple Core/HMM/defensive inputs must be rerun from the validated research snapshot before any fresh-shadow label.
 
 ## Exact Next Task
-Rerun V0.8 Simple Core from the validated research snapshot, then rerun freshness/data-integrity recertification.
+Build full component-snapshot rebuild or child-order execution ledger; keep tiny paper and production blocked.
 
-Generated: 2026-06-14T16:32:46
+Generated: 2026-06-14T17:04:14

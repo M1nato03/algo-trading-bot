@@ -7,6 +7,7 @@ live Pool A / Pool B / router / scanner / executor logic.
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -39,11 +40,56 @@ PERFORMANCE_OUT = OUT_DIR / "v0_8_cost_adjusted_performance_comparison.csv"
 BLOCKER_OUT = OUT_DIR / "v0_8_verified_component_cost_blocker_update.csv"
 REPORT_OUT = OUT_DIR / "v0_8_verified_component_cost_report.md"
 
+SNAPSHOT_SIMPLE_LEDGER = OUT_DIR / "v0_8_snapshot_simple_core_replay_order_intent_ledger.csv"
+SNAPSHOT_FULL_LEDGER = OUT_DIR / "v0_8_snapshot_full_system_replay_order_intent_ledger.csv"
+SNAPSHOT_REPLAY_METRICS = OUT_DIR / "v0_8_snapshot_replay_order_intent_metrics.csv"
+SNAPSHOT_COMPONENT_SUMMARY = OUT_DIR / "v0_8_snapshot_replay_order_intent_component_summary.csv"
+SNAPSHOT_EQUITY_CURVE = OUT_DIR / "v0_8_snapshot_replay_order_intent_equity_curve.csv"
+SNAPSHOT_SOURCE_INVENTORY_OUT = OUT_DIR / "v0_8_snapshot_verified_component_cost_source_inventory.csv"
+SNAPSHOT_SIMPLE_COST_LEDGER_OUT = OUT_DIR / "v0_8_snapshot_simple_core_verified_component_cost_ledger.csv"
+SNAPSHOT_FULL_COST_LEDGER_OUT = OUT_DIR / "v0_8_snapshot_full_system_verified_component_cost_ledger.csv"
+SNAPSHOT_SUMMARY_OUT = OUT_DIR / "v0_8_snapshot_verified_component_cost_summary.csv"
+SNAPSHOT_PERFORMANCE_OUT = OUT_DIR / "v0_8_snapshot_cost_adjusted_performance_comparison.csv"
+SNAPSHOT_BLOCKER_OUT = OUT_DIR / "v0_8_snapshot_verified_component_cost_blocker_update.csv"
+SNAPSHOT_REPORT_OUT = OUT_DIR / "v0_8_snapshot_verified_component_cost_report.md"
+
 ASSUMED_START_CAPITAL_RUPEES = 1_000_000.0
 SCENARIOS = {
     "VERIFIED_FEES_ONLY": 0.0,
     "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE": 10.0,
 }
+
+
+def paths(use_snapshot: bool) -> dict[str, Path]:
+    if not use_snapshot:
+        return {
+            "simple_ledger": SIMPLE_LEDGER,
+            "full_ledger": FULL_LEDGER,
+            "replay_metrics": REPLAY_METRICS,
+            "component_summary": COMPONENT_SUMMARY,
+            "equity_curve": EQUITY_CURVE,
+            "source_inventory": SOURCE_INVENTORY_OUT,
+            "simple_cost_ledger": SIMPLE_COST_LEDGER_OUT,
+            "full_cost_ledger": FULL_COST_LEDGER_OUT,
+            "summary": SUMMARY_OUT,
+            "performance": PERFORMANCE_OUT,
+            "blocker": BLOCKER_OUT,
+            "report": REPORT_OUT,
+        }
+    return {
+        "simple_ledger": SNAPSHOT_SIMPLE_LEDGER,
+        "full_ledger": SNAPSHOT_FULL_LEDGER,
+        "replay_metrics": SNAPSHOT_REPLAY_METRICS,
+        "component_summary": SNAPSHOT_COMPONENT_SUMMARY,
+        "equity_curve": SNAPSHOT_EQUITY_CURVE,
+        "source_inventory": SNAPSHOT_SOURCE_INVENTORY_OUT,
+        "simple_cost_ledger": SNAPSHOT_SIMPLE_COST_LEDGER_OUT,
+        "full_cost_ledger": SNAPSHOT_FULL_COST_LEDGER_OUT,
+        "summary": SNAPSHOT_SUMMARY_OUT,
+        "performance": SNAPSHOT_PERFORMANCE_OUT,
+        "blocker": SNAPSHOT_BLOCKER_OUT,
+        "report": SNAPSHOT_REPORT_OUT,
+    }
 
 
 def rel(path: Path) -> str:
@@ -87,16 +133,17 @@ def load_fee_rates() -> dict[str, float]:
     }
 
 
-def source_inventory() -> pd.DataFrame:
+def source_inventory(use_snapshot: bool = False) -> pd.DataFrame:
+    p = paths(use_snapshot)
     files = [
-        ("V0.8 Simple Core component order ledger", SIMPLE_LEDGER, "required order-intent input"),
-        ("V0.8 full-system component order ledger", FULL_LEDGER, "required order-intent input"),
-        ("V0.8 replay metrics", REPLAY_METRICS, "gross performance input"),
-        ("V0.8 component summary", COMPONENT_SUMMARY, "component separation evidence"),
+        ("V0.8 Simple Core component order ledger", p["simple_ledger"], "required order-intent input"),
+        ("V0.8 full-system component order ledger", p["full_ledger"], "required order-intent input"),
+        ("V0.8 replay metrics", p["replay_metrics"], "gross performance input"),
+        ("V0.8 component summary", p["component_summary"], "component separation evidence"),
         ("Prior order-intent readiness", ORDER_INTENT_READINESS, "before blocker evidence"),
         ("HMM/V0.8 freshness-cost recertification", FRESHNESS_COST_SUMMARY, "freshness/governance evidence"),
         ("Simple Core recertification", SIMPLE_RECERTIFICATION, "shadow/tiny paper governance evidence"),
-        ("V0.8 equity curve", EQUITY_CURVE, "gross equity curve input"),
+        ("V0.8 equity curve", p["equity_curve"], "gross equity curve input"),
         ("Broker fee config assumptions", FEE_CONFIG, "verified fee schedule"),
         ("Broker fee config validation", FEE_VALIDATION, "source validation"),
         ("Broker fee script", BROKER_FEE_SCRIPT, "existing model reference"),
@@ -216,9 +263,9 @@ def cagr(curve: pd.Series) -> float:
     return float(((clean.iloc[-1] / clean.iloc[0]) ** (1.0 / years) - 1.0) * 100.0)
 
 
-def build_performance(cost_ledgers: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    metrics = read_csv(REPLAY_METRICS)
-    eq = read_csv(EQUITY_CURVE)
+def build_performance(cost_ledgers: dict[str, pd.DataFrame], replay_metrics_path: Path = REPLAY_METRICS, equity_curve_path: Path = EQUITY_CURVE) -> pd.DataFrame:
+    metrics = read_csv(replay_metrics_path)
+    eq = read_csv(equity_curve_path)
     if eq.empty or "Date" not in eq.columns:
         return pd.DataFrame()
     eq["Date"] = pd.to_datetime(eq["Date"], errors="coerce")
@@ -260,6 +307,10 @@ def build_performance(cost_ledgers: dict[str, pd.DataFrame]) -> pd.DataFrame:
                     "cost_quality_label": "VERIFIED_COMPONENT_LEVEL_COST_MODEL",
                     "net_equity_method": "NET_EQUITY_APPROX_COMPONENT_LEVEL",
                     "capital_scale_assumption": f"ASSUMED_START_CAPITAL_RS_{ASSUMED_START_CAPITAL_RUPEES:.0f}",
+                    "data_source_mode": metric_row.iloc[0].get("data_source_mode", "DEFAULT") if not metric_row.empty else "DEFAULT",
+                    "snapshot_replay_validated": metric_row.iloc[0].get("snapshot_replay_validated", False) if not metric_row.empty else False,
+                    "component_curve_source_mode": metric_row.iloc[0].get("component_curve_source_mode", "DEFAULT") if not metric_row.empty else "DEFAULT",
+                    "component_curve_caveat": metric_row.iloc[0].get("component_curve_caveat", False) if not metric_row.empty else False,
                     "promotion_status": "RESEARCH_ONLY_NOT_PROMOTABLE",
                 }
             )
@@ -305,11 +356,16 @@ def markdown_table(df: pd.DataFrame) -> str:
     return "\n".join([header, sep, *rows])
 
 
-def build_report(summary: pd.DataFrame, performance: pd.DataFrame, blockers: pd.DataFrame, inventory: pd.DataFrame) -> str:
+def build_report(summary: pd.DataFrame, performance: pd.DataFrame, blockers: pd.DataFrame, inventory: pd.DataFrame, use_snapshot: bool = False) -> str:
     next_task = "REFRESH_STALE_INPUTS"
     if "WARN_STALE" not in "|".join(blockers.astype(str).agg("|".join, axis=1).tolist()):
         next_task = "BUILD_CHILD_ORDER_EXECUTION_LEDGER"
-    return f"""# V0.8 Verified Component Cost Certification
+    title = "V0.8 Snapshot Verified Component Cost Certification" if use_snapshot else "V0.8 Verified Component Cost Certification"
+    mode = "RESEARCH_SNAPSHOT" if use_snapshot else "DEFAULT"
+    caveat = ""
+    if not performance.empty and "component_curve_source_mode" in performance.columns:
+        caveat = str(performance.iloc[0].get("component_curve_source_mode", ""))
+    return f"""# {title}
 
 Research-only cost application and governance recertification. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
@@ -317,6 +373,8 @@ Research-only cost application and governance recertification. No live trading w
 - Cost quality label: `VERIFIED_COMPONENT_LEVEL_COST_MODEL`
 - Net equity method: `NET_EQUITY_APPROX_COMPONENT_LEVEL`
 - Capital scale assumption: `ASSUMED_START_CAPITAL_RS_{ASSUMED_START_CAPITAL_RUPEES:.0f}`
+- Data source mode: `{mode}`
+- Component curve source mode: `{caveat}`
 - Tiny paper allowed: `False`
 - Production allowed: `False`
 - Live router allowed: `False`
@@ -356,18 +414,23 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Apply verified broker-fee costs to V0.8 component-level order intents.")
+    parser.add_argument("--use-snapshot", action="store_true", help="Use snapshot-prefixed order-intent ledgers and write snapshot-prefixed cost outputs.")
+    args = parser.parse_args()
+    use_snapshot = bool(args.use_snapshot)
+    p = paths(use_snapshot)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
     rates = load_fee_rates()
-    inventory = source_inventory()
+    inventory = source_inventory(use_snapshot=use_snapshot)
 
-    simple_raw = read_csv(SIMPLE_LEDGER)
-    full_raw = read_csv(FULL_LEDGER)
+    simple_raw = read_csv(p["simple_ledger"])
+    full_raw = read_csv(p["full_ledger"])
     simple_cost = apply_costs(simple_raw, rates)
     full_cost = apply_costs(full_raw, rates)
 
-    simple_cost.to_csv(SIMPLE_COST_LEDGER_OUT, index=False)
-    full_cost.to_csv(FULL_COST_LEDGER_OUT, index=False)
+    simple_cost.to_csv(p["simple_cost_ledger"], index=False)
+    full_cost.to_csv(p["full_cost_ledger"], index=False)
 
     summary = pd.concat(
         [
@@ -380,26 +443,25 @@ def main() -> None:
         {
             "V0_8_SIMPLE_CORE": simple_cost,
             "V0_8_CORE_PLUS_LOWVOL_5": full_cost,
-        }
+        },
+        replay_metrics_path=p["replay_metrics"],
+        equity_curve_path=p["equity_curve"],
     )
     blockers = blocker_update(performance)
-    report = build_report(summary, performance, blockers, inventory)
+    report = build_report(summary, performance, blockers, inventory, use_snapshot=use_snapshot)
 
-    inventory.to_csv(SOURCE_INVENTORY_OUT, index=False)
-    summary.to_csv(SUMMARY_OUT, index=False)
-    performance.to_csv(PERFORMANCE_OUT, index=False)
-    blockers.to_csv(BLOCKER_OUT, index=False)
-    REPORT_OUT.write_text(report, encoding="utf-8")
-    DOC_PATH.write_text(report, encoding="utf-8")
+    inventory.to_csv(p["source_inventory"], index=False)
+    summary.to_csv(p["summary"], index=False)
+    performance.to_csv(p["performance"], index=False)
+    blockers.to_csv(p["blocker"], index=False)
+    p["report"].write_text(report, encoding="utf-8")
+    if not use_snapshot:
+        DOC_PATH.write_text(report, encoding="utf-8")
 
-    print(f"Wrote {rel(SOURCE_INVENTORY_OUT)}")
-    print(f"Wrote {rel(SIMPLE_COST_LEDGER_OUT)}")
-    print(f"Wrote {rel(FULL_COST_LEDGER_OUT)}")
-    print(f"Wrote {rel(SUMMARY_OUT)}")
-    print(f"Wrote {rel(PERFORMANCE_OUT)}")
-    print(f"Wrote {rel(BLOCKER_OUT)}")
-    print(f"Wrote {rel(REPORT_OUT)}")
-    print(f"Wrote {rel(DOC_PATH)}")
+    for path in [p["source_inventory"], p["simple_cost_ledger"], p["full_cost_ledger"], p["summary"], p["performance"], p["blocker"], p["report"]]:
+        print(f"Wrote {rel(path)}")
+    if not use_snapshot:
+        print(f"Wrote {rel(DOC_PATH)}")
 
 
 if __name__ == "__main__":

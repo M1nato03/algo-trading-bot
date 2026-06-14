@@ -8,6 +8,7 @@ place orders, mutate production JSON state, or modify live strategy logic.
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,12 @@ COMPONENT_SUMMARY_OUT = OUT_DIR / "v0_8_replay_order_intent_component_summary.cs
 REPORT_OUT = OUT_DIR / "v0_8_replay_order_intent_report.md"
 SIMPLE_COST_PREVIEW_OUT = OUT_DIR / "v0_8_simple_core_verified_cost_preview.csv"
 FULL_COST_PREVIEW_OUT = OUT_DIR / "v0_8_full_system_verified_cost_preview.csv"
+
+SNAPSHOT_SUMMARY = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_summary.csv"
+SNAPSHOT_DATA_CHAIN = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_data_chain.csv"
+SNAPSHOT_EQUITY_CURVE = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_equity_curve.csv"
+SNAPSHOT_REFRESH_VALIDATION = REPORTS / "research_snapshots" / "v0_8_market_data_refresh" / "snapshot_refresh_validation_summary.csv"
+SNAPSHOT_READINESS = OUT_DIR / "v0_8_research_snapshot_refresh_readiness.csv"
 
 REPLAY_SCRIPT = ROOT / "research" / "full_system_historical_replay_v0.py"
 V07_EQUITY = REPORTS / "full_system_replay" / "full_system_v0_7_equity_curve.csv"
@@ -87,6 +94,32 @@ COMPONENT_MAP = {
 }
 
 
+def output_paths(use_snapshot: bool) -> dict[str, Path]:
+    if not use_snapshot:
+        return {
+            "source_inventory": SOURCE_INVENTORY_OUT,
+            "simple_ledger": SIMPLE_LEDGER_OUT,
+            "full_ledger": FULL_LEDGER_OUT,
+            "equity_curve": EQUITY_CURVE_OUT,
+            "metrics": METRICS_OUT,
+            "component_summary": COMPONENT_SUMMARY_OUT,
+            "simple_preview": SIMPLE_COST_PREVIEW_OUT,
+            "full_preview": FULL_COST_PREVIEW_OUT,
+            "report": REPORT_OUT,
+        }
+    return {
+        "source_inventory": OUT_DIR / "v0_8_snapshot_replay_order_intent_source_inventory.csv",
+        "simple_ledger": OUT_DIR / "v0_8_snapshot_simple_core_replay_order_intent_ledger.csv",
+        "full_ledger": OUT_DIR / "v0_8_snapshot_full_system_replay_order_intent_ledger.csv",
+        "equity_curve": OUT_DIR / "v0_8_snapshot_replay_order_intent_equity_curve.csv",
+        "metrics": OUT_DIR / "v0_8_snapshot_replay_order_intent_metrics.csv",
+        "component_summary": OUT_DIR / "v0_8_snapshot_replay_order_intent_component_summary.csv",
+        "simple_preview": OUT_DIR / "v0_8_snapshot_simple_core_verified_cost_preview.csv",
+        "full_preview": OUT_DIR / "v0_8_snapshot_full_system_verified_cost_preview.csv",
+        "report": OUT_DIR / "v0_8_snapshot_replay_order_intent_report.md",
+    }
+
+
 def rel(path: Path) -> str:
     try:
         return str(path.resolve().relative_to(ROOT.resolve())).replace("\\", "/")
@@ -127,7 +160,47 @@ def row_count(path: Path) -> int:
     return int(len(df))
 
 
-def source_inventory() -> pd.DataFrame:
+def snapshot_status() -> dict[str, Any]:
+    summary = read_csv(SNAPSHOT_SUMMARY)
+    data_chain = read_csv(SNAPSHOT_DATA_CHAIN)
+    readiness = read_csv(SNAPSHOT_READINESS)
+    validation = read_csv(SNAPSHOT_REFRESH_VALIDATION)
+    snapshot_validated = (
+        not summary.empty
+        and "snapshot_validation_status" in summary.columns
+        and summary["snapshot_validation_status"].astype(str).eq("SNAPSHOT_VALIDATED").any()
+        and not data_chain.empty
+        and "status" in data_chain.columns
+        and data_chain["status"].astype(str).eq("OK").all()
+    )
+    mode = "UNKNOWN"
+    caveat = True
+    if not data_chain.empty and "data_source_mode" in data_chain.columns:
+        modes = set(data_chain["data_source_mode"].dropna().astype(str))
+        if "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS" in modes:
+            mode = "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS"
+            caveat = True
+        elif "RESEARCH_SNAPSHOT" in modes:
+            mode = "FULL_SNAPSHOT_REBUILT"
+            caveat = False
+    latest = ""
+    if not summary.empty and "latest_data_date_used" in summary.columns:
+        values = summary["latest_data_date_used"].dropna().astype(str)
+        latest = max([value for value in values if value and value.lower() != "nan"], default="")
+    if not latest and not readiness.empty and "latest_data_date_reached" in readiness.columns:
+        latest = str(readiness.iloc[0].get("latest_data_date_reached", ""))
+    return {
+        "snapshot_replay_validated": bool(snapshot_validated),
+        "snapshot_latest_data_date": latest,
+        "component_curve_source_mode": mode,
+        "component_curve_caveat": bool(caveat),
+        "snapshot_rows": int(len(summary)),
+        "data_chain_rows": int(len(data_chain)),
+        "refresh_validation_rows": int(len(validation)),
+    }
+
+
+def source_inventory(use_snapshot: bool = False) -> pd.DataFrame:
     rows = [
         {
             "source_name": "V0.8 replay script",
@@ -155,9 +228,9 @@ def source_inventory() -> pd.DataFrame:
         },
         {
             "source_name": "Prior V0.8 summary",
-            "source_file": rel(V08_SUMMARY),
-            "exists": V08_SUMMARY.exists(),
-            "row_count": row_count(V08_SUMMARY),
+            "source_file": rel(SNAPSHOT_SUMMARY if use_snapshot else V08_SUMMARY),
+            "exists": (SNAPSHOT_SUMMARY if use_snapshot else V08_SUMMARY).exists(),
+            "row_count": row_count(SNAPSHOT_SUMMARY if use_snapshot else V08_SUMMARY),
             "role": "prior replay metric comparison",
             "order_intent_use": "FIDELITY_CHECK",
         },
@@ -178,12 +251,43 @@ def source_inventory() -> pd.DataFrame:
             "order_intent_use": "OPTIONAL_COST_PREVIEW",
         },
     ]
+    if use_snapshot:
+        status = snapshot_status()
+        rows.extend(
+            [
+                {
+                    "source_name": "Snapshot data chain",
+                    "source_file": rel(SNAPSHOT_DATA_CHAIN),
+                    "exists": SNAPSHOT_DATA_CHAIN.exists(),
+                    "row_count": row_count(SNAPSHOT_DATA_CHAIN),
+                    "role": "snapshot validation and component curve source mode",
+                    "order_intent_use": status["component_curve_source_mode"],
+                },
+                {
+                    "source_name": "Snapshot replay equity curve",
+                    "source_file": rel(SNAPSHOT_EQUITY_CURVE),
+                    "exists": SNAPSHOT_EQUITY_CURVE.exists(),
+                    "row_count": row_count(SNAPSHOT_EQUITY_CURVE),
+                    "role": "snapshot replay performance curve",
+                    "order_intent_use": "SNAPSHOT_METRICS_SOURCE",
+                },
+            ]
+        )
     return pd.DataFrame(rows)
 
 
-def rebuild_v08() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
+def rebuild_v08(use_snapshot: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, pd.Series]]:
     replay.set_replay_window(replay.DEFAULT_START_YEAR, replay.DEFAULT_END_YEAR)
     components = replay.load_v08_components()
+    if use_snapshot:
+        readiness = read_csv(SNAPSHOT_READINESS)
+        data_dir = ""
+        if not readiness.empty and "latest_data_date_reached" in readiness.columns:
+            data_dir = "reports/research_snapshots/v0_8_market_data_refresh/data_cache"
+        snapshot_dir = ROOT / data_dir if data_dir else ROOT / "reports" / "research_snapshots" / "v0_8_market_data_refresh" / "data_cache"
+        components, validation = replay.apply_v08_snapshot_overrides(components, snapshot_dir)
+        if validation.empty or not validation["status"].astype(str).eq("OK").all():
+            raise ValueError("Snapshot mode requested, but snapshot validation did not pass.")
     components, train_posture = replay.align_v08_components_to_common_period(components)
     ge4_posture = replay.load_v08_ge4_applied_posture(components.index)
     curves, allocation, exposure_map = replay.build_v08_curves(components, ge4_posture, train_posture)
@@ -214,7 +318,23 @@ def cagr_pct(curve: pd.Series) -> float:
     return float(((clean.iloc[-1] / clean.iloc[0]) ** (1.0 / years) - 1.0) * 100.0)
 
 
-def replay_fidelity(variant: str, ret: float, cagr: float, dd: float) -> str:
+def replay_fidelity(variant: str, ret: float, cagr: float, dd: float, use_snapshot: bool = False) -> str:
+    if use_snapshot:
+        snapshot = read_csv(SNAPSHOT_SUMMARY)
+        if not snapshot.empty and "variant" in snapshot.columns:
+            rows = snapshot[snapshot["variant"].astype(str) == variant]
+            if not rows.empty:
+                expected = (
+                    float(rows.iloc[0].get("total_return_pct")),
+                    float(rows.iloc[0].get("cagr_pct")),
+                    float(rows.iloc[0].get("max_drawdown_pct")),
+                )
+                diffs = [abs(ret - expected[0]), abs(cagr - expected[1]), abs(dd - expected[2])]
+                if all(diff <= 0.01 for diff in diffs):
+                    return "EXACT_SNAPSHOT_REPLAY"
+                if all(diff <= 0.10 for diff in diffs):
+                    return "CLOSE_SNAPSHOT_REPLAY"
+                return "SNAPSHOT_REPLAY_DRIFT"
     expected = {
         SIMPLE_VARIANT: (304.40, 30.56, -20.82),
         FULL_VARIANT: (313.63, 31.12, -20.82),
@@ -349,7 +469,8 @@ def summarize_components(
     return pd.DataFrame(rows)
 
 
-def build_metrics(curves: pd.DataFrame, simple: pd.DataFrame, full: pd.DataFrame, component_summary: pd.DataFrame) -> pd.DataFrame:
+def build_metrics(curves: pd.DataFrame, simple: pd.DataFrame, full: pd.DataFrame, component_summary: pd.DataFrame, use_snapshot: bool = False) -> pd.DataFrame:
+    status = snapshot_status() if use_snapshot else {}
     rows: list[dict[str, Any]] = []
     for variant, ledger in [(SIMPLE_VARIANT, simple), (FULL_VARIANT, full)]:
         curve = curves[variant].dropna() if variant in curves.columns else pd.Series(dtype=float)
@@ -375,10 +496,15 @@ def build_metrics(curves: pd.DataFrame, simple: pd.DataFrame, full: pd.DataFrame
                 "component_count": int(component_rows["strategy_component"].nunique()) if not component_rows.empty else 0,
                 "component_separation_quality": "COMPONENT_LEVEL_DERIVED_NOT_CHILD_ORDERS",
                 "cost_model_ready": bool(cost_ready),
-                "replay_fidelity": replay_fidelity(variant, ret, cagr, dd),
+                "replay_fidelity": replay_fidelity(variant, ret, cagr, dd, use_snapshot=use_snapshot),
                 "prior_return_pct": 304.40 if variant == SIMPLE_VARIANT else 313.63,
                 "prior_cagr_pct": 30.56 if variant == SIMPLE_VARIANT else 31.12,
                 "prior_max_drawdown_pct": -20.82,
+                "data_source_mode": "RESEARCH_SNAPSHOT" if use_snapshot else "DEFAULT",
+                "snapshot_replay_validated": status.get("snapshot_replay_validated", False) if use_snapshot else False,
+                "snapshot_latest_data_date": status.get("snapshot_latest_data_date", "") if use_snapshot else "",
+                "component_curve_source_mode": status.get("component_curve_source_mode", "DEFAULT") if use_snapshot else "DEFAULT",
+                "component_curve_caveat": status.get("component_curve_caveat", False) if use_snapshot else False,
                 "promotion_status": "RESEARCH_ONLY_NOT_PROMOTABLE",
             }
         )
@@ -441,16 +567,18 @@ def verified_cost_preview(ledger: pd.DataFrame) -> pd.DataFrame:
     return preview
 
 
-def build_report(metrics: pd.DataFrame, component_summary: pd.DataFrame, source_inv: pd.DataFrame) -> str:
+def build_report(metrics: pd.DataFrame, component_summary: pd.DataFrame, source_inv: pd.DataFrame, use_snapshot: bool = False) -> str:
     simple = metrics[metrics["variant_name"] == SIMPLE_VARIANT].iloc[0].to_dict()
     full = metrics[metrics["variant_name"] == FULL_VARIANT].iloc[0].to_dict()
+    status = snapshot_status() if use_snapshot else {}
     if simple.get("cost_model_ready") and full.get("cost_model_ready"):
         next_task = "APPLY_VERIFIED_COST_MODEL"
     elif full.get("component_count", 0) <= 0:
         next_task = "BUILD_COMPONENT_TRADE_LEDGER"
     else:
         next_task = "APPLY_VERIFIED_COST_MODEL_WITH_COMPONENT_LEVEL_CAVEAT"
-    return f"""# V0.8 Replay With Order-Intent Output
+    title = "V0.8 Snapshot Replay With Order-Intent Output" if use_snapshot else "V0.8 Replay With Order-Intent Output"
+    return f"""# {title}
 
 Research-only backtest/report refresh. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
@@ -461,6 +589,11 @@ Research-only backtest/report refresh. No live trading was enabled. No orders we
 - Full-system cost-ready: `{full.get('cost_model_ready')}`
 - Replay fidelity Simple Core: `{simple.get('replay_fidelity')}`
 - Replay fidelity Full System: `{full.get('replay_fidelity')}`
+- Data source mode: `{simple.get('data_source_mode', 'DEFAULT')}`
+- Snapshot replay validated: `{simple.get('snapshot_replay_validated', False)}`
+- Snapshot latest data date: `{simple.get('snapshot_latest_data_date', '')}`
+- Component curve source mode: `{simple.get('component_curve_source_mode', 'DEFAULT')}`
+- Component curve caveat: `{simple.get('component_curve_caveat', False)}`
 - Exact next task: `{next_task}`
 
 ## Replay Metrics
@@ -492,11 +625,22 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 """
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build V0.8 component-level order-intent ledgers.")
+    parser.add_argument("--use-snapshot", action="store_true", help="Use research snapshot replay inputs and write snapshot-prefixed outputs.")
+    parser.add_argument("--snapshot-summary", default=str(SNAPSHOT_SUMMARY), help="Snapshot summary CSV.")
+    parser.add_argument("--snapshot-data-chain", default=str(SNAPSHOT_DATA_CHAIN), help="Snapshot data-chain CSV.")
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+    use_snapshot = bool(args.use_snapshot)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    source_inv = source_inventory()
+    paths = output_paths(use_snapshot)
+    source_inv = source_inventory(use_snapshot=use_snapshot)
     if not REPLAY_SCRIPT.exists():
-        source_inv.to_csv(SOURCE_INVENTORY_OUT, index=False)
+        source_inv.to_csv(paths["source_inventory"], index=False)
         pd.DataFrame(
             [
                 {
@@ -505,38 +649,33 @@ def main() -> None:
                     "cost_model_ready": False,
                 }
             ]
-        ).to_csv(METRICS_OUT, index=False)
-        REPORT_OUT.write_text("# V0.8 Replay With Order-Intent Output\n\nREPLAY_SOURCE_NOT_FOUND\n", encoding="utf-8")
+        ).to_csv(paths["metrics"], index=False)
+        paths["report"].write_text("# V0.8 Replay With Order-Intent Output\n\nREPLAY_SOURCE_NOT_FOUND\n", encoding="utf-8")
         print("REPLAY_SOURCE_NOT_FOUND")
         return
 
-    components, curves, allocation, _exposure_map = rebuild_v08()
+    components, curves, allocation, _exposure_map = rebuild_v08(use_snapshot=use_snapshot)
     simple = build_order_intents_for_variant(SIMPLE_VARIANT, allocation, curves, components)
     full = build_order_intents_for_variant(FULL_VARIANT, allocation, curves, components)
     component_summary = summarize_components(simple, full, allocation, components)
-    metrics = build_metrics(curves, simple, full, component_summary)
+    metrics = build_metrics(curves, simple, full, component_summary, use_snapshot=use_snapshot)
     equity = write_equity_curve(curves)
     simple_preview = verified_cost_preview(simple)
     full_preview = verified_cost_preview(full)
-    report = build_report(metrics, component_summary, source_inv)
+    report = build_report(metrics, component_summary, source_inv, use_snapshot=use_snapshot)
 
-    source_inv.to_csv(SOURCE_INVENTORY_OUT, index=False)
-    simple.to_csv(SIMPLE_LEDGER_OUT, index=False)
-    full.to_csv(FULL_LEDGER_OUT, index=False)
-    equity.to_csv(EQUITY_CURVE_OUT, index=False)
-    metrics.to_csv(METRICS_OUT, index=False)
-    component_summary.to_csv(COMPONENT_SUMMARY_OUT, index=False)
-    simple_preview.to_csv(SIMPLE_COST_PREVIEW_OUT, index=False)
-    full_preview.to_csv(FULL_COST_PREVIEW_OUT, index=False)
-    REPORT_OUT.write_text(report, encoding="utf-8")
+    source_inv.to_csv(paths["source_inventory"], index=False)
+    simple.to_csv(paths["simple_ledger"], index=False)
+    full.to_csv(paths["full_ledger"], index=False)
+    equity.to_csv(paths["equity_curve"], index=False)
+    metrics.to_csv(paths["metrics"], index=False)
+    component_summary.to_csv(paths["component_summary"], index=False)
+    simple_preview.to_csv(paths["simple_preview"], index=False)
+    full_preview.to_csv(paths["full_preview"], index=False)
+    paths["report"].write_text(report, encoding="utf-8")
 
-    print(f"Wrote {rel(SOURCE_INVENTORY_OUT)}")
-    print(f"Wrote {rel(SIMPLE_LEDGER_OUT)}")
-    print(f"Wrote {rel(FULL_LEDGER_OUT)}")
-    print(f"Wrote {rel(EQUITY_CURVE_OUT)}")
-    print(f"Wrote {rel(METRICS_OUT)}")
-    print(f"Wrote {rel(COMPONENT_SUMMARY_OUT)}")
-    print(f"Wrote {rel(REPORT_OUT)}")
+    for path in paths.values():
+        print(f"Wrote {rel(path)}")
 
 
 if __name__ == "__main__":

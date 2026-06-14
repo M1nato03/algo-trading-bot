@@ -3,12 +3,15 @@
 Research-only freshness and cost-quality audit. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, runtime dashboard state, archive canonical files, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
 ## Executive Verdict
-- Final label: `SHADOW_ONLY_STALE_AND_APPROX_COST_WARNINGS`
-- Freshness status: `WARN_STALE`
-- Verified cost status: `COST_VERIFICATION_GAP`
+- Final label: `SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT`
+- Freshness status: `SNAPSHOT_VALIDATED_WITH_COMPONENT_CAVEAT`
+- Verified cost status: `SNAPSHOT_VERIFIED_COMPONENT_COST_MODEL_APPLICABLE`
+- Snapshot replay validated: `True`
+- Component curve source mode: `DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS`
+- Component curve caveat: `True`
 - HMM shadow allowed: `True`
 - HMM hard gate allowed: `False`
-- V0.8 dashboard shadow allowed: `True`
+- V0.8 dashboard shadow allowed: `False`
 - V0.8 tiny paper allowed: `False`
 - Full-system tiny paper allowed: `False`
 - Production allowed: `False`
@@ -27,8 +30,8 @@ Research-only freshness and cost-quality audit. No live trading was enabled. No 
 ## Cost Verification Status
 | target | variant_or_engine | current_cost_quality | verified_cost_model_available | can_apply_without_mutation | required_input_ledger | missing_fields | expected_output_if_applied | order_intent_reference_label | verified_fee_cost_reference | assumption_only_slippage_reference |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V0.8 Simple Core | V0_8_SIMPLE_CORE | APPROXIMATE | True | False | reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_ledger.csv | trade-level date/symbol/side/quantity/price order-intent ledger | COST_VERIFICATION_BLOCKED_MISSING_FIELDS | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
-| Current Full-System Baseline | V0_8_CORE_PLUS_LOWVOL_5 | APPROXIMATE | True | False | reports/full_system_replay/full_system_v0_8_cost_adjusted_summary.csv | trade-level date/symbol/side/quantity/price order-intent ledger | COST_VERIFICATION_BLOCKED_MISSING_FIELDS | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
+| V0.8 Simple Core | V0_8_SIMPLE_CORE | VERIFIED_COMPONENT_LEVEL_COST_MODEL | True | True | reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_ledger.csv |  | SNAPSHOT_VERIFIED_COMPONENT_COST_APPLIED_WITH_COMPONENT_CURVE_CAVEAT | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
+| Current Full-System Baseline | V0_8_CORE_PLUS_LOWVOL_5 | VERIFIED_COMPONENT_LEVEL_COST_MODEL | True | True | reports/full_system_replay/full_system_v0_8_cost_adjusted_summary.csv |  | SNAPSHOT_VERIFIED_COMPONENT_COST_APPLIED_WITH_COMPONENT_CURVE_CAVEAT | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
 | Old Pool A Reference | OLD_POOL_A_FREE_RUN | VERIFIED_MODEL_AVAILABLE_NOT_REAPPLIED_HERE | True | True | reports/pool_a_champion_adapter/old_pool_a_champion_replay_trades.csv |  | CAN_APPLY_VERIFIED_FEES_WITH_ASSUMPTION_ONLY_SLIPPAGE | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
 | Pool B Canonical | B_RECOVERY_TREND | VERIFIED | True | True | reports/pool_b_certification/pool_b_fee_adjusted_canonical_summary.csv |  | ALREADY_APPLIED_IN_POOL_B_FEE_ADJUSTED_CANONICAL | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
 | Low-Vol Diagnostic | LOW_VOL_SECTOR_ROTATION | APPROXIMATE | True | False | reports/sector_rotation_rebalance/low_vol_rebalance_turnover.csv | verified trade-level order-intent fields | COST_VERIFICATION_BLOCKED_MISSING_FIELDS | VERIFIED_ZERODHA_DELIVERY_FEES_PLUS_ASSUMPTION_ONLY_SLIPPAGE | 545841.57 | 478060.75 |
@@ -75,6 +78,6 @@ Research-only freshness and cost-quality audit. No live trading was enabled. No 
 - Tiny paper, production, live router, and broker execution remain blocked.
 
 ## Exact Next Task
-Build verified V0.8 Simple Core/full-system order-intent ledger, then rerun freshness after refreshing HMM/full-system inputs.
+Build full component-snapshot rebuild or child-order execution ledger; keep HMM shadow-only and rerun recertification.
 
-Generated: 2026-06-14T16:32:47
+Generated: 2026-06-14T17:02:55

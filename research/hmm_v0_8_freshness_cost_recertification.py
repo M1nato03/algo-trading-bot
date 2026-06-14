@@ -9,6 +9,7 @@ logic.
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,10 @@ V08_DATA_CHAIN = REPORTS / "full_system_replay" / "full_system_v0_8_simple_core_
 V08_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_summary.csv"
 V08_COST_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_adjusted_summary.csv"
 V08_COST_INTEGRITY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_integrity.csv"
+SNAPSHOT_COST_COMPARISON = OUT_DIR / "v0_8_snapshot_cost_adjusted_performance_comparison.csv"
+SNAPSHOT_COST_SUMMARY = OUT_DIR / "v0_8_snapshot_verified_component_cost_summary.csv"
+SNAPSHOT_REPLAY_METRICS = OUT_DIR / "v0_8_snapshot_replay_order_intent_metrics.csv"
+SNAPSHOT_READINESS = OUT_DIR / "v0_8_research_snapshot_refresh_readiness.csv"
 ENGINE_COST_SUMMARY = REPORTS / "turnover_cost" / "consolidated_execution_cost_engine_summary.csv"
 ORDER_INTENT_COST = REPORTS / "turnover_cost" / "order_intent_cost_estimate.csv"
 FEE_ASSUMPTIONS = REPORTS / "turnover_cost" / "broker_fee_config_assumptions.csv"
@@ -219,9 +224,11 @@ def available_verified_fee_model() -> bool:
     )
 
 
-def build_cost_application_audit() -> pd.DataFrame:
+def build_cost_application_audit(use_snapshot: bool = False) -> pd.DataFrame:
     verified_available = available_verified_fee_model()
     order_intent = first_row(read_csv(ORDER_INTENT_COST))
+    snapshot_cost = read_csv(SNAPSHOT_COST_SUMMARY) if use_snapshot else pd.DataFrame()
+    snapshot_perf = read_csv(SNAPSHOT_COST_COMPARISON) if use_snapshot else pd.DataFrame()
     rows: list[dict[str, Any]] = []
     targets = [
         ("V0.8 Simple Core", "V0_8_SIMPLE_CORE", "reports/v0_8_simple_core_shadow/v0_8_simple_core_shadow_ledger.csv", "V0_8_SIMPLE_CORE"),
@@ -238,7 +245,11 @@ def build_cost_application_audit() -> pd.DataFrame:
         can_apply = False
         missing_fields = ""
         expected_output = "COST_VERIFICATION_BLOCKED_MISSING_FIELDS"
-        if name == "Pool B Canonical" and not pool_b_fee.empty:
+        if use_snapshot and variant in set(snapshot_cost.get("variant_name", pd.Series(dtype=str)).astype(str)):
+            current_quality = "VERIFIED_COMPONENT_LEVEL_COST_MODEL"
+            can_apply = True
+            expected_output = "SNAPSHOT_VERIFIED_COMPONENT_COST_APPLIED_WITH_COMPONENT_CURVE_CAVEAT"
+        elif name == "Pool B Canonical" and not pool_b_fee.empty:
             current_quality = "VERIFIED"
             can_apply = True
             expected_output = "ALREADY_APPLIED_IN_POOL_B_FEE_ADJUSTED_CANONICAL"
@@ -307,12 +318,14 @@ def build_blocker_ledger(freshness: pd.DataFrame, costs: pd.DataFrame) -> pd.Dat
     )
 
 
-def build_summary(gates: pd.DataFrame, costs: pd.DataFrame, blockers: pd.DataFrame) -> pd.DataFrame:
+def build_summary(gates: pd.DataFrame, costs: pd.DataFrame, blockers: pd.DataFrame, use_snapshot: bool = False) -> pd.DataFrame:
     has_stale = gates["gate_status"].eq("WATCH").any()
     v08_cost = find_row(costs, "target", "V0.8 Simple Core")
     full_cost = find_row(costs, "target", "Current Full-System Baseline")
     cost_gap = not as_bool(v08_cost.get("can_apply_without_mutation", False)) or not as_bool(full_cost.get("can_apply_without_mutation", False))
-    if cost_gap and has_stale:
+    if use_snapshot and not cost_gap:
+        label = "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT"
+    elif cost_gap and has_stale:
         label = "SHADOW_ONLY_STALE_AND_APPROX_COST_WARNINGS"
     elif cost_gap:
         label = "BLOCKED_BY_COST_VERIFICATION_GAP"
@@ -324,8 +337,11 @@ def build_summary(gates: pd.DataFrame, costs: pd.DataFrame, blockers: pd.DataFra
         [
             {
                 "final_label": label,
-                "freshness_status": "WARN_STALE" if has_stale else "FRESH",
-                "verified_cost_status": "COST_VERIFICATION_GAP" if cost_gap else "VERIFIED_COST_MODEL_APPLICABLE",
+                "freshness_status": "SNAPSHOT_VALIDATED_WITH_COMPONENT_CAVEAT" if use_snapshot and not cost_gap else ("WARN_STALE" if has_stale else "FRESH"),
+                "verified_cost_status": "SNAPSHOT_VERIFIED_COMPONENT_COST_MODEL_APPLICABLE" if use_snapshot and not cost_gap else ("COST_VERIFICATION_GAP" if cost_gap else "VERIFIED_COST_MODEL_APPLICABLE"),
+                "snapshot_replay_validated": bool(use_snapshot and not cost_gap),
+                "component_curve_source_mode": "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS" if use_snapshot else "DEFAULT",
+                "component_curve_caveat": bool(use_snapshot),
                 "hmm_shadow_allowed": True,
                 "hmm_hard_gate_allowed": False,
                 "v0_8_dashboard_shadow_allowed": label in {"SHADOW_ONLY_STALE_AND_APPROX_COST_WARNINGS", "FRESH_COST_VERIFIED_SHADOW_ONLY"},
@@ -334,7 +350,7 @@ def build_summary(gates: pd.DataFrame, costs: pd.DataFrame, blockers: pd.DataFra
                 "production_allowed": False,
                 "blocking_or_tiny_paper_blocker_count": int(blockers["severity"].astype(str).str.contains("BLOCKING").sum()),
                 "watch_blocker_count": int((blockers["severity"] == "WATCH").sum()),
-                "exact_next_task": "Build verified V0.8 Simple Core/full-system order-intent ledger, then rerun freshness after refreshing HMM/full-system inputs.",
+                "exact_next_task": "Build full component-snapshot rebuild or child-order execution ledger; keep HMM shadow-only and rerun recertification.",
                 "hard_warning": "This does not authorize live trading, broker execution, tiny paper, or production routing.",
                 "generated_at": datetime.now().isoformat(timespec="seconds"),
             }
@@ -362,6 +378,9 @@ Research-only freshness and cost-quality audit. No live trading was enabled. No 
 - Final label: `{s.get('final_label', '')}`
 - Freshness status: `{s.get('freshness_status', '')}`
 - Verified cost status: `{s.get('verified_cost_status', '')}`
+- Snapshot replay validated: `{s.get('snapshot_replay_validated', False)}`
+- Component curve source mode: `{s.get('component_curve_source_mode', '')}`
+- Component curve caveat: `{s.get('component_curve_caveat', False)}`
 - HMM shadow allowed: `{s.get('hmm_shadow_allowed', False)}`
 - HMM hard gate allowed: `{s.get('hmm_hard_gate_allowed', False)}`
 - V0.8 dashboard shadow allowed: `{s.get('v0_8_dashboard_shadow_allowed', False)}`
@@ -401,14 +420,17 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Recertify HMM/V0.8 freshness and cost status.")
+    parser.add_argument("--use-snapshot", action="store_true", help="Use snapshot verified-cost outputs when available.")
+    args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     inventory = build_inventory()
     gates = build_freshness_gate_audit()
-    costs = build_cost_application_audit()
+    costs = build_cost_application_audit(use_snapshot=args.use_snapshot)
     blockers = build_blocker_ledger(gates, costs)
-    summary = build_summary(gates, costs, blockers)
+    summary = build_summary(gates, costs, blockers, use_snapshot=args.use_snapshot)
     report = write_report(summary, inventory, gates, costs, blockers)
 
     inventory.to_csv(INVENTORY_OUT, index=False)

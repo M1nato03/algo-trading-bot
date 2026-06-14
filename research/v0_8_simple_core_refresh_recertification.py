@@ -9,6 +9,7 @@ Pool A/Pool B/router/scanner/executor logic.
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,11 @@ POST_COST_GOVERNANCE = OUT_DIR / "v0_8_post_cost_governance_summary.csv"
 POST_REFRESH_INVENTORY = OUT_DIR / "v0_8_stale_input_inventory_after.csv"
 POST_REFRESH_SUMMARY = OUT_DIR / "v0_8_post_refresh_recertification_summary.csv"
 SNAPSHOT_READINESS = OUT_DIR / "v0_8_research_snapshot_refresh_readiness.csv"
+SNAPSHOT_SUMMARY = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_summary.csv"
+SNAPSHOT_DATA_CHAIN = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_data_chain.csv"
+SNAPSHOT_COST_SUMMARY = OUT_DIR / "v0_8_snapshot_verified_component_cost_summary.csv"
+SNAPSHOT_COST_COMPARISON = OUT_DIR / "v0_8_snapshot_cost_adjusted_performance_comparison.csv"
+SNAPSHOT_COST_BLOCKER = OUT_DIR / "v0_8_snapshot_verified_component_cost_blocker_update.csv"
 FRESHNESS_GATE = REPORTS / "data_freshness" / "research_data_freshness_gate_summary.csv"
 HMM_VALIDATION = REPORTS / "hmm" / "hmm_regime_detector_validation_report.csv"
 OLD_POOL_A_CERT = REPORTS / "pit_universe" / "old_pool_a_shadow_baseline_certification_summary.csv"
@@ -462,7 +468,87 @@ def build_cost_quality_audit() -> pd.DataFrame:
     )
 
 
+def snapshot_context() -> dict[str, Any]:
+    summary = read_csv(SNAPSHOT_SUMMARY)
+    data_chain = read_csv(SNAPSHOT_DATA_CHAIN)
+    readiness = first_row(read_csv(SNAPSHOT_READINESS))
+    validated = (
+        not summary.empty
+        and "snapshot_validation_status" in summary.columns
+        and summary["snapshot_validation_status"].astype(str).eq("SNAPSHOT_VALIDATED").any()
+        and not data_chain.empty
+        and "status" in data_chain.columns
+        and data_chain["status"].astype(str).eq("OK").all()
+    )
+    source_mode = "UNKNOWN"
+    caveat = True
+    if not data_chain.empty and "data_source_mode" in data_chain.columns:
+        modes = set(data_chain["data_source_mode"].dropna().astype(str))
+        if "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS" in modes:
+            source_mode = "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS"
+            caveat = True
+        elif "RESEARCH_SNAPSHOT" in modes:
+            source_mode = "FULL_SNAPSHOT_REBUILT"
+            caveat = False
+    latest = ""
+    if not summary.empty and "latest_data_date_used" in summary.columns:
+        values = summary["latest_data_date_used"].dropna().astype(str)
+        latest = max([value for value in values if value and value.lower() != "nan"], default="")
+    if not latest and not readiness.empty:
+        latest = str(readiness.get("latest_data_date_reached", ""))
+    return {
+        "snapshot_replay_validated": bool(validated),
+        "snapshot_latest_data_date": latest,
+        "component_curve_source_mode": source_mode,
+        "component_curve_caveat": bool(caveat),
+    }
+
+
+def build_snapshot_cost_quality_audit() -> pd.DataFrame:
+    verified = read_csv(SNAPSHOT_COST_SUMMARY)
+    verified_perf = read_csv(SNAPSHOT_COST_COMPARISON)
+    ctx = snapshot_context()
+    verified_rows = verified[verified.get("variant_name", pd.Series(dtype=str)).astype(str) == "V0_8_SIMPLE_CORE"] if not verified.empty else pd.DataFrame()
+    perf_rows = verified_perf[verified_perf.get("variant_name", pd.Series(dtype=str)).astype(str) == "V0_8_SIMPLE_CORE"] if not verified_perf.empty else pd.DataFrame()
+    if verified_rows.empty:
+        return build_cost_quality_audit()
+    fee_only = find_row(verified_rows, "scenario", "VERIFIED_FEES_ONLY")
+    slip = find_row(verified_rows, "scenario", "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")
+    perf_fee_only = find_row(perf_rows, "scenario", "VERIFIED_FEES_ONLY")
+    return pd.DataFrame(
+        [
+            {
+                "variant": "V0_8_SIMPLE_CORE",
+                "cost_quality": "VERIFIED_BROKER_FEE_MODEL",
+                "cost_quality_detail": str(fee_only.get("cost_quality_label", "VERIFIED_COMPONENT_LEVEL_COST_MODEL")),
+                "cost_model": "SNAPSHOT_ZERODHA_VERIFIED_FEES_COMPONENT_LEVEL_ORDER_INTENT",
+                "cost_bps": fee_only.get("effective_cost_bps", ""),
+                "verified_fee_cost": fee_only.get("total_verified_fees", ""),
+                "assumption_only_slippage": slip.get("total_slippage", "") if not slip.empty else "",
+                "raw_return_pct": perf_fee_only.get("gross_return_pct", ""),
+                "cost_adjusted_return_pct": perf_fee_only.get("net_return_pct", ""),
+                "raw_max_drawdown_pct": perf_fee_only.get("gross_max_drawdown_pct", ""),
+                "cost_adjusted_max_drawdown_pct": perf_fee_only.get("net_max_drawdown_pct", ""),
+                "net_equity_method": fee_only.get("net_equity_method", ""),
+                "remaining_caveat": fee_only.get("remaining_caveat", "CHILD_ORDER_EXECUTION_COST_PROOF_MISSING"),
+                "snapshot_replay_validated": ctx["snapshot_replay_validated"],
+                "snapshot_latest_data_date": ctx["snapshot_latest_data_date"],
+                "component_curve_source_mode": ctx["component_curve_source_mode"],
+                "component_curve_caveat": ctx["component_curve_caveat"],
+                "tiny_paper_blocked_by_cost_quality": True,
+                "production_blocked_by_cost_quality": True,
+                "notes": "Snapshot-aware verified costs use component-level order-intent rows; component curve caveat remains unless full component rebuild is proven.",
+            }
+        ]
+    )
+
+
 def final_label(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.DataFrame) -> str:
+    cost_row = first_row(cost)
+    if str(cost_row.get("cost_quality", "")) == "VERIFIED_BROKER_FEE_MODEL" and bool(cost_row.get("snapshot_replay_validated", False)):
+        if bool(cost_row.get("component_curve_caveat", True)):
+            return "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT"
+        return "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_FRESH"
     if freshness["freshness_status"].eq("MISSING").any() or components["status"].eq("BLOCK").any():
         return "BLOCKED_BY_STALE_INPUTS"
     if freshness["freshness_status"].astype(str).str.contains("WARN_STALE|BLOCK_STALE|STALE", regex=True).any():
@@ -475,10 +561,14 @@ def final_label(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.Data
 def build_summary(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.DataFrame) -> pd.DataFrame:
     label = final_label(freshness, components, cost)
     dashboard_shadow_allowed = label in {"FRESH_SHADOW_COMPARATOR", "SHADOW_ONLY_WITH_STALE_WARNING"}
+    dashboard_shadow_allowed = dashboard_shadow_allowed or label.startswith("SHADOW_ONLY_VERIFIED_COMPONENT_COSTS")
     snapshot = first_row(read_csv(SNAPSHOT_READINESS))
+    cost_row = first_row(cost)
     snapshot_can_rerun = bool(snapshot.get("v0_8_can_rerun_from_snapshot", False)) if not snapshot.empty else False
     if label == "BLOCKED_BY_STALE_INPUTS":
         next_task = "Fix missing/block-stale Simple Core inputs, then rerun this recertification."
+    elif label == "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT":
+        next_task = "Build full component-snapshot rebuild or child-order execution ledger; keep tiny paper and production blocked."
     elif snapshot_can_rerun and freshness["freshness_status"].astype(str).str.contains("WARN_STALE|BLOCK_STALE|STALE", regex=True).any():
         next_task = "Rerun V0.8 Simple Core from the validated research snapshot, then rerun freshness/data-integrity recertification."
     elif first_row(cost).get("remaining_caveat"):
@@ -494,7 +584,11 @@ def build_summary(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.Da
                 "tiny_paper_allowed": False,
                 "production_allowed": False,
                 "live_router_allowed": False,
-                "freshness_result": "WARN_STALE" if label == "SHADOW_ONLY_WITH_STALE_WARNING" else ("BLOCK_STALE" if label == "BLOCKED_BY_STALE_INPUTS" else "FRESH"),
+                "freshness_result": (
+                    "SNAPSHOT_VALIDATED_WITH_COMPONENT_CAVEAT"
+                    if label == "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_SNAPSHOT_VALIDATED_COMPONENT_CURVE_CAVEAT"
+                    else ("FRESH" if label == "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_FRESH" else ("WARN_STALE" if label == "SHADOW_ONLY_WITH_STALE_WARNING" else ("BLOCK_STALE" if label == "BLOCKED_BY_STALE_INPUTS" else "FRESH")))
+                ),
                 "freshness_warning_count": int(freshness["freshness_status"].astype(str).str.contains("WARN_STALE|BLOCK_STALE|STALE", regex=True).sum()),
                 "freshness_block_count": int(freshness["stale_blocks_recertification"].astype(bool).sum()),
                 "component_pass_count": int((components["status"] == "PASS").sum()),
@@ -503,8 +597,11 @@ def build_summary(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.Da
                 "cost_quality": first_row(cost).get("cost_quality", "MISSING_COST_MODEL"),
                 "cost_quality_detail": first_row(cost).get("cost_quality_detail", ""),
                 "remaining_cost_caveat": first_row(cost).get("remaining_caveat", ""),
+                "snapshot_replay_validated": bool(cost_row.get("snapshot_replay_validated", False)),
                 "snapshot_can_rerun": snapshot_can_rerun,
-                "snapshot_latest_data_date": snapshot.get("latest_data_date_reached", "") if not snapshot.empty else "",
+                "snapshot_latest_data_date": cost_row.get("snapshot_latest_data_date", snapshot.get("latest_data_date_reached", "") if not snapshot.empty else ""),
+                "component_curve_source_mode": cost_row.get("component_curve_source_mode", ""),
+                "component_curve_caveat": bool(cost_row.get("component_curve_caveat", False)),
                 "exact_next_task": next_task,
                 "hard_warning": "This does not authorize live trading, broker execution, tiny paper, or production routing.",
                 "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -539,6 +636,10 @@ Research-only freshness/data-integrity recertification. No live trading was enab
 - Tiny paper allowed: `{row.get('tiny_paper_allowed', False)}`
 - Production allowed: `{row.get('production_allowed', False)}`
 - Live router allowed: `{row.get('live_router_allowed', False)}`
+- Snapshot replay validated: `{row.get('snapshot_replay_validated', False)}`
+- Snapshot latest data date: `{row.get('snapshot_latest_data_date', '')}`
+- Component curve source mode: `{row.get('component_curve_source_mode', '')}`
+- Component curve caveat: `{row.get('component_curve_caveat', False)}`
 - Hard warning: `{row.get('hard_warning', '')}`
 
 ## What Changed Since V0.8 Governance Certification
@@ -581,13 +682,16 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Recertify V0.8 Simple Core shadow status.")
+    parser.add_argument("--use-snapshot", action="store_true", help="Prefer snapshot replay/cost outputs when available.")
+    args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     inventory = build_input_inventory()
     freshness = build_freshness_audit(inventory)
     components = build_component_gate_audit(freshness)
-    cost = build_cost_quality_audit()
+    cost = build_snapshot_cost_quality_audit() if args.use_snapshot else build_cost_quality_audit()
     summary = build_summary(freshness, components, cost)
     report = write_report(summary, freshness, components, cost, inventory)
 
