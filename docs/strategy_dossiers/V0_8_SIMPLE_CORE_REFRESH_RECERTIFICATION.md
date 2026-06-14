@@ -147,4 +147,4 @@ This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol
 ## Exact Next Task
 Rerun V0.8 Simple Core from the validated research snapshot, then rerun freshness/data-integrity recertification.
 
-Generated: 2026-06-14T16:22:42
+Generated: 2026-06-14T16:32:46

@@ -49,4 +49,4 @@ Verified component-level costs reduce one blocker, but they do not prove child-o
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-13T16:47:11
+Generated: 2026-06-14T16:32:49
