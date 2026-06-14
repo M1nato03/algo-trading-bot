@@ -237,7 +237,15 @@ def download_one(symbol: str, yf_symbol: str, output_path: Path) -> dict[str, An
     try:
         data = yf.download(yf_symbol, period="max", progress=False, auto_adjust=False, threads=False)
         if isinstance(data.columns, pd.MultiIndex):
-            data.columns = data.columns.get_level_values(-1)
+            level0 = [str(value) for value in data.columns.get_level_values(0)]
+            level1 = [str(value) for value in data.columns.get_level_values(1)]
+            price_fields = {"Open", "High", "Low", "Close", "Adj Close", "Volume"}
+            if any(value in price_fields for value in level0):
+                data.columns = data.columns.get_level_values(0)
+            elif any(value in price_fields for value in level1):
+                data.columns = data.columns.get_level_values(1)
+            else:
+                data.columns = data.columns.get_level_values(-1)
         if data.empty:
             raise ValueError("Downloaded dataframe is empty.")
         data = data.reset_index()
@@ -247,6 +255,10 @@ def download_one(symbol: str, yf_symbol: str, output_path: Path) -> dict[str, An
         data = data.dropna(subset=["Date"]).sort_values("Date")
         keep = [col for col in ["Date", "Open", "High", "Low", "Close", "Adj Close", "Volume"] if col in data.columns]
         data = data[keep].copy()
+        if "Close" not in data.columns:
+            raise ValueError(f"Downloaded dataframe for {yf_symbol} has no Close column after normalization.")
+        if pd.to_numeric(data["Close"], errors="coerce").dropna().empty:
+            raise ValueError(f"Downloaded dataframe for {yf_symbol} has no numeric Close values.")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         data.to_csv(output_path, index=False)
         return {
@@ -457,7 +469,27 @@ Research-only external/source market-data snapshot refresh. No live trading was 
 {markdown_table(failed[['symbol', 'yfinance_symbol', 'freshness_status', 'latest_data_date', 'error']], max_rows=80) if not failed.empty else '_No failed/stale outputs._'}
 
 ## Replay Integration Status
-The snapshot was written under `reports/research_snapshots/v0_8_market_data_refresh/data_cache/`. Current V0.8 replay code is not modified by this task. If `replay_accepts_data_dir` is false, the next step is to patch the replay to accept a research-only data directory before rerunning V0.8 from the snapshot.
+The snapshot was written under `reports/research_snapshots/v0_8_market_data_refresh/data_cache/`. If `replay_accepts_data_dir` is false, the next step is to patch the replay to accept a research-only data directory before rerunning V0.8 from the snapshot.
+
+## How to rerun V0.8 from the research snapshot
+
+Use the v0.8 replay `--data-dir` flag only with the isolated research snapshot directory:
+
+```powershell
+python research/full_system_historical_replay_v0.py --version v0.8 --start-year 2021 --end-year 2026 --data-dir reports/research_snapshots/v0_8_market_data_refresh/data_cache
+```
+
+Default replay behavior is unchanged when `--data-dir` is omitted. In snapshot mode, the replay validates required `Date` and `Close` columns for NIFTY, GOLDBEES, EBBETF0430, and the Old Pool A traded-symbol snapshot files. If any required snapshot file is missing or invalid, the replay writes a fail-closed audit under `reports/full_system_replay_snapshot/` and does not fall back to root `data_cache` or report-local benchmark caches.
+
+Snapshot-mode outputs:
+
+- `reports/full_system_replay_snapshot/full_system_v0_8_snapshot_summary.csv`
+- `reports/full_system_replay_snapshot/full_system_v0_8_snapshot_equity_curve.csv`
+- `reports/full_system_replay_snapshot/full_system_v0_8_snapshot_drawdown.csv`
+- `reports/full_system_replay_snapshot/full_system_v0_8_snapshot_data_chain.csv`
+- `reports/full_system_replay_snapshot/full_system_v0_8_snapshot_report.md`
+
+Important limitation: current v0.8 still consumes existing report-local component equity curves for Pool A, Pool B, and Low-Vol. Snapshot mode validates the required stock OHLCV files and replaces NIFTY, GOLDBEES, and the defensive sleeve benchmark inputs from the supplied research snapshot. Full raw component rebuilds from the snapshot remain a separate research task.
 
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.

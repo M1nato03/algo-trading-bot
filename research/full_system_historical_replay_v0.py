@@ -35,6 +35,7 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 OUTPUT_DIR = REPORTS / "full_system_replay"
+SNAPSHOT_OUTPUT_DIR = REPORTS / "full_system_replay_snapshot"
 
 PORTFOLIO_EQUITY = REPORTS / "portfolio_simulation" / "portfolio_equity_curve.csv"
 REGIME_SWEEP = REPORTS / "portfolio_simulation" / "regime_filter_sweep.csv"
@@ -64,6 +65,7 @@ TURNOVER_COST_SCENARIOS = REPORTS / "turnover_cost" / "turnover_cost_model_scena
 NIFTY_CACHE = OUTPUT_DIR / "nifty_benchmark_cache.csv"
 GOLD_CACHE = OUTPUT_DIR / "gold_benchmark_cache.csv"
 BHARAT_BOND_CACHE = OUTPUT_DIR / "bharat_bond_benchmark_cache.csv"
+OLD_POOL_A_TRADES = REPORTS / "pool_a_champion_adapter" / "old_pool_a_champion_replay_trades.csv"
 
 START_DATE = pd.Timestamp("2021-01-01")
 END_DATE = pd.Timestamp("2026-12-31")
@@ -5676,6 +5678,209 @@ def load_v08_components() -> pd.DataFrame:
     return out.dropna()
 
 
+PRIOR_V08_METRICS = {
+    "V0_8_SIMPLE_CORE": {
+        "prior_total_return_pct": 304.3966,
+        "prior_cagr_pct": 30.5562,
+        "prior_max_drawdown_pct": -20.8212,
+    },
+    "V0_8_CORE_PLUS_POOLB_LOWVOL_5_EACH": {
+        "prior_total_return_pct": 313.6343,
+        "prior_cagr_pct": 31.1201,
+        "prior_max_drawdown_pct": -20.8215,
+    },
+}
+
+
+def snapshot_symbol_file_name(symbol: str) -> str:
+    clean = str(symbol).strip().upper()
+    mapping = {
+        "^NSEI": "NIFTY.csv",
+        "NIFTY": "NIFTY.csv",
+        "NIFTY_50": "NIFTY.csv",
+        "GOLD": "GOLDBEES.csv",
+        "GOLDBEES": "GOLDBEES.csv",
+        "GOLDBEES.NS": "GOLDBEES.csv",
+        "BHARAT_BOND": "EBBETF0430.csv",
+        "EBBETF0430": "EBBETF0430.csv",
+        "EBBETF0430.NS": "EBBETF0430.csv",
+    }
+    if clean in mapping:
+        return mapping[clean]
+    if clean.endswith(".NS"):
+        clean = clean[:-3]
+    return f"{clean}.csv"
+
+
+def required_v08_snapshot_symbols() -> list[str]:
+    symbols = ["NIFTY", "GOLDBEES", "EBBETF0430"]
+    trades = read_csv_safe(OLD_POOL_A_TRADES)
+    if not trades.empty and "ticker" in trades.columns:
+        symbols.extend(trades["ticker"].dropna().astype(str).str.upper().tolist())
+    return sorted(set(symbols), key=lambda value: (value not in {"NIFTY", "GOLDBEES", "EBBETF0430"}, value))
+
+
+def inspect_snapshot_symbol(data_dir: Path, symbol: str) -> dict[str, Any]:
+    path = data_dir / snapshot_symbol_file_name(symbol)
+    row: dict[str, Any] = {
+        "record_type": "symbol",
+        "symbol": symbol,
+        "file_path": str(path),
+        "file_exists": path.exists(),
+        "row_count": 0,
+        "has_date": False,
+        "has_close": False,
+        "latest_data_date": "",
+        "missing_close": "",
+        "status": "SNAPSHOT_MISSING_REQUIRED_SYMBOL",
+        "reason": "",
+        "data_source_mode": "RESEARCH_SNAPSHOT",
+    }
+    if not path.exists():
+        row["reason"] = "Required snapshot CSV is missing."
+        return row
+    df = read_csv_safe(path)
+    row["row_count"] = len(df)
+    row["has_date"] = "Date" in df.columns or "date" in df.columns
+    row["has_close"] = "Close" in df.columns or "close" in df.columns
+    if df.empty:
+        row["status"] = "SNAPSHOT_INVALID_REQUIRED_SYMBOL"
+        row["reason"] = "Snapshot CSV is empty."
+        return row
+    if not row["has_date"] or not row["has_close"]:
+        row["status"] = "SNAPSHOT_INVALID_REQUIRED_SYMBOL"
+        row["reason"] = "Snapshot CSV must contain Date and Close columns."
+        return row
+    date_col = "Date" if "Date" in df.columns else "date"
+    close_col = "Close" if "Close" in df.columns else "close"
+    dates = pd.to_datetime(df[date_col], errors="coerce").dt.tz_localize(None)
+    closes = pd.to_numeric(df[close_col], errors="coerce")
+    row["latest_data_date"] = dates.max().date().isoformat() if not dates.dropna().empty else ""
+    row["missing_close"] = int(closes.isna().sum())
+    if dates.dropna().empty:
+        row["status"] = "SNAPSHOT_INVALID_REQUIRED_SYMBOL"
+        row["reason"] = "Snapshot CSV has no parseable dates."
+    elif closes.dropna().empty:
+        row["status"] = "SNAPSHOT_INVALID_REQUIRED_SYMBOL"
+        row["reason"] = "Snapshot CSV has no numeric Close values."
+    else:
+        row["status"] = "OK"
+        row["reason"] = "Snapshot CSV has usable Date and Close data."
+    return row
+
+
+def validate_v08_snapshot_data_dir(data_dir: Path) -> pd.DataFrame:
+    return pd.DataFrame([inspect_snapshot_symbol(data_dir, symbol) for symbol in required_v08_snapshot_symbols()])
+
+
+def load_snapshot_close_curve(data_dir: Path, symbol: str, display_name: str) -> CurveLoadResult:
+    path = data_dir / snapshot_symbol_file_name(symbol)
+    df = read_csv_safe(path)
+    if df.empty:
+        return CurveLoadResult(display_name, None, "UNUSABLE_FOR_CURVE", str(path), "Snapshot CSV missing or empty.")
+    date_col = "Date" if "Date" in df.columns else "date" if "date" in df.columns else ""
+    close_col = "Close" if "Close" in df.columns else "close" if "close" in df.columns else ""
+    if not date_col or not close_col:
+        return CurveLoadResult(display_name, None, "UNUSABLE_FOR_CURVE", str(path), "Snapshot CSV lacks Date/Close columns.")
+    df = normalize_date_index(df[[date_col, close_col]].rename(columns={date_col: "Date", close_col: "Close"}), "Date")
+    curve = normalize_curve(df["Close"])
+    curve = curve[(curve.index >= START_DATE) & (curve.index <= END_DATE)]
+    if curve.empty:
+        return CurveLoadResult(display_name, None, "UNUSABLE_FOR_CURVE", str(path), "Snapshot curve has no rows inside replay window.")
+    return CurveLoadResult(display_name, curve, "DAILY_TRUE", str(path), "Loaded from research snapshot data directory.")
+
+
+def apply_v08_snapshot_overrides(components: pd.DataFrame, data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    validation = validate_v08_snapshot_data_dir(data_dir)
+    bad = validation[validation["status"] != "OK"]
+    if not bad.empty:
+        return components, validation
+
+    nifty = load_snapshot_close_curve(data_dir, "NIFTY", "NIFTY_BUY_HOLD")
+    gold = load_snapshot_close_curve(data_dir, "GOLDBEES", "GOLD_BUY_HOLD")
+    bond = load_snapshot_close_curve(data_dir, "EBBETF0430", "BHARAT_BOND_BUY_HOLD")
+    required = [nifty, gold, bond]
+    if any(item.curve is None for item in required):
+        for item in required:
+            if item.curve is None:
+                validation = pd.concat(
+                    [
+                        validation,
+                        pd.DataFrame(
+                            [
+                                {
+                                    "record_type": "curve",
+                                    "symbol": item.name,
+                                    "file_path": item.source,
+                                    "file_exists": Path(item.source).exists(),
+                                    "row_count": 0,
+                                    "has_date": False,
+                                    "has_close": False,
+                                    "latest_data_date": "",
+                                    "missing_close": "",
+                                    "status": "SNAPSHOT_INVALID_REQUIRED_SYMBOL",
+                                    "reason": item.notes,
+                                    "data_source_mode": "RESEARCH_SNAPSHOT",
+                                }
+                            ]
+                        ),
+                    ],
+                    ignore_index=True,
+                )
+        return components, validation
+
+    out = components.copy()
+    aligned = pd.DataFrame(index=out.index)
+    aligned["NIFTY_BUY_HOLD"] = nifty.curve.reindex(out.index).ffill()
+    aligned["GOLD_BUY_HOLD"] = gold.curve.reindex(out.index).ffill()
+    aligned["BHARAT_BOND_BUY_HOLD"] = bond.curve.reindex(out.index).ffill()
+    sleeve_base = 0.70 * aligned["GOLD_BUY_HOLD"] + 0.30 * aligned["BHARAT_BOND_BUY_HOLD"]
+    aligned["DEFENSIVE_SLEEVE_ONLY"] = normalize_curve(sleeve_base)
+    out[["NIFTY_BUY_HOLD", "GOLD_BUY_HOLD", "DEFENSIVE_SLEEVE_ONLY"]] = aligned[
+        ["NIFTY_BUY_HOLD", "GOLD_BUY_HOLD", "DEFENSIVE_SLEEVE_ONLY"]
+    ]
+    out = out.dropna()
+    validation = pd.concat(
+        [
+            validation,
+            pd.DataFrame(
+                [
+                    {
+                        "record_type": "component_override",
+                        "symbol": "NIFTY_GOLD_BHARAT_BOND",
+                        "file_path": str(data_dir),
+                        "file_exists": data_dir.exists(),
+                        "row_count": len(out),
+                        "has_date": True,
+                        "has_close": True,
+                        "latest_data_date": validation["latest_data_date"].dropna().astype(str).max(),
+                        "missing_close": "",
+                        "status": "OK",
+                        "reason": "NIFTY, gold, and defensive sleeve curves replaced from research snapshot.",
+                        "data_source_mode": "RESEARCH_SNAPSHOT",
+                    },
+                    {
+                        "record_type": "component_source_note",
+                        "symbol": "POOL_A_POOL_B_LOW_VOL_COMPONENTS",
+                        "file_path": str(OUTPUT_DIR / "full_system_v0_7_equity_curve.csv"),
+                        "file_exists": (OUTPUT_DIR / "full_system_v0_7_equity_curve.csv").exists(),
+                        "row_count": len(out),
+                        "has_date": True,
+                        "has_close": True,
+                        "latest_data_date": out.index.max().date().isoformat() if not out.empty else "",
+                        "missing_close": "",
+                        "status": "OK",
+                        "reason": "V0.8 still consumes existing component equity curves; required stock OHLCV snapshot files were validated for traceability.",
+                        "data_source_mode": "DEFAULT_COMPONENT_CURVES_WITH_SNAPSHOT_BENCHMARKS",
+                    },
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+    return out, validation
+
+
 def load_hmm_train_expanding_posture() -> tuple[pd.Series, pd.Timestamp, pd.Timestamp]:
     df = read_csv_safe(HMM_TRAIN_EXPANDING_POSTURE)
     if df.empty or "date" not in df.columns:
@@ -6191,11 +6396,149 @@ def write_v08_html(summary: pd.DataFrame, out_path: Path) -> None:
     out_path.write_text(html, encoding="utf-8")
 
 
-def run_historical_replay_v08(start_year: int = DEFAULT_START_YEAR, end_year: int = DEFAULT_END_YEAR) -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def enrich_v08_snapshot_summary(summary: pd.DataFrame, data_dir: Path, validation: pd.DataFrame) -> pd.DataFrame:
+    out = summary.copy()
+    good_dates = validation.loc[validation["status"] == "OK", "latest_data_date"].dropna().astype(str)
+    latest_date = max([value for value in good_dates if value], default="")
+    invalid = validation[validation["status"] != "OK"]
+    out["data_source_mode"] = "RESEARCH_SNAPSHOT"
+    out["data_dir_used"] = str(data_dir)
+    out["latest_data_date_used"] = latest_date
+    out["missing_symbols"] = ",".join(invalid.loc[invalid["status"] == "SNAPSHOT_MISSING_REQUIRED_SYMBOL", "symbol"].astype(str))
+    out["stale_symbols"] = ""
+    out["snapshot_validation_status"] = "SNAPSHOT_VALIDATED" if invalid.empty else "SNAPSHOT_INVALID_REQUIRED_SYMBOLS"
+    for variant, metrics in PRIOR_V08_METRICS.items():
+        mask = out["variant"] == variant
+        if not mask.any():
+            continue
+        for key, value in metrics.items():
+            out.loc[mask, key] = value
+        out.loc[mask, "return_shift_vs_prior_pct"] = out.loc[mask, "total_return_pct"].astype(float) - metrics["prior_total_return_pct"]
+        out.loc[mask, "cagr_shift_vs_prior_pct"] = out.loc[mask, "cagr_pct"].astype(float) - metrics["prior_cagr_pct"]
+        out.loc[mask, "max_dd_shift_vs_prior_pct"] = out.loc[mask, "max_drawdown_pct"].astype(float) - metrics["prior_max_drawdown_pct"]
+    return out
+
+
+def write_v08_snapshot_report(
+    summary: pd.DataFrame,
+    data_chain: pd.DataFrame,
+    common_start: pd.Timestamp | None,
+    common_end: pd.Timestamp | None,
+    out_path: Path,
+) -> None:
+    invalid = data_chain[data_chain["status"] != "OK"] if not data_chain.empty and "status" in data_chain.columns else pd.DataFrame()
+    status = "SNAPSHOT_VALIDATED" if invalid.empty else "SNAPSHOT_INVALID_REQUIRED_SYMBOLS"
+    latest_values = data_chain.get("latest_data_date", pd.Series(dtype=str)).dropna().astype(str) if not data_chain.empty else pd.Series(dtype=str)
+    latest = max([value for value in latest_values if value], default="")
+    lines = [
+        "# Full System v0.8 Research Snapshot Replay",
+        "",
+        "Research/backtest simulation only. This report does not enable live trading, place orders, call broker/execution code, mutate production JSON state, modify `paper_trades.json`, `master_regime.json`, `approved_universe.json`, root `data_cache`, archive files, or live strategy/execution logic.",
+        "",
+        "## Executive Verdict",
+        f"- Snapshot validation status: `{status}`",
+        f"- Latest snapshot data date used: `{latest}`",
+        f"- Common replay period: `{common_start.strftime('%Y-%m-%d') if common_start is not None else 'N/A'}` to `{common_end.strftime('%Y-%m-%d') if common_end is not None else 'N/A'}`",
+        "- Data source mode: `RESEARCH_SNAPSHOT`",
+        "",
+    ]
+    if not invalid.empty:
+        lines.extend(
+            [
+                "## Fail-Closed Result",
+                "The research snapshot is not usable for v0.8 replay because one or more required files are missing or lack usable `Date` and `Close` data. The replay did not fall back to canonical caches.",
+                "",
+                "## Invalid Required Inputs",
+                markdown_table(invalid[["symbol", "file_path", "status", "reason"]].head(100)),
+                "",
+                "## Exact Next Task",
+                "Refresh or repair the research snapshot so every required CSV has parseable `Date` and numeric `Close` columns, then rerun this command.",
+            ]
+        )
+    else:
+        compare_cols = [
+            col
+            for col in [
+                "variant",
+                "total_return_pct",
+                "cagr_pct",
+                "max_drawdown_pct",
+                "prior_total_return_pct",
+                "prior_cagr_pct",
+                "prior_max_drawdown_pct",
+                "return_shift_vs_prior_pct",
+                "cagr_shift_vs_prior_pct",
+                "max_dd_shift_vs_prior_pct",
+                "snapshot_validation_status",
+            ]
+            if col in summary.columns
+        ]
+        lines.extend(
+            [
+                "## Snapshot Summary",
+                markdown_table(summary[compare_cols]),
+                "",
+                "## Data Chain",
+                markdown_table(data_chain.head(120)),
+                "",
+                "## Interpretation",
+                "The snapshot mode validates required stock OHLCV files and replaces NIFTY, GOLDBEES, and defensive sleeve benchmark curves from the supplied research data directory. Existing Pool A, Pool B, and Low-Vol component curves remain report-local research components until their own raw-snapshot rebuilds are implemented.",
+                "",
+                "## Next Task",
+                "Rerun the V0.8 freshness/governance recertification using these snapshot outputs and keep production/tiny-paper permissions blocked until the central gates clear.",
+            ]
+        )
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_v08_snapshot_failure_outputs(data_dir: Path, data_chain: pd.DataFrame) -> None:
+    SNAPSHOT_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    summary = pd.DataFrame(
+        [
+            {
+                "variant": "V0_8_SNAPSHOT_REPLAY_BLOCKED",
+                "total_return_pct": np.nan,
+                "cagr_pct": np.nan,
+                "max_drawdown_pct": np.nan,
+                "data_source_mode": "RESEARCH_SNAPSHOT",
+                "data_dir_used": str(data_dir),
+                "latest_data_date_used": "",
+                "missing_symbols": ",".join(data_chain.loc[data_chain["status"] == "SNAPSHOT_MISSING_REQUIRED_SYMBOL", "symbol"].astype(str)),
+                "stale_symbols": "",
+                "snapshot_validation_status": "SNAPSHOT_INVALID_REQUIRED_SYMBOLS",
+                "reason_codes": "SNAPSHOT_MISSING_REQUIRED_SYMBOLS;SNAPSHOT_INVALID_REQUIRED_SYMBOLS;NO_CANONICAL_FALLBACK",
+            }
+        ]
+    )
+    summary.to_csv(SNAPSHOT_OUTPUT_DIR / "full_system_v0_8_snapshot_summary.csv", index=False)
+    pd.DataFrame().to_csv(SNAPSHOT_OUTPUT_DIR / "full_system_v0_8_snapshot_equity_curve.csv", index=False)
+    pd.DataFrame().to_csv(SNAPSHOT_OUTPUT_DIR / "full_system_v0_8_snapshot_drawdown.csv", index=False)
+    data_chain.to_csv(SNAPSHOT_OUTPUT_DIR / "full_system_v0_8_snapshot_data_chain.csv", index=False)
+    write_v08_snapshot_report(summary, data_chain, None, None, SNAPSHOT_OUTPUT_DIR / "full_system_v0_8_snapshot_report.md")
+
+
+def run_historical_replay_v08(
+    start_year: int = DEFAULT_START_YEAR,
+    end_year: int = DEFAULT_END_YEAR,
+    data_dir: str | None = None,
+) -> None:
+    output_dir = SNAPSHOT_OUTPUT_DIR if data_dir else OUTPUT_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
     set_replay_window(start_year, end_year)
 
     components = load_v08_components()
+    snapshot_validation = pd.DataFrame()
+    snapshot_data_dir: Path | None = None
+    if data_dir:
+        snapshot_data_dir = Path(data_dir)
+        if not snapshot_data_dir.is_absolute():
+            snapshot_data_dir = ROOT / snapshot_data_dir
+        components, snapshot_validation = apply_v08_snapshot_overrides(components, snapshot_data_dir)
+        if not snapshot_validation.empty and (snapshot_validation["status"] != "OK").any():
+            write_v08_snapshot_failure_outputs(snapshot_data_dir, snapshot_validation)
+            print("SNAPSHOT_INVALID_REQUIRED_SYMBOLS: v0.8 replay did not run and did not fall back to canonical caches.")
+            print(f"Output dir : {SNAPSHOT_OUTPUT_DIR}")
+            return
     components, train_posture = align_v08_components_to_common_period(components)
     ge4_posture = load_v08_ge4_applied_posture(components.index)
     curves, allocation, exposure_map = build_v08_curves(components, ge4_posture, train_posture)
@@ -6207,6 +6550,8 @@ def run_historical_replay_v08(start_year: int = DEFAULT_START_YEAR, end_year: in
     allocation_summary = build_v08_allocation_summary(allocation)
     summary = build_v06_summary(curves, exposure_map)
     summary = enrich_v08_summary(summary, allocation_summary, curves)
+    if snapshot_data_dir is not None:
+        summary = enrich_v08_snapshot_summary(summary, snapshot_data_dir, snapshot_validation)
     yearly = yearly_returns_from_curves(curves)
     cost_summary = build_v08_cost_adjusted_summary(curves, allocation)
     satellite = build_v08_satellite_contribution(summary)
@@ -6214,29 +6559,46 @@ def run_historical_replay_v08(start_year: int = DEFAULT_START_YEAR, end_year: in
     curves.index.name = "Date"
     drawdowns.index.name = "Date"
     allocation.index.name = "Date"
-    curves.to_csv(OUTPUT_DIR / "full_system_v0_8_equity_curve.csv")
-    summary.to_csv(OUTPUT_DIR / "full_system_v0_8_summary.csv", index=False)
-    yearly.to_csv(OUTPUT_DIR / "full_system_v0_8_yearly_returns.csv", index=False)
-    drawdowns.to_csv(OUTPUT_DIR / "full_system_v0_8_drawdown.csv")
-    allocation_summary.to_csv(OUTPUT_DIR / "full_system_v0_8_allocation_summary.csv", index=False)
-    cost_summary.to_csv(OUTPUT_DIR / "full_system_v0_8_cost_adjusted_summary.csv", index=False)
-    satellite.to_csv(OUTPUT_DIR / "full_system_v0_8_satellite_contribution.csv", index=False)
+    if snapshot_data_dir is not None:
+        curves.to_csv(output_dir / "full_system_v0_8_snapshot_equity_curve.csv")
+        summary.to_csv(output_dir / "full_system_v0_8_snapshot_summary.csv", index=False)
+        drawdowns.to_csv(output_dir / "full_system_v0_8_snapshot_drawdown.csv")
+        snapshot_validation.to_csv(output_dir / "full_system_v0_8_snapshot_data_chain.csv", index=False)
+    else:
+        curves.to_csv(output_dir / "full_system_v0_8_equity_curve.csv")
+        summary.to_csv(output_dir / "full_system_v0_8_summary.csv", index=False)
+        yearly.to_csv(output_dir / "full_system_v0_8_yearly_returns.csv", index=False)
+        drawdowns.to_csv(output_dir / "full_system_v0_8_drawdown.csv")
+        allocation_summary.to_csv(output_dir / "full_system_v0_8_allocation_summary.csv", index=False)
+        cost_summary.to_csv(output_dir / "full_system_v0_8_cost_adjusted_summary.csv", index=False)
+        satellite.to_csv(output_dir / "full_system_v0_8_satellite_contribution.csv", index=False)
 
     equity_plot = curves[[col for col in V08_VARIANT_ORDER if col in curves.columns]]
     drawdown_plot = drawdowns[[col for col in V08_VARIANT_ORDER if col in drawdowns.columns]]
-    plot_equity(equity_plot, OUTPUT_DIR / "full_system_v0_8_equity_curve.png", "Full System v0.8 - Simplified Pool A + HMM Router")
-    plot_drawdown(drawdown_plot, OUTPUT_DIR / "full_system_v0_8_drawdown_curve.png", "Full System v0.8 - Drawdown")
-    write_v08_report(
-        summary=summary,
-        yearly=yearly,
-        cost_summary=cost_summary,
-        satellite=satellite,
-        allocation_summary=allocation_summary,
-        common_start=curves.index.min(),
-        common_end=curves.index.max(),
-        out_path=OUTPUT_DIR / "full_system_v0_8_report.md",
-    )
-    write_v08_html(summary, OUTPUT_DIR / "full_system_v0_8_report.html")
+    if snapshot_data_dir is not None:
+        plot_equity(equity_plot, output_dir / "full_system_v0_8_snapshot_equity_curve.png", "Full System v0.8 - Research Snapshot")
+        plot_drawdown(drawdown_plot, output_dir / "full_system_v0_8_snapshot_drawdown_curve.png", "Full System v0.8 - Research Snapshot Drawdown")
+        write_v08_snapshot_report(
+            summary=summary,
+            data_chain=snapshot_validation,
+            common_start=curves.index.min(),
+            common_end=curves.index.max(),
+            out_path=output_dir / "full_system_v0_8_snapshot_report.md",
+        )
+    else:
+        plot_equity(equity_plot, output_dir / "full_system_v0_8_equity_curve.png", "Full System v0.8 - Simplified Pool A + HMM Router")
+        plot_drawdown(drawdown_plot, output_dir / "full_system_v0_8_drawdown_curve.png", "Full System v0.8 - Drawdown")
+        write_v08_report(
+            summary=summary,
+            yearly=yearly,
+            cost_summary=cost_summary,
+            satellite=satellite,
+            allocation_summary=allocation_summary,
+            common_start=curves.index.min(),
+            common_end=curves.index.max(),
+            out_path=output_dir / "full_system_v0_8_report.md",
+        )
+        write_v08_html(summary, output_dir / "full_system_v0_8_report.html")
 
     best_raw = summary.loc[summary["total_return_pct"].idxmax()]
     best_cost = cost_summary.loc[cost_summary["cost_adjusted_return_drawdown_score"].idxmax()]
@@ -6256,7 +6618,9 @@ def run_historical_replay_v08(start_year: int = DEFAULT_START_YEAR, end_year: in
         if row.empty:
             continue
         print(f"  {col:45s} return={row.iloc[0]['total_return_pct']:>7.2f}% max_dd={row.iloc[0]['max_drawdown_pct']:>7.2f}%")
-    print(f"Output dir : {OUTPUT_DIR}")
+    if snapshot_data_dir is not None:
+        print(f"Data source mode: RESEARCH_SNAPSHOT ({snapshot_data_dir})")
+    print(f"Output dir : {output_dir}")
     print("=" * 72)
 
 
@@ -6435,6 +6799,14 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_END_YEAR,
         help=f"Requested replay end year. Default {DEFAULT_END_YEAR}.",
     )
+    parser.add_argument(
+        "--data-dir",
+        default=None,
+        help=(
+            "Optional research-only OHLCV snapshot directory for v0.8. "
+            "When supplied, v0.8 validates required Date/Close CSVs and writes snapshot outputs under reports/full_system_replay_snapshot."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -6454,4 +6826,4 @@ if __name__ == "__main__":
     elif args.version == "v0.7":
         run_historical_replay_v07(start_year=args.start_year, end_year=args.end_year)
     else:
-        run_historical_replay_v08(start_year=args.start_year, end_year=args.end_year)
+        run_historical_replay_v08(start_year=args.start_year, end_year=args.end_year, data_dir=args.data_dir)
