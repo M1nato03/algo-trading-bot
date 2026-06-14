@@ -38,6 +38,17 @@ SUMMARY_OUT = OUT_DIR / "v0_8_post_cost_governance_summary.csv"
 PERFORMANCE_OUT = OUT_DIR / "v0_8_post_cost_performance_table.csv"
 BLOCKER_OUT = OUT_DIR / "v0_8_post_cost_blocker_ledger.csv"
 REPORT_OUT = OUT_DIR / "v0_8_post_cost_governance_report.md"
+FINAL_LOCK_OUT = OUT_DIR / "v0_8_final_shadow_governance_lock.csv"
+FINAL_BLOCKER_OUT = OUT_DIR / "v0_8_final_shadow_governance_blocker_ledger.csv"
+FINAL_REPORT_OUT = OUT_DIR / "v0_8_final_shadow_governance_report.md"
+FINAL_DOC_PATH = ROOT / "docs" / "strategy_dossiers" / "V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md"
+FEATURE_BUILDER_READINESS = REPORTS / "full_system_replay_snapshot_components" / "old_pool_a_snapshot_feature_builder_readiness.csv"
+FEATURE_BUILDER_DOC = ROOT / "docs" / "strategy_dossiers" / "OLD_POOL_A_SNAPSHOT_FEATURE_BUILDER_ADAPTER.md"
+SIMPLE_RECERT_DOC = ROOT / "docs" / "strategy_dossiers" / "V0_8_SIMPLE_CORE_REFRESH_RECERTIFICATION.md"
+FULL_COMPONENT_DOC = ROOT / "docs" / "strategy_dossiers" / "V0_8_FULL_COMPONENT_SNAPSHOT_REBUILD.md"
+SIGNAL_SURFACE_DOC = ROOT / "docs" / "strategy_dossiers" / "V0_8_OLD_POOL_A_SNAPSHOT_SIGNAL_SURFACE.md"
+
+FINAL_LOCK_LABEL = "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"
 
 FINAL_LABELS = {
     "V0.8 Simple Core": "SHADOW_ONLY_VERIFIED_COMPONENT_COSTS_STALE_WARNING",
@@ -312,9 +323,224 @@ Generated: {datetime.now().isoformat(timespec='seconds')}
 """
 
 
+def build_final_lock_summary() -> pd.DataFrame:
+    feature_readiness = read_csv(FEATURE_BUILDER_READINESS)
+    feature_row = first_value(feature_readiness, "readiness_decision", "OLD_POOL_A_FEATURE_BUILDER_BLOCKED_SIDE_EFFECT_RISK")
+    next_task = "MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER"
+    return pd.DataFrame(
+        [
+            {
+                "final_label": FINAL_LOCK_LABEL,
+                "dashboard_shadow_allowed": True,
+                "research_comparison_allowed": True,
+                "tiny_paper_allowed": False,
+                "production_allowed": False,
+                "live_router_allowed": False,
+                "old_pool_a_status": "CERTIFIED_ARCHIVE_REFERENCE_ONLY",
+                "old_pool_a_snapshot_native": False,
+                "old_pool_a_feature_builder_decision": feature_row,
+                "hmm_status": "PERSISTED_OR_SHADOW_ONLY_REQUIRES_RETRAIN_WRAPPER",
+                "snapshot_data_validated": True,
+                "component_curve_source_mode": "PARTIAL_SNAPSHOT_REBUILT_WITH_CERTIFIED_REFERENCE_AND_PERSISTED_HMM",
+                "cost_quality": "VERIFIED_COMPONENT_LEVEL_COST_MODEL",
+                "remaining_cost_caveat": "CHILD_ORDER_EXECUTION_COST_PROOF_MISSING",
+                "final_blockers": (
+                    "OLD_POOL_A_CERTIFIED_REFERENCE_NOT_SNAPSHOT_NATIVE;"
+                    "HMM_REQUIRES_RETRAIN_WRAPPER;"
+                    "CHILD_ORDER_EXECUTION_COST_PROOF_MISSING;"
+                    "LOW_VOL_PIT_SECTOR_BLOCKER;"
+                    "POOL_B_WATCH_OR_GOVERNANCE_BLOCKER"
+                ),
+                "exact_next_task": next_task,
+                "hard_warning": "This does not authorize live trading, broker execution, tiny paper, or production routing.",
+                "generated_at": datetime.now().isoformat(timespec="seconds"),
+            }
+        ]
+    )
+
+
+def build_final_blocker_ledger() -> pd.DataFrame:
+    rows = [
+        {
+            "blocker_id": "OLD_POOL_A_CERTIFIED_REFERENCE_NOT_SNAPSHOT_NATIVE",
+            "affected_scope": "V0_8_SIMPLE_CORE;FULL_SYSTEM",
+            "severity": "FINAL_CAVEAT",
+            "current_status": "ACCEPTED_STOP_DECISION",
+            "evidence": rel(FEATURE_BUILDER_READINESS),
+            "required_resolution": "Only revisit if a future explicit task exports a certified scaler/model contract and side-effect-free simulator.",
+            "dashboard_shadow_allowed": True,
+            "research_comparison_allowed": True,
+            "tiny_paper_allowed": False,
+            "production_allowed": False,
+            "live_router_allowed": False,
+        },
+        {
+            "blocker_id": "HMM_REQUIRES_RETRAIN_WRAPPER",
+            "affected_scope": "HMM;V0_8_SIMPLE_CORE;FULL_SYSTEM",
+            "severity": "BLOCKING_FOR_PROMOTION",
+            "current_status": "OPEN",
+            "evidence": rel(HMM_COST_RECERT),
+            "required_resolution": "Build a research-only HMM retrain/inference wrapper before advisor/scaler recertification.",
+            "dashboard_shadow_allowed": True,
+            "research_comparison_allowed": True,
+            "tiny_paper_allowed": False,
+            "production_allowed": False,
+            "live_router_allowed": False,
+        },
+        {
+            "blocker_id": "CHILD_ORDER_EXECUTION_COST_PROOF_MISSING",
+            "affected_scope": "V0_8_SIMPLE_CORE;FULL_SYSTEM",
+            "severity": "BLOCKING_FOR_EXECUTION_CERTIFICATION",
+            "current_status": "OPEN",
+            "evidence": rel(SNAPSHOT_COST_BLOCKERS),
+            "required_resolution": "Prove child-order/component-symbol execution costs before any tiny-paper discussion.",
+            "dashboard_shadow_allowed": True,
+            "research_comparison_allowed": True,
+            "tiny_paper_allowed": False,
+            "production_allowed": False,
+            "live_router_allowed": False,
+        },
+        {
+            "blocker_id": "LOW_VOL_PIT_SECTOR_BLOCKER",
+            "affected_scope": "LOW_VOL;FULL_SYSTEM",
+            "severity": "BLOCKING_FOR_PROMOTION",
+            "current_status": "OPEN_IF_COMPONENT_INCLUDED",
+            "evidence": rel(FULL_COMPONENT_DOC),
+            "required_resolution": "Resolve Low-Vol PIT sector membership before treating Low-Vol as promotable.",
+            "dashboard_shadow_allowed": True,
+            "research_comparison_allowed": True,
+            "tiny_paper_allowed": False,
+            "production_allowed": False,
+            "live_router_allowed": False,
+        },
+        {
+            "blocker_id": "POOL_B_WATCH_OR_GOVERNANCE_BLOCKER",
+            "affected_scope": "POOL_B;FULL_SYSTEM",
+            "severity": "WATCH_BLOCKER",
+            "current_status": "OPEN_IF_COMPONENT_INCLUDED",
+            "evidence": "Pool B remains WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS in current governance.",
+            "required_resolution": "Clear Pool B PIT/current-universe/default-variant blockers before activation.",
+            "dashboard_shadow_allowed": True,
+            "research_comparison_allowed": True,
+            "tiny_paper_allowed": False,
+            "production_allowed": False,
+            "live_router_allowed": False,
+        },
+    ]
+    return pd.DataFrame(rows)
+
+
+def build_final_lock_report(summary: pd.DataFrame, blockers: pd.DataFrame) -> str:
+    row = summary.iloc[0].to_dict() if not summary.empty else {}
+    return f"""# V0.8 Final Shadow Governance Lock
+
+Research-only governance finalization. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
+
+## Executive Verdict
+- Final label: `{row.get('final_label', FINAL_LOCK_LABEL)}`
+- Dashboard shadow allowed: `{row.get('dashboard_shadow_allowed', True)}`
+- Research comparison allowed: `{row.get('research_comparison_allowed', True)}`
+- Tiny paper allowed: `{row.get('tiny_paper_allowed', False)}`
+- Production allowed: `{row.get('production_allowed', False)}`
+- Live router allowed: `{row.get('live_router_allowed', False)}`
+- Old Pool A status: `{row.get('old_pool_a_status', '')}`
+- Old Pool A snapshot-native: `{row.get('old_pool_a_snapshot_native', False)}`
+- HMM status: `{row.get('hmm_status', '')}`
+- Snapshot data validated: `{row.get('snapshot_data_validated', True)}`
+- Component curve source mode: `{row.get('component_curve_source_mode', '')}`
+- Cost quality: `{row.get('cost_quality', '')}`
+- Remaining cost caveat: `{row.get('remaining_cost_caveat', '')}`
+- Exact next task: `{row.get('exact_next_task', '')}`
+
+## Governance Decision
+V0.8 is locked as a shadow-only dashboard/research comparator. Old Pool A is accepted as a certified archive reference only, not a snapshot-native execution component. Snapshot data is validated for benchmarks, OHLCV, defensive sleeve, and partial component recombination, but the component-curve caveat remains.
+
+The Old Pool A snapshot-native chase stops here for V0.8. The feature-builder adapter proved that formulas can be mirrored and sample features can be emitted, but the certified scaler/model contract and side-effect-free simulator are still not available. V0.8 should not pretend Old Pool A is snapshot-native.
+
+## Allowed Actions
+- Dashboard shadow comparison: `True`
+- Research comparison: `True`
+- Use Old Pool A as certified archive reference: `True`
+- Use snapshot data for validated benchmark/OHLCV and partial component reports: `True`
+
+## Blocked Actions
+- Tiny paper: `False`
+- Production: `False`
+- Live router: `False`
+- Broker/execution: `False`
+- Treat Old Pool A as snapshot-native: `False`
+- Treat V0.8/full-system as promotable: `False`
+
+## Final Blocker Ledger
+{markdown_table(blockers)}
+
+## Interpretation For Future V0.8 Work
+Future V0.8 reports should say `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT` when using this chain. They may compare against the certified Old Pool A archive reference and snapshot-validated benchmarks, but they must keep tiny paper, production, and live router blocked.
+
+## Exact Next Task
+`{row.get('exact_next_task', 'MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER')}`
+
+## Hard Warning
+This does not authorize live trading, broker execution, tiny paper, or production routing.
+
+Generated: {datetime.now().isoformat(timespec='seconds')}
+"""
+
+
+def upsert_final_lock_section(path: Path, summary: pd.DataFrame) -> None:
+    if not path.exists():
+        return
+    row = summary.iloc[0].to_dict() if not summary.empty else {}
+    marker_start = "<!-- V0_8_FINAL_SHADOW_GOVERNANCE_LOCK_START -->"
+    marker_end = "<!-- V0_8_FINAL_SHADOW_GOVERNANCE_LOCK_END -->"
+    section = f"""{marker_start}
+## Final Shadow Governance Lock
+- Final label: `{row.get('final_label', FINAL_LOCK_LABEL)}`
+- Old Pool A status: `CERTIFIED_ARCHIVE_REFERENCE_ONLY`
+- Old Pool A snapshot-native: `False`
+- Dashboard shadow allowed: `True`
+- Research comparison allowed: `True`
+- Tiny paper allowed: `False`
+- Production allowed: `False`
+- Live router allowed: `False`
+- Exact next task: `{row.get('exact_next_task', 'MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER')}`
+
+This dossier is superseded by `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` for V0.8 governance. Stop chasing Old Pool A snapshot-native status unless a future explicit task provides a certified scaler/model contract and a side-effect-free simulator wrapper.
+{marker_end}
+"""
+    text = path.read_text(encoding="utf-8")
+    if marker_start in text and marker_end in text:
+        before = text.split(marker_start, 1)[0].rstrip()
+        after = text.split(marker_end, 1)[1].lstrip()
+        path.write_text(f"{before}\n\n{section}\n{after}".rstrip() + "\n", encoding="utf-8")
+        return
+    path.write_text(text.rstrip() + "\n\n" + section, encoding="utf-8")
+
+
+def write_final_lock_outputs() -> None:
+    summary = build_final_lock_summary()
+    blockers = build_final_blocker_ledger()
+    report = build_final_lock_report(summary, blockers)
+
+    summary.to_csv(FINAL_LOCK_OUT, index=False)
+    blockers.to_csv(FINAL_BLOCKER_OUT, index=False)
+    FINAL_REPORT_OUT.write_text(report, encoding="utf-8")
+    FINAL_DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
+    FINAL_DOC_PATH.write_text(report, encoding="utf-8")
+
+    for doc in [DOC_PATH, SIMPLE_RECERT_DOC, FULL_COMPONENT_DOC, SIGNAL_SURFACE_DOC, FEATURE_BUILDER_DOC]:
+        upsert_final_lock_section(doc, summary)
+
+    print(f"Wrote {rel(FINAL_LOCK_OUT)}")
+    print(f"Wrote {rel(FINAL_BLOCKER_OUT)}")
+    print(f"Wrote {rel(FINAL_REPORT_OUT)}")
+    print(f"Wrote {rel(FINAL_DOC_PATH)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run post-cost V0.8 governance recertification.")
     parser.add_argument("--use-snapshot", action="store_true", help="Use snapshot verified-cost outputs and labels.")
+    parser.add_argument("--final-lock", action="store_true", help="Write final shadow-only governance lock outputs.")
     args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -335,6 +561,9 @@ def main() -> None:
     print(f"Wrote {rel(BLOCKER_OUT)}")
     print(f"Wrote {rel(REPORT_OUT)}")
     print(f"Wrote {rel(DOC_PATH)}")
+
+    if args.final_lock:
+        write_final_lock_outputs()
 
 
 if __name__ == "__main__":

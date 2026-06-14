@@ -87,3 +87,18 @@ The archive feature formulas were mirrored into a research-only adapter without 
 
 ## Exact Next Task
 STOP_AT_CERTIFIED_ARCHIVE_REFERENCE
+
+<!-- V0_8_FINAL_SHADOW_GOVERNANCE_LOCK_START -->
+## Final Shadow Governance Lock
+- Final label: `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`
+- Old Pool A status: `CERTIFIED_ARCHIVE_REFERENCE_ONLY`
+- Old Pool A snapshot-native: `False`
+- Dashboard shadow allowed: `True`
+- Research comparison allowed: `True`
+- Tiny paper allowed: `False`
+- Production allowed: `False`
+- Live router allowed: `False`
+- Exact next task: `MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER`
+
+This dossier is superseded by `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` for V0.8 governance. Stop chasing Old Pool A snapshot-native status unless a future explicit task provides a certified scaler/model contract and a side-effect-free simulator wrapper.
+<!-- V0_8_FINAL_SHADOW_GOVERNANCE_LOCK_END -->
