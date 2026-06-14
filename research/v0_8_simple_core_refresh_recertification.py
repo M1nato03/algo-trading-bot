@@ -33,6 +33,13 @@ HARDENING = REPORTS / "full_system_replay" / "full_system_v0_8_simple_core_harde
 BLOCKERS = REPORTS / "full_system_replay" / "full_system_v0_8_simple_core_blockers.csv"
 COST_SUMMARY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_adjusted_summary.csv"
 COST_INTEGRITY = REPORTS / "full_system_replay" / "full_system_v0_8_cost_integrity.csv"
+VERIFIED_COST_SUMMARY = OUT_DIR / "v0_8_verified_component_cost_summary.csv"
+VERIFIED_COST_COMPARISON = OUT_DIR / "v0_8_cost_adjusted_performance_comparison.csv"
+VERIFIED_COST_BLOCKER = OUT_DIR / "v0_8_verified_component_cost_blocker_update.csv"
+POST_COST_GOVERNANCE = OUT_DIR / "v0_8_post_cost_governance_summary.csv"
+POST_REFRESH_INVENTORY = OUT_DIR / "v0_8_stale_input_inventory_after.csv"
+POST_REFRESH_SUMMARY = OUT_DIR / "v0_8_post_refresh_recertification_summary.csv"
+SNAPSHOT_READINESS = OUT_DIR / "v0_8_research_snapshot_refresh_readiness.csv"
 FRESHNESS_GATE = REPORTS / "data_freshness" / "research_data_freshness_gate_summary.csv"
 HMM_VALIDATION = REPORTS / "hmm" / "hmm_regime_detector_validation_report.csv"
 OLD_POOL_A_CERT = REPORTS / "pit_universe" / "old_pool_a_shadow_baseline_certification_summary.csv"
@@ -175,6 +182,34 @@ def build_input_inventory() -> pd.DataFrame:
             }
         )
 
+    post_refresh = read_csv(POST_REFRESH_INVENTORY)
+    for _, row in post_refresh.iterrows():
+        component = str(row.get("component", ""))
+        if component not in {"V0_8_SIMPLE_CORE", "HMM_SCALER", "OLD_POOL_A_REFERENCE", "DEFENSIVE_SLEEVE"}:
+            continue
+        path = resolve_path(row.get("file_path", ""))
+        simple = simple_component(component, str(row.get("file_path", "")))
+        if component == "V0_8_SIMPLE_CORE":
+            simple = "SIMPLE_CORE_COMBINER"
+        rows.append(
+            {
+                "component": component,
+                "simple_core_component": simple,
+                "file_path": rel(path),
+                "input_role": row.get("role", "post-refresh freshness evidence"),
+                "artifact_type": artifact_type(path),
+                "file_status": "FOUND" if path.exists() else "MISSING",
+                "date_column": "",
+                "min_date": "",
+                "max_date": row.get("latest_data_date", ""),
+                "row_count": "",
+                "guard_status": row.get("post_refresh_freshness_label", row.get("current_freshness_label", "")),
+                "blocker_status": "BLOCKING" if str(row.get("post_refresh_freshness_label", "")).upper() == "BLOCK_STALE" else "PARTIAL",
+                "notes": f"{row.get('reason', '')} {row.get('post_refresh_note', '')}".strip(),
+                "should_commit": "no",
+            }
+        )
+
     extra_paths = [
         OLD_POOL_A_CERT,
         HMM_VALIDATION,
@@ -182,6 +217,12 @@ def build_input_inventory() -> pd.DataFrame:
         BLOCKERS,
         COST_SUMMARY,
         COST_INTEGRITY,
+        VERIFIED_COST_SUMMARY,
+        VERIFIED_COST_COMPARISON,
+        VERIFIED_COST_BLOCKER,
+        POST_COST_GOVERNANCE,
+        POST_REFRESH_SUMMARY,
+        SNAPSHOT_READINESS,
         FRESHNESS_GATE,
         GOVERNANCE_CERT,
         ROOT / "docs" / "strategy_dossiers" / "V0_8_SIMPLE_CORE_SHADOW_BASELINE.md",
@@ -223,6 +264,17 @@ def build_input_inventory() -> pd.DataFrame:
 
 
 def expected_market_date() -> str:
+    post = read_csv(POST_REFRESH_INVENTORY)
+    if not post.empty and "expected_latest_market_date" in post.columns:
+        values = post["expected_latest_market_date"].dropna().astype(str)
+        values = values[values.str.len() > 0]
+        if not values.empty:
+            return sorted(values.unique())[-1]
+    snapshot = first_row(read_csv(SNAPSHOT_READINESS))
+    if not snapshot.empty:
+        value = str(snapshot.get("expected_latest_market_date", "") or "")
+        if value and value.lower() != "nan":
+            return value
     gate = read_csv(FRESHNESS_GATE)
     row = find_row(gate, "strategy_area", "FULL_SYSTEM_V0_8")
     if not row.empty:
@@ -237,11 +289,11 @@ def status_from_guard(row: pd.Series, latest: str) -> str:
         return "MISSING"
     guard = str(row.get("guard_status", "")).upper()
     blocker = str(row.get("blocker_status", "")).upper()
-    if blocker == "BLOCKING":
+    if blocker == "BLOCKING" or guard == "BLOCK_STALE":
         return "BLOCK_STALE"
-    if guard == "PASS":
+    if guard in {"PASS", "FRESH"}:
         return "FRESH"
-    if guard == "WARN":
+    if guard in {"WARN", "WARN_STALE", "STALE"}:
         return "WARN_STALE"
     if latest:
         return "FRESHNESS_NOT_APPLICABLE"
@@ -261,6 +313,9 @@ def build_freshness_audit(inventory: pd.DataFrame) -> pd.DataFrame:
         if not latest:
             latest = parse_latest_date(path, str(row.get("date_column", "") or None))
         status = status_from_guard(row, latest)
+        role = str(row.get("input_role", ""))
+        if not latest and ("governance evidence file" in role or "curated" in role or row.get("artifact_type") == "markdown_report"):
+            status = "FRESHNESS_NOT_APPLICABLE"
         affects_shadow = status in {"WARN_STALE", "BLOCK_STALE", "MISSING"}
         blocks_recert = status in {"BLOCK_STALE", "MISSING"}
         if str(row.get("simple_core_component", "")) == "HMM_SCALER" and status == "WARN_STALE":
@@ -337,6 +392,43 @@ def build_component_gate_audit(freshness: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_cost_quality_audit() -> pd.DataFrame:
+    verified = read_csv(VERIFIED_COST_SUMMARY)
+    verified_perf = read_csv(VERIFIED_COST_COMPARISON)
+    blocker = read_csv(VERIFIED_COST_BLOCKER)
+    verified_rows = verified[verified.get("variant_name", pd.Series(dtype=str)).astype(str) == "V0_8_SIMPLE_CORE"] if not verified.empty else pd.DataFrame()
+    perf_rows = verified_perf[verified_perf.get("variant_name", pd.Series(dtype=str)).astype(str) == "V0_8_SIMPLE_CORE"] if not verified_perf.empty else pd.DataFrame()
+    blocker_row = find_row(blocker, "variant_name", "V0_8_SIMPLE_CORE")
+    if not verified_rows.empty:
+        fee_only = find_row(verified_rows, "scenario", "VERIFIED_FEES_ONLY")
+        slip = find_row(verified_rows, "scenario", "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")
+        perf_fee_only = find_row(perf_rows, "scenario", "VERIFIED_FEES_ONLY")
+        quality_label = str(fee_only.get("cost_quality_label", "VERIFIED_COMPONENT_LEVEL_COST_MODEL"))
+        return pd.DataFrame(
+            [
+                {
+                    "variant": "V0_8_SIMPLE_CORE",
+                    "cost_quality": "VERIFIED_BROKER_FEE_MODEL",
+                    "cost_quality_detail": quality_label,
+                    "cost_model": "ZERODHA_VERIFIED_FEES_COMPONENT_LEVEL_ORDER_INTENT",
+                    "cost_bps": fee_only.get("effective_cost_bps", ""),
+                    "verified_fee_cost": fee_only.get("total_verified_fees", ""),
+                    "assumption_only_slippage": slip.get("total_slippage", "") if not slip.empty else "",
+                    "raw_return_pct": perf_fee_only.get("gross_return_pct", ""),
+                    "cost_adjusted_return_pct": perf_fee_only.get("net_return_pct", ""),
+                    "raw_max_drawdown_pct": perf_fee_only.get("gross_max_drawdown_pct", ""),
+                    "cost_adjusted_max_drawdown_pct": perf_fee_only.get("net_max_drawdown_pct", ""),
+                    "net_equity_method": fee_only.get("net_equity_method", ""),
+                    "remaining_caveat": fee_only.get("remaining_caveat", ""),
+                    "tiny_paper_blocked_by_cost_quality": True,
+                    "production_blocked_by_cost_quality": True,
+                    "notes": (
+                        "Verified broker-fee assumptions are applied at component/order-intent level, "
+                        "but child-order execution proof is still missing; this does not authorize tiny paper."
+                    ),
+                }
+            ]
+        )
+
     summary = read_csv(COST_SUMMARY)
     integrity = read_csv(COST_INTEGRITY)
     row = find_row(summary, "variant", "V0_8_SIMPLE_CORE")
@@ -359,6 +451,8 @@ def build_cost_quality_audit() -> pd.DataFrame:
                 "cost_adjusted_return_pct": row.get("cost_adjusted_return_pct", "") if not row.empty else "",
                 "raw_max_drawdown_pct": row.get("raw_max_drawdown_pct", "") if not row.empty else "",
                 "cost_adjusted_max_drawdown_pct": row.get("cost_adjusted_max_drawdown_pct", "") if not row.empty else "",
+                "net_equity_method": "",
+                "remaining_caveat": str(blocker_row.get("child_order_blocker", "")) if not blocker_row.empty else "",
                 "integrity_check_rows": int(len(checks)),
                 "tiny_paper_blocked_by_cost_quality": quality != "VERIFIED_BROKER_FEE_MODEL",
                 "production_blocked_by_cost_quality": True,
@@ -381,6 +475,16 @@ def final_label(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.Data
 def build_summary(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.DataFrame) -> pd.DataFrame:
     label = final_label(freshness, components, cost)
     dashboard_shadow_allowed = label in {"FRESH_SHADOW_COMPARATOR", "SHADOW_ONLY_WITH_STALE_WARNING"}
+    snapshot = first_row(read_csv(SNAPSHOT_READINESS))
+    snapshot_can_rerun = bool(snapshot.get("v0_8_can_rerun_from_snapshot", False)) if not snapshot.empty else False
+    if label == "BLOCKED_BY_STALE_INPUTS":
+        next_task = "Fix missing/block-stale Simple Core inputs, then rerun this recertification."
+    elif snapshot_can_rerun and freshness["freshness_status"].astype(str).str.contains("WARN_STALE|BLOCK_STALE|STALE", regex=True).any():
+        next_task = "Rerun V0.8 Simple Core from the validated research snapshot, then rerun freshness/data-integrity recertification."
+    elif first_row(cost).get("remaining_caveat"):
+        next_task = "Build child-order execution proof for the verified component-level cost model before any tiny-paper discussion."
+    else:
+        next_task = "Keep V0.8 Simple Core as dashboard shadow comparator and continue production-readiness gates."
     return pd.DataFrame(
         [
             {
@@ -397,7 +501,11 @@ def build_summary(freshness: pd.DataFrame, components: pd.DataFrame, cost: pd.Da
                 "component_watch_count": int((components["status"] == "WATCH").sum()),
                 "component_block_count": int((components["status"] == "BLOCK").sum()),
                 "cost_quality": first_row(cost).get("cost_quality", "MISSING_COST_MODEL"),
-                "exact_next_task": "Refresh HMM/full-system input freshness and replace approximate V0.8 costs with verified broker-fee/order-intent model before any tiny-paper discussion.",
+                "cost_quality_detail": first_row(cost).get("cost_quality_detail", ""),
+                "remaining_cost_caveat": first_row(cost).get("remaining_caveat", ""),
+                "snapshot_can_rerun": snapshot_can_rerun,
+                "snapshot_latest_data_date": snapshot.get("latest_data_date_reached", "") if not snapshot.empty else "",
+                "exact_next_task": next_task,
                 "hard_warning": "This does not authorize live trading, broker execution, tiny paper, or production routing.",
                 "generated_at": datetime.now().isoformat(timespec="seconds"),
             }
@@ -434,7 +542,7 @@ Research-only freshness/data-integrity recertification. No live trading was enab
 - Hard warning: `{row.get('hard_warning', '')}`
 
 ## What Changed Since V0.8 Governance Certification
-This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol, full-system aggregate promotion effects, live router, executor, and tiny paper are explicitly excluded. The prior governance label is refined to a Simple Core shadow-display decision based on the latest local evidence.
+This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol, full-system aggregate promotion effects, live router, executor, and tiny paper are explicitly excluded. The prior governance label is refined to a Simple Core shadow-display decision based on the latest local evidence. Verified broker-fee assumptions now exist at component/order-intent level, but child-order execution proof and stale replay inputs still block tiny paper or promotion.
 
 ## Freshness Status
 - Result: `{row.get('freshness_result', '')}`
@@ -462,7 +570,8 @@ This recertification narrows the scope to V0.8 Simple Core only. Pool B, Low-Vol
 - Production remains blocked.
 - Live router and broker/execution use remain blocked.
 - Pool B and Low-Vol promotion effects remain excluded from this recertification.
-- Approximate V0.8 costs block any tiny-paper discussion.
+- Child-order execution proof remains missing even though component-level broker-fee costs are now verified.
+- Stale Simple Core/HMM/defensive inputs must be rerun from the validated research snapshot before any fresh-shadow label.
 
 ## Exact Next Task
 {row.get('exact_next_task', '')}
