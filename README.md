@@ -11,6 +11,18 @@ Designed for robustness, the engine handles data ingestion, signal generation, A
 
 ---
 
+## Current Governance Status
+
+As of 2026-06-15, V0.8 is finalized as `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`.
+
+- Allowed: dashboard shadow comparison, research comparison, Old Pool A as certified archive reference, and snapshot data for validated benchmark/OHLCV plus partial component reports.
+- Blocked: tiny paper, production, live router, broker/execution, treating Old Pool A as snapshot-native, and treating V0.8/full-system as promotable.
+- Do not reopen Old Pool A snapshot-native replay for V0.8 unless explicitly approved with a certified scaler/model contract and a side-effect-free simulator wrapper.
+
+See `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` for the current project-level decision.
+
+---
+
 ## 🏗️ Core Architecture & Features
 
 ### 📊 Market Regime Detection

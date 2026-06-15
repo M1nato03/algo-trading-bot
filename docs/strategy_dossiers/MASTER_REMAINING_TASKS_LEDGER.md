@@ -1,8 +1,22 @@
 # Master Remaining Tasks Ledger
 
-Date: 2026-05-30  
+Date: 2026-06-15
 Scope: Algo trading project audit before subscription/tooling changes.  
 Mode: Documentation and audit only.
+
+## Latest Closeout: V0.8 Final Shadow Governance Lock
+
+V0.8 governance is now finalized as `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`.
+
+- Dashboard shadow comparison: allowed.
+- Research comparison: allowed.
+- Tiny paper: blocked.
+- Production: blocked.
+- Live router: blocked.
+- Old Pool A: `CERTIFIED_ARCHIVE_REFERENCE_ONLY`, not snapshot-native.
+- Stop chasing Old Pool A snapshot-native replay for V0.8 unless a future explicit task supplies a certified scaler/model contract and a side-effect-free simulator wrapper.
+- Final blockers: `OLD_POOL_A_CERTIFIED_REFERENCE_NOT_SNAPSHOT_NATIVE`, `HMM_REQUIRES_RETRAIN_WRAPPER`, `CHILD_ORDER_EXECUTION_COST_PROOF_MISSING`, `LOW_VOL_PIT_SECTOR_BLOCKER`, `POOL_B_WATCH_OR_GOVERNANCE_BLOCKER`.
+- Evidence: `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md`.
 
 ## Safety Rules
 
@@ -46,16 +60,17 @@ Backlog files checked:
 
 | System | Current status | Evidence | Main caveat / blocker |
 |---|---:|---|---|
-| Old Pool A Champion | `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS` | `reports/data_integrity/old_pool_a_survivorship_pit_stress_report.md`, `reports/data_integrity/data_integrity_promotion_checklist.md` | Raw Old Pool A is historical reference only. PIT evidence is partial, survivorship is WATCH_BLOCKER, symbol-change/delisted evidence is BLOCKING, and central checklist remains FAIL / RESEARCH_ONLY_NOT_PROMOTABLE. |
+| Old Pool A Champion | `CERTIFIED_ARCHIVE_REFERENCE_ONLY` | `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md`, `docs/strategy_dossiers/OLD_POOL_A_PIT_CLEAN_SHADOW_BASELINE_CERTIFICATION.md` | Exact archive reference is accepted for shadow/research comparison only. Do not treat as snapshot-native or execution authority. |
 | C466 Challenger | `RESEARCH_ONLY` | `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | Better drawdown than champion but far weaker return; not a replacement. |
 | Pool B Recovery | `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` | `docs/strategy_dossiers/POOL_B_RECOVERY_CERTIFICATION_AUDIT.md`, `reports/data_integrity/data_integrity_promotion_checklist.md` | `B_RECOVERY_TREND` remains RESEARCH_ONLY_NOT_PROMOTABLE; PIT/current-universe/default-variant/corporate-action/close-execution blockers remain. |
 | Defensive Sleeve | `ACTIVE_RISK_SLEEVE` | `MULTI_MODEL_ARCHITECTURE.md`, full-system replay reports | Should not be treated as cash; needs benchmark/dividend/bond-price assumptions documented in promotion gates. |
 | Low-Vol Sector Rotation | `WATCH` / research satellite | `docs/strategy_dossiers/V0_8_PROMOTION_PATH_AUDIT.md` | Adds return in v0.8 research, but PIT sector membership evidence is blocking. Keep out of promotion path. |
-| HMM Regime Detector | `SHADOW_ONLY` / `HARD_GATE_BLOCKED` | `reports/hmm/hmm_regime_detector_validation_report.md`, `reports/hmm_regime/hmm_current_posture_report.md` | HMM_3_TRAIN_EXPANDING is strong in research, but freshness is STALE, central integrity is FAIL, leakage is WARN, and switching stability is WARN. Advisor/scaler status is not approved. |
+| HMM Regime Detector | `PERSISTED_OR_SHADOW_ONLY_REQUIRES_RETRAIN_WRAPPER` | `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md`, `reports/hmm/hmm_regime_detector_validation_report.md` | HMM remains shadow/advisory context only. Build a separate retrain wrapper if this path is pursued. |
 | Strategy Health Monitor | `RESEARCH_GOVERNANCE` | `MULTI_MODEL_ARCHITECTURE.md`, `FEATURE_ROADMAP.md`, strategy health reports | Needs rolling history, data freshness, and turnover/cost-aware demotion rules. |
 | Daily GitHub Workflow | `PATCHED_NEEDS_MANUAL_VERIFICATION` | `.github/workflows/trading_bot.yml`, `docs/ops/DAILY_WORKFLOW_RELIABILITY_FIX.md` | Cron is `50 9 * * 1-5` = 3:20 PM IST weekdays. Manual GitHub Actions verification after reliability patch is still `NEEDS_CONFIRMATION`. |
 | Dashboard/accounting state | `AUDITED_WITH_SOURCE_OF_TRUTH_RISK` | `reports/dashboard_integrity/dashboard_value_reconciliation_report.md` | Dashboard was mixing runtime pool accounting and actual paper ledger views. Code-level final sync verification remains `NEEDS_CONFIRMATION`. |
-| Data freshness guards | `PARTIAL_ROLLOUT` | `research/data_freshness_guard.py`, `research/research_data_freshness_rollout.py`, `reports/data_freshness/research_data_freshness_report.md` | Guard exists, but Pool B/HMM/full-system chains still show stale or partial evidence in reports. |
+| V0.8 Simple Core / current full-system governance | `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT` | `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` | Dashboard/research comparison only. Tiny paper, production, live router, broker/execution, and promotion labels remain blocked. |
+| Data freshness guards | `PARTIAL_ROLLOUT` | `research/data_freshness_guard.py`, `research/research_data_freshness_rollout.py`, `reports/data_freshness/research_data_freshness_report.md` | Guard exists; V0.8 final lock permits shadow/research comparison only, not promotion. |
 | Corporate-action guards | `PROMOTION_BLOCKING_PARTIAL` | `reports/data_integrity/corporate_action_data_guard_report.md`, `reports/data_integrity/corporate_action_data_guard_by_engine.csv` | Basic scan passes/watches, but promotion checklist still has WARN/FAIL by engine, especially Low-Vol PIT sector evidence. |
 
 ## 2. Completed / Mostly Completed Tasks
@@ -94,6 +109,7 @@ Backlog files checked:
 | 30 | Old Pool A/C466 no-replacement decision | `reports/pool_a_champion_comparison/pool_a_comparison_report.md` | Keep both in research; old champion preserved. |
 | 31 | HMM current stale posture corrected | `reports/hmm_regime/hmm_current_posture_report.md` | Old RISK_OFF was stale, but refreshed posture remains RISK_OFF. |
 | 32 | Master ledger and handoff created | This file, `docs/strategy_dossiers/PROJECT_HANDOFF_SUMMARY.md` | Roadmap reconciliation after this document should be reviewed by user. |
+| 33 | V0.8 final shadow governance lock completed | `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` | Final status is shadow/research comparator only; no tiny paper, production, live router, or Old Pool A snapshot-native claim. |
 
 ## 3. Remaining P0 Tasks
 
@@ -110,14 +126,14 @@ P0 means production-readiness, routing, validation, accounting, workflow, data, 
 | P0-07 | Old Pool A survivorship and delisted-symbol evidence | `PARTIAL_BLOCKING` | v0.8 hardening says non-current/delisted representation evidence is missing. | OOS universe evidence file and rerun Simple Core readiness. |
 | P0-08 | Formal HMM result review | `COMPLETED_BLOCKED` | `reports/hmm/hmm_regime_detector_validation_report.md` keeps HMM `SHADOW_ONLY / HARD_GATE_BLOCKED`. | Refresh HMM chain and rerun validation before reconsidering advisor/scaler status. |
 | P0-09 | Full System v0.7 disposition | `PARTIAL` | v0.7 is strong research baseline but stale/corporate blockers remain. | Mark v0.7 as research/archive or rerun clean chain; do not promote by default. |
-| P0-10 | Full System v0.8 Simple Core paper-shadow gate | `PARTIAL` | Hardening permits side-by-side shadow only with restrictions. | Shadow-only runner/report with no `paper_trades.json` mutation. |
+| P0-10 | Full System v0.8 Simple Core governance lock | `COMPLETED_SHADOW_ONLY` | `docs/strategy_dossiers/V0_8_FINAL_SHADOW_GOVERNANCE_LOCK.md` | Keep V0.8 as dashboard/research comparator only; do not reopen tiny-paper/live-routing without explicit approval. |
 | P0-11 | Pool B A_BASELINE vs B_RECOVERY_TREND certification | `PARTIAL` | Pool B recovery audit says strong but not ACTIVE. | Certification report comparing intended production exit logic and current data chain. |
 | P0-12 | Pool B production chain refresh/rebuild verification | `PARTIAL` | `research/pool_b_production_chain_rebuild.py` exists as untracked working-tree file. | Fresh chain report plus source-of-truth decision. |
 | P0-13 | Dashboard/accounting sync bug audit closure | `PARTIAL` | Reconciliation report found mixed ledgers. | Dashboard code/view verification that actual vs runtime accounting is labeled correctly. |
 | P0-14 | Exact turnover/cost ledger upgrade | `PARTIAL` | Current report is useful but approximate. | Trade-level cost/tax/slippage sensitivity for promotion candidates. |
 | P0-15 | Formal roadmap reconciliation | `IN_PROGRESS` | This ledger reconciles roadmap/backlog, but `feature_registry.json` and roadmap statuses need final user review. | Roadmap/architecture references updated and reviewed. |
 | P0-16 | Strategy Health rolling governance rules | `PARTIAL` | Research monitor exists; production demotion/promote rules not certified. | Rolling history with freshness/cost guard and shadow-only recommendation logic. |
-| P0-17 | v0.8 shadow output mutation guard | `NEEDS_CONFIRMATION` | Reports say no paper mutation allowed; need hard code/test guard before any runner is scheduled. | Test or audit proving v0.8 shadow cannot write production state. |
+| P0-17 | V0.8 promotion/tiny-paper/live-routing | `BLOCKED_BY_FINAL_LOCK` | Final lock explicitly blocks tiny paper, production, live router, and broker/execution. | Reopen only by explicit future approval and after blockers clear. |
 | P0-18 | Handoff before tooling/subscription changes | `IN_PROGRESS` | User requested this audit. | This ledger plus short handoff summary. |
 
 ## 4. Remaining P1 Tasks
@@ -199,14 +215,14 @@ P3/archive means do not spend serious project energy unless the system direction
 
 | Engine | Natural talent | Best environment | Worst environment | Current health state | Blocker | Next task | Promotion / demotion rule |
 |---|---|---|---|---|---|---|---|
-| Old Pool A Champion | Medium-term momentum with long OOS history, now treated as provisional benchmark | Broad bullish/rotational markets | Crash, stale data, high friction, survivorship/PIT uncertainty | `PROVISIONAL_BENCHMARK_WITH_SURVIVORSHIP_WARNINGS` | PIT/survivorship, symbol-change/delisted, and data guard evidence | Delisted-symbol evidence, PIT universe reconstruction, and exact cost ledger | Never label production-ready while central checklist is FAIL/UNKNOWN/not promotable. |
+| Old Pool A Champion | Medium-term momentum with long OOS history, now certified as archive reference | Broad bullish/rotational markets | Crash, stale data, high friction, snapshot-native rebuild uncertainty | `CERTIFIED_ARCHIVE_REFERENCE_ONLY` | Not snapshot-native; certified scaler/model contract and side-effect-free simulator are missing | Stop V0.8 snapshot-native pursuit unless explicitly reopened | Use as shadow/research reference only; never grant execution authority from this status. |
 | C466 Challenger | Tighter drawdown breakout/momentum profile | Clean breakouts with volume confirmation | Long bull trend where old champion compounds better | `RESEARCH_ONLY` | Underperforms old champion return | Continue shadow comparison only | Promote only if it beats champion net of cost over forward window. |
 | Pool B Recovery | Dip/recovery capture | Bear/recovery transitions, mean reversion after stress | Structural downtrends, bad corporate actions, stale data | `WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS` | Certification, current-universe bias, and default-variant blocker | A_BASELINE vs B_RECOVERY_TREND certification plus PIT evidence | Enable only after central checklist clears all blockers; never display as ACTIVE before then. |
 | Defensive Sleeve | Risk-off capital preservation | Stress, high vol, HMM risk-off | Strong runaway equity bull market | `ACTIVE_RISK_SLEEVE` | Benchmark/dividend assumptions | Clean defensive sleeve accounting | Keep if it reduces DD without excessive cash drag. |
 | Low-Vol Sector Rotation | Stable compounding satellite | Low-dispersion defensive sector leadership | PIT sector data uncertainty, high turnover | `WATCH` | PIT sector membership FAIL | PIT sector evidence | Promote only if PIT evidence clears; otherwise keep research-only. |
 | HMM Regime Detector | Allocation posture and recovery state detection | Clear volatility/regime transitions | Choppy false state flips | `SHADOW_ONLY` | Freshness STALE, integrity FAIL, leakage WARN, switching WARN | Refresh chain and rerun validation | Use only for dashboard annotation/shadow simulation; no advisor/scaler or hard gate until clean. |
 | Strategy Health Monitor | Governance and demotion discipline | Multi-engine portfolio with changing edge | Short history, stale reports | `RESEARCH_GOVERNANCE` | Rolling/cost/freshness rules | Rolling health report | Promote only as shadow recommender first. |
-| v0.8 Simple Core Router | Clean router candidate using champion + HMM + defensive sleeve | Regime-aware long horizon routing | Data-integrity uncertainty or stale chains | `SHADOW_BASELINE_CANDIDATE_WITH_RESTRICTIONS` | Survivorship, HMM checklist, cost approximation | Rerun readiness after P0 blockers | Shadow-only until all blockers clear; no paper mutation. |
+| v0.8 Simple Core Router | Shadow comparator using certified archive reference + HMM/defensive context | Regime-aware long horizon research comparison | Any attempt to promote, tiny-paper, or live-route without final-lock clearance | `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT` | Old Pool A not snapshot-native, HMM retrain wrapper missing, child-order cost proof missing | Choose next branch: HMM wrapper, child-order ledger, Pool B/Low-Vol cleanup, or next module | Dashboard/research only; no tiny paper, production, live router, or broker/execution. |
 
 ## 9. Exact Next 20 Tasks
 
@@ -220,11 +236,11 @@ P3/archive means do not spend serious project energy unless the system direction
 | 6 | `DO_NOW` | Close corporate-action/data-integrity promotion checklist blockers or explicitly downgrade affected modules. |
 | 7 | `DO_NOW` | Collect delisted/symbol-change representation evidence for Old Pool A OOS universe. |
 | 8 | `DO_NOW` | Verify dashboard source-of-truth labels and accounting totals after reconciliation audit. |
-| 9 | `AFTER_HMM` | Refresh HMM chain and rerun validation after freshness/integrity fixes; current validation blocks advisor/scaler status. |
+| 9 | `AFTER_HMM` | Build HMM retrain wrapper as a separate research branch if pursuing HMM; do not alter V0.8 final lock. |
 | 10 | `AFTER_HMM` | Confirm recovery probation stays blocked while current HMM posture is `RISK_OFF`. |
 | 11 | `AFTER_V0_7` | Formally disposition Full System v0.7 as research/archive or rerun clean chain. |
-| 12 | `AFTER_V0_7` | Rerun v0.8 Simple Core readiness after freshness/corporate-action/survivorship fixes. |
-| 13 | `AFTER_V0_7` | Upgrade turnover/cost model to exact trade-level cost/tax/slippage ledger. |
+| 12 | `AFTER_V0_7` | Keep V0.8 locked as shadow-only; do not reopen Old Pool A snapshot-native work without explicit approval. |
+| 13 | `AFTER_V0_7` | Build child-order execution ledger proof for V0.8/component costs. |
 | 14 | `AFTER_V0_7` | Complete Pool B A_BASELINE vs B_RECOVERY_TREND certification with production-exit parity. |
 | 15 | `AFTER_V0_7` | Add Strategy Health rolling history and cost/freshness-aware demotion rules. |
 | 16 | `LATER` | Build sector-level Pool B activation safeguards. |
@@ -253,9 +269,15 @@ The handoff contains:
 - Diagnostic Pool A fallback rows cannot become real trade signals.
 - Current `test_vault_logic.py` failure status and side-effect safety.
 - Dashboard code/view now correctly separates actual paper ledger from runtime pool accounting.
-- v0.8 shadow runner cannot mutate `paper_trades.json` or other production state.
 - External repo deep dives have not been proven completed from local evidence.
+
+## Git Hygiene Reminder
+
+- Commit only source code, tests, curated docs, and roadmap/architecture docs.
+- Do not commit `reports/`, runtime JSON, logs, caches, parquet files, model binaries, or generated artifacts by default.
+- Do not use `git add .` or `git add -A`.
+- Stage docs/source explicitly, then run `git diff --check` and `git diff --cached --name-only`.
 
 ## Auditor Verdict
 
-The project has a serious research base, but the blunt answer is this: the next bottleneck is no longer "find another clever model." It is data integrity, source-of-truth accounting, stale-signal prevention, and proof that shadow systems cannot leak into execution. Old Pool A remains a provisional benchmark with survivorship warnings. C466 is not a replacement. Pool B is promising but still WATCH. HMM_3_TRAIN_EXPANDING is reconstructable and strong in research, but validation keeps it SHADOW_ONLY until freshness, integrity, leakage, and switching stability are clean.
+The project has a serious research base, but the blunt answer is this: the next bottleneck is no longer "find another clever model." It is data integrity, source-of-truth accounting, stale-signal prevention, and proof that shadow systems cannot leak into execution. V0.8 is finalized as `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`: dashboard/research comparison is allowed, but tiny paper, production, live router, broker/execution, and Old Pool A snapshot-native claims are blocked. Choose the next branch deliberately: HMM retrain wrapper, child-order execution ledger proof, Pool B/Low-Vol blocker cleanup, or a new strategy/module.
