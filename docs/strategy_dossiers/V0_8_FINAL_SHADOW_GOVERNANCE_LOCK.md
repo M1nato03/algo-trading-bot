@@ -54,6 +54,11 @@ Latest cost-blocker recertification: `docs/strategy_dossiers/V0_8_EXECUTION_COST
 
 The child-order cost blocker is now `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. Old Pool A has symbol-level proof from certified replay trades and Pool B has limited symbol-level proof from history, but V0.8 aggregate remains `COMPONENT_LEVEL_DERIVED_NOT_SYMBOL_EXECUTION`. The final V0.8 label is unchanged: `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`.
 
+## HMM Snapshot Retrain Recertification
+Latest HMM recertification: `docs/strategy_dossiers/V0_8_HMM_SNAPSHOT_RETRAIN_RECERTIFICATION.md`.
+
+The HMM retrain wrapper now exists and emitted a fresh snapshot posture through `2026-06-12`, but stability remains `WATCH`. HMM status is `HMM_RETRAIN_WRAPPER_EXISTS_SHADOW_ADVISOR_STABILITY_WATCH`; hard gate and soft-scaler authority remain blocked. The final V0.8 label is unchanged.
+
 ## Exact Next Task
 `MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER`
 

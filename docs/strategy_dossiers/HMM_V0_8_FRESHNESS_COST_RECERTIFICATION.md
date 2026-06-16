@@ -77,6 +77,11 @@ Research-only freshness and cost-quality audit. No live trading was enabled. No 
 - HMM remains shadow/advisor only and cannot become a hard gate.
 - Tiny paper, production, live router, and broker execution remain blocked.
 
+## HMM Snapshot Retrain Update
+This dossier is superseded for the HMM retrain-wrapper blocker by `docs/strategy_dossiers/V0_8_HMM_SNAPSHOT_RETRAIN_RECERTIFICATION.md`.
+
+The HMM snapshot retrain wrapper now exists and emitted fresh posture through `2026-06-12`; the HMM label is `SHADOW_ADVISOR_ONLY_STABILITY_WATCH`. HMM hard gate and soft-scaler authority remain blocked because stability is still `WATCH`.
+
 ## Exact Next Task
 Build full component-snapshot rebuild or child-order execution ledger; keep HMM shadow-only and rerun recertification.
 

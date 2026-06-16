@@ -50,6 +50,11 @@ Research-only HMM retrain/refresh wrapper. No live trading was enabled. No order
 ## HMM Blocker Interpretation
 The wrapper reduces the `HMM_REQUIRES_RETRAIN_WRAPPER` blocker only for shadow research if retrain completed and posture was emitted. It does not promote HMM to a hard gate, does not grant scaler authority, and does not authorize tiny paper or production routing.
 
+## V0.8 Governance Recertification
+The follow-up V0.8 governance recertification is recorded in `docs/strategy_dossiers/V0_8_HMM_SNAPSHOT_RETRAIN_RECERTIFICATION.md`.
+
+Final HMM governance label after recertification: `SHADOW_ADVISOR_ONLY_STABILITY_WATCH`. HMM hard gate and soft-scaler authority remain blocked, and V0.8 remains `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`.
+
 ## Retrain Error
 `None`
 

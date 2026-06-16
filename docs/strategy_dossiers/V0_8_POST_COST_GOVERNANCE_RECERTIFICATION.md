@@ -54,6 +54,11 @@ This dossier is superseded for the execution-cost blocker by `docs/strategy_doss
 
 The blocker is no longer simply `CHILD_ORDER_EXECUTION_COST_PROOF_MISSING`; it is now `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. Old Pool A has symbol-level proof from certified replay trades and Pool B has limited symbol-level proof from history, but V0.8 Simple Core and V0.8 Full/Low-Vol remain component-level derived rather than true symbol-level execution.
 
+## HMM Snapshot Retrain Update
+This dossier is superseded for HMM retrain-wrapper status by `docs/strategy_dossiers/V0_8_HMM_SNAPSHOT_RETRAIN_RECERTIFICATION.md`.
+
+The HMM retrain wrapper now exists and emitted fresh snapshot posture, but the HMM label remains `SHADOW_ADVISOR_ONLY_STABILITY_WATCH`. HMM is still not a hard gate or soft scaler, and V0.8 remains shadow-only.
+
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
