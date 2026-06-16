@@ -49,6 +49,11 @@ The Old Pool A snapshot-native chase stops here for V0.8. The feature-builder ad
 ## Interpretation For Future V0.8 Work
 Future V0.8 reports should say `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT` when using this chain. They may compare against the certified Old Pool A archive reference and snapshot-validated benchmarks, but they must keep tiny paper, production, and live router blocked.
 
+## Execution-Cost Blocker Recertification
+Latest cost-blocker recertification: `docs/strategy_dossiers/V0_8_EXECUTION_COST_BLOCKER_RECERTIFICATION.md`.
+
+The child-order cost blocker is now `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. Old Pool A has symbol-level proof from certified replay trades and Pool B has limited symbol-level proof from history, but V0.8 aggregate remains `COMPONENT_LEVEL_DERIVED_NOT_SYMBOL_EXECUTION`. The final V0.8 label is unchanged: `V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT`.
+
 ## Exact Next Task
 `MOVE_TO_NEXT_PROJECT_MODULE_OR_BUILD_HMM_RETRAIN_WRAPPER`
 

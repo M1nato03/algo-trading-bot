@@ -49,6 +49,11 @@ Research-only governance recertification. No live trading was enabled. No orders
 ## Why Costs Do Not Authorize Capital Routing
 Verified component-level costs reduce one blocker, but they do not prove child-order execution costs, refresh stale inputs, clear HMM hard-gate status, resolve Low-Vol PIT sector evidence, or approve live routing. Component-level cost certification is research evidence, not capital-routing authority.
 
+## Symbol-Level Cost Recertification Update
+This dossier is superseded for the execution-cost blocker by `docs/strategy_dossiers/V0_8_EXECUTION_COST_BLOCKER_RECERTIFICATION.md`.
+
+The blocker is no longer simply `CHILD_ORDER_EXECUTION_COST_PROOF_MISSING`; it is now `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. Old Pool A has symbol-level proof from certified replay trades and Pool B has limited symbol-level proof from history, but V0.8 Simple Core and V0.8 Full/Low-Vol remain component-level derived rather than true symbol-level execution.
+
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 

@@ -118,6 +118,11 @@ V0.8 source ledgers are component-level derived transitions, not true symbol chi
 ## Arena-Readiness Note
 The schema in `child_order_schema_contract.csv` is the future cost interface for a strategy arena/tournament lab. Arena candidates should emit this contract directly. Component-level proxy rows are accepted for research comparison, but only symbol-level rows can clear execution-cost proof.
 
+## Symbol-Level Recertification Update
+Follow-up recertification is recorded in `docs/strategy_dossiers/V0_8_EXECUTION_COST_BLOCKER_RECERTIFICATION.md`.
+
+The universal ledger remains valid as the component-level V0.8 cost framework. Symbol-level adapters now add proof for Old Pool A certified replay trades and limited Pool B history, reducing the blocker to `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. V0.8 itself remains `COMPONENT_LEVEL_DERIVED_NOT_SYMBOL_EXECUTION`.
+
 ## Remaining Blockers
 - `OLD_POOL_A_CERTIFIED_REFERENCE_NOT_SNAPSHOT_NATIVE`
 - `HMM_REQUIRES_RETRAIN_WRAPPER`

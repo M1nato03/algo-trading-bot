@@ -79,6 +79,11 @@ Research-only symbol-level child-order adapter work. No live trading was enabled
 ## V0.8 Interpretation
 V0.8 remains `COMPONENT_LEVEL_DERIVED_NOT_SYMBOL_EXECUTION`. The symbol-level adapters prove that some component source ledgers can emit true symbol-level orders, but they do not make V0.8 itself symbol-level because V0.8 still consumes component proxy transitions.
 
+## Governance Recertification
+The follow-up V0.8 blocker recertification is recorded in `docs/strategy_dossiers/V0_8_EXECUTION_COST_BLOCKER_RECERTIFICATION.md`.
+
+Final execution-cost blocker status after this adapter work: `CHILD_ORDER_COST_PROOF_PARTIALLY_REDUCED_SYMBOL_LEVEL_FOR_SOME_COMPONENTS`. This reduces but does not clear the V0.8 cost blocker.
+
 ## Arena Readiness
 Future strategy arena candidates can now be required to export symbol-level child-order rows in the universal contract. Component-level rows remain acceptable for rough research comparison, but they cannot clear execution-cost proof.
 
