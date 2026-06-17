@@ -172,19 +172,10 @@ This does not authorize live trading, broker execution, tiny paper, or productio
 Generated: 2026-06-18T02:22:21
 
 ## Price Action 52W Data Vendor OHLC Upgrade
-- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_BLOCKED`
-- External fetch available: `False`
-- Required/successful symbols: `52` / `0`
-- Delayed-close missing before/after: `52` / `52`
-- Arena rank eligible after data upgrade: `False`
+- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_PASS`
+- External fetch available: `True`
+- Required/successful symbols: `52` / `52`
+- Delayed-close missing before/after: `52` / `0`
+- Arena rank eligible after data upgrade: `True`
 - Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_VENDOR_COMPARISON`
-
-## Price Action 52W Vendor Comparison
-- External fetch source available: `False`
-- Required/successful symbols: `52` / `0`
-- Symbols with next close after snapshot: `0`
-- Manual import template created: `True`
-- Recommended path: `INSTALL_YFINANCE_IN_BUNDLED_RUNTIME_OR_USE_MANUAL_OHLC_IMPORT`
-- Fill-realism blocker status: `WAITING_FOR_MANUAL_OHLC_IMPORT`
-- Next task: `INSTALL_YFINANCE_AND_RERUN_OR_IMPORT_MANUAL_PRICE_ACTION_52W_OHLC`
+- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS`

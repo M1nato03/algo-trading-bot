@@ -191,10 +191,10 @@ Generated: 2026-06-18T02:00:34
 - Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
 
 ## Price Action 52W Data Vendor OHLC Upgrade
-- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_BLOCKED`
-- External fetch available: `False`
-- Required/successful symbols: `52` / `0`
-- Delayed-close missing before/after: `52` / `52`
-- Arena rank eligible after data upgrade: `False`
+- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_PASS`
+- External fetch available: `True`
+- Required/successful symbols: `52` / `52`
+- Delayed-close missing before/after: `52` / `0`
+- Arena rank eligible after data upgrade: `True`
 - Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_VENDOR_COMPARISON`
+- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS`

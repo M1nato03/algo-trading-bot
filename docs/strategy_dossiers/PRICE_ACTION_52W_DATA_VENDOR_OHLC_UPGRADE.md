@@ -3,25 +3,25 @@
 Research-only OHLC data-horizon extension for `VOL_TOP25_SKIP`. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
 
 ## Executive Verdict
-- Final data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_BLOCKED`
-- Fill realism blocker status: `DATA_EXTENSION_BLOCKED_FETCH_UNAVAILABLE`
-- External/latest OHLC fetch available: `False`
+- Final data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_PASS`
+- Fill realism blocker status: `BLOCKER_REDUCED_BY_DATA_EXTENSION`
+- External/latest OHLC fetch available: `True`
 - Required symbols: `52`
-- Successful symbol fetches: `0`
-- Symbols with next close after 2026-06-12: `0`
-- Delayed-close missing before/after: `52` / `52`
-- Delayed-close upgraded status: `BLOCK`
-- Arena rank eligible after data upgrade: `False`
+- Successful symbol fetches: `52`
+- Symbols with next close after 2026-06-12: `52`
+- Delayed-close missing before/after: `52` / `0`
+- Delayed-close upgraded status: `PASS`
+- Arena rank eligible after data upgrade: `True`
 - Promotion eligible: `False`
 - Tiny paper allowed: `False`
 - Production allowed: `False`
 - Live router allowed: `False`
-- Exact next task: `BUILD_PRICE_ACTION_52W_VENDOR_COMPARISON`
+- Exact next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS`
 
 ## Delayed-Close Result After Data Upgrade
 | previous_comparable_trades | previous_missing_trades | upgraded_comparable_trades | upgraded_missing_trades | upgraded_net_return_fees_slippage_pct | upgraded_max_drawdown_pct | status | caveat |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 92 | 52 | 92 | 52 | -30.1057 | -30.098 | BLOCK | Research-only merged OHLCV; no production authorization. |
+| 92 | 52 | 144 | 0 | 1004.338 | -30.6668 | PASS | Research-only merged OHLCV; no production authorization. |
 
 ## Fill Realism After Data Upgrade
 | start_date | end_date | gross_return_pct | net_return_fees_only_pct | net_return_fees_slippage_pct | CAGR | max_drawdown_pct | trade_count | order_count | win_rate | average_trade_return | worst_trade_return | cost_drag_pct | turnover | return_drawdown_score | fill_scenario | status | fill_slippage_or_gap_drag_pct |
@@ -30,7 +30,7 @@ Research-only OHLC data-horizon extension for `VOL_TOP25_SKIP`. No live trading 
 | 2020-01-06 | 2026-06-12 | 974.9334 | 972.0992 | 969.6843 | 44.5575 | -32.219 | 144 | 288 | 38.1944 | 135.4074 | -17.4691 | 5.2491 | 24149333.78 | 30.0967 | NEXT_OPEN | PASS | -0.1683 |
 | 2020-01-06 | 2026-06-12 | 974.9334 | 972.0992 | 969.6843 | 44.5575 | -32.219 | 144 | 288 | 38.1944 | 135.4074 | -17.4691 | 5.2491 | 24149333.78 | 30.0967 | GAP_RISK_PROXY | PASS | -0.1683 |
 | 2020-01-06 | 2026-06-12 | 945.0646 | 942.2615 | 939.8764 | 43.9237 | -38.6165 | 144 | 288 | 37.5 | 131.259 | -26.3321 | 5.1882 | 23850646.02 | 24.3387 | WORSE_OF_OPEN_CLOSE | WATCH | 0.0 |
-| 2020-01-07 | 2026-04-02 | -28.0783 | -29.2137 | -30.1057 | -5.5837 | -30.098 | 92 | 184 | 8.6957 | -6.104 | -27.6923 | 2.0273 | 8919217.01 | -1.0003 | NEXT_CLOSE_DELAYED | BLOCK | 0.0 |
+| 2020-01-07 | 2026-06-15 | 1009.6579 | 1006.7877 | 1004.338 | 45.2298 | -30.6668 | 144 | 288 | 41.6667 | 140.2303 | -27.6923 | 5.3198 | 24496579.02 | 32.75 | NEXT_CLOSE_DELAYED | PASS | 0.0 |
 
 ## Required Symbol List
 | symbol | missing_fill_count | last_required_signal_or_exit_date | current_snapshot_last_date | required_next_close_date_estimate | ticker_format_used_for_fetch | caveat |
@@ -91,114 +91,114 @@ Research-only OHLC data-horizon extension for `VOL_TOP25_SKIP`. No live trading 
 ## Extended OHLC Availability
 | symbol | fetch_success | rows_fetched | first_fetched_date | last_fetched_date | has_next_close_after_2026_06_12 | has_next_open_after_2026_06_12 | caveat |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ADANIENT | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ADANIPORTS | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| APARINDS | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| APOLLOHOSP | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ASIANPAINT | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BAJAJ-AUTO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BAJAJFINSV | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BAJFINANCE | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BEL | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BHARTIARTL | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BLUESTARCO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| BSE | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| CIPLA | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| COALINDIA | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| DIXON | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| EICHERMOT | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| GODFRYPHLP | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| GRASIM | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| HCLTECH | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| HEROMOTOCO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| HINDALCO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ICICIBANK | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| INDHOTEL | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| INDIGO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| INFY | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ITC | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| JSWSTEEL | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| LT | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| LUPIN | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| M&M | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| MAXHEALTH | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| MAZDOCK | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| MCX | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| MEDANTA | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| NATIONALUM | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| NTPC | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| OBEROIRLTY | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ONGC | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| PIIND | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| POLYCAB | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| POWERGRID | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| RELIANCE | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| SHRIRAMFIN | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| SUNPHARMA | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| SUZLON | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| TATACONSUM | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| TATASTEEL | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| TITAN | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| TRENT | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| ULTRACEMCO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| UNOMINDA | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
-| WIPRO | False | 0 |  |  | False | False | Install/use an approved research data vendor; no synthetic data written. |
+| ADANIENT | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ADANIPORTS | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| APARINDS | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| APOLLOHOSP | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ASIANPAINT | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BAJAJ-AUTO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BAJAJFINSV | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BAJFINANCE | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BEL | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BHARTIARTL | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BLUESTARCO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| BSE | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| CIPLA | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| COALINDIA | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| DIXON | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| EICHERMOT | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| GODFRYPHLP | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| GRASIM | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| HCLTECH | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| HEROMOTOCO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| HINDALCO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ICICIBANK | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| INDHOTEL | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| INDIGO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| INFY | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ITC | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| JSWSTEEL | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| LT | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| LUPIN | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| M&M | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| MAXHEALTH | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| MAZDOCK | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| MCX | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| MEDANTA | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| NATIONALUM | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| NTPC | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| OBEROIRLTY | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ONGC | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| PIIND | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| POLYCAB | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| POWERGRID | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| RELIANCE | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| SHRIRAMFIN | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| SUNPHARMA | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| SUZLON | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| TATACONSUM | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| TATASTEEL | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| TITAN | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| TRENT | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| ULTRACEMCO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| UNOMINDA | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
+| WIPRO | True | 2 | 2026-06-15 | 2026-06-16 | True | True | Research-only fetched OHLCV; not committed by default. |
 
 ## Fetch Audit
 | symbol | ticker | fetch_attempted | fetch_success | rows_fetched | first_fetched_date | last_fetched_date | output_path | failure_reason | caveat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ADANIENT | ADANIENT.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ADANIPORTS | ADANIPORTS.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| APARINDS | APARINDS.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| APOLLOHOSP | APOLLOHOSP.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ASIANPAINT | ASIANPAINT.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BAJAJ-AUTO | BAJAJ-AUTO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BAJAJFINSV | BAJAJFINSV.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BAJFINANCE | BAJFINANCE.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BEL | BEL.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BHARTIARTL | BHARTIARTL.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BLUESTARCO | BLUESTARCO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| BSE | BSE.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| CIPLA | CIPLA.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| COALINDIA | COALINDIA.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| DIXON | DIXON.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| EICHERMOT | EICHERMOT.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| GODFRYPHLP | GODFRYPHLP.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| GRASIM | GRASIM.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| HCLTECH | HCLTECH.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| HEROMOTOCO | HEROMOTOCO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| HINDALCO | HINDALCO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ICICIBANK | ICICIBANK.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| INDHOTEL | INDHOTEL.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| INDIGO | INDIGO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| INFY | INFY.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ITC | ITC.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| JSWSTEEL | JSWSTEEL.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| LT | LT.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| LUPIN | LUPIN.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| M&M | M&M.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| MAXHEALTH | MAXHEALTH.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| MAZDOCK | MAZDOCK.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| MCX | MCX.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| MEDANTA | MEDANTA.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| NATIONALUM | NATIONALUM.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| NTPC | NTPC.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| OBEROIRLTY | OBEROIRLTY.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ONGC | ONGC.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| PIIND | PIIND.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| POLYCAB | POLYCAB.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| POWERGRID | POWERGRID.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| RELIANCE | RELIANCE.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| SHRIRAMFIN | SHRIRAMFIN.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| SUNPHARMA | SUNPHARMA.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| SUZLON | SUZLON.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| TATACONSUM | TATACONSUM.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| TATASTEEL | TATASTEEL.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| TITAN | TITAN.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| TRENT | TRENT.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| ULTRACEMCO | ULTRACEMCO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| UNOMINDA | UNOMINDA.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
-| WIPRO | WIPRO.NS | False | False | 0 |  |  |  | EXTERNAL_FETCH_LIBRARY_UNAVAILABLE | Install/use an approved research data vendor; no synthetic data written. |
+| ADANIENT | ADANIENT.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ADANIENT.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ADANIPORTS | ADANIPORTS.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ADANIPORTS.csv |  | Research-only fetched OHLCV; not committed by default. |
+| APARINDS | APARINDS.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/APARINDS.csv |  | Research-only fetched OHLCV; not committed by default. |
+| APOLLOHOSP | APOLLOHOSP.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/APOLLOHOSP.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ASIANPAINT | ASIANPAINT.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ASIANPAINT.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BAJAJ-AUTO | BAJAJ-AUTO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BAJAJ-AUTO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BAJAJFINSV | BAJAJFINSV.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BAJAJFINSV.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BAJFINANCE | BAJFINANCE.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BAJFINANCE.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BEL | BEL.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BEL.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BHARTIARTL | BHARTIARTL.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BHARTIARTL.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BLUESTARCO | BLUESTARCO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BLUESTARCO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| BSE | BSE.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/BSE.csv |  | Research-only fetched OHLCV; not committed by default. |
+| CIPLA | CIPLA.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/CIPLA.csv |  | Research-only fetched OHLCV; not committed by default. |
+| COALINDIA | COALINDIA.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/COALINDIA.csv |  | Research-only fetched OHLCV; not committed by default. |
+| DIXON | DIXON.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/DIXON.csv |  | Research-only fetched OHLCV; not committed by default. |
+| EICHERMOT | EICHERMOT.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/EICHERMOT.csv |  | Research-only fetched OHLCV; not committed by default. |
+| GODFRYPHLP | GODFRYPHLP.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/GODFRYPHLP.csv |  | Research-only fetched OHLCV; not committed by default. |
+| GRASIM | GRASIM.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/GRASIM.csv |  | Research-only fetched OHLCV; not committed by default. |
+| HCLTECH | HCLTECH.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/HCLTECH.csv |  | Research-only fetched OHLCV; not committed by default. |
+| HEROMOTOCO | HEROMOTOCO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/HEROMOTOCO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| HINDALCO | HINDALCO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/HINDALCO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ICICIBANK | ICICIBANK.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ICICIBANK.csv |  | Research-only fetched OHLCV; not committed by default. |
+| INDHOTEL | INDHOTEL.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/INDHOTEL.csv |  | Research-only fetched OHLCV; not committed by default. |
+| INDIGO | INDIGO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/INDIGO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| INFY | INFY.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/INFY.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ITC | ITC.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ITC.csv |  | Research-only fetched OHLCV; not committed by default. |
+| JSWSTEEL | JSWSTEEL.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/JSWSTEEL.csv |  | Research-only fetched OHLCV; not committed by default. |
+| LT | LT.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/LT.csv |  | Research-only fetched OHLCV; not committed by default. |
+| LUPIN | LUPIN.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/LUPIN.csv |  | Research-only fetched OHLCV; not committed by default. |
+| M&M | M&M.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/M&M.csv |  | Research-only fetched OHLCV; not committed by default. |
+| MAXHEALTH | MAXHEALTH.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/MAXHEALTH.csv |  | Research-only fetched OHLCV; not committed by default. |
+| MAZDOCK | MAZDOCK.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/MAZDOCK.csv |  | Research-only fetched OHLCV; not committed by default. |
+| MCX | MCX.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/MCX.csv |  | Research-only fetched OHLCV; not committed by default. |
+| MEDANTA | MEDANTA.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/MEDANTA.csv |  | Research-only fetched OHLCV; not committed by default. |
+| NATIONALUM | NATIONALUM.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/NATIONALUM.csv |  | Research-only fetched OHLCV; not committed by default. |
+| NTPC | NTPC.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/NTPC.csv |  | Research-only fetched OHLCV; not committed by default. |
+| OBEROIRLTY | OBEROIRLTY.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/OBEROIRLTY.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ONGC | ONGC.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ONGC.csv |  | Research-only fetched OHLCV; not committed by default. |
+| PIIND | PIIND.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/PIIND.csv |  | Research-only fetched OHLCV; not committed by default. |
+| POLYCAB | POLYCAB.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/POLYCAB.csv |  | Research-only fetched OHLCV; not committed by default. |
+| POWERGRID | POWERGRID.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/POWERGRID.csv |  | Research-only fetched OHLCV; not committed by default. |
+| RELIANCE | RELIANCE.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/RELIANCE.csv |  | Research-only fetched OHLCV; not committed by default. |
+| SHRIRAMFIN | SHRIRAMFIN.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/SHRIRAMFIN.csv |  | Research-only fetched OHLCV; not committed by default. |
+| SUNPHARMA | SUNPHARMA.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/SUNPHARMA.csv |  | Research-only fetched OHLCV; not committed by default. |
+| SUZLON | SUZLON.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/SUZLON.csv |  | Research-only fetched OHLCV; not committed by default. |
+| TATACONSUM | TATACONSUM.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/TATACONSUM.csv |  | Research-only fetched OHLCV; not committed by default. |
+| TATASTEEL | TATASTEEL.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/TATASTEEL.csv |  | Research-only fetched OHLCV; not committed by default. |
+| TITAN | TITAN.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/TITAN.csv |  | Research-only fetched OHLCV; not committed by default. |
+| TRENT | TRENT.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/TRENT.csv |  | Research-only fetched OHLCV; not committed by default. |
+| ULTRACEMCO | ULTRACEMCO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/ULTRACEMCO.csv |  | Research-only fetched OHLCV; not committed by default. |
+| UNOMINDA | UNOMINDA.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/UNOMINDA.csv |  | Research-only fetched OHLCV; not committed by default. |
+| WIPRO | WIPRO.NS | True | True | 2 | 2026-06-15 | 2026-06-16 | reports/strategy_arena/price_action_breakout_52w_data_upgrade/extended_ohlcv/WIPRO.csv |  | Research-only fetched OHLCV; not committed by default. |
 
 ## Source Inventory
 | path_or_source | source_name | exists_or_available | row_count | symbol_count | latest_data_date | usable | caveat |
@@ -210,7 +210,7 @@ Research-only OHLC data-horizon extension for `VOL_TOP25_SKIP`. No live trading 
 | reports/strategy_arena/price_action_breakout_52w_fill_realism/price_action_52w_fill_realism_readiness.csv | fill_realism_readiness | True | 1 | 0 |  | True |  |
 | reports/strategy_arena/price_action_breakout_52w_risk_overlay/price_action_52w_overlay_trade_ledger.csv | overlay_trade_ledger | True | 3246 | 69 | 2026-04-22 | True |  |
 | reports/strategy_arena/price_action_breakout_52w_risk_overlay/price_action_52w_overlay_readiness.csv | overlay_readiness | True | 1 | 0 |  | True |  |
-| yfinance | external_fetch_library_yfinance | False | 0 | 0 |  | False | DATA_EXTENSION_BLOCKED_FETCH_UNAVAILABLE |
+| yfinance | external_fetch_library_yfinance | True | 0 | 0 |  | True | yfinance |
 
 ## Interpretation
 The prior forensic audit showed the delayed-close blocker came from end-of-sample exits on `2026-06-12`. This run attempts to extend only the required symbols into a research-only reports folder. If no approved/latest external fetch is available, the system fails closed and does not fabricate next-close data.
@@ -218,13 +218,4 @@ The prior forensic audit showed the delayed-close blocker came from end-of-sampl
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-18T02:34:36
-
-## Price Action 52W Vendor Comparison
-- External fetch source available: `False`
-- Required/successful symbols: `52` / `0`
-- Symbols with next close after snapshot: `0`
-- Manual import template created: `True`
-- Recommended path: `INSTALL_YFINANCE_IN_BUNDLED_RUNTIME_OR_USE_MANUAL_OHLC_IMPORT`
-- Fill-realism blocker status: `WAITING_FOR_MANUAL_OHLC_IMPORT`
-- Next task: `INSTALL_YFINANCE_AND_RERUN_OR_IMPORT_MANUAL_PRICE_ACTION_52W_OHLC`
+Generated: 2026-06-18T02:55:01
