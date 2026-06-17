@@ -87,3 +87,13 @@ Price Action 52W remains a serious shadow research candidate if rank eligibility
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-17T21:07:43
+
+## Price Action 52W Risk Overlay Update
+- Final overlay label: `PRICE_ACTION_52W_VALIDATION_FIRST_FRONTIER_SHADOW_CANDIDATE`
+- Previous conservative selected candidate: `COMBO_ATR3_PARTIAL25`
+- Selected frontier candidate variant: `VOL_TOP25_SKIP`
+- Selected frontier return/DD: `976.632%` / `-31.7092%`
+- Selected frontier OOS/WF status: `PASS`
+- Arena rank eligible: `True`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_FILL_REALISM_DATA_UPGRADE`

@@ -83,3 +83,13 @@ Generated: 2026-06-17T20:57:06
 - Arena rank eligible after stress: `False`
 - Promotion eligible: `False`
 - Next task: `BUILD_PRICE_ACTION_52W_RISK_OVERLAY_EXPERIMENT`
+
+## Price Action 52W Risk Overlay Update
+- Final overlay label: `PRICE_ACTION_52W_VALIDATION_FIRST_FRONTIER_SHADOW_CANDIDATE`
+- Previous conservative selected candidate: `COMBO_ATR3_PARTIAL25`
+- Selected frontier candidate variant: `VOL_TOP25_SKIP`
+- Selected frontier return/DD: `976.632%` / `-31.7092%`
+- Selected frontier OOS/WF status: `PASS`
+- Arena rank eligible: `True`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_FILL_REALISM_DATA_UPGRADE`
