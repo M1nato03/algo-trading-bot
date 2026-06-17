@@ -219,3 +219,12 @@ The prior forensic audit showed the delayed-close blocker came from end-of-sampl
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T02:34:36
+
+## Price Action 52W Vendor Comparison
+- External fetch source available: `False`
+- Required/successful symbols: `52` / `0`
+- Symbols with next close after snapshot: `0`
+- Manual import template created: `True`
+- Recommended path: `INSTALL_YFINANCE_IN_BUNDLED_RUNTIME_OR_USE_MANUAL_OHLC_IMPORT`
+- Fill-realism blocker status: `WAITING_FOR_MANUAL_OHLC_IMPORT`
+- Next task: `INSTALL_YFINANCE_AND_RERUN_OR_IMPORT_MANUAL_PRICE_ACTION_52W_OHLC`
