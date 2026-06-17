@@ -54,3 +54,9 @@ Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A i
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-17T03:30:44
+
+## Price Action Breakout 52W Adapter Update
+- Adapter status: `READY_FOR_ARENA_BASELINE_RANKING`
+- Source mode: `SNAPSHOT_REBUILT_FIXED_RULES`
+- Promotion eligible: `False`
+- Next task: `RERUN_ARENA_BASELINE_RANKER_WITH_PRICE_ACTION`

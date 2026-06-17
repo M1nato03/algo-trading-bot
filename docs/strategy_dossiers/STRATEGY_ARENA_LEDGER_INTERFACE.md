@@ -71,3 +71,9 @@ Ranking is disabled because the first arena interface is a contract layer, not a
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-17T03:19:03
+
+## Price Action Breakout 52W Adapter Update
+- Adapter status: `READY_FOR_ARENA_BASELINE_RANKING`
+- Source mode: `SNAPSHOT_REBUILT_FIXED_RULES`
+- Promotion eligible: `False`
+- Next task: `RERUN_ARENA_BASELINE_RANKER_WITH_PRICE_ACTION`
