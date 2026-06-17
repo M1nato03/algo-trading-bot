@@ -77,3 +77,9 @@ The candidate can remain a research arena candidate only. It still needs robustn
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-17T20:57:06
+
+## Price Action 52W Robustness Stress Update
+- Final stress label: `PRICE_ACTION_52W_STRESS_BLOCKED`
+- Arena rank eligible after stress: `False`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_RISK_OVERLAY_EXPERIMENT`

@@ -75,3 +75,9 @@ Generated: 2026-06-17T20:32:57
 - Arena rank eligible after validation: `True`
 - Promotion eligible: `False`
 - Next task: `BUILD_PRICE_ACTION_52W_ROBUSTNESS_STRESS_TESTS`
+
+## Price Action 52W Robustness Stress Update
+- Final stress label: `PRICE_ACTION_52W_STRESS_BLOCKED`
+- Arena rank eligible after stress: `False`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_RISK_OVERLAY_EXPERIMENT`
