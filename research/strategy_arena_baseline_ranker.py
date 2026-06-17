@@ -1,0 +1,506 @@
+"""Caveat-aware baseline ranker for the Strategy Arena.
+
+Research-only ranking task. Ranks only research-comparable baselines and keeps
+promotion eligibility disabled for every candidate.
+"""
+
+from __future__ import annotations
+
+import csv
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, Iterable, List
+
+import numpy as np
+import pandas as pd
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+ARENA = REPORTS / "strategy_arena"
+DOCS = ROOT / "docs" / "strategy_dossiers"
+
+CANDIDATE_REGISTRY = ARENA / "strategy_arena_candidate_registry.csv"
+BASELINE_CANDIDATES = ARENA / "strategy_arena_baseline_candidates.csv"
+COST_MAPPING = ARENA / "strategy_arena_cost_interface_mapping.csv"
+OUTPUT_CONTRACT = ARENA / "strategy_arena_output_contract.csv"
+SNAPSHOT_SUMMARY = REPORTS / "full_system_replay_snapshot" / "full_system_v0_8_snapshot_summary.csv"
+V08_COST_PERFORMANCE = REPORTS / "execution_cost_ledger" / "v0_8_child_order_cost_adjusted_performance.csv"
+SYMBOL_COST_SUMMARY = REPORTS / "execution_cost_ledger" / "symbol_level_child_order_cost_summary.csv"
+FINAL_LOCK = REPORTS / "governance" / "v0_8_final_shadow_governance_lock.csv"
+EXEC_COST_RECERT = REPORTS / "governance" / "v0_8_execution_cost_blocker_recertification_summary.csv"
+HMM_RECERT = REPORTS / "governance" / "v0_8_hmm_snapshot_retrain_recertification_summary.csv"
+
+INPUT_AUDIT_OUT = ARENA / "strategy_arena_baseline_ranker_input_audit.csv"
+SCORING_CONTRACT_OUT = ARENA / "strategy_arena_baseline_scoring_contract.csv"
+RANKINGS_OUT = ARENA / "strategy_arena_baseline_rankings.csv"
+CAVEAT_LEDGER_OUT = ARENA / "strategy_arena_baseline_rankings_caveat_ledger.csv"
+READINESS_OUT = ARENA / "strategy_arena_baseline_ranker_readiness.csv"
+REPORT_OUT = ARENA / "strategy_arena_baseline_ranker_report.md"
+DOC_OUT = DOCS / "STRATEGY_ARENA_BASELINE_RANKER.md"
+
+HARD_WARNING = (
+    "This does not authorize live trading, broker execution, tiny paper, "
+    "or production routing."
+)
+
+
+def read_df(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame()
+    try:
+        return pd.read_csv(path)
+    except Exception:
+        return pd.DataFrame()
+
+
+def read_rows(path: Path) -> List[Dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open("r", newline="", encoding="utf-8-sig") as handle:
+        return list(csv.DictReader(handle))
+
+
+def first_row(path: Path) -> Dict[str, str]:
+    rows = read_rows(path)
+    return rows[0] if rows else {}
+
+
+def write_csv(path: Path, rows: List[Dict[str, Any]], fieldnames: Iterable[str] | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if fieldnames is None:
+        fieldnames = rows[0].keys() if rows else []
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(fieldnames))
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+
+
+def to_float(value: Any) -> float:
+    try:
+        out = float(value)
+        return out if np.isfinite(out) else np.nan
+    except Exception:
+        return np.nan
+
+
+def bool_text(value: Any) -> bool:
+    return str(value).strip().lower() in {"true", "1", "yes", "y"}
+
+
+def metric_available(value: Any) -> bool:
+    return np.isfinite(to_float(value))
+
+
+def v08_cost_metrics(strategy_id: str, scenario: str) -> Dict[str, Any]:
+    perf = read_df(V08_COST_PERFORMANCE)
+    if perf.empty:
+        return {}
+    rows = perf[
+        (perf["source_variant"].astype(str) == strategy_id)
+        & (perf["scenario"].astype(str) == scenario)
+    ]
+    if rows.empty:
+        return {}
+    return rows.iloc[0].to_dict()
+
+
+def apply_net_metrics(row: Dict[str, Any]) -> Dict[str, Any]:
+    strategy_id = str(row.get("strategy_id", ""))
+    out = dict(row)
+    out["net_return_fees_only_pct"] = np.nan
+    out["net_return_fees_slippage_pct"] = np.nan
+    out["net_cagr_fees_only_pct"] = np.nan
+    out["net_cagr_fees_slippage_pct"] = np.nan
+    out["net_max_drawdown_fees_slippage_pct"] = np.nan
+    out["cost_drag_pct"] = np.nan
+
+    fees_only = v08_cost_metrics(strategy_id, "VERIFIED_FEES_ONLY")
+    fees_slip = v08_cost_metrics(strategy_id, "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")
+    if fees_only:
+        out["net_return_fees_only_pct"] = to_float(fees_only.get("child_order_net_return_pct"))
+        out["net_cagr_fees_only_pct"] = to_float(fees_only.get("child_order_net_cagr_pct"))
+    if fees_slip:
+        out["net_return_fees_slippage_pct"] = to_float(fees_slip.get("child_order_net_return_pct"))
+        out["net_cagr_fees_slippage_pct"] = to_float(fees_slip.get("child_order_net_cagr_pct"))
+        out["net_max_drawdown_fees_slippage_pct"] = to_float(fees_slip.get("child_order_net_max_drawdown_pct"))
+
+    gross = to_float(out.get("gross_return_pct"))
+    net_slip = to_float(out.get("net_return_fees_slippage_pct"))
+    if np.isfinite(gross) and np.isfinite(net_slip):
+        out["cost_drag_pct"] = round(gross - net_slip, 4)
+    return out
+
+
+def tier_for_candidate(strategy_id: str, baseline: Dict[str, Any], registry: Dict[str, Dict[str, Any]]) -> str:
+    status = str(registry.get(strategy_id, {}).get("candidate_status", ""))
+    governance = str(baseline.get("governance_status", registry.get(strategy_id, {}).get("current_governance_label", "")))
+    if strategy_id in {"V0_8_SIMPLE_CORE", "V0_8_CORE_PLUS_LOWVOL_5"}:
+        return "TIER_1_RESEARCH_BASELINE_COMPARABLE"
+    if strategy_id in {"NIFTY_BUY_HOLD", "GOLD_BUY_HOLD", "OLD_POOL_A_CERTIFIED_REFERENCE", "OLD_POOL_A_CERTIFIED_FULL_SPAN_ARCHIVE"}:
+        return "TIER_2_REFERENCE_ONLY"
+    if "WATCH" in governance or "BLOCK" in governance or status == "BLOCKED_GOVERNANCE":
+        return "TIER_3_BLOCKED_GOVERNANCE"
+    if status == "NEEDS_LEDGER_ADAPTER":
+        return "TIER_4_NEEDS_ADAPTER"
+    if status == "BLOCKED_MISSING_REPORTS":
+        return "TIER_5_MISSING_REPORTS"
+    return "TIER_4_NEEDS_ADAPTER"
+
+
+def research_rank_eligible(tier: str, strategy_id: str) -> bool:
+    return tier == "TIER_1_RESEARCH_BASELINE_COMPARABLE" and strategy_id in {"V0_8_SIMPLE_CORE", "V0_8_CORE_PLUS_LOWVOL_5"}
+
+
+def reason_not_eligible(tier: str, strategy_id: str, caveat: str) -> str:
+    if research_rank_eligible(tier, strategy_id):
+        return "Research-comparable baseline only; not promotion eligible."
+    reasons = {
+        "TIER_2_REFERENCE_ONLY": "Reference or benchmark only; not an arena winner.",
+        "TIER_3_BLOCKED_GOVERNANCE": "Governance-blocked or WATCH status.",
+        "TIER_4_NEEDS_ADAPTER": "Needs universal child-order ledger adapter.",
+        "TIER_5_MISSING_REPORTS": "Missing reports or confirmed source evidence.",
+    }
+    return reasons.get(tier, caveat or "Not eligible.")
+
+
+def return_drawdown_score(return_pct: Any, max_dd_pct: Any) -> float:
+    ret = to_float(return_pct)
+    dd = abs(to_float(max_dd_pct))
+    if not np.isfinite(ret) or not np.isfinite(dd) or dd == 0:
+        return np.nan
+    return round(ret / dd, 4)
+
+
+def input_audit_rows() -> List[Dict[str, Any]]:
+    registry = read_df(CANDIDATE_REGISTRY)
+    baselines = read_df(BASELINE_CANDIDATES)
+    costs = read_df(COST_MAPPING)
+    rows: List[Dict[str, Any]] = []
+    ids = sorted(set(registry.get("strategy_id", pd.Series(dtype=str)).astype(str)).union(
+        set(baselines.get("strategy_id", pd.Series(dtype=str)).astype(str))
+    ))
+    for strategy_id in ids:
+        reg = registry[registry["strategy_id"].astype(str) == strategy_id] if not registry.empty else pd.DataFrame()
+        base = baselines[baselines["strategy_id"].astype(str) == strategy_id] if not baselines.empty else pd.DataFrame()
+        cost = costs[costs["strategy_id"].astype(str) == strategy_id] if not costs.empty else pd.DataFrame()
+        base_row = base.iloc[0].to_dict() if not base.empty else {}
+        reg_row = reg.iloc[0].to_dict() if not reg.empty else {}
+        cost_row = cost.iloc[0].to_dict() if not cost.empty else {}
+        rows.append(
+            {
+                "strategy_id": strategy_id,
+                "source_available": not reg.empty or not base.empty,
+                "gross_metrics_available": metric_available(base_row.get("gross_return_pct")),
+                "net_cost_metrics_available": bool(v08_cost_metrics(strategy_id, "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")),
+                "max_drawdown_available": metric_available(base_row.get("max_drawdown")),
+                "governance_label_available": bool(base_row.get("governance_status") or reg_row.get("current_governance_label")),
+                "child_order_cost_proof_status": cost_row.get("cost_proof_status", base_row.get("cost_proof_status", "UNKNOWN")),
+                "ranking_eligibility": bool_text(reg_row.get("arena_rank_eligible", False)) or bool_text(base_row.get("arena_rank_eligible", False)),
+                "caveat": base_row.get("caveat", reg_row.get("reason_if_not_eligible", "")),
+            }
+        )
+    return rows
+
+
+def scoring_contract_rows() -> List[Dict[str, Any]]:
+    fields = [
+        ("net_return_fees_slippage_pct", "Primary return metric after verified fees plus 10 bps slippage where available.", "Higher is better."),
+        ("CAGR", "Annualized gross CAGR if net CAGR unavailable.", "Higher is better."),
+        ("max_drawdown_pct", "Maximum drawdown percentage.", "Less negative is better."),
+        ("return_drawdown_score", "Net or gross return divided by absolute max drawdown.", "Higher is better."),
+        ("cost_drag_pct", "Gross return minus net fees+slippage return.", "Lower is better."),
+        ("data_quality_status", "Snapshot/freshness/data quality label.", "Must be explicit."),
+        ("governance_status", "Current governance label.", "Must not imply promotion."),
+        ("cost_proof_level", "Symbol/component/no-ledger cost proof classification.", "Symbol-level preferred."),
+        ("ranking_eligible", "Whether included in research baseline ranking.", "Research-only."),
+        ("promotion_eligible", "Whether promotion is allowed.", "Always False for now."),
+    ]
+    return [
+        {
+            "field_name": name,
+            "description": desc,
+            "scoring_direction_or_rule": rule,
+            "promotion_eligible_default": False,
+        }
+        for name, desc, rule in fields
+    ]
+
+
+def build_rankings() -> List[Dict[str, Any]]:
+    baselines = read_df(BASELINE_CANDIDATES)
+    registry_df = read_df(CANDIDATE_REGISTRY)
+    cost_df = read_df(COST_MAPPING)
+    registry = {
+        row["strategy_id"]: row
+        for row in (registry_df.to_dict("records") if not registry_df.empty else [])
+    }
+    costs = {
+        row["strategy_id"]: row
+        for row in (cost_df.to_dict("records") if not cost_df.empty else [])
+    }
+    rows: List[Dict[str, Any]] = []
+    baseline_ids = set()
+    for base in baselines.to_dict("records") if not baselines.empty else []:
+        sid = str(base.get("strategy_id", ""))
+        baseline_ids.add(sid)
+        item = apply_net_metrics(base)
+        tier = tier_for_candidate(sid, item, registry)
+        rank_eligible = research_rank_eligible(tier, sid)
+        gross = to_float(item.get("gross_return_pct"))
+        net_slip = to_float(item.get("net_return_fees_slippage_pct"))
+        ranking_return = net_slip if np.isfinite(net_slip) else gross
+        max_dd = item.get("net_max_drawdown_fees_slippage_pct") if np.isfinite(to_float(item.get("net_max_drawdown_fees_slippage_pct"))) else item.get("max_drawdown")
+        score = return_drawdown_score(ranking_return, max_dd)
+        cost_proof = costs.get(sid, {}).get("cost_proof_status", item.get("cost_proof_status", "UNKNOWN"))
+        rows.append(
+            {
+                "arena_rank": "",
+                "strategy_id": sid,
+                "tier": tier,
+                "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
+                "net_return_fees_only_pct": round(to_float(item.get("net_return_fees_only_pct")), 4) if np.isfinite(to_float(item.get("net_return_fees_only_pct"))) else np.nan,
+                "net_return_fees_slippage_pct": round(to_float(item.get("net_return_fees_slippage_pct")), 4) if np.isfinite(to_float(item.get("net_return_fees_slippage_pct"))) else np.nan,
+                "cagr_pct": round(to_float(item.get("net_cagr_fees_slippage_pct")), 4) if np.isfinite(to_float(item.get("net_cagr_fees_slippage_pct"))) else (round(to_float(item.get("CAGR")), 4) if np.isfinite(to_float(item.get("CAGR"))) else np.nan),
+                "max_drawdown_pct": round(to_float(max_dd), 4) if np.isfinite(to_float(max_dd)) else np.nan,
+                "return_drawdown_score": score,
+                "cost_drag_pct": round(to_float(item.get("cost_drag_pct")), 4) if np.isfinite(to_float(item.get("cost_drag_pct"))) else np.nan,
+                "cost_proof_level": normalize_cost_proof(cost_proof),
+                "governance_status": item.get("governance_status", registry.get(sid, {}).get("current_governance_label", "")),
+                "ranking_eligible": rank_eligible,
+                "promotion_eligible": False,
+                "reason_if_not_eligible": reason_not_eligible(tier, sid, str(item.get("caveat", ""))),
+                "caveat": item.get("caveat", ""),
+            }
+        )
+
+    for sid, reg in registry.items():
+        if sid in baseline_ids:
+            continue
+        tier = tier_for_candidate(sid, {}, registry)
+        cost_proof = costs.get(sid, {}).get(
+            "cost_proof_status",
+            "NEEDS_LEDGER_ADAPTER"
+            if str(reg.get("candidate_status", "")) == "NEEDS_LEDGER_ADAPTER"
+            else "NO_COST_LEDGER",
+        )
+        caveat = str(reg.get("reason_if_not_eligible", ""))
+        rows.append(
+            {
+                "arena_rank": "",
+                "strategy_id": sid,
+                "tier": tier,
+                "gross_return_pct": np.nan,
+                "net_return_fees_only_pct": np.nan,
+                "net_return_fees_slippage_pct": np.nan,
+                "cagr_pct": np.nan,
+                "max_drawdown_pct": np.nan,
+                "return_drawdown_score": np.nan,
+                "cost_drag_pct": np.nan,
+                "cost_proof_level": normalize_cost_proof(cost_proof),
+                "governance_status": reg.get("current_governance_label", ""),
+                "ranking_eligible": False,
+                "promotion_eligible": False,
+                "reason_if_not_eligible": reason_not_eligible(tier, sid, caveat),
+                "caveat": caveat,
+            }
+        )
+
+    eligible = [row for row in rows if row["ranking_eligible"]]
+    eligible.sort(key=lambda row: (to_float(row["net_return_fees_slippage_pct"]), to_float(row["return_drawdown_score"])), reverse=True)
+    rank_by_id = {row["strategy_id"]: idx + 1 for idx, row in enumerate(eligible)}
+
+    tier_order = {
+        "TIER_1_RESEARCH_BASELINE_COMPARABLE": 1,
+        "TIER_2_REFERENCE_ONLY": 2,
+        "TIER_3_BLOCKED_GOVERNANCE": 3,
+        "TIER_4_NEEDS_ADAPTER": 4,
+        "TIER_5_MISSING_REPORTS": 5,
+    }
+    for row in rows:
+        row["arena_rank"] = rank_by_id.get(row["strategy_id"], "")
+    rows.sort(
+        key=lambda row: (
+            tier_order.get(str(row["tier"]), 99),
+            999 if row["arena_rank"] == "" else int(row["arena_rank"]),
+            -to_float(row["gross_return_pct"]) if np.isfinite(to_float(row["gross_return_pct"])) else 999999,
+        )
+    )
+    return rows
+
+
+def normalize_cost_proof(status: Any) -> str:
+    text = str(status)
+    if text == "SYMBOL_LEVEL_PROOF_AVAILABLE_LIMITED_HISTORY":
+        return "SYMBOL_LEVEL_PROOF_AVAILABLE_FOR_SOME_COMPONENTS"
+    if text in {"SYMBOL_LEVEL_PROOF_AVAILABLE", "COMPONENT_LEVEL_DERIVED", "NO_COST_LEDGER", "NEEDS_LEDGER_ADAPTER"}:
+        return text
+    if text == "NEEDS_ADAPTER":
+        return "NEEDS_LEDGER_ADAPTER"
+    return text or "NO_COST_LEDGER"
+
+
+def caveat_rows() -> List[Dict[str, Any]]:
+    return [
+        {
+            "caveat_id": "V0_8_COMPONENT_LEVEL_DERIVED_ORDERS",
+            "affected_candidates": "V0_8_SIMPLE_CORE;V0_8_CORE_PLUS_LOWVOL_5",
+            "severity": "RANKING_CAVEAT",
+            "description": "V0.8 rows are component-level derived proxy orders, not true symbol execution.",
+            "ranking_effect": "Allowed only as research-comparable baseline tier; promotion disabled.",
+        },
+        {
+            "caveat_id": "OLD_POOL_A_CERTIFIED_ARCHIVE_REFERENCE",
+            "affected_candidates": "OLD_POOL_A_CERTIFIED_REFERENCE;OLD_POOL_A_CERTIFIED_FULL_SPAN_ARCHIVE",
+            "severity": "REFERENCE_ONLY",
+            "description": "Old Pool A is a certified archive reference, not execution authority.",
+            "ranking_effect": "Reference tier only; not a winner or promotion candidate.",
+        },
+        {
+            "caveat_id": "POOL_B_LIMITED_HISTORY_GOVERNANCE_BLOCKER",
+            "affected_candidates": "POOL_B_RESEARCH_OR_HISTORY",
+            "severity": "GOVERNANCE_BLOCKED",
+            "description": "Pool B has limited symbol-level history proof but remains WATCH/governance blocked.",
+            "ranking_effect": "Tier 3 blocked governance; not ranked over clean baselines.",
+        },
+        {
+            "caveat_id": "LOW_VOL_PIT_BLOCKER",
+            "affected_candidates": "LOW_VOL_RESEARCH;V0_8_CORE_PLUS_LOWVOL_5",
+            "severity": "BLOCKING",
+            "description": "Low-Vol PIT sector membership blocker remains.",
+            "ranking_effect": "Low-Vol standalone is blocked; V0.8 Low-Vol composite remains caveated.",
+        },
+        {
+            "caveat_id": "PRICE_ACTION_SUPERTREND_NEED_ADAPTER",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W;SUPER_TREND_RESEARCH",
+            "severity": "NEEDS_ADAPTER",
+            "description": "Older research labs need universal child-order ledger adapters before fair arena ranking.",
+            "ranking_effect": "Tier 4 adapter-needed.",
+        },
+        {
+            "caveat_id": "MEAN_REVERSION_MISSING_REPORTS",
+            "affected_candidates": "MEAN_REVERSION_RESEARCH",
+            "severity": "MISSING_REPORTS",
+            "description": "No confirmed mean-reversion report/script evidence found in the current arena interface.",
+            "ranking_effect": "Tier 5 missing reports.",
+        },
+    ]
+
+
+def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    eligible = sum(1 for row in rankings if bool_text(row.get("ranking_eligible")))
+    blocked = sum(1 for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE")
+    adapter = sum(1 for row in rankings if row.get("tier") == "TIER_4_NEEDS_ADAPTER")
+    missing = sum(1 for row in rankings if row.get("tier") == "TIER_5_MISSING_REPORTS")
+    return [
+        {
+            "baseline_ranker_created": True,
+            "research_ranking_enabled": eligible > 0,
+            "promotion_ranking_enabled": False,
+            "eligible_research_candidate_count": eligible,
+            "blocked_candidate_count": blocked,
+            "needs_adapter_count": adapter,
+            "missing_report_count": missing,
+            "v0_8_final_label": first_row(FINAL_LOCK).get("final_label", "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"),
+            "execution_cost_blocker_status": first_row(EXEC_COST_RECERT).get("final_execution_cost_blocker_status", ""),
+            "hmm_status": first_row(HMM_RECERT).get("recommended_hmm_label", ""),
+            "exact_next_task": "BUILD_STRATEGY_ADAPTER_PRICE_ACTION",
+            "hard_warning": HARD_WARNING,
+            "generated_at": datetime.now().replace(microsecond=0).isoformat(),
+        }
+    ]
+
+
+def markdown_table(rows: List[Dict[str, Any]], cols: List[str]) -> str:
+    if not rows:
+        return "_No rows._"
+    lines = [
+        "| " + " | ".join(cols) + " |",
+        "| " + " | ".join(["---"] * len(cols)) + " |",
+    ]
+    for row in rows:
+        lines.append("| " + " | ".join(str(row.get(col, "")) for col in cols) + " |")
+    return "\n".join(lines)
+
+
+def build_report(readiness: Dict[str, Any], rankings: List[Dict[str, Any]], caveats: List[Dict[str, Any]]) -> str:
+    top = [row for row in rankings if bool_text(row.get("ranking_eligible"))]
+    needs_adapters = [row for row in rankings if row.get("tier") in {"TIER_4_NEEDS_ADAPTER", "TIER_5_MISSING_REPORTS"}]
+    blocked = [row for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE"]
+    return f"""# Strategy Arena Baseline Ranker
+
+Research-only Strategy Arena ranking task. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
+
+## Executive Verdict
+- Baseline ranker created: `{readiness['baseline_ranker_created']}`
+- Research ranking enabled: `{readiness['research_ranking_enabled']}`
+- Promotion ranking enabled: `False`
+- Eligible research candidate count: `{readiness['eligible_research_candidate_count']}`
+- Blocked candidate count: `{readiness['blocked_candidate_count']}`
+- Needs adapter count: `{readiness['needs_adapter_count']}`
+- Missing report count: `{readiness['missing_report_count']}`
+- Exact next task: `{readiness['exact_next_task']}`
+
+## Top Research-Comparable Baselines
+{markdown_table(top, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'cost_proof_level', 'promotion_eligible', 'caveat'])}
+
+## Why Ranking Is Caveat-Aware
+The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`. Governance-blocked modules, reference-only baselines, benchmark-only rows, and adapter-needed research labs are separated into tiers and cannot win over research-comparable baselines.
+
+## Why No Candidate Is Promotion-Ready
+Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A is a certified archive reference, Pool B remains WATCH/governance blocked, Low-Vol has PIT blockers, and older research labs need universal child-order adapters.
+
+## Blocked Candidates
+{markdown_table(blocked, ['strategy_id', 'tier', 'governance_status', 'reason_if_not_eligible', 'caveat'])}
+
+## Candidates Needing Adapters Or Reports
+{markdown_table(needs_adapters, ['strategy_id', 'tier', 'cost_proof_level', 'reason_if_not_eligible', 'caveat'])}
+
+## Caveat Ledger
+{markdown_table(caveats, ['caveat_id', 'affected_candidates', 'severity', 'description', 'ranking_effect'])}
+
+## Recommended Next Adapter
+`{readiness['exact_next_task']}`
+
+## Hard Warning
+{HARD_WARNING}
+
+Generated: {readiness['generated_at']}
+"""
+
+
+def main() -> None:
+    ARENA.mkdir(parents=True, exist_ok=True)
+    DOCS.mkdir(parents=True, exist_ok=True)
+
+    audit = input_audit_rows()
+    scoring = scoring_contract_rows()
+    rankings = build_rankings()
+    caveats = caveat_rows()
+    readiness = readiness_rows(rankings)
+
+    write_csv(INPUT_AUDIT_OUT, audit)
+    write_csv(SCORING_CONTRACT_OUT, scoring)
+    write_csv(RANKINGS_OUT, rankings)
+    write_csv(CAVEAT_LEDGER_OUT, caveats)
+    write_csv(READINESS_OUT, readiness)
+
+    report = build_report(readiness[0], rankings, caveats)
+    REPORT_OUT.write_text(report, encoding="utf-8")
+    DOC_OUT.write_text(report, encoding="utf-8")
+
+    for path in [
+        INPUT_AUDIT_OUT,
+        SCORING_CONTRACT_OUT,
+        RANKINGS_OUT,
+        CAVEAT_LEDGER_OUT,
+        READINESS_OUT,
+        REPORT_OUT,
+        DOC_OUT,
+    ]:
+        print(f"Wrote {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
