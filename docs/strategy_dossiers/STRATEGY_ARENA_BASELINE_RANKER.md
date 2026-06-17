@@ -97,3 +97,10 @@ Generated: 2026-06-17T20:44:06
 - Next-open return/DD: `969.6843%` / `-32.219%`
 - Promotion eligible: `False`
 - Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
+
+## Price Action 52W Fill Missing Forensics Update
+- Missing fill count: `52`
+- Dominant reason: `END_OF_SAMPLE_BOUNDARY`
+- Repaired comparable count: `92`
+- Fill realism blocker status: `BLOCKER_REQUIRES_DATA_VENDOR_UPGRADE`
+- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`

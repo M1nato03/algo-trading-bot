@@ -180,3 +180,10 @@ _Showing 60 of 65 rows._
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T02:11:24
+
+## Price Action 52W Fill Missing Forensics Update
+- Missing fill count: `52`
+- Dominant reason: `END_OF_SAMPLE_BOUNDARY`
+- Repaired comparable count: `92`
+- Fill realism blocker status: `BLOCKER_REQUIRES_DATA_VENDOR_UPGRADE`
+- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
