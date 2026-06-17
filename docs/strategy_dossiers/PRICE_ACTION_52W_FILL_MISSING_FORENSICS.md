@@ -170,3 +170,12 @@ The forensic result determines whether the blocker is a data problem or a script
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T02:22:21
+
+## Price Action 52W Data Vendor OHLC Upgrade
+- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_BLOCKED`
+- External fetch available: `False`
+- Required/successful symbols: `52` / `0`
+- Delayed-close missing before/after: `52` / `52`
+- Arena rank eligible after data upgrade: `False`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_VENDOR_COMPARISON`

@@ -189,3 +189,12 @@ Generated: 2026-06-18T02:00:34
 - Repaired comparable count: `92`
 - Fill realism blocker status: `BLOCKER_REQUIRES_DATA_VENDOR_UPGRADE`
 - Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
+
+## Price Action 52W Data Vendor OHLC Upgrade
+- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_BLOCKED`
+- External fetch available: `False`
+- Required/successful symbols: `52` / `0`
+- Delayed-close missing before/after: `52` / `52`
+- Arena rank eligible after data upgrade: `False`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_VENDOR_COMPARISON`
