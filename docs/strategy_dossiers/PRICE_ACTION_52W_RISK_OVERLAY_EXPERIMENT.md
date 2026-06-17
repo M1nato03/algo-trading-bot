@@ -174,3 +174,11 @@ The selected frontier candidate is the better research choice for the current ob
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T02:00:34
+
+## Price Action 52W Fill Realism Update
+- Fill realism label: `PRICE_ACTION_52W_FILL_REALISM_BLOCKED`
+- Fill realism status: `BLOCK`
+- Selected candidate: `VOL_TOP25_SKIP`
+- Next-open return/DD: `969.6843%` / `-32.219%`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`

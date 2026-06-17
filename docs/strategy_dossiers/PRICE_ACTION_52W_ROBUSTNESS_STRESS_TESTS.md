@@ -97,3 +97,11 @@ Generated: 2026-06-17T21:07:43
 - Arena rank eligible: `True`
 - Promotion eligible: `False`
 - Next task: `BUILD_PRICE_ACTION_52W_FILL_REALISM_DATA_UPGRADE`
+
+## Price Action 52W Fill Realism Update
+- Fill realism label: `PRICE_ACTION_52W_FILL_REALISM_BLOCKED`
+- Fill realism status: `BLOCK`
+- Selected candidate: `VOL_TOP25_SKIP`
+- Next-open return/DD: `969.6843%` / `-32.219%`
+- Promotion eligible: `False`
+- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
