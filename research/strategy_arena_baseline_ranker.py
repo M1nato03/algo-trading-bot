@@ -30,6 +30,11 @@ SYMBOL_COST_SUMMARY = REPORTS / "execution_cost_ledger" / "symbol_level_child_or
 FINAL_LOCK = REPORTS / "governance" / "v0_8_final_shadow_governance_lock.csv"
 EXEC_COST_RECERT = REPORTS / "governance" / "v0_8_execution_cost_blocker_recertification_summary.csv"
 HMM_RECERT = REPORTS / "governance" / "v0_8_hmm_snapshot_retrain_recertification_summary.csv"
+PRICE_ACTION_DIR = ARENA / "price_action_breakout_52w"
+PRICE_ACTION_ARENA_ROW = PRICE_ACTION_DIR / "price_action_52w_arena_candidate_row.csv"
+PRICE_ACTION_PERFORMANCE = PRICE_ACTION_DIR / "price_action_52w_performance_summary.csv"
+PRICE_ACTION_READINESS = PRICE_ACTION_DIR / "price_action_52w_adapter_readiness.csv"
+PRICE_ACTION_COST_SUMMARY = PRICE_ACTION_DIR / "price_action_52w_cost_summary.csv"
 
 INPUT_AUDIT_OUT = ARENA / "strategy_arena_baseline_ranker_input_audit.csv"
 SCORING_CONTRACT_OUT = ARENA / "strategy_arena_baseline_scoring_contract.csv"
@@ -106,6 +111,35 @@ def v08_cost_metrics(strategy_id: str, scenario: str) -> Dict[str, Any]:
     return rows.iloc[0].to_dict()
 
 
+def price_action_row() -> Dict[str, Any]:
+    arena = read_df(PRICE_ACTION_ARENA_ROW)
+    perf = read_df(PRICE_ACTION_PERFORMANCE)
+    ready = read_df(PRICE_ACTION_READINESS)
+    if arena.empty:
+        return {}
+    row = arena.iloc[0].to_dict()
+    perf_row = perf.iloc[0].to_dict() if not perf.empty else {}
+    ready_row = ready.iloc[0].to_dict() if not ready.empty else {}
+    leakage_ok = str(ready_row.get("leakage_check_status", perf_row.get("leakage_check_status", ""))).upper() == "PASS"
+    rank_ready = bool_text(ready_row.get("arena_rank_eligible", row.get("arena_rank_eligible", False)))
+    row.update(
+        {
+            "strategy_id": "PRICE_ACTION_BREAKOUT_52W",
+            "source_variant": perf_row.get("source_variant", "BREAKOUT_52W_FIXED_CONFIG_514"),
+            "gross_return_pct": to_float(row.get("gross_return_pct")),
+            "cost_proof_status": perf_row.get("cost_proof_level", "SYMBOL_LEVEL_PROOF_AVAILABLE"),
+            "governance_status": "RESEARCH_ONLY_ARENA_RANK_ELIGIBLE" if leakage_ok and rank_ready else "RESEARCH_ONLY_NEEDS_REVIEW",
+            "leakage_check_status": "PASS" if leakage_ok else str(ready_row.get("leakage_check_status", "UNKNOWN")),
+            "arena_rank_eligible": bool(leakage_ok and rank_ready),
+            "caveat": (
+                "Price Action 52W rebuilt from snapshot fixed rules; prior ledger lacked entry/exit prices; "
+                "SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD; promotion disabled."
+            ),
+        }
+    )
+    return row
+
+
 def apply_net_metrics(row: Dict[str, Any]) -> Dict[str, Any]:
     strategy_id = str(row.get("strategy_id", ""))
     out = dict(row)
@@ -136,6 +170,10 @@ def apply_net_metrics(row: Dict[str, Any]) -> Dict[str, Any]:
 def tier_for_candidate(strategy_id: str, baseline: Dict[str, Any], registry: Dict[str, Dict[str, Any]]) -> str:
     status = str(registry.get(strategy_id, {}).get("candidate_status", ""))
     governance = str(baseline.get("governance_status", registry.get(strategy_id, {}).get("current_governance_label", "")))
+    if strategy_id == "PRICE_ACTION_BREAKOUT_52W":
+        if bool_text(baseline.get("arena_rank_eligible", False)) and str(baseline.get("leakage_check_status", "")).upper() == "PASS":
+            return "TIER_1_RESEARCH_BASELINE_COMPARABLE"
+        return "TIER_4_NEEDS_ADAPTER"
     if strategy_id in {"V0_8_SIMPLE_CORE", "V0_8_CORE_PLUS_LOWVOL_5"}:
         return "TIER_1_RESEARCH_BASELINE_COMPARABLE"
     if strategy_id in {"NIFTY_BUY_HOLD", "GOLD_BUY_HOLD", "OLD_POOL_A_CERTIFIED_REFERENCE", "OLD_POOL_A_CERTIFIED_FULL_SPAN_ARCHIVE"}:
@@ -150,7 +188,11 @@ def tier_for_candidate(strategy_id: str, baseline: Dict[str, Any], registry: Dic
 
 
 def research_rank_eligible(tier: str, strategy_id: str) -> bool:
-    return tier == "TIER_1_RESEARCH_BASELINE_COMPARABLE" and strategy_id in {"V0_8_SIMPLE_CORE", "V0_8_CORE_PLUS_LOWVOL_5"}
+    return tier == "TIER_1_RESEARCH_BASELINE_COMPARABLE" and strategy_id in {
+        "V0_8_SIMPLE_CORE",
+        "V0_8_CORE_PLUS_LOWVOL_5",
+        "PRICE_ACTION_BREAKOUT_52W",
+    }
 
 
 def reason_not_eligible(tier: str, strategy_id: str, caveat: str) -> str:
@@ -173,27 +215,41 @@ def return_drawdown_score(return_pct: Any, max_dd_pct: Any) -> float:
     return round(ret / dd, 4)
 
 
+def sanity_watch_flag(net_return: Any, max_dd_pct: Any, score: Any) -> str:
+    net = to_float(net_return)
+    dd = to_float(max_dd_pct)
+    rd_score = to_float(score)
+    if (np.isfinite(net) and net > 500.0) or (np.isfinite(dd) and dd < -35.0) or (np.isfinite(rd_score) and rd_score > 20.0):
+        return "SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD"
+    return ""
+
+
 def input_audit_rows() -> List[Dict[str, Any]]:
     registry = read_df(CANDIDATE_REGISTRY)
     baselines = read_df(BASELINE_CANDIDATES)
     costs = read_df(COST_MAPPING)
+    pa_row = price_action_row()
     rows: List[Dict[str, Any]] = []
     ids = sorted(set(registry.get("strategy_id", pd.Series(dtype=str)).astype(str)).union(
         set(baselines.get("strategy_id", pd.Series(dtype=str)).astype(str))
     ))
+    if pa_row:
+        ids = sorted(set(ids).union({"PRICE_ACTION_BREAKOUT_52W"}))
     for strategy_id in ids:
         reg = registry[registry["strategy_id"].astype(str) == strategy_id] if not registry.empty else pd.DataFrame()
         base = baselines[baselines["strategy_id"].astype(str) == strategy_id] if not baselines.empty else pd.DataFrame()
         cost = costs[costs["strategy_id"].astype(str) == strategy_id] if not costs.empty else pd.DataFrame()
         base_row = base.iloc[0].to_dict() if not base.empty else {}
+        if strategy_id == "PRICE_ACTION_BREAKOUT_52W" and pa_row:
+            base_row = pa_row
         reg_row = reg.iloc[0].to_dict() if not reg.empty else {}
         cost_row = cost.iloc[0].to_dict() if not cost.empty else {}
         rows.append(
             {
                 "strategy_id": strategy_id,
-                "source_available": not reg.empty or not base.empty,
+                "source_available": not reg.empty or not base.empty or (strategy_id == "PRICE_ACTION_BREAKOUT_52W" and bool(pa_row)),
                 "gross_metrics_available": metric_available(base_row.get("gross_return_pct")),
-                "net_cost_metrics_available": bool(v08_cost_metrics(strategy_id, "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")),
+                "net_cost_metrics_available": bool(v08_cost_metrics(strategy_id, "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")) or metric_available(base_row.get("net_return_fees_slippage_pct")),
                 "max_drawdown_available": metric_available(base_row.get("max_drawdown")),
                 "governance_label_available": bool(base_row.get("governance_status") or reg_row.get("current_governance_label")),
                 "child_order_cost_proof_status": cost_row.get("cost_proof_status", base_row.get("cost_proof_status", "UNKNOWN")),
@@ -254,6 +310,10 @@ def build_rankings() -> List[Dict[str, Any]]:
         max_dd = item.get("net_max_drawdown_fees_slippage_pct") if np.isfinite(to_float(item.get("net_max_drawdown_fees_slippage_pct"))) else item.get("max_drawdown")
         score = return_drawdown_score(ranking_return, max_dd)
         cost_proof = costs.get(sid, {}).get("cost_proof_status", item.get("cost_proof_status", "UNKNOWN"))
+        flag = sanity_watch_flag(ranking_return, max_dd, score)
+        caveat = str(item.get("caveat", ""))
+        if flag and flag not in caveat:
+            caveat = (caveat + "; " if caveat else "") + flag
         rows.append(
             {
                 "arena_rank": "",
@@ -270,8 +330,47 @@ def build_rankings() -> List[Dict[str, Any]]:
                 "governance_status": item.get("governance_status", registry.get(sid, {}).get("current_governance_label", "")),
                 "ranking_eligible": rank_eligible,
                 "promotion_eligible": False,
+                "sanity_watch_flag": flag,
                 "reason_if_not_eligible": reason_not_eligible(tier, sid, str(item.get("caveat", ""))),
-                "caveat": item.get("caveat", ""),
+                "caveat": caveat,
+            }
+        )
+
+    pa = price_action_row()
+    if pa:
+        sid = "PRICE_ACTION_BREAKOUT_52W"
+        baseline_ids.add(sid)
+        tier = tier_for_candidate(sid, pa, registry)
+        rank_eligible = research_rank_eligible(tier, sid)
+        gross = to_float(pa.get("gross_return_pct"))
+        fees_only = to_float(pa.get("net_return_fees_only_pct"))
+        net_slip = to_float(pa.get("net_return_fees_slippage_pct"))
+        max_dd = pa.get("max_drawdown")
+        ranking_return = net_slip if np.isfinite(net_slip) else gross
+        score = return_drawdown_score(ranking_return, max_dd)
+        flag = sanity_watch_flag(ranking_return, max_dd, score)
+        caveat = str(pa.get("caveat", ""))
+        if flag and flag not in caveat:
+            caveat = (caveat + "; " if caveat else "") + flag
+        rows.append(
+            {
+                "arena_rank": "",
+                "strategy_id": sid,
+                "tier": tier,
+                "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
+                "net_return_fees_only_pct": round(fees_only, 4) if np.isfinite(fees_only) else np.nan,
+                "net_return_fees_slippage_pct": round(net_slip, 4) if np.isfinite(net_slip) else np.nan,
+                "cagr_pct": round(to_float(pa.get("CAGR")), 4) if np.isfinite(to_float(pa.get("CAGR"))) else np.nan,
+                "max_drawdown_pct": round(to_float(max_dd), 4) if np.isfinite(to_float(max_dd)) else np.nan,
+                "return_drawdown_score": score,
+                "cost_drag_pct": round(to_float(pa.get("cost_drag_pct")), 4) if np.isfinite(to_float(pa.get("cost_drag_pct"))) else np.nan,
+                "cost_proof_level": normalize_cost_proof(pa.get("cost_proof_status", "SYMBOL_LEVEL_PROOF_AVAILABLE")),
+                "governance_status": pa.get("governance_status", "RESEARCH_ONLY_ARENA_RANK_ELIGIBLE"),
+                "ranking_eligible": rank_eligible,
+                "promotion_eligible": False,
+                "sanity_watch_flag": flag,
+                "reason_if_not_eligible": reason_not_eligible(tier, sid, caveat),
+                "caveat": caveat,
             }
         )
 
@@ -302,6 +401,7 @@ def build_rankings() -> List[Dict[str, Any]]:
                 "governance_status": reg.get("current_governance_label", ""),
                 "ranking_eligible": False,
                 "promotion_eligible": False,
+                "sanity_watch_flag": "",
                 "reason_if_not_eligible": reason_not_eligible(tier, sid, caveat),
                 "caveat": caveat,
             }
@@ -344,6 +444,20 @@ def normalize_cost_proof(status: Any) -> str:
 def caveat_rows() -> List[Dict[str, Any]]:
     return [
         {
+            "caveat_id": "PRICE_ACTION_52W_SNAPSHOT_REBUILT_FIXED_RULES",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
+            "severity": "RESEARCH_RANKING_CAVEAT",
+            "description": "Price Action 52W was rebuilt from validated snapshot OHLCV because the prior ledger lacked entry/exit prices.",
+            "ranking_effect": "Allowed as research-comparable after leakage PASS and child-order cost application; promotion disabled.",
+        },
+        {
+            "caveat_id": "SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
+            "severity": "SANITY_WATCH",
+            "description": "Large 2020+ net return and deep drawdown require independent OOS/walk-forward validation before any promotion discussion.",
+            "ranking_effect": "Can rank as research candidate but cannot be promoted or treated as production-ready.",
+        },
+        {
             "caveat_id": "V0_8_COMPONENT_LEVEL_DERIVED_ORDERS",
             "affected_candidates": "V0_8_SIMPLE_CORE;V0_8_CORE_PLUS_LOWVOL_5",
             "severity": "RANKING_CAVEAT",
@@ -373,9 +487,9 @@ def caveat_rows() -> List[Dict[str, Any]]:
         },
         {
             "caveat_id": "PRICE_ACTION_SUPERTREND_NEED_ADAPTER",
-            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W;SUPER_TREND_RESEARCH",
+            "affected_candidates": "SUPER_TREND_RESEARCH",
             "severity": "NEEDS_ADAPTER",
-            "description": "Older research labs need universal child-order ledger adapters before fair arena ranking.",
+            "description": "Supertrend still needs a universal child-order ledger adapter before fair arena ranking.",
             "ranking_effect": "Tier 4 adapter-needed.",
         },
         {
@@ -393,11 +507,18 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     blocked = sum(1 for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE")
     adapter = sum(1 for row in rankings if row.get("tier") == "TIER_4_NEEDS_ADAPTER")
     missing = sum(1 for row in rankings if row.get("tier") == "TIER_5_MISSING_REPORTS")
+    pa_rows = [row for row in rankings if row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W"]
+    top_rows = [row for row in rankings if bool_text(row.get("ranking_eligible")) and row.get("arena_rank") == 1]
+    sanity_count = sum(1 for row in rankings if row.get("sanity_watch_flag"))
     return [
         {
             "baseline_ranker_created": True,
             "research_ranking_enabled": eligible > 0,
             "promotion_ranking_enabled": False,
+            "price_action_52w_loaded": bool(pa_rows),
+            "price_action_52w_rank_eligible": bool(pa_rows and bool_text(pa_rows[0].get("ranking_eligible"))),
+            "top_ranked_research_candidate": top_rows[0].get("strategy_id", "") if top_rows else "",
+            "sanity_watch_candidate_count": sanity_count,
             "eligible_research_candidate_count": eligible,
             "blocked_candidate_count": blocked,
             "needs_adapter_count": adapter,
@@ -405,7 +526,7 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "v0_8_final_label": first_row(FINAL_LOCK).get("final_label", "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"),
             "execution_cost_blocker_status": first_row(EXEC_COST_RECERT).get("final_execution_cost_blocker_status", ""),
             "hmm_status": first_row(HMM_RECERT).get("recommended_hmm_label", ""),
-            "exact_next_task": "BUILD_STRATEGY_ADAPTER_PRICE_ACTION",
+            "exact_next_task": "BUILD_PRICE_ACTION_52W_OOS_WALK_FORWARD_VALIDATION" if sanity_count else "BUILD_STRATEGY_ADAPTER_SUPERTREND",
             "hard_warning": HARD_WARNING,
             "generated_at": datetime.now().replace(microsecond=0).isoformat(),
         }
@@ -428,6 +549,7 @@ def build_report(readiness: Dict[str, Any], rankings: List[Dict[str, Any]], cave
     top = [row for row in rankings if bool_text(row.get("ranking_eligible"))]
     needs_adapters = [row for row in rankings if row.get("tier") in {"TIER_4_NEEDS_ADAPTER", "TIER_5_MISSING_REPORTS"}]
     blocked = [row for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE"]
+    sanity = [row for row in rankings if row.get("sanity_watch_flag")]
     return f"""# Strategy Arena Baseline Ranker
 
 Research-only Strategy Arena ranking task. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
@@ -436,6 +558,10 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Baseline ranker created: `{readiness['baseline_ranker_created']}`
 - Research ranking enabled: `{readiness['research_ranking_enabled']}`
 - Promotion ranking enabled: `False`
+- Price Action 52W loaded: `{readiness['price_action_52w_loaded']}`
+- Price Action 52W rank eligible: `{readiness['price_action_52w_rank_eligible']}`
+- Top ranked research candidate: `{readiness['top_ranked_research_candidate']}`
+- Sanity-watch candidate count: `{readiness['sanity_watch_candidate_count']}`
 - Eligible research candidate count: `{readiness['eligible_research_candidate_count']}`
 - Blocked candidate count: `{readiness['blocked_candidate_count']}`
 - Needs adapter count: `{readiness['needs_adapter_count']}`
@@ -443,7 +569,10 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Exact next task: `{readiness['exact_next_task']}`
 
 ## Top Research-Comparable Baselines
-{markdown_table(top, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'cost_proof_level', 'promotion_eligible', 'caveat'])}
+{markdown_table(top, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'cost_proof_level', 'promotion_eligible', 'sanity_watch_flag', 'caveat'])}
+
+## Sanity-Watch Warning
+{markdown_table(sanity, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'max_drawdown_pct', 'return_drawdown_score', 'sanity_watch_flag', 'caveat'])}
 
 ## Why Ranking Is Caveat-Aware
 The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`. Governance-blocked modules, reference-only baselines, benchmark-only rows, and adapter-needed research labs are separated into tiers and cannot win over research-comparable baselines.
@@ -460,7 +589,7 @@ Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A i
 ## Caveat Ledger
 {markdown_table(caveats, ['caveat_id', 'affected_candidates', 'severity', 'description', 'ranking_effect'])}
 
-## Recommended Next Adapter
+## Recommended Next Task
 `{readiness['exact_next_task']}`
 
 ## Hard Warning
