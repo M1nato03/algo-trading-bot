@@ -10,32 +10,34 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Price Action 52W rank eligible: `True`
 - Delayed-close Price Action loaded: `True`
 - Delayed-close Price Action rank eligible: `True`
+- Post-sizing Price Action loaded: `True`
+- Post-sizing Price Action rank eligible: `True`
 - Top ranked research candidate: `PRICE_ACTION_BREAKOUT_52W`
-- Top ranked final label: `PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE`
+- Top ranked final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
 - Sanity-watch candidate count: `1`
 - Eligible research candidate count: `3`
 - Blocked candidate count: `2`
 - WATCH candidate count: `2`
 - Needs adapter count: `1`
 - Missing report count: `1`
-- Exact next task: `BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY`
+- Exact next task: `BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
 
 ## Top Research-Comparable Baselines
-| arena_rank | strategy_id | primary_variant | primary_fill_scenario | final_label | net_return_fees_slippage_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | caveat_aware_research_score | governance_status | promotion_eligible | caveat |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PRICE_ACTION_BREAKOUT_52W | VOL_TOP25_SKIP | NEXT_CLOSE_DELAYED | PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE | 1004.338 | 45.2298 | -30.6668 | 32.75 | 29.475 | RESEARCH_ONLY_SHADOW_CHAMPION_WATCH | False | OOS_WATCH; WALK_FORWARD_WATCH; CONCENTRATION_WATCH; STRESS_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
-| 2 | V0_8_CORE_PLUS_LOWVOL_5 | V0_8_CORE_PLUS_LOWVOL_5 |  |  | 280.0632 | 29.0192 | -27.1707 | 10.3075 | 10.3075 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only with Low-Vol PIT blocker caveat. |
-| 3 | V0_8_SIMPLE_CORE | V0_8_SIMPLE_CORE |  |  | 271.719 | 28.4738 | -27.1612 | 10.0039 | 10.0039 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only component-derived baseline. |
+| arena_rank | strategy_id | primary_variant | primary_fill_scenario | primary_sizing_variant | final_label | net_return_fees_slippage_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | caveat_aware_research_score | governance_status | promotion_eligible | caveat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | PRICE_ACTION_BREAKOUT_52W | VOL_TOP25_SKIP | NEXT_CLOSE_DELAYED | D_NIFTY_HALF_BELOW200 | PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH | 975.1628 | 44.627 | -30.4032 | 32.0743 | 28.8669 | RESEARCH_ONLY_SHADOW_CHAMPION_WATCH | False | OOS_WATCH; WALK_FORWARD_PASS; STRESS_PASS; CONCENTRATION_WATCH; DRAWDOWN_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; PIT_CORPORATE_ACTION_EVIDENCE_PENDING; LIVE_EXECUTION_PROOF_MISSING; POSITION_SIZING_GOVERNANCE_IMPROVED; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
+| 2 | V0_8_CORE_PLUS_LOWVOL_5 | V0_8_CORE_PLUS_LOWVOL_5 |  |  |  | 280.0632 | 29.0192 | -27.1707 | 10.3075 | 10.3075 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only with Low-Vol PIT blocker caveat. |
+| 3 | V0_8_SIMPLE_CORE | V0_8_SIMPLE_CORE |  |  |  | 271.719 | 28.4738 | -27.1612 | 10.0039 | 10.0039 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only component-derived baseline. |
 
-## Why Delayed-Close Price Action Is Primary
-`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED` is loaded from the focused delayed-close validation because `arena_rank_eligible=True`, leakage is `PASS`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `1004.3380%`, CAGR is `45.2298%`, max drawdown is `-30.6668%`, and missing fills are `0`.
+## Why Post-Sizing Price Action Replaced Raw Delayed Close
+`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200` is loaded from the post-sizing recertification because `arena_rank_eligible=True`, `shadow_champion_candidate=True`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `975.1628%`, CAGR is `44.627%`, and max drawdown is `-30.4032%`.
 
-The candidate remains a WATCH-grade shadow research candidate. The caveat-aware score applies a transparent 10% WATCH penalty to return/drawdown; it does not grant promotion authority.
+The sized candidate preserves about `97.10%` of the raw delayed-close return, modestly improves drawdown, and upgrades walk-forward and stress evidence to `PASS`. It remains WATCH-grade because OOS, concentration, drawdown, inherited worse-of-open/close fill risk, and PIT/corporate-action evidence are unresolved. The caveat-aware score retains a transparent 10% WATCH penalty and grants no promotion authority.
 
 ## Sanity-Watch Warning
 | arena_rank | strategy_id | net_return_fees_slippage_pct | max_drawdown_pct | return_drawdown_score | sanity_watch_flag | caveat |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PRICE_ACTION_BREAKOUT_52W | 1004.338 | -30.6668 | 32.75 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | OOS_WATCH; WALK_FORWARD_WATCH; CONCENTRATION_WATCH; STRESS_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
+| 1 | PRICE_ACTION_BREAKOUT_52W | 975.1628 | -30.4032 | 32.0743 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | OOS_WATCH; WALK_FORWARD_PASS; STRESS_PASS; CONCENTRATION_WATCH; DRAWDOWN_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; PIT_CORPORATE_ACTION_EVIDENCE_PENDING; LIVE_EXECUTION_PROOF_MISSING; POSITION_SIZING_GOVERNANCE_IMPROVED; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
 
 ## Why Ranking Is Caveat-Aware
 The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`. Governance-blocked modules, reference-only baselines, benchmark-only rows, and adapter-needed research labs are separated into tiers and cannot win over research-comparable baselines.
@@ -43,7 +45,7 @@ The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`
 ## Why No Candidate Is Promotion-Ready
 Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A is a certified archive reference, Pool B remains WATCH/governance blocked, Low-Vol has PIT blockers, and older research labs need universal child-order adapters.
 
-Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCENTRATION_WATCH`, `STRESS_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
+Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `POSITION_SIZING_GOVERNANCE_IMPROVED`. It retains `OOS_WATCH`, `CONCENTRATION_WATCH`, `DRAWDOWN_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `PIT_CORPORATE_ACTION_EVIDENCE_PENDING`, `LIVE_EXECUTION_PROOF_MISSING`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
 
 ## Blocked Candidates
 | strategy_id | tier | governance_status | reason_if_not_eligible | caveat |
@@ -60,11 +62,15 @@ Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCEN
 ## Caveat Ledger
 | caveat_id | affected_candidates | severity | description | ranking_effect |
 | --- | --- | --- | --- | --- |
-| OOS_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Recent OOS windows include weak/blocked years despite strong full-sample performance. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
-| WALK_FORWARD_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Fixed-rule walk-forward windows weaken materially in 2025-2026. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
-| CONCENTRATION_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Candidate remains exposed to winner and period concentration. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
-| STRESS_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Robustness stress results remain WATCH rather than promotion-grade. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
-| WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Worse-of-open/close drawdown reaches approximately -38.62%. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| OOS_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Recent OOS windows remain weak despite strong full-sample performance. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| WALK_FORWARD_PASS | PRICE_ACTION_BREAKOUT_52W | PASS_EVIDENCE | Post-sizing fixed-rule walk-forward status improved to PASS. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| STRESS_PASS | PRICE_ACTION_BREAKOUT_52W | PASS_EVIDENCE | Post-sizing stress status improved to PASS. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| CONCENTRATION_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Top-five positive-P&L concentration remains approximately 57.01%. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| DRAWDOWN_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Post-sizing max drawdown remains approximately -30.40%. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Inherited worse-of-open/close drawdown reaches approximately -38.62%; not rerun under sizing. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| PIT_CORPORATE_ACTION_EVIDENCE_PENDING | PRICE_ACTION_BREAKOUT_52W | WATCH | PIT and corporate-action evidence remains below promotion grade. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| LIVE_EXECUTION_PROOF_MISSING | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Research child-order proof is not live execution proof. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| POSITION_SIZING_GOVERNANCE_IMPROVED | PRICE_ACTION_BREAKOUT_52W | PASS_EVIDENCE | NIFTY SMA200 half-size preserves about 97.10% of return and improves WF/stress posture. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | NOT_PROMOTION_READY | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Validated as a research shadow candidate only. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | NO_TINY_PAPER | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Tiny-paper permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | NO_LIVE_ROUTING | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Live-router permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
@@ -78,17 +84,9 @@ Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCEN
 | MEAN_REVERSION_MISSING_REPORTS | MEAN_REVERSION_RESEARCH | MISSING_REPORTS | No confirmed mean-reversion report/script evidence found in the current arena interface. | Tier 5 missing reports. |
 
 ## Recommended Next Task
-`BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY`
+`BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
 
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-18T16:41:15
-
-## Post-Sizing Arena Recertification
-- Main shadow candidate: `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200`
-- Return / max DD: `975.1628%` / `-30.4032%`
-- OOS / WF / stress / concentration: `WATCH / PASS / PASS / WATCH`
-- Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
-- Promotion, tiny paper, production, and live routing remain blocked.
-- Next task: `UPDATE_ARENA_RANKER_WITH_POST_SIZING_PRICE_ACTION`
+Generated: 2026-06-18T18:37:59

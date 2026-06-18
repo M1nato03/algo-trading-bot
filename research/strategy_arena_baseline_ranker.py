@@ -41,6 +41,13 @@ PRICE_ACTION_DELAYED_PERFORMANCE = PRICE_ACTION_DELAYED_DIR / "price_action_52w_
 PRICE_ACTION_DELAYED_OOS = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_oos_performance.csv"
 PRICE_ACTION_DELAYED_WALKFORWARD = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_walkforward_performance.csv"
 PRICE_ACTION_DELAYED_STRESS = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_stress_summary.csv"
+PRICE_ACTION_POST_SIZING_DIR = ARENA / "price_action_breakout_52w_post_sizing_recertification"
+PRICE_ACTION_POST_SIZING_SUMMARY = PRICE_ACTION_POST_SIZING_DIR / "price_action_52w_post_sizing_recertification_summary.csv"
+PRICE_ACTION_POST_SIZING_STATUS = PRICE_ACTION_POST_SIZING_DIR / "price_action_52w_post_sizing_candidate_status.csv"
+PRICE_ACTION_POST_SIZING_BLOCKERS = PRICE_ACTION_POST_SIZING_DIR / "price_action_52w_post_sizing_blocker_ledger.csv"
+PRICE_ACTION_SIZING_DIR = ARENA / "price_action_breakout_52w_position_sizing"
+PRICE_ACTION_SIZING_READINESS = PRICE_ACTION_SIZING_DIR / "price_action_52w_position_sizing_readiness.csv"
+PRICE_ACTION_SIZING_CHAMPIONS = PRICE_ACTION_SIZING_DIR / "price_action_52w_position_sizing_champion_candidates.csv"
 
 INPUT_AUDIT_OUT = ARENA / "strategy_arena_baseline_ranker_input_audit.csv"
 SCORING_CONTRACT_OUT = ARENA / "strategy_arena_baseline_scoring_contract.csv"
@@ -118,6 +125,73 @@ def v08_cost_metrics(strategy_id: str, scenario: str) -> Dict[str, Any]:
 
 
 def price_action_row() -> Dict[str, Any]:
+    post_summary = read_df(PRICE_ACTION_POST_SIZING_SUMMARY)
+    post_status = read_df(PRICE_ACTION_POST_SIZING_STATUS)
+    sizing_champions = read_df(PRICE_ACTION_SIZING_CHAMPIONS)
+    if not post_summary.empty and not post_status.empty:
+        summary_row = post_summary.iloc[0].to_dict()
+        status_row = post_status.iloc[0].to_dict()
+        selected_sizing = str(status_row.get("selected_sizing_variant", ""))
+        champion = (
+            sizing_champions[sizing_champions["variant_id"].astype(str) == selected_sizing]
+            if not sizing_champions.empty and "variant_id" in sizing_champions.columns
+            else pd.DataFrame()
+        )
+        champion_row = champion.iloc[0].to_dict() if not champion.empty else {}
+        rank_ready = bool_text(status_row.get("arena_rank_eligible", False))
+        shadow_champion = bool_text(status_row.get("shadow_champion_candidate", False))
+        promotion_blocked = not bool_text(status_row.get("promotion_eligible", True))
+        identity_ok = (
+            str(status_row.get("strategy_id", "")) == "PRICE_ACTION_BREAKOUT_52W"
+            and str(status_row.get("selected_variant", "")) == "VOL_TOP25_SKIP"
+            and str(status_row.get("selected_fill_scenario", "")) == "NEXT_CLOSE_DELAYED"
+            and selected_sizing == "D_NIFTY_HALF_BELOW200"
+        )
+        if rank_ready and shadow_champion and promotion_blocked and identity_ok and not champion.empty:
+            caveats = [
+                "OOS_WATCH",
+                "WALK_FORWARD_PASS",
+                "STRESS_PASS",
+                "CONCENTRATION_WATCH",
+                "DRAWDOWN_WATCH",
+                "WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH",
+                "PIT_CORPORATE_ACTION_EVIDENCE_PENDING",
+                "LIVE_EXECUTION_PROOF_MISSING",
+                "POSITION_SIZING_GOVERNANCE_IMPROVED",
+                "NOT_PROMOTION_READY",
+                "NO_TINY_PAPER",
+                "NO_LIVE_ROUTING",
+            ]
+            return {
+                "strategy_id": "PRICE_ACTION_BREAKOUT_52W",
+                "source_variant": status_row.get("selected_variant", "VOL_TOP25_SKIP"),
+                "primary_variant": status_row.get("selected_variant", "VOL_TOP25_SKIP"),
+                "primary_fill_scenario": status_row.get("selected_fill_scenario", "NEXT_CLOSE_DELAYED"),
+                "primary_sizing_variant": selected_sizing,
+                "gross_return_pct": to_float(champion_row.get("gross_return_pct")),
+                "net_return_fees_only_pct": to_float(champion_row.get("net_return_fees_only_pct")),
+                "net_return_fees_slippage_pct": to_float(status_row.get("net_return_fees_slippage_pct")),
+                "CAGR": to_float(champion_row.get("CAGR")),
+                "max_drawdown": to_float(status_row.get("max_drawdown_pct")),
+                "cost_drag_pct": to_float(champion_row.get("cost_drag_pct")),
+                "trade_count": int(to_float(champion_row.get("trade_count")))
+                if np.isfinite(to_float(champion_row.get("trade_count")))
+                else "",
+                "cost_proof_status": "SYMBOL_LEVEL_PROOF_AVAILABLE",
+                "governance_status": "RESEARCH_ONLY_SHADOW_CHAMPION_WATCH",
+                "final_label": status_row.get("final_label", summary_row.get("final_label", "")),
+                "leakage_check_status": "PASS",
+                "arena_rank_eligible": True,
+                "promotion_eligible": False,
+                "tiny_paper_allowed": False,
+                "production_allowed": False,
+                "live_router_allowed": False,
+                "watch_caveats": "|".join(caveats),
+                "caveat": "; ".join(caveats),
+                "delayed_close_loaded": True,
+                "post_sizing_loaded": True,
+            }
+
     delayed_ready = read_df(PRICE_ACTION_DELAYED_READINESS)
     delayed_perf = read_df(PRICE_ACTION_DELAYED_PERFORMANCE)
     if not delayed_ready.empty and not delayed_perf.empty:
@@ -143,6 +217,7 @@ def price_action_row() -> Dict[str, Any]:
                 "source_variant": perf_row.get("variant_id", "VOL_TOP25_SKIP"),
                 "primary_variant": perf_row.get("variant_id", "VOL_TOP25_SKIP"),
                 "primary_fill_scenario": "NEXT_CLOSE_DELAYED",
+                "primary_sizing_variant": "",
                 "gross_return_pct": to_float(perf_row.get("gross_return_pct")),
                 "net_return_fees_only_pct": to_float(perf_row.get("net_return_fees_only_pct")),
                 "net_return_fees_slippage_pct": to_float(perf_row.get("net_return_fees_slippage_pct")),
@@ -162,6 +237,7 @@ def price_action_row() -> Dict[str, Any]:
                 "watch_caveats": "|".join(caveats),
                 "caveat": "; ".join(caveats),
                 "delayed_close_loaded": True,
+                "post_sizing_loaded": False,
             }
 
     arena = read_df(PRICE_ACTION_ARENA_ROW)
@@ -185,8 +261,10 @@ def price_action_row() -> Dict[str, Any]:
             "arena_rank_eligible": bool(leakage_ok and rank_ready),
             "primary_variant": perf_row.get("source_variant", "BREAKOUT_52W_FIXED_CONFIG_514"),
             "primary_fill_scenario": "CLOSE_BASELINE",
+            "primary_sizing_variant": "",
             "final_label": "PRICE_ACTION_52W_LEGACY_ARENA_ROW",
             "delayed_close_loaded": False,
+            "post_sizing_loaded": False,
             "caveat": (
                 "Price Action 52W rebuilt from snapshot fixed rules; prior ledger lacked entry/exit prices; "
                 "SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD; promotion disabled."
@@ -308,12 +386,18 @@ def input_audit_rows() -> List[Dict[str, Any]]:
                 "net_cost_metrics_available": bool(v08_cost_metrics(strategy_id, "VERIFIED_FEES_PLUS_10BPS_SLIPPAGE")) or metric_available(base_row.get("net_return_fees_slippage_pct")),
                 "max_drawdown_available": metric_available(base_row.get("max_drawdown")),
                 "governance_label_available": bool(base_row.get("governance_status") or reg_row.get("current_governance_label")),
-                "child_order_cost_proof_status": cost_row.get("cost_proof_status", base_row.get("cost_proof_status", "UNKNOWN")),
+                "child_order_cost_proof_status": (
+                    base_row.get("cost_proof_status", "SYMBOL_LEVEL_PROOF_AVAILABLE")
+                    if strategy_id == "PRICE_ACTION_BREAKOUT_52W"
+                    else cost_row.get("cost_proof_status", base_row.get("cost_proof_status", "UNKNOWN"))
+                ),
                 "ranking_eligibility": bool_text(reg_row.get("arena_rank_eligible", False)) or bool_text(base_row.get("arena_rank_eligible", False)),
                 "primary_variant": base_row.get("primary_variant", base_row.get("source_variant", "")),
                 "primary_fill_scenario": base_row.get("primary_fill_scenario", ""),
+                "primary_sizing_variant": base_row.get("primary_sizing_variant", ""),
                 "final_label": base_row.get("final_label", ""),
                 "delayed_close_source_loaded": bool_text(base_row.get("delayed_close_loaded", False)),
+                "post_sizing_source_loaded": bool_text(base_row.get("post_sizing_loaded", False)),
                 "caveat": base_row.get("caveat", reg_row.get("reason_if_not_eligible", "")),
             }
         )
@@ -380,6 +464,7 @@ def build_rankings() -> List[Dict[str, Any]]:
             "tier": tier,
             "primary_variant": item.get("primary_variant", item.get("source_variant", "")),
             "primary_fill_scenario": item.get("primary_fill_scenario", ""),
+            "primary_sizing_variant": item.get("primary_sizing_variant", ""),
             "final_label": item.get("final_label", ""),
             "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
             "net_return_fees_only_pct": round(to_float(item.get("net_return_fees_only_pct")), 4)
@@ -431,6 +516,7 @@ def build_rankings() -> List[Dict[str, Any]]:
                 "tier": tier,
                 "primary_variant": "",
                 "primary_fill_scenario": "",
+                "primary_sizing_variant": "",
                 "final_label": "",
                 "gross_return_pct": np.nan,
                 "net_return_fees_only_pct": np.nan,
@@ -492,19 +578,23 @@ def caveat_rows() -> List[Dict[str, Any]]:
             {
                 "caveat_id": caveat_id,
                 "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
-                "severity": "WATCH" if "NO_" not in caveat_id and caveat_id != "NOT_PROMOTION_READY" else "BLOCKING_GOVERNANCE",
+                "severity": severity,
                 "description": description,
                 "ranking_effect": "Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled.",
             }
-            for caveat_id, description in [
-                ("OOS_WATCH", "Recent OOS windows include weak/blocked years despite strong full-sample performance."),
-                ("WALK_FORWARD_WATCH", "Fixed-rule walk-forward windows weaken materially in 2025-2026."),
-                ("CONCENTRATION_WATCH", "Candidate remains exposed to winner and period concentration."),
-                ("STRESS_WATCH", "Robustness stress results remain WATCH rather than promotion-grade."),
-                ("WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH", "Worse-of-open/close drawdown reaches approximately -38.62%."),
-                ("NOT_PROMOTION_READY", "Validated as a research shadow candidate only."),
-                ("NO_TINY_PAPER", "Tiny-paper permission is explicitly false."),
-                ("NO_LIVE_ROUTING", "Live-router permission is explicitly false."),
+            for caveat_id, severity, description in [
+                ("OOS_WATCH", "WATCH", "Recent OOS windows remain weak despite strong full-sample performance."),
+                ("WALK_FORWARD_PASS", "PASS_EVIDENCE", "Post-sizing fixed-rule walk-forward status improved to PASS."),
+                ("STRESS_PASS", "PASS_EVIDENCE", "Post-sizing stress status improved to PASS."),
+                ("CONCENTRATION_WATCH", "WATCH", "Top-five positive-P&L concentration remains approximately 57.01%."),
+                ("DRAWDOWN_WATCH", "WATCH", "Post-sizing max drawdown remains approximately -30.40%."),
+                ("WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH", "WATCH", "Inherited worse-of-open/close drawdown reaches approximately -38.62%; not rerun under sizing."),
+                ("PIT_CORPORATE_ACTION_EVIDENCE_PENDING", "WATCH", "PIT and corporate-action evidence remains below promotion grade."),
+                ("LIVE_EXECUTION_PROOF_MISSING", "BLOCKING_GOVERNANCE", "Research child-order proof is not live execution proof."),
+                ("POSITION_SIZING_GOVERNANCE_IMPROVED", "PASS_EVIDENCE", "NIFTY SMA200 half-size preserves about 97.10% of return and improves WF/stress posture."),
+                ("NOT_PROMOTION_READY", "BLOCKING_GOVERNANCE", "Validated as a research shadow candidate only."),
+                ("NO_TINY_PAPER", "BLOCKING_GOVERNANCE", "Tiny-paper permission is explicitly false."),
+                ("NO_LIVE_ROUTING", "BLOCKING_GOVERNANCE", "Live-router permission is explicitly false."),
             ]
         ],
         {
@@ -587,6 +677,14 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "delayed_close_price_action_rank_eligible": bool(
                 pa_rows and pa.get("primary_fill_scenario") == "NEXT_CLOSE_DELAYED" and bool_text(pa.get("ranking_eligible"))
             ),
+            "post_sizing_price_action_loaded": bool(
+                pa_rows and pa.get("primary_sizing_variant") == "D_NIFTY_HALF_BELOW200"
+            ),
+            "post_sizing_price_action_rank_eligible": bool(
+                pa_rows
+                and pa.get("primary_sizing_variant") == "D_NIFTY_HALF_BELOW200"
+                and bool_text(pa.get("ranking_eligible"))
+            ),
             "top_ranked_research_candidate": top_rows[0].get("strategy_id", "") if top_rows else "",
             "top_ranked_final_label": top_rows[0].get("final_label", "") if top_rows else "",
             "sanity_watch_candidate_count": sanity_count,
@@ -598,7 +696,7 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "v0_8_final_label": first_row(FINAL_LOCK).get("final_label", "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"),
             "execution_cost_blocker_status": first_row(EXEC_COST_RECERT).get("final_execution_cost_blocker_status", ""),
             "hmm_status": first_row(HMM_RECERT).get("recommended_hmm_label", ""),
-            "exact_next_task": "BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY",
+            "exact_next_task": "BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE",
             "hard_warning": HARD_WARNING,
             "generated_at": datetime.now().replace(microsecond=0).isoformat(),
         }
@@ -619,6 +717,7 @@ def markdown_table(rows: List[Dict[str, Any]], cols: List[str]) -> str:
 
 def build_report(readiness: Dict[str, Any], rankings: List[Dict[str, Any]], caveats: List[Dict[str, Any]]) -> str:
     top = [row for row in rankings if bool_text(row.get("ranking_eligible"))]
+    price_action = next((row for row in rankings if row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W"), {})
     needs_adapters = [row for row in rankings if row.get("tier") in {"TIER_4_NEEDS_ADAPTER", "TIER_5_MISSING_REPORTS"}]
     blocked = [row for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE"]
     sanity = [row for row in rankings if row.get("sanity_watch_flag")]
@@ -634,6 +733,8 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Price Action 52W rank eligible: `{readiness['price_action_52w_rank_eligible']}`
 - Delayed-close Price Action loaded: `{readiness['delayed_close_price_action_loaded']}`
 - Delayed-close Price Action rank eligible: `{readiness['delayed_close_price_action_rank_eligible']}`
+- Post-sizing Price Action loaded: `{readiness['post_sizing_price_action_loaded']}`
+- Post-sizing Price Action rank eligible: `{readiness['post_sizing_price_action_rank_eligible']}`
 - Top ranked research candidate: `{readiness['top_ranked_research_candidate']}`
 - Top ranked final label: `{readiness['top_ranked_final_label']}`
 - Sanity-watch candidate count: `{readiness['sanity_watch_candidate_count']}`
@@ -645,12 +746,12 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Exact next task: `{readiness['exact_next_task']}`
 
 ## Top Research-Comparable Baselines
-{markdown_table(top, ['arena_rank', 'strategy_id', 'primary_variant', 'primary_fill_scenario', 'final_label', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'caveat_aware_research_score', 'governance_status', 'promotion_eligible', 'caveat'])}
+{markdown_table(top, ['arena_rank', 'strategy_id', 'primary_variant', 'primary_fill_scenario', 'primary_sizing_variant', 'final_label', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'caveat_aware_research_score', 'governance_status', 'promotion_eligible', 'caveat'])}
 
-## Why Delayed-Close Price Action Is Primary
-`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED` is loaded from the focused delayed-close validation because `arena_rank_eligible=True`, leakage is `PASS`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `1004.3380%`, CAGR is `45.2298%`, max drawdown is `-30.6668%`, and missing fills are `0`.
+## Why Post-Sizing Price Action Replaced Raw Delayed Close
+`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200` is loaded from the post-sizing recertification because `arena_rank_eligible=True`, `shadow_champion_candidate=True`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `{price_action.get('net_return_fees_slippage_pct', '')}%`, CAGR is `{price_action.get('cagr_pct', '')}%`, and max drawdown is `{price_action.get('max_drawdown_pct', '')}%`.
 
-The candidate remains a WATCH-grade shadow research candidate. The caveat-aware score applies a transparent 10% WATCH penalty to return/drawdown; it does not grant promotion authority.
+The sized candidate preserves about `97.10%` of the raw delayed-close return, modestly improves drawdown, and upgrades walk-forward and stress evidence to `PASS`. It remains WATCH-grade because OOS, concentration, drawdown, inherited worse-of-open/close fill risk, and PIT/corporate-action evidence are unresolved. The caveat-aware score retains a transparent 10% WATCH penalty and grants no promotion authority.
 
 ## Sanity-Watch Warning
 {markdown_table(sanity, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'max_drawdown_pct', 'return_drawdown_score', 'sanity_watch_flag', 'caveat'])}
@@ -661,7 +762,7 @@ The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`
 ## Why No Candidate Is Promotion-Ready
 Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A is a certified archive reference, Pool B remains WATCH/governance blocked, Low-Vol has PIT blockers, and older research labs need universal child-order adapters.
 
-Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCENTRATION_WATCH`, `STRESS_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
+Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `POSITION_SIZING_GOVERNANCE_IMPROVED`. It retains `OOS_WATCH`, `CONCENTRATION_WATCH`, `DRAWDOWN_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `PIT_CORPORATE_ACTION_EVIDENCE_PENDING`, `LIVE_EXECUTION_PROOF_MISSING`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
 
 ## Blocked Candidates
 {markdown_table(blocked, ['strategy_id', 'tier', 'governance_status', 'reason_if_not_eligible', 'caveat'])}
@@ -680,6 +781,35 @@ Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCEN
 
 Generated: {readiness['generated_at']}
 """
+
+
+def update_reference_docs(readiness: Dict[str, Any], rankings: List[Dict[str, Any]]) -> None:
+    price_action = next((row for row in rankings if row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W"), {})
+    snippet = (
+        "\n\n## Arena Ranker Adoption\n"
+        f"- Arena rank: `{price_action.get('arena_rank', '')}`\n"
+        f"- Primary candidate: `PRICE_ACTION_BREAKOUT_52W / {price_action.get('primary_variant', '')} / "
+        f"{price_action.get('primary_fill_scenario', '')} / {price_action.get('primary_sizing_variant', '')}`\n"
+        f"- Net return / max DD: `{price_action.get('net_return_fees_slippage_pct', '')}%` / "
+        f"`{price_action.get('max_drawdown_pct', '')}%`\n"
+        f"- Final label: `{price_action.get('final_label', '')}`\n"
+        "- Walk-forward and stress: `PASS / PASS`; OOS, concentration, and drawdown remain `WATCH`.\n"
+        "- Promotion, tiny paper, production, and live routing remain blocked.\n"
+        f"- Next task: `{readiness['exact_next_task']}`\n"
+    )
+    for path in [
+        DOCS / "PRICE_ACTION_52W_POST_SIZING_RECERTIFICATION.md",
+        DOCS / "PRICE_ACTION_52W_POSITION_SIZING_STUDY.md",
+    ]:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        marker = "## Arena Ranker Adoption"
+        if marker in text:
+            text = text.split(marker)[0].rstrip() + snippet
+        else:
+            text = text.rstrip() + snippet
+        path.write_text(text.rstrip() + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -701,6 +831,7 @@ def main() -> None:
     report = build_report(readiness[0], rankings, caveats)
     REPORT_OUT.write_text(report, encoding="utf-8")
     DOC_OUT.write_text(report, encoding="utf-8")
+    update_reference_docs(readiness[0], rankings)
 
     for path in [
         INPUT_AUDIT_OUT,

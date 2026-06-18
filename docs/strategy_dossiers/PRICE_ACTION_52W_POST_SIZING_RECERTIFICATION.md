@@ -79,3 +79,12 @@ This is an Arena research-ranking decision only. Promotion, tiny paper, producti
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T18:23:52
+
+## Arena Ranker Adoption
+- Arena rank: `1`
+- Primary candidate: `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200`
+- Net return / max DD: `975.1628%` / `-30.4032%`
+- Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
+- Walk-forward and stress: `PASS / PASS`; OOS, concentration, and drawdown remain `WATCH`.
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
