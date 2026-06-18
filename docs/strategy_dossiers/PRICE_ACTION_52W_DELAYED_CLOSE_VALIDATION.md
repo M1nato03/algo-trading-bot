@@ -120,3 +120,11 @@ Delayed close becomes the main shadow research fill scenario only when OOS, walk
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T16:24:59
+
+## Post-Sizing Arena Recertification
+- Main shadow candidate: `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200`
+- Return / max DD: `975.1628%` / `-30.4032%`
+- OOS / WF / stress / concentration: `WATCH / PASS / PASS / WATCH`
+- Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `UPDATE_ARENA_RANKER_WITH_POST_SIZING_PRICE_ACTION`

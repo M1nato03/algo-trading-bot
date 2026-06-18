@@ -107,3 +107,11 @@ Generated: 2026-06-17T20:32:57
 - Promotion eligible: `False`
 - Main shadow-only reason: `Research-only candidate: worse-of open/close drawdown WATCH, PIT/corporate-action/live execution proof not promotion-grade.`
 - Next task: `UPDATE_ARENA_RANKER_WITH_RECERTIFIED_PRICE_ACTION`
+
+## Post-Sizing Arena Recertification
+- Main shadow candidate: `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200`
+- Return / max DD: `975.1628%` / `-30.4032%`
+- OOS / WF / stress / concentration: `WATCH / PASS / PASS / WATCH`
+- Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `UPDATE_ARENA_RANKER_WITH_POST_SIZING_PRICE_ACTION`
