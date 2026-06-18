@@ -99,3 +99,11 @@ Generated: 2026-06-17T20:32:57
 - Next-open return/DD: `969.6843%` / `-32.219%`
 - Promotion eligible: `False`
 - Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
+
+## Price Action 52W Arena Status Recertification
+- Final label: `PRICE_ACTION_52W_SHADOW_ARENA_CHAMPION_CANDIDATE_FILL_REALISM_WATCH`
+- Arena rank eligible: `True`
+- Shadow champion candidate: `True`
+- Promotion eligible: `False`
+- Main shadow-only reason: `Research-only candidate: worse-of open/close drawdown WATCH, PIT/corporate-action/live execution proof not promotion-grade.`
+- Next task: `UPDATE_ARENA_RANKER_WITH_RECERTIFIED_PRICE_ACTION`

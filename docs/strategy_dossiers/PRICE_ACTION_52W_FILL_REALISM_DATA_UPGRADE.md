@@ -196,3 +196,11 @@ Generated: 2026-06-18T02:11:24
 - Arena rank eligible after data upgrade: `True`
 - Promotion eligible: `False`
 - Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS`
+
+## Price Action 52W Arena Status Recertification
+- Final label: `PRICE_ACTION_52W_SHADOW_ARENA_CHAMPION_CANDIDATE_FILL_REALISM_WATCH`
+- Arena rank eligible: `True`
+- Shadow champion candidate: `True`
+- Promotion eligible: `False`
+- Main shadow-only reason: `Research-only candidate: worse-of open/close drawdown WATCH, PIT/corporate-action/live execution proof not promotion-grade.`
+- Next task: `UPDATE_ARENA_RANKER_WITH_RECERTIFIED_PRICE_ACTION`
