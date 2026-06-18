@@ -90,3 +90,11 @@ Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `P
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T18:37:59
+
+## Supertrend Adapter v2
+- Best standalone: `ST_7_3 / NEXT_CLOSE` at `187.7167%` net / `-8.6276%` DD
+- OOS / WF / stress / fill: `WATCH / WATCH / PASS / PASS`
+- Best role hypothesis: `EXIT_OVERLAY` (`PROMISING`)
+- Final label: `SUPERTREND_V2_STANDALONE_SHADOW_CANDIDATE`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`

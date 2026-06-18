@@ -115,3 +115,11 @@ Generated: 2026-06-17T20:32:57
 - Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
 - Promotion, tiny paper, production, and live routing remain blocked.
 - Next task: `UPDATE_ARENA_RANKER_WITH_POST_SIZING_PRICE_ACTION`
+
+## Supertrend Adapter v2
+- Best standalone: `ST_7_3 / NEXT_CLOSE` at `187.7167%` net / `-8.6276%` DD
+- OOS / WF / stress / fill: `WATCH / WATCH / PASS / PASS`
+- Best role hypothesis: `EXIT_OVERLAY` (`PROMISING`)
+- Final label: `SUPERTREND_V2_STANDALONE_SHADOW_CANDIDATE`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`
