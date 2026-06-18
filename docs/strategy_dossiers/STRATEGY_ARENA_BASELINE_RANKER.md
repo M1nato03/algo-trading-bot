@@ -8,31 +8,42 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Promotion ranking enabled: `False`
 - Price Action 52W loaded: `True`
 - Price Action 52W rank eligible: `True`
+- Delayed-close Price Action loaded: `True`
+- Delayed-close Price Action rank eligible: `True`
 - Top ranked research candidate: `PRICE_ACTION_BREAKOUT_52W`
+- Top ranked final label: `PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE`
 - Sanity-watch candidate count: `1`
 - Eligible research candidate count: `3`
 - Blocked candidate count: `2`
+- WATCH candidate count: `2`
 - Needs adapter count: `1`
 - Missing report count: `1`
-- Exact next task: `BUILD_PRICE_ACTION_52W_OOS_WALK_FORWARD_VALIDATION`
+- Exact next task: `BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY`
 
 ## Top Research-Comparable Baselines
-| arena_rank | strategy_id | net_return_fees_slippage_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | cost_proof_level | promotion_eligible | sanity_watch_flag | caveat |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PRICE_ACTION_BREAKOUT_52W | 988.1367 | 44.9425 | -37.9308 | 26.051 | SYMBOL_LEVEL_PROOF_AVAILABLE | False | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | Price Action 52W rebuilt from snapshot fixed rules; prior ledger lacked entry/exit prices; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD; promotion disabled. |
-| 2 | V0_8_CORE_PLUS_LOWVOL_5 | 280.0632 | 29.0192 | -27.1707 | 10.3075 | COMPONENT_LEVEL_DERIVED | False |  | V0.8 shadow-only with Low-Vol PIT blocker caveat. |
-| 3 | V0_8_SIMPLE_CORE | 271.719 | 28.4738 | -27.1612 | 10.0039 | COMPONENT_LEVEL_DERIVED | False |  | V0.8 shadow-only component-derived baseline. |
+| arena_rank | strategy_id | primary_variant | primary_fill_scenario | final_label | net_return_fees_slippage_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | caveat_aware_research_score | governance_status | promotion_eligible | caveat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | PRICE_ACTION_BREAKOUT_52W | VOL_TOP25_SKIP | NEXT_CLOSE_DELAYED | PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE | 1004.338 | 45.2298 | -30.6668 | 32.75 | 29.475 | RESEARCH_ONLY_SHADOW_CHAMPION_WATCH | False | OOS_WATCH; WALK_FORWARD_WATCH; CONCENTRATION_WATCH; STRESS_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
+| 2 | V0_8_CORE_PLUS_LOWVOL_5 | V0_8_CORE_PLUS_LOWVOL_5 |  |  | 280.0632 | 29.0192 | -27.1707 | 10.3075 | 10.3075 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only with Low-Vol PIT blocker caveat. |
+| 3 | V0_8_SIMPLE_CORE | V0_8_SIMPLE_CORE |  |  | 271.719 | 28.4738 | -27.1612 | 10.0039 | 10.0039 | V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT | False | V0.8 shadow-only component-derived baseline. |
+
+## Why Delayed-Close Price Action Is Primary
+`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED` is loaded from the focused delayed-close validation because `arena_rank_eligible=True`, leakage is `PASS`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `1004.3380%`, CAGR is `45.2298%`, max drawdown is `-30.6668%`, and missing fills are `0`.
+
+The candidate remains a WATCH-grade shadow research candidate. The caveat-aware score applies a transparent 10% WATCH penalty to return/drawdown; it does not grant promotion authority.
 
 ## Sanity-Watch Warning
 | arena_rank | strategy_id | net_return_fees_slippage_pct | max_drawdown_pct | return_drawdown_score | sanity_watch_flag | caveat |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PRICE_ACTION_BREAKOUT_52W | 988.1367 | -37.9308 | 26.051 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | Price Action 52W rebuilt from snapshot fixed rules; prior ledger lacked entry/exit prices; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD; promotion disabled. |
+| 1 | PRICE_ACTION_BREAKOUT_52W | 1004.338 | -30.6668 | 32.75 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | OOS_WATCH; WALK_FORWARD_WATCH; CONCENTRATION_WATCH; STRESS_WATCH; WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH; NOT_PROMOTION_READY; NO_TINY_PAPER; NO_LIVE_ROUTING; SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD |
 
 ## Why Ranking Is Caveat-Aware
 The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`. Governance-blocked modules, reference-only baselines, benchmark-only rows, and adapter-needed research labs are separated into tiers and cannot win over research-comparable baselines.
 
 ## Why No Candidate Is Promotion-Ready
 Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A is a certified archive reference, Pool B remains WATCH/governance blocked, Low-Vol has PIT blockers, and older research labs need universal child-order adapters.
+
+Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCENTRATION_WATCH`, `STRESS_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
 
 ## Blocked Candidates
 | strategy_id | tier | governance_status | reason_if_not_eligible | caveat |
@@ -49,6 +60,14 @@ Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A i
 ## Caveat Ledger
 | caveat_id | affected_candidates | severity | description | ranking_effect |
 | --- | --- | --- | --- | --- |
+| OOS_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Recent OOS windows include weak/blocked years despite strong full-sample performance. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| WALK_FORWARD_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Fixed-rule walk-forward windows weaken materially in 2025-2026. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| CONCENTRATION_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Candidate remains exposed to winner and period concentration. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| STRESS_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Robustness stress results remain WATCH rather than promotion-grade. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH | PRICE_ACTION_BREAKOUT_52W | WATCH | Worse-of-open/close drawdown reaches approximately -38.62%. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| NOT_PROMOTION_READY | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Validated as a research shadow candidate only. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| NO_TINY_PAPER | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Tiny-paper permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| NO_LIVE_ROUTING | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Live-router permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | PRICE_ACTION_52W_SNAPSHOT_REBUILT_FIXED_RULES | PRICE_ACTION_BREAKOUT_52W | RESEARCH_RANKING_CAVEAT | Price Action 52W was rebuilt from validated snapshot OHLCV because the prior ledger lacked entry/exit prices. | Allowed as research-comparable after leakage PASS and child-order cost application; promotion disabled. |
 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | PRICE_ACTION_BREAKOUT_52W | SANITY_WATCH | Large 2020+ net return and deep drawdown require independent OOS/walk-forward validation before any promotion discussion. | Can rank as research candidate but cannot be promoted or treated as production-ready. |
 | V0_8_COMPONENT_LEVEL_DERIVED_ORDERS | V0_8_SIMPLE_CORE;V0_8_CORE_PLUS_LOWVOL_5 | RANKING_CAVEAT | V0.8 rows are component-level derived proxy orders, not true symbol execution. | Allowed only as research-comparable baseline tier; promotion disabled. |
@@ -59,74 +78,9 @@ Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A i
 | MEAN_REVERSION_MISSING_REPORTS | MEAN_REVERSION_RESEARCH | MISSING_REPORTS | No confirmed mean-reversion report/script evidence found in the current arena interface. | Tier 5 missing reports. |
 
 ## Recommended Next Task
-`BUILD_PRICE_ACTION_52W_OOS_WALK_FORWARD_VALIDATION`
+`BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY`
 
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-17T20:44:06
-
-## Price Action 52W OOS / Walk-Forward Validation Update
-- Final validation label: `PRICE_ACTION_52W_OOS_WATCH_SHADOW_RESEARCH`
-- OOS status: `PASS`
-- Walk-forward status: `PASS`
-- Arena rank eligible after validation: `True`
-- Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_ROBUSTNESS_STRESS_TESTS`
-
-## Price Action 52W Robustness Stress Update
-- Final stress label: `PRICE_ACTION_52W_STRESS_BLOCKED`
-- Arena rank eligible after stress: `False`
-- Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_RISK_OVERLAY_EXPERIMENT`
-
-## Price Action 52W Risk Overlay Update
-- Final overlay label: `PRICE_ACTION_52W_VALIDATION_FIRST_FRONTIER_SHADOW_CANDIDATE`
-- Previous conservative selected candidate: `COMBO_ATR3_PARTIAL25`
-- Selected frontier candidate variant: `VOL_TOP25_SKIP`
-- Selected frontier return/DD: `976.632%` / `-31.7092%`
-- Selected frontier OOS/WF status: `PASS`
-- Arena rank eligible: `True`
-- Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_FILL_REALISM_DATA_UPGRADE`
-
-## Price Action 52W Fill Realism Update
-- Fill realism label: `PRICE_ACTION_52W_FILL_REALISM_BLOCKED`
-- Fill realism status: `BLOCK`
-- Selected candidate: `VOL_TOP25_SKIP`
-- Next-open return/DD: `969.6843%` / `-32.219%`
-- Promotion eligible: `False`
-- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
-
-## Price Action 52W Fill Missing Forensics Update
-- Missing fill count: `52`
-- Dominant reason: `END_OF_SAMPLE_BOUNDARY`
-- Repaired comparable count: `92`
-- Fill realism blocker status: `BLOCKER_REQUIRES_DATA_VENDOR_UPGRADE`
-- Next task: `BUILD_PRICE_ACTION_52W_DATA_VENDOR_OHLC_UPGRADE`
-
-## Price Action 52W Data Vendor OHLC Upgrade
-- Data upgrade label: `PRICE_ACTION_52W_FILL_REALISM_DATA_EXTENSION_PASS`
-- External fetch available: `True`
-- Required/successful symbols: `52` / `52`
-- Delayed-close missing before/after: `52` / `0`
-- Arena rank eligible after data upgrade: `True`
-- Promotion eligible: `False`
-- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS`
-
-## Price Action 52W Arena Status Recertification
-- Final label: `PRICE_ACTION_52W_SHADOW_ARENA_CHAMPION_CANDIDATE_FILL_REALISM_WATCH`
-- Arena rank eligible: `True`
-- Shadow champion candidate: `True`
-- Promotion eligible: `False`
-- Main shadow-only reason: `Research-only candidate: worse-of open/close drawdown WATCH, PIT/corporate-action/live execution proof not promotion-grade.`
-- Next task: `UPDATE_ARENA_RANKER_WITH_RECERTIFIED_PRICE_ACTION`
-
-## Price Action 52W Delayed-Close Validation
-- Final label: `PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE`
-- Main delayed-close candidate allowed: `True`
-- Full-sample net/DD: `1004.338%` / `-30.6668%`
-- OOS/WF: `WATCH` / `WATCH`
-- Concentration/stress: `WATCH` / `WATCH`
-- Promotion eligible: `False`
-- Next task: `UPDATE_ARENA_RANKER_WITH_DELAYED_CLOSE_PRICE_ACTION`
+Generated: 2026-06-18T16:41:15

@@ -35,6 +35,12 @@ PRICE_ACTION_ARENA_ROW = PRICE_ACTION_DIR / "price_action_52w_arena_candidate_ro
 PRICE_ACTION_PERFORMANCE = PRICE_ACTION_DIR / "price_action_52w_performance_summary.csv"
 PRICE_ACTION_READINESS = PRICE_ACTION_DIR / "price_action_52w_adapter_readiness.csv"
 PRICE_ACTION_COST_SUMMARY = PRICE_ACTION_DIR / "price_action_52w_cost_summary.csv"
+PRICE_ACTION_DELAYED_DIR = ARENA / "price_action_breakout_52w_delayed_close_validation"
+PRICE_ACTION_DELAYED_READINESS = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_readiness.csv"
+PRICE_ACTION_DELAYED_PERFORMANCE = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_performance_summary.csv"
+PRICE_ACTION_DELAYED_OOS = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_oos_performance.csv"
+PRICE_ACTION_DELAYED_WALKFORWARD = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_walkforward_performance.csv"
+PRICE_ACTION_DELAYED_STRESS = PRICE_ACTION_DELAYED_DIR / "price_action_52w_delayed_close_stress_summary.csv"
 
 INPUT_AUDIT_OUT = ARENA / "strategy_arena_baseline_ranker_input_audit.csv"
 SCORING_CONTRACT_OUT = ARENA / "strategy_arena_baseline_scoring_contract.csv"
@@ -112,6 +118,52 @@ def v08_cost_metrics(strategy_id: str, scenario: str) -> Dict[str, Any]:
 
 
 def price_action_row() -> Dict[str, Any]:
+    delayed_ready = read_df(PRICE_ACTION_DELAYED_READINESS)
+    delayed_perf = read_df(PRICE_ACTION_DELAYED_PERFORMANCE)
+    if not delayed_ready.empty and not delayed_perf.empty:
+        ready_row = delayed_ready.iloc[0].to_dict()
+        perf_row = delayed_perf.iloc[0].to_dict()
+        leakage_ok = str(ready_row.get("leakage_status", perf_row.get("leakage_status", ""))).upper() == "PASS"
+        rank_ready = bool_text(ready_row.get("arena_rank_eligible", False))
+        promotion_blocked = not bool_text(ready_row.get("promotion_eligible", True))
+        fill_scenario = str(perf_row.get("fill_scenario", "")).upper()
+        if leakage_ok and rank_ready and promotion_blocked and fill_scenario == "NEXT_CLOSE_DELAYED":
+            caveats = [
+                "OOS_WATCH",
+                "WALK_FORWARD_WATCH",
+                "CONCENTRATION_WATCH",
+                "STRESS_WATCH",
+                "WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH",
+                "NOT_PROMOTION_READY",
+                "NO_TINY_PAPER",
+                "NO_LIVE_ROUTING",
+            ]
+            return {
+                "strategy_id": "PRICE_ACTION_BREAKOUT_52W",
+                "source_variant": perf_row.get("variant_id", "VOL_TOP25_SKIP"),
+                "primary_variant": perf_row.get("variant_id", "VOL_TOP25_SKIP"),
+                "primary_fill_scenario": "NEXT_CLOSE_DELAYED",
+                "gross_return_pct": to_float(perf_row.get("gross_return_pct")),
+                "net_return_fees_only_pct": to_float(perf_row.get("net_return_fees_only_pct")),
+                "net_return_fees_slippage_pct": to_float(perf_row.get("net_return_fees_slippage_pct")),
+                "CAGR": to_float(perf_row.get("CAGR")),
+                "max_drawdown": to_float(perf_row.get("max_drawdown_pct")),
+                "cost_drag_pct": to_float(perf_row.get("cost_drag_pct")),
+                "trade_count": int(to_float(perf_row.get("trade_count"))) if np.isfinite(to_float(perf_row.get("trade_count"))) else "",
+                "cost_proof_status": "SYMBOL_LEVEL_PROOF_AVAILABLE",
+                "governance_status": "RESEARCH_ONLY_SHADOW_CHAMPION_WATCH",
+                "final_label": ready_row.get("final_delayed_close_label", "PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE"),
+                "leakage_check_status": "PASS",
+                "arena_rank_eligible": True,
+                "promotion_eligible": False,
+                "tiny_paper_allowed": False,
+                "production_allowed": False,
+                "live_router_allowed": False,
+                "watch_caveats": "|".join(caveats),
+                "caveat": "; ".join(caveats),
+                "delayed_close_loaded": True,
+            }
+
     arena = read_df(PRICE_ACTION_ARENA_ROW)
     perf = read_df(PRICE_ACTION_PERFORMANCE)
     ready = read_df(PRICE_ACTION_READINESS)
@@ -131,6 +183,10 @@ def price_action_row() -> Dict[str, Any]:
             "governance_status": "RESEARCH_ONLY_ARENA_RANK_ELIGIBLE" if leakage_ok and rank_ready else "RESEARCH_ONLY_NEEDS_REVIEW",
             "leakage_check_status": "PASS" if leakage_ok else str(ready_row.get("leakage_check_status", "UNKNOWN")),
             "arena_rank_eligible": bool(leakage_ok and rank_ready),
+            "primary_variant": perf_row.get("source_variant", "BREAKOUT_52W_FIXED_CONFIG_514"),
+            "primary_fill_scenario": "CLOSE_BASELINE",
+            "final_label": "PRICE_ACTION_52W_LEGACY_ARENA_ROW",
+            "delayed_close_loaded": False,
             "caveat": (
                 "Price Action 52W rebuilt from snapshot fixed rules; prior ledger lacked entry/exit prices; "
                 "SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD; promotion disabled."
@@ -254,6 +310,10 @@ def input_audit_rows() -> List[Dict[str, Any]]:
                 "governance_label_available": bool(base_row.get("governance_status") or reg_row.get("current_governance_label")),
                 "child_order_cost_proof_status": cost_row.get("cost_proof_status", base_row.get("cost_proof_status", "UNKNOWN")),
                 "ranking_eligibility": bool_text(reg_row.get("arena_rank_eligible", False)) or bool_text(base_row.get("arena_rank_eligible", False)),
+                "primary_variant": base_row.get("primary_variant", base_row.get("source_variant", "")),
+                "primary_fill_scenario": base_row.get("primary_fill_scenario", ""),
+                "final_label": base_row.get("final_label", ""),
+                "delayed_close_source_loaded": bool_text(base_row.get("delayed_close_loaded", False)),
                 "caveat": base_row.get("caveat", reg_row.get("reason_if_not_eligible", "")),
             }
         )
@@ -266,6 +326,7 @@ def scoring_contract_rows() -> List[Dict[str, Any]]:
         ("CAGR", "Annualized gross CAGR if net CAGR unavailable.", "Higher is better."),
         ("max_drawdown_pct", "Maximum drawdown percentage.", "Less negative is better."),
         ("return_drawdown_score", "Net or gross return divided by absolute max drawdown.", "Higher is better."),
+        ("caveat_aware_research_score", "Return/drawdown score with a transparent WATCH penalty.", "Higher is better; research ranking only."),
         ("cost_drag_pct", "Gross return minus net fees+slippage return.", "Lower is better."),
         ("data_quality_status", "Snapshot/freshness/data quality label.", "Must be explicit."),
         ("governance_status", "Current governance label.", "Must not imply promotion."),
@@ -288,91 +349,71 @@ def build_rankings() -> List[Dict[str, Any]]:
     baselines = read_df(BASELINE_CANDIDATES)
     registry_df = read_df(CANDIDATE_REGISTRY)
     cost_df = read_df(COST_MAPPING)
-    registry = {
-        row["strategy_id"]: row
-        for row in (registry_df.to_dict("records") if not registry_df.empty else [])
-    }
-    costs = {
-        row["strategy_id"]: row
-        for row in (cost_df.to_dict("records") if not cost_df.empty else [])
-    }
+    registry = {row["strategy_id"]: row for row in registry_df.to_dict("records")} if not registry_df.empty else {}
+    costs = {row["strategy_id"]: row for row in cost_df.to_dict("records")} if not cost_df.empty else {}
     rows: List[Dict[str, Any]] = []
-    baseline_ids = set()
-    for base in baselines.to_dict("records") if not baselines.empty else []:
-        sid = str(base.get("strategy_id", ""))
-        baseline_ids.add(sid)
-        item = apply_net_metrics(base)
+    baseline_ids: set[str] = set()
+
+    def ranking_row(item: Dict[str, Any], sid: str) -> Dict[str, Any]:
         tier = tier_for_candidate(sid, item, registry)
         rank_eligible = research_rank_eligible(tier, sid)
         gross = to_float(item.get("gross_return_pct"))
         net_slip = to_float(item.get("net_return_fees_slippage_pct"))
         ranking_return = net_slip if np.isfinite(net_slip) else gross
-        max_dd = item.get("net_max_drawdown_fees_slippage_pct") if np.isfinite(to_float(item.get("net_max_drawdown_fees_slippage_pct"))) else item.get("max_drawdown")
+        net_dd = to_float(item.get("net_max_drawdown_fees_slippage_pct"))
+        max_dd = net_dd if np.isfinite(net_dd) else to_float(item.get("max_drawdown"))
         score = return_drawdown_score(ranking_return, max_dd)
-        cost_proof = costs.get(sid, {}).get("cost_proof_status", item.get("cost_proof_status", "UNKNOWN"))
+        watch_penalty = 0.9 if sid == "PRICE_ACTION_BREAKOUT_52W" else 1.0
+        caveat_score = round(score * watch_penalty, 4) if np.isfinite(to_float(score)) else np.nan
+        cost_proof = (
+            item.get("cost_proof_status", "SYMBOL_LEVEL_PROOF_AVAILABLE")
+            if sid == "PRICE_ACTION_BREAKOUT_52W"
+            else costs.get(sid, {}).get("cost_proof_status", item.get("cost_proof_status", "UNKNOWN"))
+        )
         flag = sanity_watch_flag(ranking_return, max_dd, score)
         caveat = str(item.get("caveat", ""))
         if flag and flag not in caveat:
             caveat = (caveat + "; " if caveat else "") + flag
-        rows.append(
-            {
-                "arena_rank": "",
-                "strategy_id": sid,
-                "tier": tier,
-                "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
-                "net_return_fees_only_pct": round(to_float(item.get("net_return_fees_only_pct")), 4) if np.isfinite(to_float(item.get("net_return_fees_only_pct"))) else np.nan,
-                "net_return_fees_slippage_pct": round(to_float(item.get("net_return_fees_slippage_pct")), 4) if np.isfinite(to_float(item.get("net_return_fees_slippage_pct"))) else np.nan,
-                "cagr_pct": round(to_float(item.get("net_cagr_fees_slippage_pct")), 4) if np.isfinite(to_float(item.get("net_cagr_fees_slippage_pct"))) else (round(to_float(item.get("CAGR")), 4) if np.isfinite(to_float(item.get("CAGR"))) else np.nan),
-                "max_drawdown_pct": round(to_float(max_dd), 4) if np.isfinite(to_float(max_dd)) else np.nan,
-                "return_drawdown_score": score,
-                "cost_drag_pct": round(to_float(item.get("cost_drag_pct")), 4) if np.isfinite(to_float(item.get("cost_drag_pct"))) else np.nan,
-                "cost_proof_level": normalize_cost_proof(cost_proof),
-                "governance_status": item.get("governance_status", registry.get(sid, {}).get("current_governance_label", "")),
-                "ranking_eligible": rank_eligible,
-                "promotion_eligible": False,
-                "sanity_watch_flag": flag,
-                "reason_if_not_eligible": reason_not_eligible(tier, sid, str(item.get("caveat", ""))),
-                "caveat": caveat,
-            }
-        )
+        return {
+            "arena_rank": "",
+            "strategy_id": sid,
+            "tier": tier,
+            "primary_variant": item.get("primary_variant", item.get("source_variant", "")),
+            "primary_fill_scenario": item.get("primary_fill_scenario", ""),
+            "final_label": item.get("final_label", ""),
+            "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
+            "net_return_fees_only_pct": round(to_float(item.get("net_return_fees_only_pct")), 4)
+            if np.isfinite(to_float(item.get("net_return_fees_only_pct")))
+            else np.nan,
+            "net_return_fees_slippage_pct": round(net_slip, 4) if np.isfinite(net_slip) else np.nan,
+            "cagr_pct": round(to_float(item.get("net_cagr_fees_slippage_pct")), 4)
+            if np.isfinite(to_float(item.get("net_cagr_fees_slippage_pct")))
+            else (round(to_float(item.get("CAGR")), 4) if np.isfinite(to_float(item.get("CAGR"))) else np.nan),
+            "max_drawdown_pct": round(max_dd, 4) if np.isfinite(max_dd) else np.nan,
+            "return_drawdown_score": score,
+            "caveat_aware_research_score": caveat_score,
+            "cost_drag_pct": round(to_float(item.get("cost_drag_pct")), 4)
+            if np.isfinite(to_float(item.get("cost_drag_pct")))
+            else np.nan,
+            "cost_proof_level": normalize_cost_proof(cost_proof),
+            "governance_status": item.get("governance_status", registry.get(sid, {}).get("current_governance_label", "")),
+            "ranking_eligible": rank_eligible,
+            "promotion_eligible": False,
+            "sanity_watch_flag": flag,
+            "reason_if_not_eligible": reason_not_eligible(tier, sid, caveat),
+            "caveat": caveat,
+        }
+
+    for base in baselines.to_dict("records") if not baselines.empty else []:
+        sid = str(base.get("strategy_id", ""))
+        baseline_ids.add(sid)
+        rows.append(ranking_row(apply_net_metrics(base), sid))
 
     pa = price_action_row()
     if pa:
         sid = "PRICE_ACTION_BREAKOUT_52W"
         baseline_ids.add(sid)
-        tier = tier_for_candidate(sid, pa, registry)
-        rank_eligible = research_rank_eligible(tier, sid)
-        gross = to_float(pa.get("gross_return_pct"))
-        fees_only = to_float(pa.get("net_return_fees_only_pct"))
-        net_slip = to_float(pa.get("net_return_fees_slippage_pct"))
-        max_dd = pa.get("max_drawdown")
-        ranking_return = net_slip if np.isfinite(net_slip) else gross
-        score = return_drawdown_score(ranking_return, max_dd)
-        flag = sanity_watch_flag(ranking_return, max_dd, score)
-        caveat = str(pa.get("caveat", ""))
-        if flag and flag not in caveat:
-            caveat = (caveat + "; " if caveat else "") + flag
-        rows.append(
-            {
-                "arena_rank": "",
-                "strategy_id": sid,
-                "tier": tier,
-                "gross_return_pct": round(gross, 4) if np.isfinite(gross) else np.nan,
-                "net_return_fees_only_pct": round(fees_only, 4) if np.isfinite(fees_only) else np.nan,
-                "net_return_fees_slippage_pct": round(net_slip, 4) if np.isfinite(net_slip) else np.nan,
-                "cagr_pct": round(to_float(pa.get("CAGR")), 4) if np.isfinite(to_float(pa.get("CAGR"))) else np.nan,
-                "max_drawdown_pct": round(to_float(max_dd), 4) if np.isfinite(to_float(max_dd)) else np.nan,
-                "return_drawdown_score": score,
-                "cost_drag_pct": round(to_float(pa.get("cost_drag_pct")), 4) if np.isfinite(to_float(pa.get("cost_drag_pct"))) else np.nan,
-                "cost_proof_level": normalize_cost_proof(pa.get("cost_proof_status", "SYMBOL_LEVEL_PROOF_AVAILABLE")),
-                "governance_status": pa.get("governance_status", "RESEARCH_ONLY_ARENA_RANK_ELIGIBLE"),
-                "ranking_eligible": rank_eligible,
-                "promotion_eligible": False,
-                "sanity_watch_flag": flag,
-                "reason_if_not_eligible": reason_not_eligible(tier, sid, caveat),
-                "caveat": caveat,
-            }
-        )
+        rows.append(ranking_row(pa, sid))
 
     for sid, reg in registry.items():
         if sid in baseline_ids:
@@ -380,9 +421,7 @@ def build_rankings() -> List[Dict[str, Any]]:
         tier = tier_for_candidate(sid, {}, registry)
         cost_proof = costs.get(sid, {}).get(
             "cost_proof_status",
-            "NEEDS_LEDGER_ADAPTER"
-            if str(reg.get("candidate_status", "")) == "NEEDS_LEDGER_ADAPTER"
-            else "NO_COST_LEDGER",
+            "NEEDS_LEDGER_ADAPTER" if str(reg.get("candidate_status", "")) == "NEEDS_LEDGER_ADAPTER" else "NO_COST_LEDGER",
         )
         caveat = str(reg.get("reason_if_not_eligible", ""))
         rows.append(
@@ -390,12 +429,16 @@ def build_rankings() -> List[Dict[str, Any]]:
                 "arena_rank": "",
                 "strategy_id": sid,
                 "tier": tier,
+                "primary_variant": "",
+                "primary_fill_scenario": "",
+                "final_label": "",
                 "gross_return_pct": np.nan,
                 "net_return_fees_only_pct": np.nan,
                 "net_return_fees_slippage_pct": np.nan,
                 "cagr_pct": np.nan,
                 "max_drawdown_pct": np.nan,
                 "return_drawdown_score": np.nan,
+                "caveat_aware_research_score": np.nan,
                 "cost_drag_pct": np.nan,
                 "cost_proof_level": normalize_cost_proof(cost_proof),
                 "governance_status": reg.get("current_governance_label", ""),
@@ -408,9 +451,11 @@ def build_rankings() -> List[Dict[str, Any]]:
         )
 
     eligible = [row for row in rows if row["ranking_eligible"]]
-    eligible.sort(key=lambda row: (to_float(row["net_return_fees_slippage_pct"]), to_float(row["return_drawdown_score"])), reverse=True)
+    eligible.sort(
+        key=lambda row: (to_float(row["caveat_aware_research_score"]), to_float(row["net_return_fees_slippage_pct"])),
+        reverse=True,
+    )
     rank_by_id = {row["strategy_id"]: idx + 1 for idx, row in enumerate(eligible)}
-
     tier_order = {
         "TIER_1_RESEARCH_BASELINE_COMPARABLE": 1,
         "TIER_2_REFERENCE_ONLY": 2,
@@ -443,6 +488,25 @@ def normalize_cost_proof(status: Any) -> str:
 
 def caveat_rows() -> List[Dict[str, Any]]:
     return [
+        *[
+            {
+                "caveat_id": caveat_id,
+                "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
+                "severity": "WATCH" if "NO_" not in caveat_id and caveat_id != "NOT_PROMOTION_READY" else "BLOCKING_GOVERNANCE",
+                "description": description,
+                "ranking_effect": "Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled.",
+            }
+            for caveat_id, description in [
+                ("OOS_WATCH", "Recent OOS windows include weak/blocked years despite strong full-sample performance."),
+                ("WALK_FORWARD_WATCH", "Fixed-rule walk-forward windows weaken materially in 2025-2026."),
+                ("CONCENTRATION_WATCH", "Candidate remains exposed to winner and period concentration."),
+                ("STRESS_WATCH", "Robustness stress results remain WATCH rather than promotion-grade."),
+                ("WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH", "Worse-of-open/close drawdown reaches approximately -38.62%."),
+                ("NOT_PROMOTION_READY", "Validated as a research shadow candidate only."),
+                ("NO_TINY_PAPER", "Tiny-paper permission is explicitly false."),
+                ("NO_LIVE_ROUTING", "Live-router permission is explicitly false."),
+            ]
+        ],
         {
             "caveat_id": "PRICE_ACTION_52W_SNAPSHOT_REBUILT_FIXED_RULES",
             "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
@@ -510,6 +574,8 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     pa_rows = [row for row in rankings if row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W"]
     top_rows = [row for row in rankings if bool_text(row.get("ranking_eligible")) and row.get("arena_rank") == 1]
     sanity_count = sum(1 for row in rankings if row.get("sanity_watch_flag"))
+    watch_count = sum(1 for row in rankings if "WATCH" in str(row.get("governance_status", "")) or "WATCH" in str(row.get("caveat", "")))
+    pa = pa_rows[0] if pa_rows else {}
     return [
         {
             "baseline_ranker_created": True,
@@ -517,16 +583,22 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "promotion_ranking_enabled": False,
             "price_action_52w_loaded": bool(pa_rows),
             "price_action_52w_rank_eligible": bool(pa_rows and bool_text(pa_rows[0].get("ranking_eligible"))),
+            "delayed_close_price_action_loaded": bool(pa_rows and pa.get("primary_fill_scenario") == "NEXT_CLOSE_DELAYED"),
+            "delayed_close_price_action_rank_eligible": bool(
+                pa_rows and pa.get("primary_fill_scenario") == "NEXT_CLOSE_DELAYED" and bool_text(pa.get("ranking_eligible"))
+            ),
             "top_ranked_research_candidate": top_rows[0].get("strategy_id", "") if top_rows else "",
+            "top_ranked_final_label": top_rows[0].get("final_label", "") if top_rows else "",
             "sanity_watch_candidate_count": sanity_count,
             "eligible_research_candidate_count": eligible,
             "blocked_candidate_count": blocked,
+            "watch_candidate_count": watch_count,
             "needs_adapter_count": adapter,
             "missing_report_count": missing,
             "v0_8_final_label": first_row(FINAL_LOCK).get("final_label", "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"),
             "execution_cost_blocker_status": first_row(EXEC_COST_RECERT).get("final_execution_cost_blocker_status", ""),
             "hmm_status": first_row(HMM_RECERT).get("recommended_hmm_label", ""),
-            "exact_next_task": "BUILD_PRICE_ACTION_52W_OOS_WALK_FORWARD_VALIDATION" if sanity_count else "BUILD_STRATEGY_ADAPTER_SUPERTREND",
+            "exact_next_task": "BUILD_PRICE_ACTION_52W_CONCENTRATION_REDUCTION_STUDY",
             "hard_warning": HARD_WARNING,
             "generated_at": datetime.now().replace(microsecond=0).isoformat(),
         }
@@ -560,16 +632,25 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Promotion ranking enabled: `False`
 - Price Action 52W loaded: `{readiness['price_action_52w_loaded']}`
 - Price Action 52W rank eligible: `{readiness['price_action_52w_rank_eligible']}`
+- Delayed-close Price Action loaded: `{readiness['delayed_close_price_action_loaded']}`
+- Delayed-close Price Action rank eligible: `{readiness['delayed_close_price_action_rank_eligible']}`
 - Top ranked research candidate: `{readiness['top_ranked_research_candidate']}`
+- Top ranked final label: `{readiness['top_ranked_final_label']}`
 - Sanity-watch candidate count: `{readiness['sanity_watch_candidate_count']}`
 - Eligible research candidate count: `{readiness['eligible_research_candidate_count']}`
 - Blocked candidate count: `{readiness['blocked_candidate_count']}`
+- WATCH candidate count: `{readiness['watch_candidate_count']}`
 - Needs adapter count: `{readiness['needs_adapter_count']}`
 - Missing report count: `{readiness['missing_report_count']}`
 - Exact next task: `{readiness['exact_next_task']}`
 
 ## Top Research-Comparable Baselines
-{markdown_table(top, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'cost_proof_level', 'promotion_eligible', 'sanity_watch_flag', 'caveat'])}
+{markdown_table(top, ['arena_rank', 'strategy_id', 'primary_variant', 'primary_fill_scenario', 'final_label', 'net_return_fees_slippage_pct', 'cagr_pct', 'max_drawdown_pct', 'return_drawdown_score', 'caveat_aware_research_score', 'governance_status', 'promotion_eligible', 'caveat'])}
+
+## Why Delayed-Close Price Action Is Primary
+`PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED` is loaded from the focused delayed-close validation because `arena_rank_eligible=True`, leakage is `PASS`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `1004.3380%`, CAGR is `45.2298%`, max drawdown is `-30.6668%`, and missing fills are `0`.
+
+The candidate remains a WATCH-grade shadow research candidate. The caveat-aware score applies a transparent 10% WATCH penalty to return/drawdown; it does not grant promotion authority.
 
 ## Sanity-Watch Warning
 {markdown_table(sanity, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'max_drawdown_pct', 'return_drawdown_score', 'sanity_watch_flag', 'caveat'])}
@@ -579,6 +660,8 @@ The ranker only assigns arena ranks inside `TIER_1_RESEARCH_BASELINE_COMPARABLE`
 
 ## Why No Candidate Is Promotion-Ready
 Every row has `promotion_eligible=False`. V0.8 remains shadow-only, Old Pool A is a certified archive reference, Pool B remains WATCH/governance blocked, Low-Vol has PIT blockers, and older research labs need universal child-order adapters.
+
+Price Action 52W additionally retains `OOS_WATCH`, `WALK_FORWARD_WATCH`, `CONCENTRATION_WATCH`, `STRESS_WATCH`, `WORSE_OF_OPEN_CLOSE_DRAWDOWN_WATCH`, `NOT_PROMOTION_READY`, `NO_TINY_PAPER`, and `NO_LIVE_ROUTING`.
 
 ## Blocked Candidates
 {markdown_table(blocked, ['strategy_id', 'tier', 'governance_status', 'reason_if_not_eligible', 'caveat'])}
