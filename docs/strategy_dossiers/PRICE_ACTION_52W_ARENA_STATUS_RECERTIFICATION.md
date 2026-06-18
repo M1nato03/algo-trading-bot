@@ -78,3 +78,12 @@ This recertification is only a Strategy Arena research ranking decision. It does
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-18T03:07:00
+
+## Price Action 52W Delayed-Close Validation
+- Final label: `PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE`
+- Main delayed-close candidate allowed: `True`
+- Full-sample net/DD: `1004.338%` / `-30.6668%`
+- OOS/WF: `WATCH` / `WATCH`
+- Concentration/stress: `WATCH` / `WATCH`
+- Promotion eligible: `False`
+- Next task: `UPDATE_ARENA_RANKER_WITH_DELAYED_CLOSE_PRICE_ACTION`

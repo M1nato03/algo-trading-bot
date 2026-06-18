@@ -121,3 +121,12 @@ Generated: 2026-06-17T20:44:06
 - Promotion eligible: `False`
 - Main shadow-only reason: `Research-only candidate: worse-of open/close drawdown WATCH, PIT/corporate-action/live execution proof not promotion-grade.`
 - Next task: `UPDATE_ARENA_RANKER_WITH_RECERTIFIED_PRICE_ACTION`
+
+## Price Action 52W Delayed-Close Validation
+- Final label: `PRICE_ACTION_52W_DELAYED_CLOSE_WATCH_CANDIDATE`
+- Main delayed-close candidate allowed: `True`
+- Full-sample net/DD: `1004.338%` / `-30.6668%`
+- OOS/WF: `WATCH` / `WATCH`
+- Concentration/stress: `WATCH` / `WATCH`
+- Promotion eligible: `False`
+- Next task: `UPDATE_ARENA_RANKER_WITH_DELAYED_CLOSE_PRICE_ACTION`
