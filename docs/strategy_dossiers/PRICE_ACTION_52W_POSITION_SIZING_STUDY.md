@@ -84,3 +84,10 @@ Generated: 2026-06-18T18:11:06
 - Walk-forward and stress: `PASS / PASS`; OOS, concentration, and drawdown remain `WATCH`.
 - Promotion, tiny paper, production, and live routing remain blocked.
 - Next task: `BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
+
+## Price Action 52W Variant Family Router
+- Best low-risk variant: `RISK::ATR2`.
+- Best causal router: `ROUTER_C_RISK_ON_OFF`.
+- Final label: `PRICE_ACTION_52W_VARIANT_ROUTER_WATCH`.
+- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS_AFTER_VARIANT_ROUTER`.
+- Promotion, tiny paper, production, and live routing remain disabled.

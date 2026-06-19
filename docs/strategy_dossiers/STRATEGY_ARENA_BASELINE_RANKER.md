@@ -106,3 +106,19 @@ Generated: 2026-06-18T18:37:59
 - Final label: `SUPERTREND_V2_CAPACITY_FRONTIER_UNLEVERED_SHADOW_CANDIDATE`
 - Promotion, tiny paper, production, and live routing remain blocked.
 - Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`
+
+## Strategy Interaction Arena v0.1
+- Top individual: `SUPERTREND_ST_7_3`
+- Top pair: `PAIR_ST50_OLD50`
+- Top causal router: `ROUTER_RISK_ON_OFF`
+- Top overall: `SUPERTREND_ST_7_3` at `65.2672`
+- Final label: `STRATEGY_INTERACTION_ARENA_V0_1_WATCH`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `TEST_SUPERTREND_AS_PRICE_ACTION_FILTER_DEEP_DIVE`
+
+## Price Action 52W Variant Family Router
+- Best low-risk variant: `RISK::ATR2`.
+- Best causal router: `ROUTER_C_RISK_ON_OFF`.
+- Final label: `PRICE_ACTION_52W_VARIANT_ROUTER_WATCH`.
+- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS_AFTER_VARIANT_ROUTER`.
+- Promotion, tiny paper, production, and live routing remain disabled.

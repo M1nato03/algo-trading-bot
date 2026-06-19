@@ -128,3 +128,10 @@ Generated: 2026-06-18T16:24:59
 - Final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
 - Promotion, tiny paper, production, and live routing remain blocked.
 - Next task: `UPDATE_ARENA_RANKER_WITH_POST_SIZING_PRICE_ACTION`
+
+## Price Action 52W Variant Family Router
+- Best low-risk variant: `RISK::ATR2`.
+- Best causal router: `ROUTER_C_RISK_ON_OFF`.
+- Final label: `PRICE_ACTION_52W_VARIANT_ROUTER_WATCH`.
+- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS_AFTER_VARIANT_ROUTER`.
+- Promotion, tiny paper, production, and live routing remain disabled.
