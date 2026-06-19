@@ -82,3 +82,12 @@ PIT universe membership, common cost-model parity, interaction proof, and live e
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-19T04:46:06
+
+## Strategy Interaction Arena v0.1
+- Top individual: `SUPERTREND_ST_7_3`
+- Top pair: `PAIR_ST50_OLD50`
+- Top causal router: `ROUTER_RISK_ON_OFF`
+- Top overall: `SUPERTREND_ST_7_3` at `65.2672`
+- Final label: `STRATEGY_INTERACTION_ARENA_V0_1_WATCH`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `TEST_SUPERTREND_AS_PRICE_ACTION_FILTER_DEEP_DIVE`
