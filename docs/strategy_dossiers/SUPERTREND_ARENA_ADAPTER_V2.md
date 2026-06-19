@@ -72,3 +72,11 @@ The universe is current-available rather than PIT-certified; role hypotheses hav
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
 Generated: 2026-06-19T04:11:21
+
+## Supertrend v2 Capacity Frontier
+- Best unlevered: `ST_14_3__C_CAP20L_MAX40_50K` at `163.5789%` net / `-9.2015%` DD
+- Best leverage diagnostic: `ST_10_4__D_CAP10L_LEV3_0_MAX60` at `449.9117%` net; not deployable.
+- Old Pool A common-period verdict: `OLD_POOL_A_HIGHER_RETURN_SUPERTREND_BETTER_DRAWDOWN_EFFICIENCY`
+- Final label: `SUPERTREND_V2_CAPACITY_FRONTIER_UNLEVERED_SHADOW_CANDIDATE`
+- Promotion, tiny paper, production, and live routing remain blocked.
+- Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`
