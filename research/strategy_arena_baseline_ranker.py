@@ -48,6 +48,9 @@ PRICE_ACTION_POST_SIZING_BLOCKERS = PRICE_ACTION_POST_SIZING_DIR / "price_action
 PRICE_ACTION_SIZING_DIR = ARENA / "price_action_breakout_52w_position_sizing"
 PRICE_ACTION_SIZING_READINESS = PRICE_ACTION_SIZING_DIR / "price_action_52w_position_sizing_readiness.csv"
 PRICE_ACTION_SIZING_CHAMPIONS = PRICE_ACTION_SIZING_DIR / "price_action_52w_position_sizing_champion_candidates.csv"
+PRICE_ACTION_POST_ROUTER_DIR = ARENA / "price_action_breakout_52w_post_variant_router_recertification"
+PRICE_ACTION_POST_ROUTER_SUMMARY = PRICE_ACTION_POST_ROUTER_DIR / "price_action_52w_post_variant_router_recertification_summary.csv"
+PRICE_ACTION_POST_ROUTER_STATUS = PRICE_ACTION_POST_ROUTER_DIR / "price_action_52w_post_variant_router_candidate_status.csv"
 
 INPUT_AUDIT_OUT = ARENA / "strategy_arena_baseline_ranker_input_audit.csv"
 SCORING_CONTRACT_OUT = ARENA / "strategy_arena_baseline_scoring_contract.csv"
@@ -401,6 +404,107 @@ def input_audit_rows() -> List[Dict[str, Any]]:
                 "caveat": base_row.get("caveat", reg_row.get("reason_if_not_eligible", "")),
             }
         )
+    for item in post_variant_router_rows():
+        rows.append(
+            {
+                "strategy_id": item["strategy_id"],
+                "source_available": True,
+                "gross_metrics_available": False,
+                "net_cost_metrics_available": metric_available(item.get("net_return_fees_slippage_pct")),
+                "max_drawdown_available": metric_available(item.get("max_drawdown_pct")),
+                "governance_label_available": True,
+                "child_order_cost_proof_status": item.get("cost_proof_level", "SYMBOL_LEVEL_PROOF_AVAILABLE"),
+                "ranking_eligibility": False,
+                "primary_variant": item.get("primary_variant", ""),
+                "primary_fill_scenario": item.get("primary_fill_scenario", ""),
+                "primary_sizing_variant": item.get("primary_sizing_variant", ""),
+                "final_label": item.get("final_label", ""),
+                "delayed_close_source_loaded": True,
+                "post_sizing_source_loaded": True,
+                "caveat": item.get("caveat", ""),
+            }
+        )
+    return rows
+
+
+def post_variant_router_rows() -> List[Dict[str, Any]]:
+    summary = read_df(PRICE_ACTION_POST_ROUTER_SUMMARY)
+    status = read_df(PRICE_ACTION_POST_ROUTER_STATUS)
+    if summary.empty or status.empty:
+        return []
+    summary_row = summary.iloc[0].to_dict()
+    if (
+        not bool_text(summary_row.get("primary_retained", False))
+        or bool_text(summary_row.get("arena_primary_changed", True))
+        or str(summary_row.get("final_recertification_label", ""))
+        != "PRICE_ACTION_52W_POST_VARIANT_ROUTER_PRIMARY_RETAINED_WATCH"
+    ):
+        return []
+
+    specs = {
+        "PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF": {
+            "decision": "WATCH_ALTERNATE",
+            "tier": "TIER_3_BLOCKED_GOVERNANCE",
+            "governance_status": "PRICE_ACTION_52W_ROUTER_C_WATCH_ALTERNATE",
+            "reason": "WATCH alternate only; full-sample-selected annual stability is not true held-out OOS certification.",
+        },
+        "PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH": {
+            "decision": "BLOCKED_CONCENTRATION",
+            "tier": "TIER_3_BLOCKED_GOVERNANCE",
+            "governance_status": "PRICE_ACTION_52W_ROUTER_B_BLOCKED_CONCENTRATION",
+            "reason": "Blocked because positive-P&L concentration is 74.1285%.",
+        },
+        "PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC": {
+            "decision": "BLOCKED_NON_DEPLOYABLE",
+            "tier": "TIER_2_REFERENCE_ONLY",
+            "governance_status": "ORACLE_DIAGNOSTIC_NOT_DEPLOYABLE",
+            "reason": "Hindsight year/regime upper-bound diagnostic; not deployable.",
+        },
+    }
+    rows: List[Dict[str, Any]] = []
+    for strategy_id, spec in specs.items():
+        match = status[
+            (status["candidate_id"].astype(str) == strategy_id)
+            & (status["decision"].astype(str) == spec["decision"])
+        ]
+        if match.empty:
+            return []
+        item = match.iloc[0].to_dict()
+        rows.append(
+            {
+                "arena_rank": "",
+                "strategy_id": strategy_id,
+                "tier": spec["tier"],
+                "primary_variant": item.get("source_candidate_id", ""),
+                "primary_fill_scenario": "NEXT_CLOSE_DELAYED_COMMON_CAPITAL"
+                if "ROUTER_" in strategy_id
+                else "HINDSIGHT_DIAGNOSTIC",
+                "primary_sizing_variant": "VARIANT_FAMILY_ROUTER"
+                if "ROUTER_" in strategy_id
+                else "",
+                "final_label": item.get("final_label", spec["governance_status"]),
+                "gross_return_pct": np.nan,
+                "net_return_fees_only_pct": np.nan,
+                "net_return_fees_slippage_pct": to_float(item.get("net_return_fees_slippage_pct")),
+                "cagr_pct": np.nan,
+                "max_drawdown_pct": to_float(item.get("max_drawdown_pct")),
+                "return_drawdown_score": return_drawdown_score(
+                    item.get("net_return_fees_slippage_pct"), item.get("max_drawdown_pct")
+                ),
+                "caveat_aware_research_score": np.nan,
+                "cost_drag_pct": np.nan,
+                "cost_proof_level": "SYMBOL_LEVEL_PROOF_AVAILABLE",
+                "governance_status": spec["governance_status"],
+                "ranking_eligible": False,
+                "promotion_eligible": False,
+                "sanity_watch_flag": "",
+                "reason_if_not_eligible": spec["reason"],
+                "caveat": (
+                    spec["reason"]
+                    + " Promotion, tiny paper, production, and live routing remain disabled."
+                ),
+            }
+        )
     return rows
 
 
@@ -500,6 +604,8 @@ def build_rankings() -> List[Dict[str, Any]]:
         baseline_ids.add(sid)
         rows.append(ranking_row(pa, sid))
 
+    rows.extend(post_variant_router_rows())
+
     for sid, reg in registry.items():
         if sid in baseline_ids:
             continue
@@ -598,6 +704,27 @@ def caveat_rows() -> List[Dict[str, Any]]:
             ]
         ],
         {
+            "caveat_id": "PRICE_ACTION_ROUTER_C_TRUE_OOS_PENDING",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF",
+            "severity": "WATCH",
+            "description": "Router C is common-capital-safe but role selection used full-sample evidence; annual windows are stability proxies.",
+            "ranking_effect": "Registered as an unranked Tier 3 WATCH alternate; true OOS recertification required.",
+        },
+        {
+            "caveat_id": "PRICE_ACTION_ROUTER_B_CONCENTRATION_BLOCK",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH",
+            "severity": "BLOCKING",
+            "description": "Router B positive-P&L concentration is 74.1285%.",
+            "ranking_effect": "Unranked Tier 3 concentration-blocked candidate.",
+        },
+        {
+            "caveat_id": "PRICE_ACTION_ORACLE_NON_DEPLOYABLE",
+            "affected_candidates": "PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC",
+            "severity": "REFERENCE_ONLY",
+            "description": "Oracle selects the best year/regime variant after outcomes are known.",
+            "ranking_effect": "Tier 2 diagnostic/reference only; never rank or deploy.",
+        },
+        {
             "caveat_id": "PRICE_ACTION_52W_SNAPSHOT_REBUILT_FIXED_RULES",
             "affected_candidates": "PRICE_ACTION_BREAKOUT_52W",
             "severity": "RESEARCH_RANKING_CAVEAT",
@@ -666,6 +793,17 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     sanity_count = sum(1 for row in rankings if row.get("sanity_watch_flag"))
     watch_count = sum(1 for row in rankings if "WATCH" in str(row.get("governance_status", "")) or "WATCH" in str(row.get("caveat", "")))
     pa = pa_rows[0] if pa_rows else {}
+    router_c_registered = any(row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF" for row in rankings)
+    router_b_blocked = any(
+        row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH"
+        and row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE"
+        for row in rankings
+    )
+    oracle_registered = any(
+        row.get("strategy_id") == "PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC"
+        and row.get("tier") == "TIER_2_REFERENCE_ONLY"
+        for row in rankings
+    )
     return [
         {
             "baseline_ranker_created": True,
@@ -685,6 +823,9 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 and pa.get("primary_sizing_variant") == "D_NIFTY_HALF_BELOW200"
                 and bool_text(pa.get("ranking_eligible"))
             ),
+            "price_action_router_c_watch_alternate_registered": router_c_registered,
+            "price_action_router_b_concentration_blocked": router_b_blocked,
+            "price_action_oracle_diagnostic_registered": oracle_registered,
             "top_ranked_research_candidate": top_rows[0].get("strategy_id", "") if top_rows else "",
             "top_ranked_final_label": top_rows[0].get("final_label", "") if top_rows else "",
             "sanity_watch_candidate_count": sanity_count,
@@ -696,7 +837,11 @@ def readiness_rows(rankings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "v0_8_final_label": first_row(FINAL_LOCK).get("final_label", "V0_8_FINAL_SHADOW_ONLY_CERTIFIED_REFERENCE_CAVEAT"),
             "execution_cost_blocker_status": first_row(EXEC_COST_RECERT).get("final_execution_cost_blocker_status", ""),
             "hmm_status": first_row(HMM_RECERT).get("recommended_hmm_label", ""),
-            "exact_next_task": "BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE",
+            "exact_next_task": (
+                "BUILD_PRICE_ACTION_52W_ROUTER_C_TRUE_OOS_RECERTIFICATION"
+                if router_c_registered
+                else "BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE"
+            ),
             "hard_warning": HARD_WARNING,
             "generated_at": datetime.now().replace(microsecond=0).isoformat(),
         }
@@ -721,6 +866,14 @@ def build_report(readiness: Dict[str, Any], rankings: List[Dict[str, Any]], cave
     needs_adapters = [row for row in rankings if row.get("tier") in {"TIER_4_NEEDS_ADAPTER", "TIER_5_MISSING_REPORTS"}]
     blocked = [row for row in rankings if row.get("tier") == "TIER_3_BLOCKED_GOVERNANCE"]
     sanity = [row for row in rankings if row.get("sanity_watch_flag")]
+    router_rows = [
+        row for row in rankings
+        if row.get("strategy_id") in {
+            "PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF",
+            "PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH",
+            "PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC",
+        }
+    ]
     return f"""# Strategy Arena Baseline Ranker
 
 Research-only Strategy Arena ranking task. No live trading was enabled. No orders were placed. No broker/execution code was called. No production JSON state, `paper_trades.json`, `master_regime.json`, `approved_universe.json`, dashboard runtime state, archive canonical files, root `data_cache`, or live Pool A / Pool B / router / scanner / executor logic was modified.
@@ -735,6 +888,9 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Delayed-close Price Action rank eligible: `{readiness['delayed_close_price_action_rank_eligible']}`
 - Post-sizing Price Action loaded: `{readiness['post_sizing_price_action_loaded']}`
 - Post-sizing Price Action rank eligible: `{readiness['post_sizing_price_action_rank_eligible']}`
+- Router C WATCH alternate registered: `{readiness['price_action_router_c_watch_alternate_registered']}`
+- Router B concentration blocked: `{readiness['price_action_router_b_concentration_blocked']}`
+- Oracle diagnostic registered: `{readiness['price_action_oracle_diagnostic_registered']}`
 - Top ranked research candidate: `{readiness['top_ranked_research_candidate']}`
 - Top ranked final label: `{readiness['top_ranked_final_label']}`
 - Sanity-watch candidate count: `{readiness['sanity_watch_candidate_count']}`
@@ -752,6 +908,11 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200` is loaded from the post-sizing recertification because `arena_rank_eligible=True`, `shadow_champion_candidate=True`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `{price_action.get('net_return_fees_slippage_pct', '')}%`, CAGR is `{price_action.get('cagr_pct', '')}%`, and max drawdown is `{price_action.get('max_drawdown_pct', '')}%`.
 
 The sized candidate preserves about `97.10%` of the raw delayed-close return, modestly improves drawdown, and upgrades walk-forward and stress evidence to `PASS`. It remains WATCH-grade because OOS, concentration, drawdown, inherited worse-of-open/close fill risk, and PIT/corporate-action evidence are unresolved. The caveat-aware score retains a transparent 10% WATCH penalty and grants no promotion authority.
+
+## Price Action Variant-Router Registrations
+{markdown_table(router_rows, ['arena_rank', 'strategy_id', 'tier', 'primary_variant', 'final_label', 'net_return_fees_slippage_pct', 'max_drawdown_pct', 'governance_status', 'ranking_eligible', 'promotion_eligible', 'reason_if_not_eligible'])}
+
+Router C is an unranked WATCH alternate pending true OOS recertification. Router B is blocked for concentration. The oracle is a hindsight-only reference diagnostic. The primary 975.1628% source-study headline and common-capital router returns use different capital conventions and are not directly comparable.
 
 ## Sanity-Watch Warning
 {markdown_table(sanity, ['arena_rank', 'strategy_id', 'net_return_fees_slippage_pct', 'max_drawdown_pct', 'return_drawdown_score', 'sanity_watch_flag', 'caveat'])}
@@ -831,7 +992,6 @@ def main() -> None:
     report = build_report(readiness[0], rankings, caveats)
     REPORT_OUT.write_text(report, encoding="utf-8")
     DOC_OUT.write_text(report, encoding="utf-8")
-    update_reference_docs(readiness[0], rankings)
 
     for path in [
         INPUT_AUDIT_OUT,

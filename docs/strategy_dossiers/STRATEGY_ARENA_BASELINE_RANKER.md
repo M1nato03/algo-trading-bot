@@ -12,15 +12,18 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 - Delayed-close Price Action rank eligible: `True`
 - Post-sizing Price Action loaded: `True`
 - Post-sizing Price Action rank eligible: `True`
+- Router C WATCH alternate registered: `True`
+- Router B concentration blocked: `True`
+- Oracle diagnostic registered: `True`
 - Top ranked research candidate: `PRICE_ACTION_BREAKOUT_52W`
 - Top ranked final label: `PRICE_ACTION_52W_POST_SIZING_SHADOW_ARENA_CHAMPION_WATCH`
 - Sanity-watch candidate count: `1`
 - Eligible research candidate count: `3`
-- Blocked candidate count: `2`
-- WATCH candidate count: `2`
+- Blocked candidate count: `4`
+- WATCH candidate count: `3`
 - Needs adapter count: `1`
 - Missing report count: `1`
-- Exact next task: `BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
+- Exact next task: `BUILD_PRICE_ACTION_52W_ROUTER_C_TRUE_OOS_RECERTIFICATION`
 
 ## Top Research-Comparable Baselines
 | arena_rank | strategy_id | primary_variant | primary_fill_scenario | primary_sizing_variant | final_label | net_return_fees_slippage_pct | cagr_pct | max_drawdown_pct | return_drawdown_score | caveat_aware_research_score | governance_status | promotion_eligible | caveat |
@@ -33,6 +36,15 @@ Research-only Strategy Arena ranking task. No live trading was enabled. No order
 `PRICE_ACTION_BREAKOUT_52W / VOL_TOP25_SKIP / NEXT_CLOSE_DELAYED / D_NIFTY_HALF_BELOW200` is loaded from the post-sizing recertification because `arena_rank_eligible=True`, `shadow_champion_candidate=True`, and `promotion_eligible=False`. Its net return after fees plus 10 bps slippage is `975.1628%`, CAGR is `44.627%`, and max drawdown is `-30.4032%`.
 
 The sized candidate preserves about `97.10%` of the raw delayed-close return, modestly improves drawdown, and upgrades walk-forward and stress evidence to `PASS`. It remains WATCH-grade because OOS, concentration, drawdown, inherited worse-of-open/close fill risk, and PIT/corporate-action evidence are unresolved. The caveat-aware score retains a transparent 10% WATCH penalty and grants no promotion authority.
+
+## Price Action Variant-Router Registrations
+| arena_rank | strategy_id | tier | primary_variant | final_label | net_return_fees_slippage_pct | max_drawdown_pct | governance_status | ranking_eligible | promotion_eligible | reason_if_not_eligible |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC | TIER_2_REFERENCE_ONLY | ORACLE_YEAR_REGIME_BEST | ORACLE_DIAGNOSTIC_NOT_DEPLOYABLE | 643.528 | nan | ORACLE_DIAGNOSTIC_NOT_DEPLOYABLE | False | False | Hindsight year/regime upper-bound diagnostic; not deployable. |
+|  | PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF | TIER_3_BLOCKED_GOVERNANCE | ROUTER_C_RISK_ON_OFF | PRICE_ACTION_52W_ROUTER_C_WATCH_ALTERNATE | 465.9902 | -17.9299 | PRICE_ACTION_52W_ROUTER_C_WATCH_ALTERNATE | False | False | WATCH alternate only; full-sample-selected annual stability is not true held-out OOS certification. |
+|  | PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH | TIER_3_BLOCKED_GOVERNANCE | ROUTER_B_RISK_OFF_SWITCH | PRICE_ACTION_52W_ROUTER_B_BLOCKED_CONCENTRATION | 731.8198 | -22.0554 | PRICE_ACTION_52W_ROUTER_B_BLOCKED_CONCENTRATION | False | False | Blocked because positive-P&L concentration is 74.1285%. |
+
+Router C is an unranked WATCH alternate pending true OOS recertification. Router B is blocked for concentration. The oracle is a hindsight-only reference diagnostic. The primary 975.1628% source-study headline and common-capital router returns use different capital conventions and are not directly comparable.
 
 ## Sanity-Watch Warning
 | arena_rank | strategy_id | net_return_fees_slippage_pct | max_drawdown_pct | return_drawdown_score | sanity_watch_flag | caveat |
@@ -51,6 +63,8 @@ Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `P
 | strategy_id | tier | governance_status | reason_if_not_eligible | caveat |
 | --- | --- | --- | --- | --- |
 | POOL_B_RESEARCH_OR_HISTORY | TIER_3_BLOCKED_GOVERNANCE | WATCH_WITH_SURVIVORSHIP_STRESS_WARNINGS | Governance-blocked or WATCH status. | Pool B remains WATCH and not ACTIVE. |
+| PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF | TIER_3_BLOCKED_GOVERNANCE | PRICE_ACTION_52W_ROUTER_C_WATCH_ALTERNATE | WATCH alternate only; full-sample-selected annual stability is not true held-out OOS certification. | WATCH alternate only; full-sample-selected annual stability is not true held-out OOS certification. Promotion, tiny paper, production, and live routing remain disabled. |
+| PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH | TIER_3_BLOCKED_GOVERNANCE | PRICE_ACTION_52W_ROUTER_B_BLOCKED_CONCENTRATION | Blocked because positive-P&L concentration is 74.1285%. | Blocked because positive-P&L concentration is 74.1285%. Promotion, tiny paper, production, and live routing remain disabled. |
 | LOW_VOL_RESEARCH | TIER_3_BLOCKED_GOVERNANCE | LOW_VOL_PIT_SECTOR_BLOCKER | Governance-blocked or WATCH status. | Ranking disabled globally; candidate also needs adapter/governance clearance. |
 
 ## Candidates Needing Adapters Or Reports
@@ -74,6 +88,9 @@ Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `P
 | NOT_PROMOTION_READY | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Validated as a research shadow candidate only. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | NO_TINY_PAPER | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Tiny-paper permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
 | NO_LIVE_ROUTING | PRICE_ACTION_BREAKOUT_52W | BLOCKING_GOVERNANCE | Live-router permission is explicitly false. | Research ranking allowed with WATCH penalty; promotion, tiny paper, production, and live routing remain disabled. |
+| PRICE_ACTION_ROUTER_C_TRUE_OOS_PENDING | PRICE_ACTION_BREAKOUT_52W_ROUTER_C_RISK_ON_OFF | WATCH | Router C is common-capital-safe but role selection used full-sample evidence; annual windows are stability proxies. | Registered as an unranked Tier 3 WATCH alternate; true OOS recertification required. |
+| PRICE_ACTION_ROUTER_B_CONCENTRATION_BLOCK | PRICE_ACTION_BREAKOUT_52W_ROUTER_B_RISK_OFF_SWITCH | BLOCKING | Router B positive-P&L concentration is 74.1285%. | Unranked Tier 3 concentration-blocked candidate. |
+| PRICE_ACTION_ORACLE_NON_DEPLOYABLE | PRICE_ACTION_BREAKOUT_52W_ORACLE_DIAGNOSTIC | REFERENCE_ONLY | Oracle selects the best year/regime variant after outcomes are known. | Tier 2 diagnostic/reference only; never rank or deploy. |
 | PRICE_ACTION_52W_SNAPSHOT_REBUILT_FIXED_RULES | PRICE_ACTION_BREAKOUT_52W | RESEARCH_RANKING_CAVEAT | Price Action 52W was rebuilt from validated snapshot OHLCV because the prior ledger lacked entry/exit prices. | Allowed as research-comparable after leakage PASS and child-order cost application; promotion disabled. |
 | SANITY_WATCH_HIGH_RETURN_REQUIRES_OOS_AND_WALK_FORWARD | PRICE_ACTION_BREAKOUT_52W | SANITY_WATCH | Large 2020+ net return and deep drawdown require independent OOS/walk-forward validation before any promotion discussion. | Can rank as research candidate but cannot be promoted or treated as production-ready. |
 | V0_8_COMPONENT_LEVEL_DERIVED_ORDERS | V0_8_SIMPLE_CORE;V0_8_CORE_PLUS_LOWVOL_5 | RANKING_CAVEAT | V0.8 rows are component-level derived proxy orders, not true symbol execution. | Allowed only as research-comparable baseline tier; promotion disabled. |
@@ -84,41 +101,9 @@ Price Action 52W records improvements `WALK_FORWARD_PASS`, `STRESS_PASS`, and `P
 | MEAN_REVERSION_MISSING_REPORTS | MEAN_REVERSION_RESEARCH | MISSING_REPORTS | No confirmed mean-reversion report/script evidence found in the current arena interface. | Tier 5 missing reports. |
 
 ## Recommended Next Task
-`BUILD_PRICE_ACTION_52W_OOS_DEEP_DIVE`
+`BUILD_PRICE_ACTION_52W_ROUTER_C_TRUE_OOS_RECERTIFICATION`
 
 ## Hard Warning
 This does not authorize live trading, broker execution, tiny paper, or production routing.
 
-Generated: 2026-06-18T18:37:59
-
-## Supertrend Adapter v2
-- Best standalone: `ST_7_3 / NEXT_CLOSE` at `187.7167%` net / `-8.6276%` DD
-- OOS / WF / stress / fill: `WATCH / WATCH / PASS / PASS`
-- Best role hypothesis: `EXIT_OVERLAY` (`PROMISING`)
-- Final label: `SUPERTREND_V2_STANDALONE_SHADOW_CANDIDATE`
-- Promotion, tiny paper, production, and live routing remain blocked.
-- Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`
-
-## Supertrend v2 Capacity Frontier
-- Best unlevered: `ST_14_3__C_CAP20L_MAX40_50K` at `163.5789%` net / `-9.2015%` DD
-- Best leverage diagnostic: `ST_10_4__D_CAP10L_LEV3_0_MAX60` at `449.9117%` net; not deployable.
-- Old Pool A common-period verdict: `OLD_POOL_A_HIGHER_RETURN_SUPERTREND_BETTER_DRAWDOWN_EFFICIENCY`
-- Final label: `SUPERTREND_V2_CAPACITY_FRONTIER_UNLEVERED_SHADOW_CANDIDATE`
-- Promotion, tiny paper, production, and live routing remain blocked.
-- Next task: `BUILD_STRATEGY_INTERACTION_ARENA_V0_1`
-
-## Strategy Interaction Arena v0.1
-- Top individual: `SUPERTREND_ST_7_3`
-- Top pair: `PAIR_ST50_OLD50`
-- Top causal router: `ROUTER_RISK_ON_OFF`
-- Top overall: `SUPERTREND_ST_7_3` at `65.2672`
-- Final label: `STRATEGY_INTERACTION_ARENA_V0_1_WATCH`
-- Promotion, tiny paper, production, and live routing remain blocked.
-- Next task: `TEST_SUPERTREND_AS_PRICE_ACTION_FILTER_DEEP_DIVE`
-
-## Price Action 52W Variant Family Router
-- Best low-risk variant: `RISK::ATR2`.
-- Best causal router: `ROUTER_C_RISK_ON_OFF`.
-- Final label: `PRICE_ACTION_52W_VARIANT_ROUTER_WATCH`.
-- Next task: `RECERTIFY_PRICE_ACTION_52W_ARENA_STATUS_AFTER_VARIANT_ROUTER`.
-- Promotion, tiny paper, production, and live routing remain disabled.
+Generated: 2026-06-19T22:40:26
