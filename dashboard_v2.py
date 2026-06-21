@@ -833,6 +833,32 @@ dashboard_benchmark_policy = benchmark_policy_metadata(
     dashboard_integrity_checklist_df,
     dashboard_old_pool_a_stress_df,
 )
+
+# Strategy Arena Registry Panel inputs (read-only research reports).
+ARENA_REGISTRY_DIR = os.path.join(
+    BASE, "reports", "strategy_arena", "candidate_registry_expansion"
+)
+arena_registry_df, arena_registry_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_registry_expanded.csv")
+)
+arena_family_taxonomy_df, arena_family_taxonomy_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_family_taxonomy.csv")
+)
+arena_readiness_matrix_df, arena_readiness_matrix_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_readiness_matrix.csv")
+)
+arena_adapter_backlog_df, arena_adapter_backlog_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_adapter_backlog.csv")
+)
+arena_governance_blockers_df, arena_governance_blockers_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_governance_blockers.csv")
+)
+arena_priority_queue_df, arena_priority_queue_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_priority_queue.csv")
+)
+arena_registry_readiness_df, arena_registry_readiness_err = safe_read_csv(
+    os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_registry_readiness.csv")
+)
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -1834,10 +1860,10 @@ else:
 
 st.markdown('<div class="section-title">📈 Analytics &amp; Intelligence</div>', unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     "📈 Performance", "💼 Holdings", "🐻 Pool B Dip Buyer",
     "🧠 Sentiment", "⚙️ System Health", "🤖 ML & Macro",
-    "Research Lab"
+    "Research Lab", "Strategy Arena Registry"
 ])
 
 # ─── Plotly defaults ─────────────────────────────────────────────────────────
@@ -3521,6 +3547,259 @@ with tab7:
                 st.info("Guard markdown report is not available yet.")
     else:
         st.info("Corporate Action & Data Integrity Guard report not yet generated. Run `python research/corporate_action_data_guard.py --max-symbols 200` first.")
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAB 8 — STRATEGY ARENA REGISTRY (READ-ONLY)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+with tab8:
+    st.markdown("#### Strategy Arena Registry")
+    st.caption(
+        "Read-only tournament control table for inspecting strategy candidates, "
+        "governance blockers, adapters, and research priorities."
+    )
+    st.error(
+        "This dashboard is research-only and does not authorize live trading, "
+        "broker execution, tiny paper, or production routing."
+    )
+
+    arena_report_errors = [
+        error
+        for error in [
+            arena_registry_err,
+            arena_family_taxonomy_err,
+            arena_readiness_matrix_err,
+            arena_adapter_backlog_err,
+            arena_governance_blockers_err,
+            arena_priority_queue_err,
+            arena_registry_readiness_err,
+        ]
+        if error
+    ]
+    arena_required_columns = {
+        "strategy_id",
+        "family",
+        "current_status",
+        "arena_rank_eligible",
+        "promotion_eligible",
+        "priority",
+        "blockers",
+        "exact_next_task",
+    }
+    arena_missing_columns = sorted(arena_required_columns - set(arena_registry_df.columns))
+
+    if arena_report_errors or arena_registry_df.empty or arena_missing_columns:
+        st.warning(
+            "Arena registry reports are missing or incomplete. Run "
+            "`python research/arena_candidate_registry_expansion.py`, then refresh this page."
+        )
+        if arena_report_errors:
+            with st.expander("Missing or unreadable report details", expanded=False):
+                for error in arena_report_errors:
+                    st.code(error)
+        if arena_missing_columns:
+            st.code("Missing registry columns: " + ", ".join(arena_missing_columns))
+    else:
+        if st.button("Refresh registry reports", key="arena_registry_refresh"):
+            st.rerun()
+
+        readiness_row = (
+            arena_registry_readiness_df.iloc[0].to_dict()
+            if not arena_registry_readiness_df.empty
+            else {}
+        )
+
+        def arena_count(column, label):
+            if column not in arena_registry_df.columns:
+                return 0
+            return int(arena_registry_df[column].astype(str).eq(label).sum())
+
+        candidate_count = int(readiness_row.get("candidate_count", len(arena_registry_df)))
+        family_count = (
+            len(arena_family_taxonomy_df)
+            if not arena_family_taxonomy_df.empty
+            else int(arena_registry_df["family"].nunique())
+        )
+        rank_ready_count = int(
+            readiness_row.get(
+                "rank_ready_count", arena_count("current_status", "RANK_READY_SHADOW")
+            )
+        )
+        watch_count = int(
+            readiness_row.get(
+                "watch_count", arena_count("current_status", "WATCH_ALTERNATE")
+            )
+        )
+        blocked_count = int(
+            readiness_row.get(
+                "governance_blocked_count",
+                arena_registry_df["current_status"]
+                .astype(str)
+                .isin(["GOVERNANCE_BLOCKED", "PIT_BLOCKED"])
+                .sum(),
+            )
+        )
+        p0_count = int(readiness_row.get("p0_count", arena_count("priority", "P0")))
+        p1_count = int(readiness_row.get("p1_count", arena_count("priority", "P1")))
+        final_registry_label = str(
+            readiness_row.get("final_registry_label", "REGISTRY_LABEL_UNAVAILABLE")
+        )
+        recommended_next_task = str(
+            readiness_row.get("recommended_next_task", "NEXT_TASK_UNAVAILABLE")
+        )
+
+        summary_a = st.columns(7)
+        summary_a[0].metric("Candidates", candidate_count)
+        summary_a[1].metric("Families", family_count)
+        summary_a[2].metric("Rank-ready", rank_ready_count)
+        summary_a[3].metric("WATCH", watch_count)
+        summary_a[4].metric("Governance/PIT blocked", blocked_count)
+        summary_a[5].metric("P0", p0_count)
+        summary_a[6].metric("P1", p1_count)
+
+        summary_b = st.columns(2)
+        summary_b[0].metric("Final registry label", final_registry_label)
+        summary_b[1].metric("Recommended next task", recommended_next_task)
+
+        permission_cols = st.columns(4)
+        permission_cols[0].metric("Promotion", "BLOCKED")
+        permission_cols[1].metric("Tiny paper", "BLOCKED")
+        permission_cols[2].metric("Production", "BLOCKED")
+        permission_cols[3].metric("Live router", "BLOCKED")
+        st.warning(
+            "All registry candidates remain blocked from promotion, tiny paper, "
+            "production use, and live routing."
+        )
+
+        priority_options = sorted(arena_registry_df["priority"].dropna().astype(str).unique())
+        family_options = sorted(arena_registry_df["family"].dropna().astype(str).unique())
+        status_options = sorted(
+            arena_registry_df["current_status"].dropna().astype(str).unique()
+        )
+        blocker_options = (
+            sorted(
+                arena_governance_blockers_df["blocker_category"]
+                .dropna()
+                .astype(str)
+                .unique()
+            )
+            if "blocker_category" in arena_governance_blockers_df.columns
+            else []
+        )
+
+        st.markdown('<div class="section-title">Registry Filters</div>', unsafe_allow_html=True)
+        filter_row_1 = st.columns(3)
+        selected_priorities = filter_row_1[0].multiselect(
+            "Priority", priority_options, default=priority_options, key="arena_priority_filter"
+        )
+        selected_families = filter_row_1[1].multiselect(
+            "Family", family_options, default=family_options, key="arena_family_filter"
+        )
+        selected_statuses = filter_row_1[2].multiselect(
+            "Status", status_options, default=status_options, key="arena_status_filter"
+        )
+
+        filter_row_2 = st.columns(3)
+        selected_rank_eligible = filter_row_2[0].selectbox(
+            "Arena rank eligible", ["All", "True", "False"], key="arena_rank_filter"
+        )
+        selected_promotion_eligible = filter_row_2[1].selectbox(
+            "Promotion eligible", ["All", "True", "False"], key="arena_promotion_filter"
+        )
+        selected_blockers = filter_row_2[2].multiselect(
+            "Blocker type", blocker_options, default=[], key="arena_blocker_filter"
+        )
+
+        filtered_registry = arena_registry_df.copy()
+        filtered_registry = filtered_registry[
+            filtered_registry["priority"].astype(str).isin(selected_priorities)
+            & filtered_registry["family"].astype(str).isin(selected_families)
+            & filtered_registry["current_status"].astype(str).isin(selected_statuses)
+        ]
+        if selected_rank_eligible != "All":
+            filtered_registry = filtered_registry[
+                filtered_registry["arena_rank_eligible"]
+                .astype(str)
+                .str.lower()
+                .eq(selected_rank_eligible.lower())
+            ]
+        if selected_promotion_eligible != "All":
+            filtered_registry = filtered_registry[
+                filtered_registry["promotion_eligible"]
+                .astype(str)
+                .str.lower()
+                .eq(selected_promotion_eligible.lower())
+            ]
+        if selected_blockers and not arena_governance_blockers_df.empty:
+            blocker_ids = arena_governance_blockers_df[
+                arena_governance_blockers_df["blocker_category"]
+                .astype(str)
+                .isin(selected_blockers)
+            ]["strategy_id"].astype(str)
+            filtered_registry = filtered_registry[
+                filtered_registry["strategy_id"].astype(str).isin(blocker_ids)
+            ]
+
+        def render_arena_table(title, frame, key, empty_message):
+            st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+            if frame is None or frame.empty:
+                st.info(empty_message)
+                return
+            with st.expander(f"Expand {title}", expanded=True):
+                st.dataframe(frame, use_container_width=True, hide_index=True)
+                st.download_button(
+                    f"Download displayed {title} CSV",
+                    data=frame.to_csv(index=False).encode("utf-8"),
+                    file_name=f"{key}.csv",
+                    mime="text/csv",
+                    key=f"arena_download_{key}",
+                )
+
+        render_arena_table(
+            "Top Priority Queue",
+            arena_priority_queue_df.head(15),
+            "arena_top_priority_queue",
+            "Priority queue is unavailable.",
+        )
+        render_arena_table(
+            "Rank-ready Shadow Candidates",
+            arena_registry_df[
+                arena_registry_df["current_status"].astype(str).eq("RANK_READY_SHADOW")
+            ],
+            "arena_rank_ready_shadow",
+            "No rank-ready shadow candidates.",
+        )
+        render_arena_table(
+            "WATCH Alternates",
+            arena_registry_df[
+                arena_registry_df["current_status"].astype(str).eq("WATCH_ALTERNATE")
+            ],
+            "arena_watch_alternates",
+            "No WATCH alternates.",
+        )
+        render_arena_table(
+            "Governance/PIT Blocked Candidates",
+            arena_registry_df[
+                arena_registry_df["current_status"]
+                .astype(str)
+                .isin(["GOVERNANCE_BLOCKED", "PIT_BLOCKED"])
+            ],
+            "arena_governance_pit_blocked",
+            "No governance/PIT blocked candidates.",
+        )
+        render_arena_table(
+            "Adapter Backlog",
+            arena_adapter_backlog_df,
+            "arena_adapter_backlog",
+            "Adapter backlog is unavailable.",
+        )
+        render_arena_table(
+            f"Full Candidate Registry — {len(filtered_registry)} displayed",
+            filtered_registry,
+            "arena_candidate_registry_filtered",
+            "No candidates match the selected filters.",
+        )
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 4 — SIDEBAR: MANUAL OVERRIDES
