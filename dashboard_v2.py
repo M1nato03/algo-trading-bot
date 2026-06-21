@@ -859,6 +859,32 @@ arena_priority_queue_df, arena_priority_queue_err = safe_read_csv(
 arena_registry_readiness_df, arena_registry_readiness_err = safe_read_csv(
     os.path.join(ARENA_REGISTRY_DIR, "arena_candidate_registry_readiness.csv")
 )
+
+# PA52 Prospective OOS Monitor inputs (read-only research reports).
+PA52_PROSPECTIVE_OOS_DIR = os.path.join(
+    BASE,
+    "reports",
+    "strategy_arena",
+    "price_action_breakout_52w_prospective_oos_monitor",
+)
+pa52_prospective_readiness_df, pa52_prospective_readiness_err = safe_read_csv(
+    os.path.join(PA52_PROSPECTIVE_OOS_DIR, "pa52_prospective_oos_monitor_readiness.csv")
+)
+pa52_prospective_sample_df, pa52_prospective_sample_err = safe_read_csv(
+    os.path.join(PA52_PROSPECTIVE_OOS_DIR, "pa52_prospective_oos_sample_status.csv")
+)
+pa52_prospective_primary_df, pa52_prospective_primary_err = safe_read_csv(
+    os.path.join(
+        PA52_PROSPECTIVE_OOS_DIR,
+        "pa52_prospective_oos_primary_candidate_tracking.csv",
+    )
+)
+pa52_prospective_router_c_df, pa52_prospective_router_c_err = safe_read_csv(
+    os.path.join(PA52_PROSPECTIVE_OOS_DIR, "pa52_prospective_oos_router_c_tracking.csv")
+)
+pa52_prospective_thresholds_df, pa52_prospective_thresholds_err = safe_read_csv(
+    os.path.join(PA52_PROSPECTIVE_OOS_DIR, "pa52_prospective_oos_decision_thresholds.csv")
+)
 EQUITY_HISTORY_FILE = os.path.join(BASE, "equity_history.json")
 DASHBOARD_WRITE_SNAPSHOT = os.getenv("DASHBOARD_WRITE_SNAPSHOT", "false").strip().lower() == "true"
 
@@ -3603,6 +3629,168 @@ with tab8:
         if st.button("Refresh registry reports", key="arena_registry_refresh"):
             st.rerun()
 
+        st.markdown("---")
+        st.markdown("#### PA52 Prospective OOS Monitor")
+        st.caption(
+            "Fresh post-freeze evidence tracker for the frozen PA52 primary and "
+            "Router C WATCH alternate."
+        )
+        st.error(
+            "Research-only monitor. It does not authorize live trading, broker "
+            "execution, tiny paper, or production routing."
+        )
+
+        pa52_monitor_errors = [
+            error
+            for error in [
+                pa52_prospective_readiness_err,
+                pa52_prospective_sample_err,
+                pa52_prospective_primary_err,
+                pa52_prospective_router_c_err,
+                pa52_prospective_thresholds_err,
+            ]
+            if error
+        ]
+        pa52_required_columns = {
+            "latest_available_data_date",
+            "freeze_date",
+            "eligible_trade_count",
+            "eligible_day_count",
+            "sample_status",
+            "recertification_ready",
+            "final_monitor_label",
+            "exact_next_task",
+        }
+        pa52_missing_columns = sorted(
+            pa52_required_columns - set(pa52_prospective_readiness_df.columns)
+        )
+
+        if (
+            pa52_monitor_errors
+            or pa52_prospective_readiness_df.empty
+            or pa52_missing_columns
+        ):
+            st.warning(
+                "PA52 prospective OOS monitor reports are missing or incomplete. Run "
+                "`python research/price_action_52w_prospective_oos_monitor.py`, "
+                "then refresh this page."
+            )
+            if pa52_monitor_errors:
+                with st.expander(
+                    "Missing or unreadable PA52 monitor details", expanded=False
+                ):
+                    for error in pa52_monitor_errors:
+                        st.code(error)
+            if pa52_missing_columns:
+                st.code(
+                    "Missing PA52 monitor columns: "
+                    + ", ".join(pa52_missing_columns)
+                )
+        else:
+            if st.button(
+                "Refresh PA52 prospective OOS reports",
+                key="pa52_prospective_oos_refresh",
+            ):
+                st.rerun()
+
+            pa52_readiness = pa52_prospective_readiness_df.iloc[0].to_dict()
+            pa52_sample = (
+                pa52_prospective_sample_df.iloc[0].to_dict()
+                if not pa52_prospective_sample_df.empty
+                else {}
+            )
+            pa52_latest_date = str(
+                pa52_readiness.get("latest_available_data_date", "UNAVAILABLE")
+            )
+            pa52_freeze_date = str(pa52_readiness.get("freeze_date", "UNAVAILABLE"))
+            pa52_first_eligible = str(
+                pa52_sample.get("first_eligible_oos_date", "UNAVAILABLE")
+            )
+            pa52_eligible_days = int(
+                safe_float(pa52_readiness.get("eligible_day_count", 0))
+            )
+            pa52_eligible_trades = int(
+                safe_float(pa52_readiness.get("eligible_trade_count", 0))
+            )
+            pa52_sample_status = str(
+                pa52_readiness.get("sample_status", "UNAVAILABLE")
+            )
+            pa52_recertification_ready = str(
+                pa52_readiness.get("recertification_ready", False)
+            )
+            pa52_final_label = str(
+                pa52_readiness.get("final_monitor_label", "UNAVAILABLE")
+            )
+            pa52_exact_next_task = str(
+                pa52_readiness.get("exact_next_task", "UNAVAILABLE")
+            )
+
+            pa52_cards_a = st.columns(5)
+            pa52_cards_a[0].metric("Latest data", pa52_latest_date)
+            pa52_cards_a[1].metric("Freeze date", pa52_freeze_date)
+            pa52_cards_a[2].metric("First eligible", pa52_first_eligible)
+            pa52_cards_a[3].metric("Eligible days", pa52_eligible_days)
+            pa52_cards_a[4].metric("Eligible trades", pa52_eligible_trades)
+
+            pa52_cards_b = st.columns(3)
+            pa52_cards_b[0].metric("Sample status", pa52_sample_status)
+            pa52_cards_b[1].metric(
+                "Recertification ready", pa52_recertification_ready
+            )
+            pa52_cards_b[2].metric("Final monitor label", pa52_final_label)
+
+            if pa52_sample_status == "INSUFFICIENT_SAMPLE":
+                st.warning(
+                    "PA52 prospective OOS sample is insufficient. Continue accumulating "
+                    "fresh observations from 2026-06-22 onward before recertification."
+                )
+            elif pa52_sample_status == "PRELIMINARY_WATCH":
+                st.warning(
+                    "PA52 prospective evidence reached a preliminary threshold, but "
+                    "the primary and Router C comparison is not recertification-ready."
+                )
+            elif pa52_sample_status == "RECERTIFICATION_READY":
+                st.success(
+                    "PA52 prospective evidence is ready for research recertification. "
+                    "This does not grant promotion or execution permission."
+                )
+
+            st.info(f"Exact next task: `{pa52_exact_next_task}`")
+
+            def render_pa52_monitor_table(title, frame, key, empty_message):
+                if frame is None or frame.empty:
+                    st.info(empty_message)
+                    return
+                with st.expander(title, expanded=True):
+                    st.dataframe(frame, use_container_width=True, hide_index=True)
+                    st.download_button(
+                        f"Download {title} CSV",
+                        data=frame.to_csv(index=False).encode("utf-8"),
+                        file_name=f"{key}.csv",
+                        mime="text/csv",
+                        key=f"pa52_monitor_download_{key}",
+                    )
+
+            render_pa52_monitor_table(
+                "Primary PA52 tracking",
+                pa52_prospective_primary_df,
+                "pa52_prospective_primary_tracking",
+                "Primary PA52 tracking is unavailable.",
+            )
+            render_pa52_monitor_table(
+                "Router C tracking",
+                pa52_prospective_router_c_df,
+                "pa52_prospective_router_c_tracking",
+                "Router C tracking is unavailable.",
+            )
+            render_pa52_monitor_table(
+                "Prospective OOS decision thresholds",
+                pa52_prospective_thresholds_df,
+                "pa52_prospective_decision_thresholds",
+                "Prospective OOS decision thresholds are unavailable.",
+            )
+
+        st.markdown("---")
         readiness_row = (
             arena_registry_readiness_df.iloc[0].to_dict()
             if not arena_registry_readiness_df.empty
