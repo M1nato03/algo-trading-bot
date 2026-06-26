@@ -23,7 +23,7 @@
       "sma200": 503.59,
       "rsi": 47.82,
       "dist_to_sma200_pct": -15.81,
-      "last_price_sync": "2026-06-26 09:55:01",
+      "last_price_sync": "2026-06-26 12:08:31",
       "vault_amount_used": 24175.802010467527
     },
     "BAJAJFINSV.NS": {
@@ -47,7 +47,7 @@
       "sma200": 1934.38,
       "rsi": 52.16,
       "dist_to_sma200_pct": -8.66,
-      "last_price_sync": "2026-06-26 09:55:01",
+      "last_price_sync": "2026-06-26 12:08:31",
       "vault_amount_used": 21406.385
     },
     "BAJAJHLDNG.NS": {
@@ -71,7 +71,7 @@
       "sma200": 11095.63,
       "rsi": 55.29,
       "dist_to_sma200_pct": -4.24,
-      "last_price_sync": "2026-06-26 09:55:01"
+      "last_price_sync": "2026-06-26 12:08:31"
     },
     "BPCL.NS": {
       "name": "BPCL",
@@ -94,7 +94,7 @@
       "sma200": 329.33,
       "rsi": 54.8,
       "dist_to_sma200_pct": -5.9,
-      "last_price_sync": "2026-06-26 09:55:01"
+      "last_price_sync": "2026-06-26 12:08:31"
     },
     "BHARTIARTL.NS": {
       "name": "BHARTIARTL",
@@ -117,7 +117,7 @@
       "sma200": 1952.05,
       "rsi": 49.45,
       "dist_to_sma200_pct": -5.23,
-      "last_price_sync": "2026-06-26 09:55:01"
+      "last_price_sync": "2026-06-26 12:08:31"
     },
     "BLUESTARCO.NS": {
       "name": "BLUESTARCO",
@@ -140,7 +140,7 @@
       "sma200": 1798.47,
       "rsi": 48.76,
       "dist_to_sma200_pct": -9.06,
-      "last_price_sync": "2026-06-26 09:55:01"
+      "last_price_sync": "2026-06-26 12:08:31"
     },
     "BRITANNIA.NS": {
       "name": "BRITANNIA",
@@ -163,7 +163,7 @@
       "sma200": 5787.97,
       "rsi": 47.9,
       "dist_to_sma200_pct": -9.55,
-      "last_price_sync": "2026-06-26 09:55:01",
+      "last_price_sync": "2026-06-26 12:08:31",
       "vault_amount_used": 3093.6905999999985
     },
     "VEDL.NS": {
@@ -187,7 +187,7 @@
       "sma200": 533.46,
       "rsi": 27.16,
       "dist_to_sma200_pct": -48.75,
-      "last_price_sync": "2026-06-26 09:55:01"
+      "last_price_sync": "2026-06-26 12:08:31"
     }
   },
   "trade_history": [
@@ -599,7 +599,7 @@
     }
   ],
   "last_scan": "2026-06-26",
-  "scan_count": 85,
+  "scan_count": 86,
   "vault_balance": 1324.1223895324729,
-  "last_price_sync": "2026-06-26 09:55:01"
+  "last_price_sync": "2026-06-26 12:08:31"
 }
