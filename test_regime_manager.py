@@ -329,17 +329,19 @@ class TestRegimeManager(unittest.TestCase):
         import pandas as pd
         import numpy as np
 
-        # 200 rows at SMA level (baseline), then override the tail
+        # Build the index first, then size all columns to the ACTUAL index length.
+        # pandas 3.0's date_range can return n-1 rows for freq='B' with a tz-aware
+        # end anchor, so deriving n from len(idx) keeps data and index aligned.
         n = self.rm.SMA_PERIOD + 20
+        idx = pd.date_range(end=pd.Timestamp.today(), periods=n, freq='B', tz='UTC')
+        n = len(idx)
         closes = [sma] * n
         for i, v in enumerate(close_values):
             closes[-(len(close_values) - i)] = v
 
-        # Use a proper DatetimeIndex so df.index.tz is accessible
-        idx = pd.date_range(end=pd.Timestamp.today(), periods=n, freq='B', tz='UTC')
         df = pd.DataFrame(
             {"Close": closes, "Open": closes, "High": closes, "Low": closes, "Volume": [1e6]*n},
-            index=idx
+            index=idx,
         )
         return df
 

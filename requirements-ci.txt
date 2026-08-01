@@ -1,19 +1,23 @@
-beautifulsoup4
-feedparser
-flask
-flask-cors
-google-generativeai
-numpy
-pandas
-praw
-python-dateutil
-python-dotenv
-pytz
-requests
-scikit-learn
-streamlit
-telethon
-torch
-transformers
-xgboost
-yfinance
+# CI dependency pins — locked to the versions from the known-good green run
+# (Daily Paper Trading Bot, run 30628376704, 2026-07-31). Pinning prevents an
+# unpinned major release (e.g. a future pandas/numpy/torch) from silently
+# breaking the daily job. Bump deliberately, then confirm the workflow stays green.
+beautifulsoup4==4.15.0
+feedparser==6.0.14
+flask==3.1.3
+flask-cors==6.0.5
+google-generativeai==0.8.6
+numpy==2.4.6
+pandas==3.0.5
+praw==8.0.2
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.2
+pytz==2026.3.post1
+requests==2.34.2
+scikit-learn==1.9.0
+streamlit==1.60.0
+telethon==1.44.0
+torch==2.13.0
+transformers==5.14.1
+xgboost==3.2.0
+yfinance==1.5.2
