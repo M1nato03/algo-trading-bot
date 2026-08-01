@@ -221,6 +221,12 @@ def determine_regime_threshold(macro_data: dict) -> float:
     nifty = macro_data.get('nifty_close', 0)
     sma200 = macro_data.get('nifty_sma200', 0)
     
+    # Fail-safe (highest priority): a VIX of <=0 or a missing benchmark means the
+    # macro fetch failed — run_phase_1 falls back to 0.0. Bias to the defensive
+    # threshold instead of trusting a VIX of 0 as a "calm" market.
+    if not vix or vix <= 0 or sma200 <= 0:
+        return 0.69
+
     # VIX override (Highest priority)
     if vix > 20:
         return 0.69

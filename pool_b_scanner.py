@@ -56,7 +56,7 @@ import yfinance as yf
 import pandas as pd
 import requests
 
-from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json, trading_halted, drawdown_halt
 
 configure_utf8()
 
@@ -1150,8 +1150,8 @@ def _buy_tranche(portfolio, ticker, name, tranche_num, close, sma200, rsi, today
     if _ROUTER_OK and not POOL_B_DRY_RUN:
         try:
             route_dummy_order(name, "BUY", shares)
-        except Exception:
-            pass
+        except Exception as e:
+            log(f"⚠️  order route failed (BUY {name} × {shares}): {type(e).__name__}: {e}")
 
     if _NOTIFIER_OK and not POOL_B_DRY_RUN:
         telegram_msg = (
@@ -1234,8 +1234,8 @@ def _sell_position(portfolio, ticker, name, close, reason, today_str):
     if _ROUTER_OK and not POOL_B_DRY_RUN:
         try:
             route_dummy_order(name, "SELL", shares)
-        except Exception:
-            pass
+        except Exception as e:
+            log(f"⚠️  order route failed (SELL {name} × {shares}): {type(e).__name__}: {e}")
             
     if _NOTIFIER_OK and not POOL_B_DRY_RUN:
         try:
@@ -1299,8 +1299,8 @@ def _partial_sell_position(portfolio, ticker, name, sell_shares, close, reason, 
     if _ROUTER_OK and not POOL_B_DRY_RUN:
         try:
             route_dummy_order(name, "SELL", sell_shares)
-        except Exception:
-            pass
+        except Exception as e:
+            log(f"⚠️  order route failed (PARTIAL SELL {name} × {sell_shares}): {type(e).__name__}: {e}")
 
     if _NOTIFIER_OK and not POOL_B_DRY_RUN:
         try:
@@ -1986,6 +1986,33 @@ def refresh_pool_b_prices():
     print(f"Current equity: {fmt_inr(portfolio.get('current_equity', 0.0))}")
 
 
+def _new_entries_allowed(portfolio) -> tuple[bool, str]:
+    """Risk gate for OPENING NEW Pool B positions. Exits are never gated here.
+
+    Blocks new entries on any of:
+      1. manual kill switch (env ``TRADING_HALTED``),
+      2. failed pre-trade state validation (``state_validator``),
+      3. drawdown beyond ``MAX_DRAWDOWN_PCT`` from the equity high-water mark (opt-in).
+
+    Safe-by-default: with no env flags set and healthy state it always returns
+    ``(True, "")`` so current paper behaviour is unchanged. The gate never raises.
+    """
+    halted, reason = trading_halted()
+    if halted:
+        return False, reason
+    try:
+        if not validate_state_before_trading(SCRIPT_DIR):
+            return False, "pre-trade state validation FAILED"
+    except Exception as exc:  # a broken gate must not open trades
+        return False, f"state validation raised {type(exc).__name__}: {exc}"
+    cur_eq = float(portfolio.get("current_equity", POOL_B_CAPITAL) or POOL_B_CAPITAL)
+    peak_eq = float(portfolio.get("peak_equity", 0) or 0)
+    dd_halt, dd_reason = drawdown_halt(cur_eq, peak_eq)
+    if dd_halt:
+        return False, dd_reason
+    return True, ""
+
+
 def run_scan():
     """
     Full Pool B scan pipeline. Run this daily at 16:05 IST after the closing candle settles.
@@ -2097,7 +2124,13 @@ def run_scan():
     # ── Step 4c: Entry scan ───────────────────────────────────────────────────
     print(f"\n🔎 Scanning {len(universe)} stocks for entry signals...")
     old_cash = portfolio["cash"]
-    new_t1, new_t2, new_t3 = process_entries(portfolio, universe, today_str)
+    entries_ok, entries_block_reason = _new_entries_allowed(portfolio)
+    if entries_ok:
+        new_t1, new_t2, new_t3 = process_entries(portfolio, universe, today_str)
+    else:
+        log(f"⛔ NEW ENTRIES BLOCKED — {entries_block_reason}. "
+            f"Exits were still processed; skipping entry scan.")
+        new_t1 = new_t2 = new_t3 = 0
     cash_deployed = old_cash - portfolio["cash"]
     total_new = new_t1 + new_t2 + new_t3
 
@@ -2112,6 +2145,10 @@ def run_scan():
     else:
         synced, _ = sync_open_position_prices(portfolio)
         log(f"Price sync complete: {synced} open position(s) marked to market")
+        # Track the equity high-water mark so the optional drawdown kill switch
+        # (MAX_DRAWDOWN_PCT) has a reference peak. Additive, non-breaking field.
+        cur_eq = float(portfolio.get("current_equity", POOL_B_CAPITAL) or POOL_B_CAPITAL)
+        portfolio["peak_equity"] = round(max(float(portfolio.get("peak_equity", 0) or 0), cur_eq), 2)
         save_portfolio(portfolio)
         log(f"Portfolio saved → {TRADES_FILE}")
 

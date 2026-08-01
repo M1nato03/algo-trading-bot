@@ -98,6 +98,45 @@ def live_trading_enabled() -> bool:
     return flag in {"1", "true", "yes", "confirm", "confirmed"}
 
 
+def trading_halted() -> tuple[bool, str]:
+    """Emergency kill switch for OPENING NEW positions (exits are never gated).
+
+    Set env ``TRADING_HALTED`` to 1/true/yes/halt/stop/on to block all new
+    entries across the pools. Safe-by-default: if the var is unset, this always
+    returns ``(False, "")`` so normal paper operation is unchanged.
+    """
+    flag = os.getenv("TRADING_HALTED", "").strip().lower()
+    if flag in {"1", "true", "yes", "halt", "halted", "stop", "on"}:
+        return True, os.getenv("TRADING_HALT_REASON", "manual kill switch: TRADING_HALTED is set")
+    return False, ""
+
+
+def drawdown_halt(current_equity: float, peak_equity: float) -> tuple[bool, str]:
+    """Auto kill switch: block NEW entries when drawdown from the equity high-water
+    mark exceeds ``MAX_DRAWDOWN_PCT`` (env, e.g. ``0.25`` for 25%).
+
+    Opt-in and safe-by-default: disabled unless ``MAX_DRAWDOWN_PCT`` parses to a
+    positive float and a valid positive ``peak_equity`` is available. Exits are
+    never gated, so open positions can still be wound down while halted.
+    """
+    raw = os.getenv("MAX_DRAWDOWN_PCT", "").strip()
+    try:
+        max_dd = float(raw)
+    except (TypeError, ValueError):
+        return False, ""
+    if max_dd <= 0:
+        return False, ""
+    if not peak_equity or peak_equity <= 0 or not current_equity or current_equity <= 0:
+        return False, ""
+    dd = (peak_equity - current_equity) / peak_equity
+    if dd >= max_dd:
+        return True, (
+            f"drawdown {dd * 100:.1f}% >= MAX_DRAWDOWN_PCT {max_dd * 100:.1f}% "
+            f"(peak {peak_equity:,.0f} -> {current_equity:,.0f})"
+        )
+    return False, ""
+
+
 def get_logger(name: str, log_file: str | os.PathLike[str] | None = None) -> logging.Logger:
     """Create a basic UTF-8 aware logger without duplicating handlers."""
     logger = logging.getLogger(name)
