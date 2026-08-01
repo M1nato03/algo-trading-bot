@@ -18,7 +18,7 @@ import time
 from execution_router import route_dummy_order
 from regime_manager import get_regime
 from state_validator import validate_state_before_trading
-from runtime_utils import configure_utf8, safe_load_json, safe_write_json
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json, trading_halted, drawdown_halt
 
 # NLP Risk Analyst is Shadow Mode only; execution does not call sentiment vetoes.
 SENTIMENT_ENGINE_OK = False
@@ -752,6 +752,63 @@ def execute_gold_debt_rotation(portfolio):
 
 
 # ─── Main Execution ─────────────────────────────────────────
+def _pool_a_risk_pass(portfolio):
+    """Pool A daily risk pass — all opt-in and safe-by-default:
+      - per-position stop-loss on MOMENTUM names via POOL_A_STOP_PCT
+        (e.g. "0.20" = sell a position that is >=20% below its entry),
+      - equity high-water mark + drawdown kill switch via MAX_DRAWDOWN_PCT,
+      - manual kill switch via TRADING_HALTED.
+
+    Stop-losses are applied immediately. Returns (halted, reason): when halted,
+    run_rebalance skips NEW deployment (momentum re-rank / gold-debt rotation),
+    but names already exited by stops stay exited. With NO env flags set this is a
+    no-op returning (False, "") without any extra price fetches. Defensive
+    gold/debt ETF holdings are never stopped out.
+    """
+    halted, reason = trading_halted()
+    stop_raw = os.getenv("POOL_A_STOP_PCT", "").strip()
+    dd_raw = os.getenv("MAX_DRAWDOWN_PCT", "").strip()
+    if not halted and not stop_raw and not dd_raw:
+        return False, ""  # nothing active — no behaviour change, no extra fetches
+
+    try:
+        stop_pct = float(stop_raw)
+    except ValueError:
+        stop_pct = 0.0
+
+    equity = float(portfolio.get("cash", 0.0))
+    for sym in list(portfolio["positions"].keys()):
+        pos = portfolio["positions"][sym]
+        entry = float(pos.get("entry_price", 0.0) or 0.0)
+        shares = pos.get("shares", 0)
+        price = get_current_price(sym) or entry
+        equity += price * shares
+        is_defensive = pos.get("strategy") == "BEAR_ETF" or sym in GOLD_DEBT_ALLOC
+        if stop_pct > 0 and price > 0 and entry > 0 and not is_defensive:
+            loss = (price - entry) / entry
+            if loss <= -stop_pct:
+                pnl = (price - entry) * shares
+                portfolio["cash"] += price * shares
+                portfolio["trade_history"].append({
+                    "action": "SELL", "symbol": sym, "shares": shares,
+                    "entry_price": entry, "exit_price": price, "pnl": round(pnl, 2),
+                    "reason": f"STOP_LOSS {loss * 100:.1f}% <= -{stop_pct * 100:.0f}%",
+                    "rationale": pos.get("rationale", "N/A"),
+                    "date": datetime.now().strftime("%Y-%m-%d"),
+                })
+                print(f"  🛑 STOP-LOSS {sym}: {shares} sh @ ₹{price:.2f} "
+                      f"| {loss * 100:+.1f}% | P&L: ₹{pnl:.2f}")
+                route_dummy_order(sym, "SELL", shares)
+                del portfolio["positions"][sym]
+
+    portfolio["peak_equity"] = round(max(float(portfolio.get("peak_equity", 0) or 0), equity), 2)
+    if not halted:
+        dd_halt, dd_reason = drawdown_halt(equity, portfolio["peak_equity"])
+        if dd_halt:
+            halted, reason = True, dd_reason
+    return halted, reason
+
+
 def run_rebalance():
     # === STATE VALIDATION GATE ===
     print("\n🔍 Pre-trade State Validation...")
@@ -768,6 +825,10 @@ def run_rebalance():
 
     portfolio = load_portfolio()
     
+    # Pool A daily risk pass: opt-in per-position stop-loss + kill switch.
+    # Safe-by-default: no-op unless POOL_A_STOP_PCT / MAX_DRAWDOWN_PCT / TRADING_HALTED is set.
+    halted, halt_reason = _pool_a_risk_pass(portfolio)
+
     # BUG FIX (HR-4): The old 63-day guard lived HERE and called return,
     # which blocked Gold/Debt defensive rotation during a BEAR regime switch.
     # The throttle has been moved into execute_momentum() so only Momentum
@@ -807,7 +868,10 @@ def run_rebalance():
     print(f"  Dynamic ML Threshold: {thresh_label} | VIX: {vix_close:.1f}")
 
     # Branch logic based on regime
-    if is_bull:
+    if halted:
+        print(f"  ⛔ Pool A deployment blocked — {halt_reason}. "
+              f"Momentum/rotation skipped (stop-losses already applied above).")
+    elif is_bull:
         # ── BULL: first liquidate any defensive ETF holdings ────────────────
         etf_symbols = set(GOLD_DEBT_ALLOC.keys())
         for sym in list(portfolio['positions'].keys()):
