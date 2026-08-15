@@ -108,6 +108,67 @@ Three, all of which changed a conclusion:
    benchmark. Both fixed; the gates themselves were left untouched so no logged result
    moved.
 
+## Can it assist something else, even with no alpha of its own?
+
+A fair question, and the right principle: a strategy with no standalone edge can still
+earn its place by diversifying a portfolio or by improving where risk is placed. Three
+uses were tested.
+
+**1. As a portfolio component — no.** GTF's daily returns are genuinely less
+market-coupled than the alternatives (correlation +0.667 against MACD's +0.863 and
+MEANREV's +0.877), so the diversification is real. It is not enough. Sweeping GTF's
+weight from 0% to 60%:
+
+| base strategy | Sharpe without GTF | best Sharpe with GTF |
+|---|---|---|
+| BREAKOUT252 | 1.37 | 1.37 (at 30%) |
+| MACD | 1.20 | 1.21 (at 30%) |
+| SUPERTREND | 0.61 | 0.96 (at 40%) |
+| MEANREV | 0.16 | 0.44 (at 60%) |
+| **equal-weight blend of all four** | **1.09** | **1.10** |
+
+It improves nothing that is better than it. The two it "helps" are simply worse than it
+is, which is replacing a bad asset with a less-bad one, not diversification value.
+
+**2. As an entry signal — no.** That is the alpha table above.
+
+**3. As stop placement — no, though this one nearly convinced me.** The idea is sound
+and independent of everything else measured: a zone's distal is a structural level, and
+"how far do I let this fall before I am wrong" is a different question from "will this go
+up". Replacing four unrelated engines' fixed-percentage stops with the nearest GTF
+demand distal below entry, on the used window, took BREAKOUT252 from Sharpe 1.37 to
+1.61.
+
+Then the control. GTF's distal sits a median **11.0%** below entry against the engine's
+fixed **12%**, and simply tightening the fixed stop to 11% gave **1.51** by itself. Most
+of the apparent effect was stop *width*. GTF's own contribution was +0.10 — and when
+measured systematically across every engine and slice, +0.06.
+
+Across 11 engine-slice combinations, each against a width-matched fixed stop:
+
+| slice | BREAKOUT | MACD | SUPERTREND | MEANREV |
+|---|---|---|---|---|
+| top-200 2021-25 (used) | +0.06 | +0.07 | +0.00 | −0.09 |
+| small-cap 2021-25 (unused) | −0.06 | +0.01 | — | −0.32 |
+| small-cap 2014-20 (unused) | −0.27 | −0.25 | +0.00 | −0.07 |
+
+**Sharpe improved in 3 of 11**, two of them on the window the idea was found on, and the
+third by exactly zero. On unused data it is negative more often than positive.
+
+## The pattern worth keeping
+
+Three separate findings looked real on the window they were discovered on and died on
+data that had never been used:
+
+1. the trend-gate ranking (Spearman **−0.476** between windows — it partly inverted)
+2. the 6/7 score floor (26.2% → 73.6%, all of it market exposure)
+3. GTF distal stops (+0.10 Sharpe, → +0.06 measured properly, → negative out of sample)
+
+Each survived a plausible-sounding argument and a first look at the numbers. What killed
+each was the same two moves: **hold a control fixed** (width-matched stops,
+market-adjusted returns) and **test on a slice nothing had looked at**. Neither is
+expensive. Both were skipped in my first pass on all three.
+
 ## The verdict
 
 GTF is a coherent, well-taught method whose zones are real and whose trade construction
