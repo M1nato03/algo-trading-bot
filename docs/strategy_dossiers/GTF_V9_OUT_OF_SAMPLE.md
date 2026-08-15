@@ -1,5 +1,23 @@
 # GTF: the out-of-sample test, and a correction to what I told you
 
+> ## ⚠️ SUPERSEDED — the headline below is wrong, see `GTF_FINAL.md`
+>
+> This report concludes that GTF's Ep8 claim (a 6/7 zone is tradeable) replicated out of
+> sample. **The numbers in it are correct; the interpretation is not.**
+>
+> Every figure here is a RAW return. Decomposing each trade against what the market did
+> over the same days the position was open shows the 6/7 floor raised returns by lifting
+> **market exposure from 14.4% to 62.0%**, not by finding edge. Its alpha is **+0.181%**,
+> which is **−0.319% after costs**. That is also why it replicated so cleanly: beta
+> replicates trivially in a market that tripled.
+>
+> The 7/7 alpha that looked genuine (+1.304%) has a confidence interval containing zero,
+> and reverses to **−1.017%** on the 2014–20 window of the same universe — which nothing
+> had ever used.
+>
+> Read this document for the method and the out-of-sample discipline. Read `GTF_FINAL.md`
+> for what the numbers mean.
+
 **One claim of GTF's survived, and it replicated on data no trial had touched.**
 
 It is also not a strategy that beats buying the index. Both of those are true and the
