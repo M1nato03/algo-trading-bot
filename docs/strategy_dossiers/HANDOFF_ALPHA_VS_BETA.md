@@ -107,7 +107,75 @@ stop, market-adjusted return), and test on a slice nothing has looked at.
   correct). Built separately so `px.parquet`'s SHA stays valid and nothing logged goes
   stale. Useful as untouched out-of-sample data.
 
-## 5. The one-line version
+## 5. URGENT — a convention mismatch that affects your shortfall decomposition
+
+Added 2026-08-16 after finding it in my own work and then spotting the same shape in
+yours. **This is not a comment on your method, which is more careful than mine was — it
+is one line.**
+
+`shortfall_decomposition.py` compares:
+
+- **line 85** — `bench = ((1 + benchmarks(...)["PIT_BUYHOLD"]).cumprod() ...)` →
+  **compounded**, reinvesting
+- **line 99** — `cash_constrained(trades, CAP, COST, slots)` → **fixed base**, positions
+  never grow, so it is a **simple** return
+
+Those are different conventions, and over a twelve-year window the difference is large.
+On a PIT equal-weight benchmark, 2014-2025:
+
+| | |
+|---|---|
+| compounded | **409.9%** |
+| simple, fixed base | **185.4%** |
+| the convention alone | **224.5 points (2.2×)** |
+
+So in "benchmark 246.5% vs MACD 173.4%", part of that 73-point shortfall is neither
+exposure, nor selection, nor cost — it is the two sides being measured differently. The
+decomposition sums to the gap by construction, so the artifact gets distributed across
+the three buckets rather than showing up as a residual, which is exactly why it is
+invisible.
+
+**The fix is one line, either direction:**
+
+```python
+strategy_compounded = (1 + daily_equity(book, CAP, bps, closes)).cumprod().iloc[-1] - 1
+# or
+benchmark_simple    = benchmark_daily.sum()
+```
+
+Both are defensible. Mixing them is not. I made the same error in the opposite direction
+earlier today — compounding a fixed-base P&L series, which turned a 144.3% book into
+287%.
+
+**This also affects every G9 in the ledger**, mine included, since `certify` compares
+`cash_constrained` against a compounded `benchmark_pct`. The distortion scales with
+window length: 1.91× over five years, 3.96× over twelve.
+
+## 6. Where our work overlaps, so we do not duplicate
+
+You are further along than I am on the cross-sectional question — `factor_screen.py`'s
+twenty pre-registered rules with Bonferroni/BH, `momentum_grid.py`'s 2014-19 → 2020-25
+protocol, and `entry_edge_null.py` are all more careful than anything I ran. I had been
+about to test momentum construction variants and have **stopped**, because it would have
+repeated your work.
+
+What I have that you may not, all in files of mine (`gtf_*`, `momentum_probe.py`,
+`breakout_alpha_probe.py`, `final_scoreboard.py`, `arena_alpha_decomposition.py`):
+
+- the alpha-vs-beta decomposition and the three traps in §1-3
+- **a point-in-time membership bug** worth flagging: defining a universe as "everything
+  that qualified at any date in the window" let a stock that grew into the top 200 by
+  2024 be tradeable in 2014. On momentum that turned a true 13.0% CAGR into an apparent
+  39.3%. If any of your screens build their universe that way, it is worth ten minutes
+  to check.
+- `px_confirm.parquet` — 457 never-top-200 names, source-verified and corporate-action
+  adjusted, built separately so `px.parquet`'s SHA stays valid
+
+I have touched none of your files. `qs_validate.py` I edited earlier (size- and
+side-aware helpers, a G3 base label, a reported capital line) and have left alone since
+you started editing it.
+
+## 7. The one-line version
 
 Whatever the strategy, run the alpha decomposition before the backtest. It is twenty
 seconds of compute and it would have saved nine configurations of work.
