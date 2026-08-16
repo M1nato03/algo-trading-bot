@@ -1,5 +1,29 @@
 # Momentum works on this panel — and the gates could not score it
 
+> ## ⚠️ RETRACTED — the result below is look-ahead. See "The retraction" at the end.
+>
+> The universe was every name that was `in_univ & verified` **at any date in the
+> window**. Over twelve years that means a stock which grew into the top 200 by 2024 was
+> in the universe from 2014 — and it grew into it *because it went up*. Momentum selects
+> past winners, so the look-ahead lands directly in its lap.
+>
+> With a true point-in-time universe on both sides:
+>
+> | | total | CAGR |
+> |---|---|---|
+> | momentum top decile | 307.5% | **13.0%** |
+> | equal-weight benchmark | 409.9% | **15.2%** |
+> | bottom decile (control) | −37.8% | −4.0% |
+>
+> **Momentum loses to the benchmark.** The 4,439% was the look-ahead.
+>
+> What survives: the signal genuinely ranks — top decile +13.0% against bottom −4.0%, a
+> 17-point spread. Past winners do beat past losers. But the top decile does not beat
+> the average, so long-only momentum is not a strategy here.
+>
+> Everything below is left as written, because the attacks it survived were real and the
+> one it did not survive is the point.
+
 **The first thing in this project that clearly beats buying the market.** It is also
 **not certified**, because the QS-VALIDATE harness cannot represent it — a limitation of
 the harness, not a failure of the strategy, and one that affects every long-window
@@ -108,3 +132,49 @@ weaker multiple-comparison problem, and it is the whole reason it was worth runn
 
 Both matter beyond momentum: any strategy holding a full book over a long window has been
 scored against a benchmark it was never allowed to compete with fairly.
+
+---
+
+## The retraction
+
+Everything above was measured on a universe defined as **every name that was
+`in_univ & verified` at any date in the window**. That is a look-ahead, and over a
+twelve-year window it is a large one: a stock that grew into the top 200 by 2024 sits in
+the universe from 2014, and it grew into the top 200 *because it went up*. Momentum
+selects past winners, so the bias lands exactly where it does the most damage.
+
+This is the same defect I found and fixed in the GTF arena runner earlier — membership
+must be earned at each date, not anywhere in the window — and I did not carry the fix
+across to this probe.
+
+Re-run with a true point-in-time universe on **both** sides (the benchmark is the
+equal-weight of the names eligible that day, not of all 554):
+
+| | total | CAGR |
+|---|---|---|
+| momentum top decile | 307.5% | **13.0%** |
+| equal-weight of the PIT universe | 409.9% | **15.2%** |
+| bottom decile (control) | −37.8% | −4.0% |
+
+**Momentum underperforms the benchmark.** The 39.3% CAGR and the 4,439% total were the
+look-ahead, not the factor.
+
+**What genuinely survives.** The negative control still separates hard: top decile
++13.0% against bottom −4.0%, a **17-point annual spread**. The signal really does rank —
+past winners beat past losers by a lot. What it does not do is beat the *average*,
+because the middle deciles outperform the extremes. So the ranking is real and long-only
+top-decile momentum is not a strategy on this panel.
+
+**What was learned about the process, again.** Five findings in this project have now
+looked real and died to a control that had not been held fixed:
+
+1. the trend-gate ranking — inverted between windows (Spearman −0.476)
+2. the 6/7 score floor — market exposure, not edge
+3. GTF distal stops — stop width, not geometry
+4. the breakout's alpha — momentum exposure, and mixed against it
+5. momentum itself — look-ahead in universe membership
+
+The pattern is identical every time: a large number, and one control I had not applied.
+The controls that caught them are cheap and there are only three — hold a benchmark at
+the strategy's own exposure, run a negative control, and make every membership and
+signal decision point-in-time. **None of them costs more than a minute of compute.**
