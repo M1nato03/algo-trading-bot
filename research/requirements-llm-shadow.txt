@@ -1,0 +1,13 @@
+# Dependencies for the LLM shadow book ONLY — deliberately not requirements-ci.txt.
+#
+# requirements-ci.txt pulls torch (~2.5GB installed) and transformers for FinBERT, which is
+# why trading_bot.yml is currently failing on "No space left on device" during post-job
+# cleanup. This job has no use for any of that, so it does not install it.
+#
+# Pinned for the same reason requirements-ci.txt is pinned: an unpinned major release
+# should not be able to silently change what a months-long forward record measures.
+pandas==3.0.5
+numpy==2.4.6
+yfinance==1.5.2
+python-dotenv==1.2.2
+google-generativeai==0.8.6

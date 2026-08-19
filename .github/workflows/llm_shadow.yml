@@ -1,0 +1,112 @@
+# LLM shadow book — records what a model, the algo and a random control each decide,
+# every trading day, BEFORE the outcome exists.
+#
+# WHY THIS IS A SEPARATE WORKFLOW AND NOT A STEP IN trading_bot.yml
+#   trading_bot.yml installs torch and transformers and downloads FinBERT at runtime. It is
+#   currently sitting right at the runner's disk limit and has been failing on
+#   "No space left on device" in its post-job cleanup — every real step succeeds and the
+#   runner then dies tidying up. Adding a step there would push it further over.
+#   This job needs pandas, yfinance and the Gemini client. Nothing else.
+#
+# WHY THE COMMIT MATTERS MORE THAN THE RUN
+#   The decisions ledger is append-only and committed the same day, so git's own history
+#   timestamps every decision before its outcome exists. That commit trail is the entire
+#   evidence base — a forward test whose record could have been written later is just a
+#   backtest with extra steps.
+name: LLM Shadow Book
+
+on:
+  schedule:
+    # 11:30 UTC = 17:00 IST, ninety minutes after the NSE close and an hour after
+    # trading_bot.yml, so closing prices have settled and the two jobs never overlap.
+    - cron: "30 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  # never let two runs append to the same ledger at once
+  group: llm-shadow
+  cancel-in-progress: false
+
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: research/requirements-llm-shadow.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r research/requirements-llm-shadow.txt
+
+      - name: Record today's decisions (model + algo + random control)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -uo pipefail
+          python research/llm_shadow_book.py --engine daily 2>&1 | tee llm_shadow_console.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::shadow book exited ${status}. This is a non-mutating evidence step."
+          fi
+
+      - name: Score whatever has matured
+        if: always()
+        run: |
+          set -uo pipefail
+          python research/llm_shadow_book.py --score 2>&1 | tee -a llm_shadow_console.log || true
+
+      - name: Prove isolation — the live book must be untouched
+        if: always()
+        run: |
+          # A shadow that can reach the live book is not a shadow. If this job ever dirties
+          # paper_trades.json, master_regime.json or an execution path, that is a defect in
+          # the shadow and the run must fail loudly rather than commit the damage.
+          dirty=$(git status --porcelain -- paper_trades.json master_regime.json \
+                    approved_universe.json execution_router.py paper_trader.py | wc -l)
+          if [ "$dirty" -ne 0 ]; then
+            echo "::error::shadow run modified live state — refusing to commit"
+            git status --porcelain -- paper_trades.json master_regime.json \
+              approved_universe.json execution_router.py paper_trader.py
+            exit 1
+          fi
+          echo "live state clean"
+
+      - name: Upload console log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llm-shadow-${{ github.run_id }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            llm_shadow_console.log
+            reports/llm_shadow/*.csv
+
+      - name: Commit the decisions ledger
+        if: always()
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # EXPLICIT paths only. `git add -A` here would sweep up whatever else the runner
+          # happened to touch and put it in a commit that claims to be a shadow decision.
+          git add reports/llm_shadow/llm_shadow_decisions.jsonl \
+                  reports/llm_shadow/llm_shadow_ledger.csv 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "LLM shadow book: decisions for $(date -u +%Y-%m-%d)"
+            git push
+          fi
