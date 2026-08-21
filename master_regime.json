@@ -2,13 +2,13 @@
   "regime": "BEAR",
   "is_bull": false,
   "is_bear": true,
-  "nifty": 24211.6,
-  "sma200": 24727.11,
-  "gap_pct": -2.08,
-  "timestamp": "2026-08-20T15:24:05.154421+05:30",
+  "nifty": 24234.75,
+  "sma200": 24692.47,
+  "gap_pct": -1.85,
+  "timestamp": "2026-08-21T15:23:37.509063+05:30",
   "source": "live",
   "pending_regime": null,
-  "confirmation_count": 69,
+  "confirmation_count": 70,
   "regime_changed": false,
   "warning": null
 }
