@@ -16,6 +16,30 @@ configure_utf8()
 
 logger = logging.getLogger(__name__)
 
+def _min_trade_value() -> float:
+    """Pool B's minimum meaningful trade, imported late for the same reason."""
+    try:
+        from pool_b_scanner import MIN_TRADE_VALUE
+        return float(MIN_TRADE_VALUE)
+    except Exception:
+        return 5_000.0
+
+
+def _emergency_vault() -> float:
+    """Pool B's own reserve constant, imported late.
+
+    `pool_b_scanner` imports this module at module scope, so importing it back at
+    module scope here is a cycle. Reading it inside the function keeps the single
+    source of truth without one, and falls back to the documented value if the
+    import is unavailable (a test importing this file alone, for instance).
+    """
+    try:
+        from pool_b_scanner import EMERGENCY_VAULT
+        return float(EMERGENCY_VAULT)
+    except Exception:
+        return 50_000.0
+
+
 class StateValidator:
     """Validates consistency across all portfolio state files"""
     
@@ -34,7 +58,17 @@ class StateValidator:
             "Pool B": {
                 "current_equity": 500000.0,
                 "cash": 500000.0,
-                "vault_balance": 50000.0,
+                # Read the constant that documents this reserve rather than
+                # a literal beside it. `state_validator` runs BEFORE
+                # `pool_b_scanner` in the CI pipeline and creates the book
+                # from these defaults, so `_fresh_portfolio` -- the function
+                # that does read EMERGENCY_VAULT -- never runs on a fresh
+                # book, and changing the constant changed nothing. The two
+                # agree at Rs 50,000 today, so this is latent, not live; it
+                # is here because a counterfactual measuring "what if the
+                # vault were 3x larger" returned +0.00% with zero changed
+                # trades, and the experiment had to be re-run.
+                "vault_balance": _emergency_vault(),
                 "positions": {},
                 "trade_history": [],
             },
@@ -191,15 +225,38 @@ class StateValidator:
         closed_t3_trades = [t for t in trade_history 
                             if t.get("tranche") == 3 and t.get("action") == "SELL"]
         
-        initial_vault = 50_000.0
-        
+        # This was `initial_vault = 50_000.0`, assigned and never used, so the
+        # only test the vault ever faced was `vault_balance >= 0`. That is why the
+        # reserve could drain 92.5% while every health check reported the book
+        # healthy.
+        initial_vault = float(state.get("initial_vault") or _emergency_vault())
+        depleted_pct = (1 - vault_balance / initial_vault) if initial_vault else 0.0
+
+        # "Non-zero" and "usable" are not the same thing. MIN_TRADE_VALUE is a
+        # fixed rupee floor and the vault it guards is a balance that drains, so
+        # below roughly Rs 5,100 the reserve still EXISTS and can no longer ACT --
+        # the crash-rescue facility is present and inert. Reported as its own
+        # state because nothing else in the system can see the difference.
+        #
+        # Reporting only. Do NOT pair this with enlarging the vault: that was
+        # replayed at four sizes and lost 6% in-sample and 6.4% held out.
+        min_trade = _min_trade_value()
+        usable_floor = min_trade * 1.02          # 2% slippage on the fill estimate
+        is_usable = vault_balance >= usable_floor
+
         return {
             "vault_balance": vault_balance,
+            "initial_vault": initial_vault,
+            "depleted_pct": round(depleted_pct, 4),
             "t3_positions_count": t3_count,
             "t3_total_value": t3_total_value,
             "closed_t3_trades_count": len(closed_t3_trades),
             "vault_valid": vault_valid,
-            "is_depleted": vault_balance <= 0
+            "is_depleted": vault_balance <= 0,
+            "is_usable": is_usable,
+            "usable_floor": round(usable_floor, 2),
+            # present but inert -- the state that had no name before
+            "is_present_but_unusable": (vault_balance > 0) and not is_usable,
         }
 
     def validate_pool_b_sync_state(self, state: dict) -> Dict[str, any]:
