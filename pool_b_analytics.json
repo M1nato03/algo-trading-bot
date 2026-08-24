@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-08-15 16:54:11",
+  "total_trades": 30,
+  "open_trades": 8,
+  "open_tranche_records": 16,
+  "closed_trades": 14,
+  "win_rate_pct": 100.0,
+  "winners": 14,
+  "losers": 0,
+  "total_realized_pnl": 67975.56,
+  "total_return_pct": 13.6,
+  "avg_pnl_per_trade": 4855.4,
+  "avg_pnl_pct": 11.04,
+  "avg_holding_days": 48.7,
+  "gross_profit": 67975.56,
+  "gross_loss": 0.0,
+  "profit_factor": 9999.0,
+  "total_capital_deployed": 880324.74,
+  "current_deployed": 489135.35,
+  "tranche_frequency": {
+    "T1": 18,
+    "T2": 9,
+    "T3": 3
+  },
+  "exit_reason_breakdown": {
+    "SMA200_MEAN_REVERSION": 14
+  },
+  "best_trade": {
+    "trade_id": "PB007",
+    "symbol": "BAJAJFINSV",
+    "tranche": "T1",
+    "pnl": 9262.12,
+    "pnl_pct": 12.07,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-07-27",
+    "holding_days": 109
+  },
+  "worst_trade": {
+    "trade_id": "PB006",
+    "symbol": "BAJFINANCE",
+    "tranche": "T1",
+    "pnl": 1697.72,
+    "pnl_pct": 8.55,
+    "entry_date": "2026-04-09",
+    "exit_date": "2026-05-06",
+    "holding_days": 27
+  },
+  "open_positions_detail": [
+    {
+      "trade_id": "PB004",
+      "symbol": "AMBUJACEM",
+      "tranche": "T1",
+      "entry_date": "2026-04-09",
+      "entry_price": 434.2,
+      "shares": 46,
+      "capital_deployed": 19993.17
+    },
+    {
+      "trade_id": "PB009",
+      "symbol": "BPCL",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 294.45,
+      "shares": 187,
+      "capital_deployed": 55117.21
+    },
+    {
+      "trade_id": "PB011",
+      "symbol": "BLUESTARCO",
+      "tranche": "T1",
+      "entry_date": "2026-05-11",
+      "entry_price": 1661.1,
+      "shares": 33,
+      "capital_deployed": 54871.12
+    },
+    {
+      "trade_id": "PB016",
+      "symbol": "AMBUJACEM",
+      "tranche": "T2",
+      "entry_date": "2026-06-05",
+      "entry_price": 417.8,
+      "shares": 85,
+      "capital_deployed": 35548.51
+    },
+    {
+      "trade_id": "PB018",
+      "symbol": "AMBUJACEM",
+      "tranche": "T3",
+      "entry_date": "2026-06-10",
+      "entry_price": 409.35,
+      "shares": 59,
+      "capital_deployed": 24175.8
+    },
+    {
+      "trade_id": "PB020",
+      "symbol": "VEDL",
+      "tranche": "T1",
+      "entry_date": "2026-06-22",
+      "entry_price": 305.85,
+      "shares": 90,
+      "capital_deployed": 27554.03
+    },
+    {
+      "trade_id": "PB021",
+      "symbol": "VEDL",
+      "tranche": "T2",
+      "entry_date": "2026-06-23",
+      "entry_price": 281.6,
+      "shares": 99,
+      "capital_deployed": 27906.28
+    },
+    {
+      "trade_id": "PB022",
+      "symbol": "KPITTECH",
+      "tranche": "T1",
+      "entry_date": "2026-07-03",
+      "entry_price": 558.65,
+      "shares": 49,
+      "capital_deployed": 27401.23
+    },
+    {
+      "trade_id": "PB023",
+      "symbol": "KPITTECH",
+      "tranche": "T2",
+      "entry_date": "2026-07-06",
+      "entry_price": 558.0,
+      "shares": 50,
+      "capital_deployed": 27927.9
+    },
+    {
+      "trade_id": "PB024",
+      "symbol": "PATANJALI",
+      "tranche": "T1",
+      "entry_date": "2026-07-27",
+      "entry_price": 346.85,
+      "shares": 79,
+      "capital_deployed": 27428.55
+    },
+    {
+      "trade_id": "PB025",
+      "symbol": "VEDL",
+      "tranche": "T3",
+      "entry_date": "2026-07-28",
+      "entry_price": 259.3,
+      "shares": 85,
+      "capital_deployed": 22062.54
+    },
+    {
+      "trade_id": "PB026",
+      "symbol": "PATANJALI",
+      "tranche": "T2",
+      "entry_date": "2026-07-28",
+      "entry_price": 342.4,
+      "shares": 82,
+      "capital_deployed": 28104.88
+    },
+    {
+      "trade_id": "PB027",
+      "symbol": "RVNL",
+      "tranche": "T1",
+      "entry_date": "2026-07-29",
+      "entry_price": 224.83,
+      "shares": 122,
+      "capital_deployed": 27456.69
+    },
+    {
+      "trade_id": "PB028",
+      "symbol": "RVNL",
+      "tranche": "T2",
+      "entry_date": "2026-07-30",
+      "entry_price": 222.89,
+      "shares": 126,
+      "capital_deployed": 28112.22
+    },
+    {
+      "trade_id": "PB029",
+      "symbol": "HDFCLIFE",
+      "tranche": "T1",
+      "entry_date": "2026-08-10",
+      "entry_price": 540.0,
+      "shares": 51,
+      "capital_deployed": 27567.54
+    },
+    {
+      "trade_id": "PB030",
+      "symbol": "HDFCLIFE",
+      "tranche": "T2",
+      "entry_date": "2026-08-11",
+      "entry_price": 536.15,
+      "shares": 52,
+      "capital_deployed": 27907.68
+    }
+  ]
+}
