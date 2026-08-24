@@ -159,7 +159,10 @@ UNIVERSE_FILE = os.path.join(SCRIPT_DIR, "approved_universe.json")
 TRADES_FILE   = os.path.join(SCRIPT_DIR, "dip_buyer_trades.json")
 STATUS_FILE   = os.path.join(SCRIPT_DIR, "dip_buyer_status.json")
 LOG_FILE      = os.path.join(SCRIPT_DIR, "dip_buyer_log.txt")
-CACHE_DIR     = os.path.join(SCRIPT_DIR, "data_cache")
+# CACHE_DIR was defined here and read by nothing. The daily path fetches every
+# price live from yfinance; the 458-file data_cache/ is used only by research
+# scripts, each of which defines its own. Removed rather than left to look
+# like an offline fallback this job does not have.
 
 # ─── Constants ────────────────────────────────────────────────────────────────
 # ── Master Capital Split ──────────────────────────────────────────────────────
