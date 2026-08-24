@@ -2,8 +2,15 @@ name: Daily Paper Trading Bot
 
 on:
   schedule:
-    # 9:50 AM UTC is exactly 3:20 PM IST.
-    - cron: "50 9 * * 1-5"
+    # 10:35 UTC = 16:05 IST — what pool_b_scanner has always required. It says so
+    # three times ("Runs daily Mon-Fri at 16:05 after NSE close", :4, :2018,
+    # :2226) and its own register_scheduler:2243 registers exactly 16:05.
+    #
+    # This was "50 9" = 09:50 UTC = 15:20 IST, ten minutes BEFORE the 15:30 NSE
+    # close, so every scheduled run computed SMA200, RSI14, the tranche
+    # triggers, the 28% stop and the regime flip from an UNSETTLED intraday bar
+    # — and regime_manager cached that partial bar as the day's close.
+    - cron: "35 10 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -18,8 +25,56 @@ env:
   TRADING_MODE: paper
   LIVE_TRADING_ENABLED: "false"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  # Arms drawdown_halt (runtime_utils.py:167), which was complete, correct and
+  # inert: risk_setting returned None with no limit configured, so the function
+  # returned on its first line. Blocks NEW entries 15% below the equity
+  # high-water mark; exits are never gated, so open positions can still be wound
+  # down. Pool B is at -2.7% of a Rs559,919 peak today.
+  MAX_DRAWDOWN_PCT: "15"
+  # A kill switch that actually reaches the scheduled run.
+  #
+  # trading_halted() has two triggers: this env var, and runtime_control.json
+  # written by the dashboard FORCE STOP button. The file is matched by
+  # .gitignore's `*.json`, so it does not exist in the Actions checkout —
+  # read_runtime_control() returns {} and the halt FAILS OPEN. The button stops
+  # a local run and nothing else, while its docstring claims it "works across
+  # processes".
+  #
+  # Set the repository variable TRADING_HALTED (Settings > Secrets and
+  # variables > Actions > Variables) to 1/true/yes/stop and the next scheduled
+  # run opens no new positions. Exits are never gated. Empty = normal operation.
+  TRADING_HALTED: ${{ vars.TRADING_HALTED }}
+  TRADING_HALT_REASON: ${{ vars.TRADING_HALT_REASON }}
 
 jobs:
+  # The repo has 13 real test files — 115 tests, 341 assertions — and until now
+  # NO workflow ran any of them. They were not even collectable: pytest's default
+  # --doctest-glob is `test*.txt`, which swallowed two stray UTF-16 output dumps
+  # and aborted the run. See pytest.ini.
+  #
+  # This carried `continue-on-error: true` with the reasoning "a red suite must
+  # never stop the daily bot from trading". That reasoning was wrong: `tests` and
+  # `run-bot` have no `needs:` relationship, so they run independently and a
+  # failing test job could never have blocked the bot. All the flag did was hide
+  # a red suite from the workflow status — the one thing it exists to show.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-ci.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-ci.txt
+          python -m pip install pytest
+      - name: Run test suite
+        run: python -m pytest
+
   run-bot:
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -260,16 +315,30 @@ jobs:
           # Use update-only staging so ignored/untracked runtime files are never
           # reintroduced. Remove this allowlist after a proper bootstrap/state
           # persistence design replaces Git as the paper-state store.
-          for path in paper_trades.json dip_buyer_trades.json master_regime.json; do
+          # dip_buyer_status.json, pool_b_analytics.json and pool_b_history.json
+          # were added 2026-08-24. The algo writes 13 files and this list carried
+          # three, so a fresh CI clone started without the other ten while the
+          # local Windows lineage kept and accumulated them: the two ways this
+          # system runs did not share a starting state. The sharpest symptom was
+          # a replay of 2026-08-04 reporting scan_count 156 against an expected
+          # 139, and a position stamped entry_date 2026-08-10 -- six days in the
+          # future -- because the sandbox had inherited the local status file.
+          # These three carry real state (scan_count, analytics, history); the
+          # rest are genuinely regenerated each run and stay out.
+          for path in paper_trades.json dip_buyer_trades.json master_regime.json dip_buyer_status.json pool_b_analytics.json pool_b_history.json; do
             git add -u -- "$path"
           done
 
           echo "## Staged files after allowed staging"
           git diff --cached --name-only
 
+          # NOTE: the three files added to the staging list above were also named
+          # in this guard, which would have failed the job on its first run. A
+          # file cannot be both deliberately persisted and a disallowed artifact,
+          # so they come out of here in the same change that puts them in there.
           disallowed_staged="$(
             git diff --cached --name-only | grep -E \
-              '(^reports/|\.log$|daily_bot_ci_report\.json$|validation_report_[0-9_]+\.json$|archive/pool_a_daily_trade_sheet\.json$|pool_b_analytics\.json$|pool_b_history\.json$|dip_buyer_status\.json$|equity_history\.json$|portfolio_summary\.json$|sentiment_scores\.json$|news_sentiment\.json$|social_sentiment\.json$|news_cache\.json$|^_runtime_conflict_backup/|^extended_data_cache/|\.parquet$|\.pkl$)' \
+              '(^reports/|\.log$|daily_bot_ci_report\.json$|validation_report_[0-9_]+\.json$|archive/pool_a_daily_trade_sheet\.json$|equity_history\.json$|portfolio_summary\.json$|sentiment_scores\.json$|news_sentiment\.json$|social_sentiment\.json$|news_cache\.json$|^_runtime_conflict_backup/|^extended_data_cache/|\.parquet$|\.pkl$)' \
               || true
           )"
           if [ -n "$disallowed_staged" ]; then
