@@ -1,9 +1,19 @@
 name: ML Accuracy Tracker
 
 on:
-  schedule:
-    # 10:45 AM UTC is 4:15 PM IST, after market close.
-    - cron: '45 10 * * 1-5'
+  # SCHEDULE DISABLED 2026-08-15. This ran every weekday and has produced
+  # nothing, ever — `git log --grep="ML accuracy"` returns zero commits across
+  # the entire history. Three reasons, each fatal on its own:
+  #
+  #   * `model_predictions.json` is never created. Its only writer is
+  #     paper_trader.py, which no workflow runs.
+  #   * `rf_sniper_model.pkl` is gitignored (`*.pkl`), so it is absent from the
+  #     checkout and `extract_feature_importance()` returns immediately.
+  #   * All three outputs are gitignored, so the `git add` fails, the
+  #     `2>/dev/null || true` swallows it, and the job exits 0 looking healthy.
+  #
+  # Kept dispatchable rather than deleted — the tracker is worth reviving once
+  # Pool A actually produces predictions. Restore the cron at that point.
   workflow_dispatch:
 
 permissions:

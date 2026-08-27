@@ -143,6 +143,9 @@ def load_fee_rates() -> dict[str, float]:
         "gst_pct": fee_value(config, "GST", 18.0),
         "dp_per_sell_symbol_day": fee_value(config, "DP_charges", 15.34),
         "slippage_bps": fee_value(config, "slippage", 10.0),
+        # was absent entirely — which is why `impact_cost` in the fee config was
+        # dead config: the value existed and no consumer ever read it
+        "impact_bps": fee_value(config, "impact_cost", 0.84),
     }
 
 
@@ -395,9 +398,13 @@ def apply_order_costs(orders: pd.DataFrame) -> pd.DataFrame:
     )
     out["slippage_bps"] = rates["slippage_bps"]
     out["slippage_cost"] = gross * out["slippage_bps"] / 10_000.0
-    out["total_execution_cost"] = out["total_fees"] + out["slippage_cost"]
+    # Market impact. Previously charged at zero — not because the config said
+    # zero, but because no adapter read the config row at all.
+    out["impact_bps"] = rates.get("impact_bps", 0.84)
+    out["impact_cost"] = gross * out["impact_bps"] / 10_000.0
+    out["total_execution_cost"] = out["total_fees"] + out["slippage_cost"] + out["impact_cost"]
     out["net_turnover"] = gross + out["total_execution_cost"]
-    out["cost_model_version"] = "ZERODHA_EQUITY_DELIVERY_VERIFIED_FEES_2026_06_04"
+    out["cost_model_version"] = "ZERODHA_EQUITY_DELIVERY_VERIFIED_FEES_2026_06_04+ADV_IMPACT"
     money_cols = [
         "gross_turnover",
         "gross_notional_before",
@@ -411,6 +418,7 @@ def apply_order_costs(orders: pd.DataFrame) -> pd.DataFrame:
         "gst",
         "total_fees",
         "slippage_cost",
+        "impact_cost",
         "total_execution_cost",
         "net_turnover",
     ]

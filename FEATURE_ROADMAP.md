@@ -1,5 +1,7 @@
 # Quant Sniper v8 - Feature Roadmap
 
+> ⚠️ **SUPERSEDED 2026-05-11.** Its items live in `E:/Python/quant_panel/tasks.jsonl` and the generated `TASKS.md`, where each state has been **verified against the code** instead of trusting a claimed status. Kept for the audit trail — it lists 97 features while `feature_registry.json` carries 120, and the two disagree on individual statuses. Its 13 unique rows (universe tiers, P4 research papers) were carried over.
+
 Generated: 2026-05-11
 
 This document is planning-only. It does not change production trading logic, live/paper behavior, ML models, entry rules, exit rules, or broker routing. For a high-level view of how different models interact, see `MULTI_MODEL_ARCHITECTURE.md`.

@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from datetime import datetime
+from live_costs import cost_of as execution_cost
 import yfinance as yf
 import pandas as pd
 import numpy as np
@@ -18,7 +19,7 @@ import time
 from execution_router import route_dummy_order
 from regime_manager import get_regime
 from state_validator import validate_state_before_trading
-from runtime_utils import configure_utf8, safe_load_json, safe_write_json, trading_halted, drawdown_halt
+from runtime_utils import configure_utf8, safe_load_json, safe_write_json, trading_halted, drawdown_halt, risk_setting
 
 # NLP Risk Analyst is Shadow Mode only; execution does not call sentiment vetoes.
 SENTIMENT_ENGINE_OK = False
@@ -151,6 +152,12 @@ def get_current_price(ticker):
     except Exception:
         return None
 
+# A cached bar older than this is refetched. get_momentum_rankings scores
+# Close[-1] / Close[-252], so a stale cache ranks the universe on a 12-month
+# move that ended months ago and then buys at a live price.
+MAX_CACHE_AGE_DAYS = int(os.getenv("POOL_A_MAX_CACHE_AGE_DAYS", "5"))
+
+
 def get_stock_data(ticker, period='1y'):
     cache_file = os.path.join(CACHE_DIR, f"{ticker}.csv")
     if os.path.exists(cache_file):
@@ -162,8 +169,22 @@ def get_stock_data(ticker, period='1y'):
                 df.dropna(inplace=True)
                 if df.index.tz is not None:
                     df.index = df.index.tz_localize(None)
+                # Recency. This returned any cache with >50 rows and NEVER
+                # checked its date. All 458 files in data_cache/ are stamped
+                # 2026-03-20, so the next quarterly rebalance (2026-10-05) would
+                # have ranked momentum on data ending five months earlier and
+                # filled at live prices — stale signal, fresh fill.
+                # pool_b_scanner bypasses this cache outright for exactly this
+                # reason; Pool A never got the same treatment.
                 if len(df) > 50:
-                    return df
+                    try:
+                        age = (datetime.now().date() - df.index[-1].date()).days
+                    except Exception:
+                        age = None
+                    if age is None or age <= MAX_CACHE_AGE_DAYS:
+                        return df
+                    print(f"  ⚠️  {ticker}: cached data is {age} days old "
+                          f"(> {MAX_CACHE_AGE_DAYS}); refetching")
         except Exception:
             pass
     try:
@@ -487,8 +508,10 @@ def execute_momentum(portfolio, ml_threshold=0.60):
         pos = portfolio['positions'][sym]
         price = get_current_price(sym)
         if price:
-            pnl = (price - pos['entry_price']) * pos['shares']
-            portfolio['cash'] += price * pos['shares']
+            proceeds = price * pos['shares']
+            fee = execution_cost(proceeds, "sell")
+            pnl = (price - pos['entry_price']) * pos['shares'] - fee
+            portfolio['cash'] += proceeds - fee
             portfolio['trade_history'].append({
                 'action': 'SELL', 'symbol': sym, 'shares': pos['shares'],
                 'entry_price': pos['entry_price'], 'exit_price': price,
@@ -511,7 +534,14 @@ def execute_momentum(portfolio, ml_threshold=0.60):
     for sym in to_buy:
         if sym in MANUAL_EXCLUDE: continue
         pos = target_positions[sym]
-        cost = pos['shares'] * pos['entry_price']
+        notional = pos['shares'] * pos['entry_price']
+        # Pool A charged NOTHING to trade while Pool B charged 10bps and the
+        # daily sheet 40bps, so the two pools' equity curves were never
+        # comparable — with each other or with any backtest. Rates now come from
+        # broker_fee_config_assumptions.csv via live_costs, which no live module
+        # read before today.
+        fee = execution_cost(notional, "buy")
+        cost = notional + fee
         portfolio['cash'] -= cost
         portfolio['positions'][sym] = pos
         portfolio['trade_history'].append({
@@ -657,8 +687,10 @@ def execute_gold_debt_rotation(portfolio):
         pos   = portfolio['positions'][sym]
         price = get_current_price(sym)
         if price:
-            pnl = (price - pos['entry_price']) * pos['shares']
-            portfolio['cash'] += price * pos['shares']
+            proceeds = price * pos['shares']
+            fee = execution_cost(proceeds, "sell")
+            pnl = (price - pos['entry_price']) * pos['shares'] - fee
+            portfolio['cash'] += proceeds - fee
             portfolio['trade_history'].append({
                 'action':      'SELL',
                 'symbol':      sym,
@@ -705,10 +737,17 @@ def execute_gold_debt_rotation(portfolio):
             buy_value = min(target_value - current_value, portfolio['cash'])
             
             if buy_value > 1000:
-                shares = int(buy_value / price)
+                # Size against what is left AFTER the fee, not before it.
+                # buy_value is already capped at cash so shares * price fits, but
+                # execution_cost is then added ON TOP, so the order costs more than
+                # the balance and cash goes negative. Across the 1,387-day replay
+                # that happened on 22 days, worst -Rs 769.34. A real broker rejects
+                # the order; paper trading books it silently.
+                fee_rate = (execution_cost(buy_value, "buy") / buy_value) if buy_value else 0.0
+                shares = int((buy_value / (1 + fee_rate)) / price)
                 if shares > 0:
                     print(f"  🔍 {label} filter: {reason}")
-                    cost = shares * price
+                    cost = shares * price + execution_cost(shares * price, "buy")
                     portfolio['cash'] -= cost
                     
                     if pos:
@@ -766,29 +805,42 @@ def _pool_a_risk_pass(portfolio):
     gold/debt ETF holdings are never stopped out.
     """
     halted, reason = trading_halted()
-    stop_raw = os.getenv("POOL_A_STOP_PCT", "").strip()
-    dd_raw = os.getenv("MAX_DRAWDOWN_PCT", "").strip()
-    if not halted and not stop_raw and not dd_raw:
+    # env OR the dashboard control file, env wins. Previously these read the env
+    # only, so the two sliders in the override drawer wrote runtime_control.json
+    # and nothing ever read them back — they silently did nothing.
+    stop_pct = risk_setting("pool_a_stop_pct", "POOL_A_STOP_PCT") or 0.0
+    dd_limit = risk_setting("max_drawdown_pct", "MAX_DRAWDOWN_PCT") or 0.0
+    if not halted and not stop_pct and not dd_limit:
         return False, ""  # nothing active — no behaviour change, no extra fetches
 
-    try:
-        stop_pct = float(stop_raw)
-    except ValueError:
-        stop_pct = 0.0
-
     equity = float(portfolio.get("cash", 0.0))
+    unpriced: list[str] = []
     for sym in list(portfolio["positions"].keys()):
         pos = portfolio["positions"][sym]
         entry = float(pos.get("entry_price", 0.0) or 0.0)
         shares = pos.get("shares", 0)
-        price = get_current_price(sym) or entry
+
+        # This was `get_current_price(sym) or entry`, marking a position at its
+        # own entry price whenever the fetch failed. That made the stop-loss
+        # below mathematically unable to fire — loss = (entry-entry)/entry = 0,
+        # for every position, on every data outage — and fed a fabricated equity
+        # to the drawdown killswitch. A price you do not have is not a price
+        # equal to what you paid. Live now: paper_trades.json positions carry
+        # "current_price": null.
+        price = get_current_price(sym)
+        if not price:
+            unpriced.append(sym)
+            equity += entry * shares      # carried at cost, and flagged below
+            continue
         equity += price * shares
         is_defensive = pos.get("strategy") == "BEAR_ETF" or sym in GOLD_DEBT_ALLOC
         if stop_pct > 0 and price > 0 and entry > 0 and not is_defensive:
             loss = (price - entry) / entry
             if loss <= -stop_pct:
-                pnl = (price - entry) * shares
-                portfolio["cash"] += price * shares
+                proceeds = price * shares
+                fee = execution_cost(proceeds, "sell")
+                pnl = (price - entry) * shares - fee
+                portfolio["cash"] += proceeds - fee
                 portfolio["trade_history"].append({
                     "action": "SELL", "symbol": sym, "shares": shares,
                     "entry_price": entry, "exit_price": price, "pnl": round(pnl, 2),
@@ -800,6 +852,18 @@ def _pool_a_risk_pass(portfolio):
                       f"| {loss * 100:+.1f}% | P&L: ₹{pnl:.2f}")
                 route_dummy_order(sym, "SELL", shares)
                 del portfolio["positions"][sym]
+
+    # An equity number containing positions carried at cost is not a mark, and
+    # the drawdown killswitch must not act on it — in either direction. It would
+    # under-report the fall (hiding a breach) and could set a high-water mark
+    # that never existed. Say so and skip, rather than halting or clearing on a
+    # number we know is wrong.
+    if unpriced:
+        print(f"  ⚠️  {len(unpriced)} position(s) could not be priced "
+              f"({', '.join(unpriced[:5])}{'...' if len(unpriced) > 5 else ''}); "
+              f"carried at cost. Stop-loss skipped for them and the drawdown "
+              f"check is not run on a partial mark.")
+        return halted, reason
 
     portfolio["peak_equity"] = round(max(float(portfolio.get("peak_equity", 0) or 0), equity), 2)
     if not halted:
@@ -880,8 +944,10 @@ def run_rebalance():
                 ticker = GOLD_DEBT_TICKERS.get(sym, sym + '.NS')
                 price  = get_etf_price(ticker) or get_current_price(sym)
                 if price:
-                    pnl = (price - pos['entry_price']) * pos['shares']
-                    portfolio['cash'] += price * pos['shares']
+                    proceeds = price * pos['shares']
+                    fee = execution_cost(proceeds, "sell")
+                    pnl = (price - pos['entry_price']) * pos['shares'] - fee
+                    portfolio['cash'] += proceeds - fee
                     portfolio['trade_history'].append({
                         'action':      'SELL',
                         'symbol':      sym,
@@ -923,4 +989,7 @@ def run_rebalance():
         f.write(f"Portfolio Value: ₹{total_value:,.2f} | Cash: ₹{portfolio['cash']:,.2f}\n")
 
 if __name__ == "__main__":
-    run_rebalance()
+    # run_rebalance returns False when state validation fails and it aborts,
+    # but nothing turned that into an exit code — so the Windows scheduled
+    # task recorded a clean success on a run that traded nothing and knew it.
+    sys.exit(0 if run_rebalance() is not False else 1)

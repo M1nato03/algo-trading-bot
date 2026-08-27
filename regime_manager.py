@@ -213,6 +213,23 @@ def _apply_confirmation_logic(cached: dict, data: dict) -> dict:
     warning          = None
     regime_changed   = False
 
+    # CONFIRMATION_DAYS counts BARS, not evaluations. Nothing recorded which bar
+    # had already been counted: the same-day cache guard covered a repeat run on
+    # one date, but not an NSE weekday HOLIDAY, where the date differs, the
+    # cache is invalid, yfinance returns the SAME previous-session bar, and the
+    # counter advanced on data it had already seen. CONFIRMATION_DAYS is 2, so a
+    # flip could be "confirmed" by one real bar plus one holiday re-read of it —
+    # and that flip switches Pool A between momentum and gold/debt and turns
+    # Pool B on or off entirely.
+    bar_id = data.get("last_bar_date") or data.get("as_of") or None
+    if bar_id and cached.get("last_counted_bar") == bar_id:
+        logger.info("regime: bar %s already counted; leaving confirmation at %d",
+                    bar_id, confirmation_count)
+        cached["warning"] = None
+        return cached
+    if bar_id:
+        cached["last_counted_bar"] = bar_id
+
     # ── Edge Case: price exactly at SMA boundary ──────────────────────────────
     boundary = sma200 * SMA_BOUNDARY_PCT
     if abs(last_close - sma200) < boundary:
@@ -367,7 +384,15 @@ def get_regime(force_refresh: bool = False) -> dict:
         sma200     = float(df["Close"].rolling(SMA_PERIOD).mean().iloc[-1])
 
         # ── 4. Apply 2-day confirmation logic ─────────────────────────────────
-        market_data = {"last_close": last_close, "sma200": sma200}
+        # Carry the BAR's own date so the confirmation counter can tell one bar
+        # from one evaluation. Without it a holiday re-read of the previous
+        # session advanced the count on data already seen.
+        try:
+            last_bar_date = df.index[-1].date().isoformat()
+        except Exception:
+            last_bar_date = None
+        market_data = {"last_close": last_close, "sma200": sma200,
+                       "last_bar_date": last_bar_date}
         updated_state = _apply_confirmation_logic(dict(existing_state), market_data)
 
         # ── 5. Persist updated state ──────────────────────────────────────────

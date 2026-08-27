@@ -2,6 +2,7 @@ import os
 import json
 import time
 from datetime import datetime, timezone, timedelta
+from live_costs import cost_of as execution_cost
 import pandas as pd
 import numpy as np
 import yfinance as yf
@@ -328,10 +329,18 @@ def execute_trades(buy_signals: dict, prices: dict):
             
         print(f"    🟢 MOC BUY: {tkr} at {price:.2f} (Confidence: {prob:.4f})")
         
-        # Simulate an arbitrary share count based on fixed risk sizing 
-        # (e.g. 5% of portfolio per trade, max 5 trades)
-        position_size = trades_data.get('cash', 100000) * 0.05
+        # Sizing read `cash` but nothing ever decremented it, so this could buy
+        # without limit — every trade sized off the same untouched balance.
+        cash = float(trades_data.get('cash', 0) or 0)
+        position_size = cash * 0.05
         shares = int(position_size / price)
+        cost = shares * price
+        cost += execution_cost(cost, "buy")
+        if shares <= 0 or cost > cash:
+            print(f"    ⏭️  {tkr}: insufficient cash (need ₹{cost:,.0f}, "
+                  f"have ₹{cash:,.0f})")
+            continue
+        trades_data['cash'] = cash - cost
         
         trade_record = {
             "action": "BUY",
@@ -345,6 +354,17 @@ def execute_trades(buy_signals: dict, prices: dict):
         }
         
         trades_data["trade_history"].append(trade_record)
+        # This assigned unconditionally, so an existing Pool A holding — the
+        # GOLDBEES/EBBETF0430 defensive rotation, say — was overwritten by a
+        # MOC_SNIPER record and its share count destroyed. paper_trades.json is
+        # shared with paper_trader.py.
+        if tkr in trades_data["positions"]:
+            print(f"    ⏭️  {tkr}: already held by "
+                  f"{trades_data['positions'][tkr].get('strategy', 'another strategy')}"
+                  f" — not overwriting")
+            trades_data['cash'] = cash          # undo the debit above
+            trades_data["trade_history"].pop()
+            continue
         trades_data["positions"][tkr] = {
             "shares": shares,
             "entry_price": float(price),
@@ -391,5 +411,16 @@ if __name__ == "__main__":
         execute_trades(buy_signals, prices)
     else:
         print("  📭 No baseline buy signals. Skipping Phase 4.")
-        
-    print("\n✅ MASTER PIPELINE RUN COMPLETED SUCCESSFULLY.")
+
+    # This printed SUCCESSFULLY unconditionally and exited 0 — including when
+    # every ticker returned {} and nothing was scored, which is the "pipeline
+    # that succeeds with nothing in it" failure this project has hit before.
+    # Zero signals can be legitimate; an empty feature store cannot.
+    scored = len(feature_store) if feature_store else 0
+    if scored == 0:
+        print(f"\n❌ MASTER PIPELINE FAILED: 0 of {len(universe)} tickers produced "
+              f"features. Nothing was evaluated.")
+        exit(1)
+
+    print(f"\n✅ MASTER PIPELINE RUN COMPLETED — {scored}/{len(universe)} tickers "
+          f"scored, {len(buy_signals)} buy signal(s).")

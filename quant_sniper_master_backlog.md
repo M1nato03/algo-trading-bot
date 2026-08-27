@@ -1,5 +1,7 @@
 # Quant Sniper v8 - Master Architecture & Backlog
 
+> ⚠️ **SUPERSEDED 2026-05-11.** Its items live in `E:/Python/quant_panel/tasks.jsonl` and the generated `TASKS.md`, where each state has been **verified against the code** instead of trusting a claimed status. Kept for the audit trail — all 39 items were absorbed; none were ever ticked off in this file.
+
 ## 1. Current State (The Apex Predator)
 
 * **Status:** Achieved 10.30% Net OOS Return with Max Drawdown of -8.06%. Live daily scanner (Phase 14) is operational.

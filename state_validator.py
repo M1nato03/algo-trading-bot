@@ -85,22 +85,34 @@ class StateValidator:
             for t in trade_history if "exit_price" in t or t.get("action") == "SELL"
         )
         
-        # Validation: total_capital should roughly equal cash + deployed
-        # Note: In Pool B, current_equity often lags until next rebalance
+        # Validation: the recorded equity should roughly equal cash + market value
         expected_total = cash_balance + (market_value if market_value > 0 else deployed_capital)
-        
-        if total_capital == 0:
+
+        # `current_equity` is the INDEPENDENT figure this check exists to test
+        # against. Pool A's paper_trades.json does not carry it (its keys are
+        # cash / positions / trade_history / last_rebalance), so the old code
+        # took total_capital == 0, overwrote it with expected_total, and then
+        # compared expected_total to itself: variance 0, shrinkage check
+        # `expected_total < total_capital - 500` always False, unconditional
+        # PASS. A pool with no recorded equity was reported as verified.
+        #
+        # Absence of the number to check against is not a pass. Say so instead.
+        capital_verifiable = "current_equity" in state and float(state.get("current_equity") or 0) > 0
+
+        if capital_verifiable:
+            variance = abs(total_capital - expected_total)
+            variance_pct = (variance / total_capital * 100) if total_capital > 0 else 0
+            # allow growth, flag capital going missing
+            is_valid = not (expected_total < (total_capital - 500))
+            note = ""
+        else:
             total_capital = expected_total
-            
-        variance = abs(total_capital - expected_total)
-        variance_pct = (variance / total_capital * 100) if total_capital > 0 else 0
-        
-        # Validation: Capital should not disappear (be lower than starting/equity)
-        # We allow for growth (expected_total > total_capital) but flag major shrinkage
-        is_valid = True
-        if expected_total < (total_capital - 500): # Flag if >₹500 missing
-            is_valid = False
-            
+            variance = 0.0
+            variance_pct = 0.0
+            is_valid = True          # cannot fail a check with nothing to check
+            note = (f"{pool_name} has no recorded 'current_equity'; capital "
+                    f"accounting is UNVERIFIED, not verified")
+
         return {
             "pool": pool_name,
             "total_capital": total_capital,
@@ -111,40 +123,85 @@ class StateValidator:
             "calculated_total": expected_total,
             "variance": variance,
             "variance_pct": variance_pct,
-            "is_valid": is_valid
+            "is_valid": is_valid,
+            "capital_verifiable": capital_verifiable,
+            "note": note,
         }
     
     def detect_orphaned_trades(self, state: dict, pool_name: str) -> List[dict]:
-        """Find trades that exist in one file but referenced incorrectly"""
-        orphaned = []
-        trades = state.get("trades", [])
-        
-        for trade in trades:
+        """Find open positions that are malformed or inconsistent with capital.
+
+        This read `state.get("trades", [])` and neither state file has a
+        `trades` key — Pool A's is cash/positions/trade_history/last_rebalance,
+        Pool B's adds current_equity/vault_balance. So the loop body never ran
+        and this always returned []. Every check inside it was dead, in the
+        stage marked critical=True. It also dereferenced `state["portfolio"]`,
+        which does not exist either, so the first real trade would have raised
+        KeyError rather than reporting an issue.
+
+        Open positions live in `positions` (a dict keyed by ticker); completed
+        trades live in `trade_history` (a list). Both are checked.
+        """
+        orphaned: List[dict] = []
+
+        cash = float(state.get("cash", 0) or 0)
+        recorded_equity = float(state.get("current_equity", 0) or 0)
+        positions = state.get("positions", {}) or {}
+        capital_ceiling = recorded_equity or (cash + sum(
+            float(p.get("entry_price", p.get("avg_entry", 0)) or 0)
+            * int(p.get("shares", p.get("total_shares", 0)) or 0)
+            for p in positions.values() if isinstance(p, dict)
+        ))
+
+        for ticker, pos in positions.items():
+            if not isinstance(pos, dict):
+                orphaned.append({"trade_id": "UNKNOWN", "ticker": ticker,
+                                 "issues": ["position record is not an object"]})
+                continue
             issues = []
-            
-            # Check 1: Trade references non-existent ticker in universe
-            if "ticker" in trade and not self._is_ticker_valid(trade["ticker"]):
-                issues.append(f"Ticker {trade['ticker']} not in approved universe")
-            
-            # Check 2: Position quantity mismatch with cash accounting
-            if trade.get("status") == "OPEN":
-                entry_value = float(trade.get("entry_price", 0)) * int(trade.get("quantity", 0))
-                if entry_value > float(state["portfolio"].get("total_capital", 100000)):
-                    issues.append(f"Position value ₹{entry_value:,.2f} exceeds total capital")
-            
-            # Check 3: Missing required fields
-            required_fields = ["ticker", "entry_price", "quantity", "status", "entry_date"]
-            missing = [f for f in required_fields if f not in trade]
-            if missing:
-                issues.append(f"Missing fields: {', '.join(missing)}")
-            
+
+            # Universe membership is deliberately NOT an error here. Pool B's
+            # real universe is the live NIFTY-200 fetch and approved_universe.json
+            # (78 symbols, last written 2026-05-13) is only its fallback; Pool A
+            # holds GOLDBEES/EBBETF0430 by design during defensive rotation. A
+            # first pass flagged all three as orphaned, which is the gate crying
+            # wolf — as useless as one that never fires. Structural corruption is
+            # what this can actually judge.
+            shares = int(pos.get("shares", pos.get("total_shares", 0)) or 0)
+            entry = float(pos.get("entry_price", pos.get("avg_entry", 0)) or 0)
+            entry_value = entry * shares
+            if capital_ceiling and entry_value > capital_ceiling:
+                issues.append(f"Position value Rs{entry_value:,.2f} exceeds "
+                              f"capital Rs{capital_ceiling:,.2f}")
+
+            if shares <= 0:
+                issues.append("open position holds no shares")
+            if entry <= 0:
+                issues.append("open position has no entry price")
+            if not (pos.get("entry_date") or pos.get("date")):
+                issues.append("open position has no entry date")
+
             if issues:
+                orphaned.append({"trade_id": pos.get("trade_id", "UNKNOWN"),
+                                 "ticker": ticker, "issues": issues})
+
+        # Pool A's history records key the instrument as `symbol`, Pool B's as
+        # `ticker`. A first pass required `ticker` and flagged all 25 Pool A
+        # records — the same wrong-key-name bug this function was written to fix,
+        # committed again. Accept either.
+        for i, trade in enumerate(state.get("trade_history", []) or []):
+            if not isinstance(trade, dict):
+                continue
+            missing = [f for f in ("action", "date") if not trade.get(f)]
+            if not (trade.get("ticker") or trade.get("symbol")):
+                missing.append("ticker/symbol")
+            if missing:
                 orphaned.append({
-                    "trade_id": trade.get("trade_id", "UNKNOWN"),
-                    "ticker": trade.get("ticker", "UNKNOWN"),
-                    "issues": issues
+                    "trade_id": trade.get("trade_id", f"history[{i}]"),
+                    "ticker": trade.get("ticker") or trade.get("symbol") or "UNKNOWN",
+                    "issues": [f"Missing fields: {', '.join(missing)}"],
                 })
-        
+
         return orphaned
     
     def _is_ticker_valid(self, ticker: str) -> bool:
@@ -246,6 +303,29 @@ class StateValidator:
                     f"Pool B analytics open_trades={analytics_open}, source positions={source_count}"
                 )
 
+        # `is_valid` was hardcoded True, so this could never say no. Blocking on
+        # these checks would be wrong — they compare DERIVED display files
+        # (dip_buyer_status.json, pool_b_analytics.json) against the source of
+        # truth, and a stale dashboard file is not a trading hazard: the scanner
+        # reads dip_buyer_trades.json directly. Halting a book because a display
+        # file is old would be the wrong trade.
+        #
+        # But a hardcoded True reads as "state verified" when nothing was
+        # verified. So it now reflects an actual check — the SOURCE's own
+        # internal consistency — while display drift stays a warning, and the
+        # returned dict says which is which.
+        source_errors = []
+        for tkr, pos in (positions or {}).items():
+            if not isinstance(pos, dict):
+                source_errors.append(f"{tkr}: position record is not an object")
+                continue
+            shares = pos.get("total_shares", 0) or 0
+            tranche_sum = sum(int(pos.get(k, 0) or 0)
+                              for k in ("shares_t1", "shares_t2", "shares_t3"))
+            if tranche_sum and shares and tranche_sum != shares:
+                source_errors.append(
+                    f"{tkr}: total_shares {shares} != t1+t2+t3 {tranche_sum}")
+
         return {
             "source_open_positions": source_count,
             "status_open_positions": status_open,
@@ -253,7 +333,9 @@ class StateValidator:
             "source_symbols": source_symbols,
             "status_symbols": status_symbols,
             "warnings": warnings,
-            "is_valid": True,
+            "source_errors": source_errors,
+            "checks": "source integrity gates; derived-file drift only warns",
+            "is_valid": not source_errors,
         }
     
     def _generate_vault_warning(self, vault_balance: float, t3_positions: List[dict]) -> Optional[str]:
@@ -266,7 +348,16 @@ class StateValidator:
         
         if vault_balance < 10_000 and len(t3_positions) == 0:
             return f"Vault nearly depleted (₹{vault_balance:,.2f}) with no active T3 trades - Check recharge logic"
-        
+
+        # The state the book is ACTUALLY in, and the case this function did not
+        # cover: nearly empty AND T3 rescues live. Once the balance falls under
+        # MIN_TRADE_VALUE the next rescue cannot be funded at all, so the
+        # facility is dead while the positions relying on it are still open.
+        if vault_balance < 10_000 and len(t3_positions) > 0:
+            return (f"Vault nearly depleted (₹{vault_balance:,.2f}) with "
+                    f"{len(t3_positions)} T3 position(s) still open - the next "
+                    f"rescue cannot be funded")
+
         return None
     
     def generate_validation_report(self) -> Dict[str, any]:
@@ -306,7 +397,23 @@ class StateValidator:
             orphaned_b = self.detect_orphaned_trades(states["Pool B"], "Pool B")
             if orphaned_b:
                 report["warnings"].extend([f"Pool B: {o['issues']}" for o in orphaned_b])
-        
+
+            # _generate_vault_warning has always existed and was never called, so
+            # the emergency vault drained to Rs3,761 of Rs50,000 (92.5%) with
+            # nothing saying so. Wire it in.
+            t3_open = [p for p in (states["Pool B"].get("positions") or {}).values()
+                       if isinstance(p, dict) and p.get("t3", False)]
+            vault_warning = self._generate_vault_warning(
+                float(states["Pool B"].get("vault_balance", 0) or 0), t3_open)
+            if vault_warning:
+                report["warnings"].append(vault_warning)
+
+        # A pool with no independently recorded equity is UNVERIFIED, not
+        # healthy. Surface it rather than letting silence read as a pass.
+        for key, val in report["validations"].items():
+            if isinstance(val, dict) and val.get("capital_verifiable") is False:
+                report["warnings"].append(val.get("note") or f"{key}: capital UNVERIFIED")
+
         # Determine overall status
         errors = [v for v in report["validations"].values() if "is_valid" in v and not v["is_valid"]]
         

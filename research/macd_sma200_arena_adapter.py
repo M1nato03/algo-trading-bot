@@ -536,10 +536,12 @@ def build_trades() -> tuple[pd.DataFrame, pd.DataFrame]:
     return trades, pd.DataFrame(coverage_rows)
 
 
-def apply_order_costs(orders: pd.DataFrame, slippage_bps: float = 10.0) -> pd.DataFrame:
+def apply_order_costs(orders: pd.DataFrame, slippage_bps: float | None = None) -> pd.DataFrame:
     if orders.empty or not universal_cost.broker_fee_contract_available():
         return pd.DataFrame()
     rates = universal_cost.load_fee_rates()
+    if slippage_bps is None:
+        slippage_bps = rates.get("slippage_bps", 10.0)
     out = orders.copy()
     gross = pd.to_numeric(out["gross_turnover"], errors="coerce").fillna(0.0)
     side = out["side"].astype(str).str.upper()
@@ -567,14 +569,20 @@ def apply_order_costs(orders: pd.DataFrame, slippage_bps: float = 10.0) -> pd.Da
     ].sum(axis=1)
     out["slippage_bps"] = slippage_bps
     out["slippage_cost"] = gross * slippage_bps / 10_000.0
-    out["total_execution_cost"] = out["total_fees"] + out["slippage_cost"]
+    # Market impact. Previously charged at zero — not because the config said
+    # zero, but because no adapter read the config row at all. Arena books a
+    # fixed Rs 50k notional so the scalar arena tier applies here; a book sizing
+    # larger must call adv_impact_model.attach_impact for a per-order figure.
+    out["impact_bps"] = rates.get("impact_bps", 0.84)
+    out["impact_cost"] = gross * out["impact_bps"] / 10_000.0
+    out["total_execution_cost"] = out["total_fees"] + out["slippage_cost"] + out["impact_cost"]
     out["net_turnover"] = gross + out["total_execution_cost"]
-    out["cost_model_version"] = "UNIVERSAL_ZERODHA_EQUITY_DELIVERY_VERIFIED_2026_06_04"
+    out["cost_model_version"] = "UNIVERSAL_ZERODHA_EQUITY_DELIVERY_VERIFIED_2026_06_04+ADV_IMPACT"
     money = [
         "gross_turnover", "gross_notional_before", "gross_notional_after",
         "brokerage", "stt", "exchange_transaction_charges", "sebi_charges",
         "stamp_duty", "dp_charges", "gst", "total_fees", "slippage_cost",
-        "total_execution_cost", "net_turnover",
+        "impact_cost", "total_execution_cost", "net_turnover",
     ]
     out[money] = out[money].round(4)
     return out
@@ -611,7 +619,8 @@ def build_orders(trades: pd.DataFrame) -> pd.DataFrame:
                     "caveat": "Research-only symbol-level child order; no production authorization.",
                 }
             )
-    return apply_order_costs(pd.DataFrame(rows), 10.0)
+    # was a hardcoded 10.0, which silently overrode whatever the fee config said
+    return apply_order_costs(pd.DataFrame(rows))
 
 
 def add_net_pnl(trades: pd.DataFrame, orders: pd.DataFrame) -> pd.DataFrame:

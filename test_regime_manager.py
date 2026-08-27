@@ -321,10 +321,19 @@ class TestRegimeManager(unittest.TestCase):
     # SECTION 8 — get_regime() Integration (mocked yfinance)
     # ═════════════════════════════════════════════════════════════════════════
 
-    def _mock_yf_download(self, close_values, sma=20000.0):
+    def _mock_yf_download(self, close_values, sma=20000.0, end=None):
         """
         Build a mock pd.DataFrame with a proper DatetimeIndex and 'Close' column,
         containing enough rows for the 200-SMA, with the last 'close_values' appended.
+
+        `end` anchors the newest bar. It exists because the confirmation counter
+        now counts BARS rather than evaluations: it records the last bar it
+        counted and refuses to advance twice on the same one, which is what
+        stopped an NSE weekday holiday — where yfinance returns the previous
+        session again — from "confirming" a regime flip on data already seen.
+        Tests that model consecutive trading days must therefore advance the
+        date, as consecutive days actually do. Defaults to today so every other
+        test is unaffected.
         """
         import pandas as pd
         import numpy as np
@@ -333,7 +342,8 @@ class TestRegimeManager(unittest.TestCase):
         # pandas 3.0's date_range can return n-1 rows for freq='B' with a tz-aware
         # end anchor, so deriving n from len(idx) keeps data and index aligned.
         n = self.rm.SMA_PERIOD + 20
-        idx = pd.date_range(end=pd.Timestamp.today(), periods=n, freq='B', tz='UTC')
+        anchor = pd.Timestamp(end) if end is not None else pd.Timestamp.today()
+        idx = pd.date_range(end=anchor, periods=n, freq='B', tz='UTC')
         n = len(idx)
         closes = [sma] * n
         for i, v in enumerate(close_values):
@@ -406,7 +416,8 @@ class TestRegimeManager(unittest.TestCase):
         # ── Run 1: BULL, price drops below SMA for the first time ────────────
         initial = _make_state(regime="BULL", nifty=20500, sma200=sma_val, conf_count=10)
         self._write_cache(initial)
-        mock_download.return_value = self._mock_yf_download([19990.0], sma=sma_val)
+        mock_download.return_value = self._mock_yf_download(
+            [19990.0], sma=sma_val, end="2026-08-12")
 
         r1 = self.rm.get_regime(force_refresh=True)
         self.assertEqual(r1["regime"], "BULL",   "Must NOT flip yet on Day 1")
@@ -415,7 +426,8 @@ class TestRegimeManager(unittest.TestCase):
         self.assertFalse(r1["regime_changed"])
 
         # ── Run 2: price stays below SMA → BEAR confirmed ────────────────────
-        mock_download.return_value = self._mock_yf_download([19950.0], sma=sma_val)
+        mock_download.return_value = self._mock_yf_download(
+            [19950.0], sma=sma_val, end="2026-08-13")
 
         r2 = self.rm.get_regime(force_refresh=True)
         self.assertEqual(r2["regime"], "BEAR",   "Must flip to BEAR on Day 2")
@@ -435,13 +447,15 @@ class TestRegimeManager(unittest.TestCase):
         self._write_cache(initial)
 
         # Day 1: below SMA (well outside boundary zone)
-        mock_download.return_value = self._mock_yf_download([19900.0], sma=sma_val)
+        mock_download.return_value = self._mock_yf_download(
+            [19900.0], sma=sma_val, end="2026-08-12")
         r1 = self.rm.get_regime(force_refresh=True)
         self.assertEqual(r1["regime"], "BULL")
         self.assertEqual(r1["pending_regime"], "BEAR")
 
         # Day 2: back above SMA → oscillation reset
-        mock_download.return_value = self._mock_yf_download([20200.0], sma=sma_val)
+        mock_download.return_value = self._mock_yf_download(
+            [20200.0], sma=sma_val, end="2026-08-13")
         r2 = self.rm.get_regime(force_refresh=True)
         self.assertEqual(r2["regime"], "BULL", "No false flip after oscillation")
         self.assertIsNone(r2["pending_regime"], "Pending cleared after oscillation")

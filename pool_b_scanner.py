@@ -263,6 +263,15 @@ def log(msg, prefix=""):
 # ─────────────────────────────────────────────────────────────────────────────
 # 3. Portfolio State I/O  (dip_buyer_trades.json)
 # ─────────────────────────────────────────────────────────────────────────────
+class StalePortfolioError(RuntimeError):
+    """State is too old to trade on, and too valuable to discard.
+
+    Raised instead of silently resetting a book that still holds positions.
+    `stage_pool_b` is a CRITICAL stage, so this stops the daily run rather than
+    publishing a healthy-looking report over a destroyed portfolio.
+    """
+
+
 def _fresh_portfolio():
     """Return a clean Pool B portfolio dict with starting capital and vault state."""
     return {
@@ -286,12 +295,45 @@ def _open_position_tickers(portfolio):
     }
 
 
+def _parse_date(value):
+    """Date from a record, or None when it cannot be read."""
+    try:
+        return datetime.strptime(str(value).strip()[:10], "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None
+
+
 def _has_sell_after(portfolio, ticker, entry_date):
+    """Did the primary file record this position being closed?
+
+    True means "yes, legitimately closed" — so the caller does NOT roll the whole
+    portfolio back to the backup. False triggers a wholesale restore of cash,
+    positions and trade_history, which is by far the more destructive outcome.
+
+    Two defects made False too easy to reach:
+
+    * `sell_date >= str(entry_date)` on raw strings. A SELL with a missing or
+      malformed date compared `"" >= "2026-08-01"` = False, so a real exit read
+      as "never closed" and triggered the rollback. Same infer-from-a-date-string
+      bug as G8 in qs_validate and as a first cut of `_slot_t2_cash` — three
+      places in one codebase.
+    * `action != "SELL"` skipped `PARTIAL_SELL` outright, so a position wound
+      down in parts was invisible here.
+
+    An unreadable date now counts the sell rather than discounting it. A SELL
+    record for this ticker existing at all is real evidence; a rollback on a
+    formatting problem is not a trade-off worth taking.
+    """
+    entry = _parse_date(entry_date)
     for trade in portfolio.get("trade_history", []):
-        if trade.get("ticker") != ticker or trade.get("action") != "SELL":
+        if trade.get("ticker") != ticker:
             continue
-        sell_date = str(trade.get("date") or "")
-        if not entry_date or sell_date >= str(entry_date):
+        if trade.get("action") not in ("SELL", "PARTIAL_SELL"):
+            continue
+        if entry is None:
+            return True                    # no entry date to compare against
+        sold = _parse_date(trade.get("date"))
+        if sold is None or sold >= entry:   # unreadable -> count it
             return True
     return False
 
@@ -349,14 +391,45 @@ def load_portfolio():
                 if not isinstance(data, dict):
                     raise ValueError("portfolio JSON is not an object")
 
-                # Live safety date guard:
-                # If this file was generated more than 14 days ago, it's stale/backfill.
+                # Live safety date guard.
+                #
+                # This used to WIPE: more than 14 days old -> return
+                # _fresh_portfolio(). It ran for the primary file AND the backup,
+                # before the backup-recovery path below, and save_portfolio()
+                # then overwrote both. Eight open positions and Rs5.44L of equity
+                # would become a fresh Rs5,00,000 book, and the run would report
+                # success — the "pipeline that succeeds with nothing in it"
+                # failure mode, implemented as a feature. GitHub disables
+                # scheduled workflows after 60 days idle; a two-week outage,
+                # holiday or branch rename is enough to trigger it.
+                #
+                # Stale state is a reason to STOP, not to reset. Wiping is only
+                # safe when there is nothing to lose.
                 last_str = data.get("last_scan")
                 if last_str:
                     try:
                         last_date = datetime.strptime(last_str, "%Y-%m-%d").date()
-                        if (date.today() - last_date).days > 14:
-                            log(f"🛑 [SAFETY] {path} is {(date.today() - last_date).days} days old (stale backfill). Wiping and creating fresh.", "")
+                        age = (date.today() - last_date).days
+                        accept_stale = os.getenv(
+                            "POOL_B_ACCEPT_STALE_STATE", "").strip().lower() in {
+                                "1", "true", "yes", "on"}
+                        if age > 14 and accept_stale:
+                            log(f"⚠️  {path} is {age} days old; "
+                                f"POOL_B_ACCEPT_STALE_STATE is set, resuming on it.", "")
+                        elif age > 14:
+                            held = data.get("positions") or {}
+                            if held:
+                                raise StalePortfolioError(
+                                    f"{path} is {age} days old and holds {len(held)} "
+                                    f"open position(s) worth Rs"
+                                    f"{float(data.get('current_equity', 0) or 0):,.0f}. "
+                                    f"Refusing to trade on stale state, and refusing "
+                                    f"to wipe it. Investigate why the bot stopped "
+                                    f"running, then set POOL_B_ACCEPT_STALE_STATE=1 "
+                                    f"for one run to resume, or restore a good file."
+                                )
+                            log(f"🛑 [SAFETY] {path} is {age} days old with no open "
+                                f"positions — starting fresh.", "")
                             return _fresh_portfolio()
                     except ValueError:
                         pass
@@ -454,11 +527,23 @@ def load_universe():
         
         if len(universe) >= 150:
             return _dedupe_and_filter_universe(universe)
+        log(f"⚠️ NSE returned only {len(universe)} symbols (<150) — treating as a "
+            f"failed fetch", "")
     except Exception as e:
         log(f"⚠️ Could not fetch live NIFTY 200 list: {e}")
-        
-    # Fallback: approved_universe.json
-    log("ℹ️ Falling back to local approved_universe.json")
+
+    # Fallback: approved_universe.json — a SNAPSHOT, not the live index.
+    #
+    # The docstring above advertises NIFTY 200. This file holds 79 symbols and
+    # was last written 2026-05-13, so a silent NSE failure shrinks the scan
+    # universe by ~60% and the only trace was an ℹ️ log line among hundreds. A
+    # day scanning 79 names instead of 200 is a materially different strategy
+    # and should look like an incident, not a footnote.
+    log("=" * 70, "")
+    log("⚠️  DEGRADED UNIVERSE: live NSE fetch failed; using the local snapshot", "")
+    log("    approved_universe.json is a fixed list, last updated by hand.", "")
+    log("    Entries taken today are from a smaller, staler universe.", "")
+    log("=" * 70, "")
     if not os.path.exists(UNIVERSE_FILE):
         log(f"❌ {UNIVERSE_FILE} not found — cannot scan universe", "")
         return []
@@ -483,6 +568,28 @@ def load_universe():
 # ─────────────────────────────────────────────────────────────────────────────
 # 5. Market Data Helpers  (cache-first → yfinance fallback)
 # ─────────────────────────────────────────────────────────────────────────────
+# How old the newest bar may be before a ticker is treated as stale. Four
+# calendar days spans a Friday close read on the following Tuesday (weekend plus
+# one holiday) without letting a genuinely dead feed through.
+MAX_BAR_AGE_DAYS = int(os.getenv("POOL_B_MAX_BAR_AGE_DAYS", "4"))
+
+
+def _bar_age_days(df):
+    """Calendar days between the newest bar and today, or None if undeterminable."""
+    try:
+        return (date.today() - df.index[-1].date()).days
+    except Exception:
+        return None
+
+
+def _bar_identity(df):
+    """ISO date of the newest bar, so a counter can tell bars apart from runs."""
+    try:
+        return df.index[-1].date().isoformat()
+    except Exception:
+        return None
+
+
 def _fix_columns(df):
     """Drop the 'Ticker' level from a yfinance v0.2+ multi-level column df."""
     if isinstance(df.columns, pd.MultiIndex):
@@ -512,6 +619,21 @@ def get_stock_df(ticker, min_bars=220):
         df.dropna(inplace=True)
         if df.index.tz is not None:
             df.index = df.index.tz_localize(None)
+
+        # Recency. This validated emptiness, columns and bar count — never
+        # whether the data is CURRENT. On an NSE weekday holiday, or any day
+        # yfinance lags, the last bar is a previous session and the scanner
+        # books it as today: `today_str = datetime.now()` is stamped onto the
+        # trade regardless, `days_above_sma` re-increments on a bar it already
+        # counted, and a BUY is placed at a stale price. The only freshness
+        # logic in the repo lives in the pre-execution validator, which is
+        # report-only and runs AFTER Pool B has traded.
+        stale_days = _bar_age_days(df)
+        if stale_days is not None and stale_days > MAX_BAR_AGE_DAYS:
+            log_data_warning(ticker, f"last bar is {stale_days} calendar day(s) old "
+                                     f"(> {MAX_BAR_AGE_DAYS}); ticker skipped as stale")
+            return None
+
         if len(df) >= min_bars:
             return df
         log_data_warning(ticker, f"insufficient bars {len(df)}/{min_bars}; ticker skipped")
@@ -783,20 +905,49 @@ def _slot_t1_cash():
 
 def _slot_t2_cash(portfolio, ticker):
     """
-    Capital for a T2 (average-down) tranche.
-    Rule: T2 can only use the *remaining* unspent portion of the slot's
-    original SLOT_BUDGET.  It NEVER touches the Emergency Vault.
+    Capital for a T2 (average-down) tranche: the *remaining* unspent portion of
+    the slot's original SLOT_BUDGET.
+
+    This said "It NEVER touches the Emergency Vault", and that is not what the
+    system does. `_validate_buy` deliberately allows a T2 to draw vault support
+    once the slot is exhausted, subject to MIN_TRADE_VALUE — see
+    `test_vault_logic.TestEmergencyVault.test_t2_vault_support_requires_existing_position_and_min_trade_value`,
+    which asserts exactly that. The docstring was stale, not the code.
 
     Calculation:
         Leftover = SLOT_BUDGET − what T1 already spent on this ticker
     If the leftover is <= 0 (T1 used more than budget), returns 0 → skip.
     """
-    pos = portfolio["positions"].get(ticker, {})
-    # Reconstruct T1 spend by inspecting trade_history for this ticker.
+    pos = portfolio["positions"].get(ticker, {}) or {}
+    # Reconstruct T1 spend from trade_history, but only for the CURRENTLY OPEN
+    # cycle. Without the date bound this summed every T1 buy the ticker ever
+    # made, including closed-out cycles: a name sold and re-bought would carry
+    # its old spend forward, leftover would go negative, and its T2 would be
+    # permanently dead. No ticker has re-entered yet, so this changes nothing
+    # today — it is a latent bug being closed, not a live one.
+    #
+    # Note what this does NOT explain: BPCL and BLUESTARCO have ~Rs1,200 of
+    # leftover because their T1 genuinely consumed ~Rs55k of the Rs56,250 slot
+    # when T1_FRAC was different. That arithmetic is correct; their T2 is
+    # unfundable because the slot really is spent, not because of this filter.
+    entry_date = str(pos.get("entry_date", "") or "")
     t1_spent = 0.0
     for trade in portfolio.get("trade_history", []):
-        if trade.get("ticker") == ticker and trade.get("tranche") == 1 and trade.get("action") == "BUY":
-            t1_spent += trade.get("cost_incl_comm", 0.0)
+        if not (trade.get("ticker") == ticker
+                and trade.get("tranche") == 1
+                and trade.get("action") == "BUY"):
+            continue
+        # Only EXCLUDE when we positively know the buy predates this cycle. A
+        # missing date must count as current, not as ancient: a first pass used
+        # `date >= entry_date`, so a record with no date compared "" >= "2026-.."
+        # = False and was dropped, wiping the T1 spend and handing T2 a full
+        # empty slot. That is the same infer-from-a-date-string bug flagged in
+        # `_has_sell_after` — caught here by test_vault_logic, which is why the
+        # suite went into CI before any of these fixes.
+        trade_date = str(trade.get("date", "") or "")
+        if entry_date and trade_date and trade_date < entry_date:
+            continue
+        t1_spent += trade.get("cost_incl_comm", 0.0)
     leftover = SLOT_BUDGET - t1_spent
     return max(leftover, 0.0)
 
@@ -1334,10 +1485,23 @@ def evaluate_baseline_exit(portfolio, ticker, pos, name, close, sma200, rsi, dis
         return True
 
     # ── Exit 2: 2 consecutive days above own 200-SMA (mean reversion) ────
-    if close > sma200:
+    #
+    # This counted SCANNER RUNS, not BARS. Nothing recorded which bar had
+    # already been counted, so a workflow_dispatch after the cron (the workflow
+    # allows it, cancel-in-progress: false) or a run on an NSE weekday holiday
+    # — where yfinance returns the same previous session — incremented twice on
+    # one bar. EXIT_DAYS_ABOVE is 2, so a single duplicate run was enough to
+    # exit a position a day early at the wrong price.
+    bar_id = _bar_identity(df)
+    already = pos.get("last_counted_bar")
+    if bar_id and already == bar_id:
+        pass                            # this bar is already counted; do nothing
+    elif close > sma200:
         pos["days_above_sma"] = pos.get("days_above_sma", 0) + 1
+        pos["last_counted_bar"] = bar_id
     else:
-        pos["days_above_sma"] = 0   # reset counter on any close below SMA
+        pos["days_above_sma"] = 0       # reset counter on any close below SMA
+        pos["last_counted_bar"] = bar_id
 
     if pos["days_above_sma"] >= EXIT_DAYS_ABOVE:
         log(f"🏁 SMA EXIT: {name} closed above SMA200 for "
@@ -1895,7 +2059,14 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
             })
 
     # ── Realised P&L stats ────────────────────────────────────────────────────
-    sells = [t for t in portfolio.get("trade_history", []) if t.get("action") == "SELL"]
+    # PARTIAL_SELL was excluded here and at the run summary, so a position wound
+    # down in parts had its realised P&L dropped from total_pnl, win_rate and
+    # pool_b_history entirely. `_partial_sell_position` writes action
+    # "PARTIAL_SELL" and never calls `_hist_on_sell`. Dormant while
+    # POOL_B_EXIT_MODE defaults to "baseline" — a live accounting hole the moment
+    # hybrid_partial is switched on.
+    sells = [t for t in portfolio.get("trade_history", [])
+             if t.get("action") in ("SELL", "PARTIAL_SELL")]
     total_pnl = sum(t.get("pnl", 0) for t in sells)
     win_rate  = (
         sum(1 for t in sells if t.get("pnl", 0) > 0) / len(sells) * 100
@@ -2114,11 +2285,22 @@ def run_scan():
         if POOL_B_DRY_RUN:
             log("DRY RUN: skipped portfolio save and status export.")
         else:
+            # Exits were already processed above, so the marks and the save
+            # still belong — a total universe failure must not lose them.
             synced, _ = sync_open_position_prices(portfolio)
             log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
             export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
-        return
+        # ...but the run must not report success. This used to `return`, so the
+        # scanner published a normal-looking dip_buyer_status.json with a fresh
+        # last_scan date and the CRITICAL Pool B stage saw no exception and
+        # recorded PASS. A day on which nothing could be scanned looked
+        # identical to a day on which nothing qualified.
+        raise RuntimeError(
+            "Pool B universe is empty — no entry scan ran. Exits and marks were "
+            "saved; entries were not evaluated at all. Check the NSE fetch and "
+            "approved_universe.json."
+        )
     log(f"Universe: {len(universe)} stocks loaded (NIFTY 200 target)")
 
     # ── Step 4c: Entry scan ───────────────────────────────────────────────────
@@ -2161,7 +2343,8 @@ def run_scan():
 
     # ── Step 7: Summary ───────────────────────────────────────────────────────
     open_count = _count_open_positions(portfolio)
-    sells      = [t for t in portfolio["trade_history"] if t.get("action") == "SELL"]
+    sells      = [t for t in portfolio["trade_history"]
+                  if t.get("action") in ("SELL", "PARTIAL_SELL")]   # see note above
     total_pnl  = sum(t.get("pnl", 0) for t in sells)
 
     vault_balance  = portfolio.get("vault_balance", EMERGENCY_VAULT)

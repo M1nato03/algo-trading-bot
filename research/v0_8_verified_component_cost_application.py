@@ -130,6 +130,9 @@ def load_fee_rates() -> dict[str, float]:
         "stamp_bps": fee_value(config, "stamp_duty", 1.5),
         "dp_per_sell_symbol_day": fee_value(config, "DP_charges", 15.34),
         "default_slippage_bps": fee_value(config, "slippage", 10.0),
+        # was absent entirely — which is why `impact_cost` in the fee config was
+        # dead config: the value existed and no consumer ever read it
+        "impact_bps": fee_value(config, "impact_cost", 0.84),
     }
 
 

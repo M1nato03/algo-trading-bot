@@ -5,6 +5,8 @@ these tests never hit yfinance or write broker logs.
 """
 from unittest.mock import patch
 
+import pytest
+
 import paper_trader as pt
 
 
@@ -36,7 +38,16 @@ def test_stop_loss_triggers(monkeypatch):
          patch.object(pt, "route_dummy_order") as ro:
         halted, _ = pt._pool_a_risk_pass(pf)   # -25% <= -20% -> stop out
     assert "AAA" not in pf["positions"]
-    assert pf["cash"] == 1000 + 75 * 10
+    # Proceeds NET of execution cost. This asserted the gross `1000 + 75 * 10`,
+    # which encoded the defect: Pool A charged nothing to trade while Pool B
+    # charged 10bps and the Pool A daily sheet charged 40bps, so the two pools'
+    # equity curves were never comparable with each other or with any backtest.
+    # Rates now come from broker_fee_config_assumptions.csv via live_costs.
+    # Asserting the exact net figure keeps this a guard that costs ARE charged,
+    # rather than loosening it to a tolerance.
+    proceeds = 75 * 10
+    assert pf["cash"] == pytest.approx(1000 + proceeds - pt.execution_cost(proceeds, "sell"))
+    assert pf["trade_history"][-1]["pnl"] < (75 - 100) * 10, "P&L must include the fee"
     assert pf["trade_history"][-1]["reason"].startswith("STOP_LOSS")
     ro.assert_called_once()
     assert halted is False

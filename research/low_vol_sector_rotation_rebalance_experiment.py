@@ -10,12 +10,20 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 import math
+import os
+import sys
 
 import numpy as np
 import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# repo convention (see old_pool_a_pit_evidence_candidate_importer.py): put the
+# project root on the path so `research.*` resolves when run as a script
+sys.path.insert(0, str(ROOT))
+from research.pit_sector_membership import (  # noqa: E402
+    attach_sectors, attach_sectors_frozen, proven_from, UNPROVEN,
+)
 REPORTS = ROOT / "reports"
 OUT_DIR = REPORTS / "sector_rotation_rebalance"
 
@@ -28,6 +36,22 @@ NIFTY_CACHE = REPORTS / "full_system_replay" / "nifty_benchmark_cache.csv"
 
 START_DATE = pd.Timestamp("2021-01-01")
 END_DATE = pd.Timestamp("2026-04-30")
+
+# "PIT"    -> dated NSE index membership (low_vol_pit_sector_membership.csv)
+# "STATIC" -> the pre-2026-08 behaviour: one undated `sector` column from the
+#             scorecard, merged on Ticker only. Kept solely so the two can be
+#             run through identical code and the difference measured; it is a
+#             look-ahead map and must never be the default.
+# "STATIC_NSE" -> NSE membership frozen at END_DATE and applied to every date.
+#             Also a look-ahead map, but in the SAME taxonomy as PIT, so
+#             STATIC_NSE-vs-PIT isolates the dating from the taxonomy change.
+SECTOR_SOURCE = os.environ.get("LOW_VOL_SECTOR_SOURCE", "PIT").upper()
+if SECTOR_SOURCE not in ("PIT", "STATIC", "STATIC_NSE"):
+    raise ValueError(f"LOW_VOL_SECTOR_SOURCE must be PIT, STATIC or STATIC_NSE, "
+                     f"got {SECTOR_SOURCE!r}")
+# nothing is proven before this, so a PIT run before it produces empty baskets
+# rather than an error — the comparison window is clamped to it deliberately.
+PROVEN_START = pd.Timestamp("2022-04-01")
 WARMUP_START = pd.Timestamp("2020-01-01")
 TOP_SECTORS = 3
 TOP_STOCKS_PER_SECTOR = 3
@@ -145,10 +169,20 @@ def load_metadata() -> pd.DataFrame:
     scorecard = read_csv_safe(FUNDAMENTAL_V2)
     if scorecard.empty or "ticker" not in scorecard.columns:
         raise ValueError("fundamental_scorecard_v2.csv is required for sector metadata.")
-    meta = scorecard[["ticker", "sector", "final_blended_score", "grade"]].copy()
+    # `sector` deliberately NOT taken from here any more. The scorecard is a
+    # single undated snapshot, so using it applied today's sector labels to
+    # trades from years ago. Score and grade stay — those are legitimately
+    # date-invariant company attributes for this purpose.
+    cols = ["ticker", "final_blended_score", "grade"]
+    if SECTOR_SOURCE == "STATIC" and "sector" in scorecard.columns:
+        cols.append("sector")
+    meta = scorecard[cols].copy()
+    if "sector" in meta.columns:
+        # named `static_sector` so the PIT arm cannot pick it up by accident
+        meta = meta.rename(columns={"sector": "static_sector"})
+        meta["static_sector"] = meta["static_sector"].fillna("UNKNOWN")
     meta["Ticker"] = meta["ticker"].map(normalize_base_symbol)
     meta["yf_symbol"] = meta["Ticker"].map(to_yf_symbol)
-    meta["sector"] = meta["sector"].fillna("UNKNOWN")
     meta["final_blended_score"] = pd.to_numeric(meta["final_blended_score"], errors="coerce").fillna(50.0)
     return meta.drop_duplicates(subset=["Ticker"])
 
@@ -197,11 +231,32 @@ def build_features(prices: pd.DataFrame, metadata: pd.DataFrame) -> pd.DataFrame
         frames.append(g)
     features = pd.concat(frames, ignore_index=True)
     features = features.merge(
-        metadata[["Ticker", "yf_symbol", "sector", "final_blended_score", "grade"]],
+        metadata[["Ticker", "yf_symbol", "final_blended_score", "grade"]],
         on="Ticker",
         how="left",
     )
-    features["sector"] = features["sector"].fillna("UNKNOWN")
+    # Dated sector attachment. This FANS ROWS OUT ~1.75x: 137 of 270 symbols sit
+    # in two or more NSE indices at once (ONGC and NTPC in five), because the
+    # thematic indices deliberately overlap the pure sector ones. That is correct
+    # for sector scoring — a stock does contribute to every index it belongs to —
+    # but anything that later equal-weights must de-duplicate first.
+    if SECTOR_SOURCE == "STATIC":
+        features = features.merge(
+            metadata[["Ticker", "static_sector"]], on="Ticker", how="left"
+        ).rename(columns={"static_sector": "sector"})
+        features["sector"] = features["sector"].fillna("UNKNOWN")
+    else:
+        before = len(features)
+        if SECTOR_SOURCE == "STATIC_NSE":
+            features = attach_sectors_frozen(features, END_DATE,
+                                             date_col="Date", symbol_col="Ticker")
+        else:
+            features = attach_sectors(features, date_col="Date", symbol_col="Ticker")
+        ratio = len(features) / max(before, 1)
+        if not 1.0 <= ratio <= 3.0:
+            raise ValueError(f"sector attachment changed row count by {ratio:.2f}x "
+                             f"({before} -> {len(features)}); expected ~1.75x. "
+                             f"A join bug should fail here, not propagate.")
     features["yf_symbol"] = features["yf_symbol"].fillna(features["Ticker"].map(to_yf_symbol))
     features["final_blended_score"] = pd.to_numeric(features["final_blended_score"], errors="coerce").fillna(50.0)
     features["eligible_data"] = features["return_120d"].notna() & features["sma200"].notna()
@@ -212,7 +267,10 @@ def score_sectors(day: pd.DataFrame) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
     eligible_day = day[day["eligible_data"]].copy()
     for sector, group in eligible_day.groupby("sector"):
-        if sector == "UNKNOWN" or group.empty:
+        # UNKNOWN = absent from the scorecard (legacy). UNPROVEN = no dated NSE
+        # membership at this date. Kept distinct so a coverage gap is never
+        # mistaken for a universe choice.
+        if sector in ("UNKNOWN", UNPROVEN) or group.empty:
             continue
         rows.append(
             {
@@ -299,7 +357,15 @@ def select_basket(
             continue
         selected.append(stock_selection_score(sector_stocks).head(TOP_STOCKS_PER_SECTOR))
     detail = pd.concat(selected, ignore_index=True) if selected else pd.DataFrame()
+    # THE CORRECTNESS FIX. Under dated NSE membership a stock can be picked by
+    # two chosen sectors at once — Energy, Oil & Gas and PSE rank together and
+    # ONGC/BPCL/IOC are in all three. `basket_period_return` equal-weights the
+    # symbol list, so a duplicate silently receives 2x weight and reads as alpha.
+    # Keep the first (highest-ranked) occurrence.
+    if not detail.empty:
+        detail = detail.drop_duplicates(subset=["Ticker"], keep="first").reset_index(drop=True)
     symbols = tuple(detail["Ticker"].astype(str).tolist()) if not detail.empty else tuple()
+    assert len(symbols) == len(set(symbols)), "duplicate symbols would double-weight"
     return chosen_sectors, symbols, detail
 
 

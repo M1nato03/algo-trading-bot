@@ -130,6 +130,11 @@ def load_fee_rates() -> dict[str, float]:
         "stamp_bps": fee_value(config, "stamp_duty", 1.5),
         "gst_pct": fee_value(config, "GST", 18.0),
         "dp_per_sell_symbol_day": fee_value(config, "DP_charges", 15.34),
+        # both were absent entirely — which is why `impact_cost` in the fee
+        # config was dead config, and why callers hardcoded their own slippage:
+        # the values existed and no consumer ever read them
+        "slippage_bps": fee_value(config, "slippage", 10.0),
+        "impact_bps": fee_value(config, "impact_cost", 0.84),
     }
 
 

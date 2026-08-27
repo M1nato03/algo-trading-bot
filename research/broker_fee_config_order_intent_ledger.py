@@ -21,6 +21,25 @@ DOC_PATH = ROOT / "docs" / "strategy_dossiers" / "BROKER_FEE_CONFIG_ORDER_INTENT
 ZERODHA_CHARGES_URL = "https://zerodha.com/charges/"
 LAST_VERIFIED_DATE = "2026-06-04"
 
+# Arena tier (fixed Rs 50k notional, p95) from the ADV square-root model. Read
+# from the calibration CSV so the config and the model cannot drift apart; the
+# literal is only the fallback when the CSV has not been generated yet.
+IMPACT_BPS_ARENA_TIER_FALLBACK = 0.84
+
+
+def _impact_bps_arena_tier() -> float:
+    try:
+        cal = pd.read_csv(OUT_DIR / "adv_impact_calibration.csv")
+        row = cal[cal["notional_rs"] == 50_000]
+        if not row.empty:
+            return round(float(row.iloc[0]["impact_bps_p95"]), 2)
+    except Exception:
+        pass
+    return IMPACT_BPS_ARENA_TIER_FALLBACK
+
+
+IMPACT_BPS_ARENA_TIER = _impact_bps_arena_tier()
+
 CONSOLIDATED_LEDGER = OUT_DIR / "consolidated_execution_cost_ledger.csv"
 ENGINE_SUMMARY = OUT_DIR / "consolidated_execution_cost_engine_summary.csv"
 DOUBLE_COUNT_AUDIT = OUT_DIR / "consolidated_execution_cost_double_count_audit.csv"
@@ -131,7 +150,7 @@ def build_fee_config() -> pd.DataFrame:
         ("stamp_duty", 1.5, "bps", "buy_side_turnover", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "0.015% on buy side."),
         ("DP_charges", 15.34, "currency_per_scrip_sell_day", "sell_side_once_per_symbol_per_day", "Zerodha official charges page", ZERODHA_CHARGES_URL, "VERIFIED_OFFICIAL_SOURCE", LAST_VERIFIED_DATE, "NSE/BSE", "equity_delivery", "Rs 15.34 per scrip on sell side, irrespective of quantity."),
         ("slippage", 10.0, "bps_per_side", "net_order_intents", "Project research default", "research/pool_b_production_historical_simulator.py default", "ASSUMPTION_ONLY", LAST_VERIFIED_DATE, "NSE/BSE", "research_execution_model", "Research placeholder; not a broker/statutory fee."),
-        ("impact_cost", 0.0, "bps_per_side", "net_order_intents", "Project placeholder", "none", "ASSUMPTION_ONLY", LAST_VERIFIED_DATE, "NSE/BSE", "research_execution_model", "Placeholder only; real impact model requires liquidity/order-book data."),
+        ("impact_cost", IMPACT_BPS_ARENA_TIER, "bps_per_side", "net_order_intents", "ADV square-root impact model", "research/adv_impact_model.py + reports/turnover_cost/adv_impact_calibration.csv", "ASSUMPTION_ONLY", LAST_VERIFIED_DATE, "NSE/BSE", "research_execution_model", "Square-root impact on ADV20, turnover shifted one day. This scalar is the ARENA tier only (fixed Rs 50k notional, p95). A book sizing larger must call adv_impact_model.attach_impact for a per-order figure - impact scales with participation, so one number cannot serve every size. K is assumed, not fitted: no fill data exists here."),
     ]
     return pd.DataFrame(
         rows,

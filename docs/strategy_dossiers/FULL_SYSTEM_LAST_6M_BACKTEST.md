@@ -53,4 +53,4 @@ The governed router did not reduce drawdown versus raw Old Pool A and did not re
 ## Interpretation
 The governed router did **not** behave better on drawdown in this recent window. It behaved sensibly on governance: Pool B stayed WATCH, HMM stayed shadow/annotation only, and stale/integrity failures blocked promotion. Return improved versus NIFTY and raw Old Pool A, but the defensive-heavy state mix still carried a larger drawdown than both references. Since freshness and data-integrity labels are not clean, this is a research diagnostic, not a promotion result.
 
-Generated: 2026-06-07T23:19:43
+Generated: 2026-08-16T16:12:37

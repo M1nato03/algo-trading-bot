@@ -18,8 +18,30 @@ Zerodha Kite Connect docs reference:
 
 import os
 import time
-import msvcrt          # Windows-native file locking (stdlib, no pip install)
 from datetime import datetime
+
+# Cross-process file locking. This imported `msvcrt` unconditionally, and msvcrt
+# does not exist on Linux — so on the GitHub Actions runner the whole module
+# failed to import, `pool_b_scanner`'s `except ImportError` at :69 set
+# `_ROUTER_OK = False`, and `dummy_broker_logs.json` was never written by a
+# scheduled run. The dashboard blotter it feeds has been frozen at whatever the
+# last LOCAL run produced since 2026-07-30.
+try:                                    # Windows
+    import msvcrt
+
+    def _lock(fh):
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+
+    def _unlock(fh):
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+except ImportError:                     # POSIX
+    import fcntl
+
+    def _lock(fh):
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def _unlock(fh):
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 from runtime_utils import configure_utf8, live_trading_enabled, safe_load_json, safe_write_json
 
@@ -60,8 +82,8 @@ def _log_order(payload: dict) -> None:
     """
     Append a timestamped order payload to dummy_broker_logs.json.
 
-    HOTFIX H4 — Uses a cross-process file lock (msvcrt on Windows) so
-    overlapping Task Scheduler runs cannot clobber the log file.
+    HOTFIX H4 — Uses a cross-process file lock (msvcrt on Windows, fcntl on
+    POSIX) so overlapping scheduled runs cannot clobber the log file.
     """
     lock_fh = None
     locked  = False
@@ -70,7 +92,7 @@ def _log_order(payload: dict) -> None:
         lock_fh = open(LOCK_FILE, "w")
         for attempt in range(_LOCK_RETRIES):
             try:
-                msvcrt.locking(lock_fh.fileno(), msvcrt.LK_NBLCK, 1)
+                _lock(lock_fh)
                 locked = True
                 break
             except (IOError, OSError):
@@ -94,7 +116,7 @@ def _log_order(payload: dict) -> None:
         if lock_fh is not None:
             if locked:
                 try:
-                    msvcrt.locking(lock_fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    _unlock(lock_fh)
                 except (IOError, OSError):
                     pass
             lock_fh.close()

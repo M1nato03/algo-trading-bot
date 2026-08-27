@@ -1,5 +1,7 @@
 # P0/P1 Remaining Roadmap Audit
 
+> ⚠️ **SUPERSEDED 2026-05-22.** Its items live in `E:/Python/quant_panel/tasks.jsonl` and the generated `TASKS.md`, where each state has been **verified against the code** instead of trusting a claimed status. Kept for the audit trail — `MASTER_REMAINING_TASKS_LEDGER.md` replaced it, but nothing said so — its `P0-1..P0-6` are a different numbering from the ledger's `P0-01..P0-18`.
+
 Date: 2026-05-22
 
 Scope: documentation and research-roadmap audit only. This document does not change live trading logic, Pool A or Pool B execution, production JSON state, broker routing, or `approved_universe.json`.
