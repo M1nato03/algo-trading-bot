@@ -12,6 +12,13 @@ on:
     # — and regime_manager cached that partial bar as the day's close.
     - cron: "35 10 * * 1-5"
   workflow_dispatch:
+    inputs:
+      allow_preclose_run:
+        description: >-
+          Run even before the 15:30 IST close. Only for testing -
+          indicators will be computed from an unsettled bar.
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -80,6 +87,35 @@ jobs:
     timeout-minutes: 75
 
     steps:
+      # -- REFUSE TO SCORE AN UNSETTLED BAR -------------------------------
+      #
+      # The cron is 10:35 UTC = 16:05 IST, safely after the 15:30 NSE close.
+      # But this workflow is ALSO dispatched every weekday at 09:50 UTC =
+      # 15:20 IST - ten minutes BEFORE the close - by an automation that is
+      # not in this repository and not a scheduled task on the dev machine.
+      # Every one of those runs computes SMA200, RSI14, the tranche triggers,
+      # the 28% stop and the regime flip from a PARTIAL intraday bar, and
+      # regime_manager then caches that partial bar as the day's close.
+      #
+      # Fixing the cron did not fix this, because the cron is not what fires
+      # it. The guard therefore sits on the RUN, not the schedule, so it holds
+      # whatever triggers the workflow. It skips cleanly rather than failing,
+      # so an early trigger is visible without producing a red run.
+      - name: Refuse to run before the NSE close
+        run: |
+          NOW_MIN=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+          CLOSE_MIN=$(( 10 * 60 ))     # 10:00 UTC = 15:30 IST, the NSE close
+          if [ "${ALLOW_PRECLOSE_RUN}" = "true" ]; then
+            echo "ALLOW_PRECLOSE_RUN=true - override accepted, proceeding."
+          elif [ "$NOW_MIN" -lt "$CLOSE_MIN" ]; then
+            echo "::warning::Triggered $(date -u +%H:%M) UTC, before the 15:30 IST close - refusing, every indicator would come from an unsettled bar."
+            echo "PRECLOSE_SKIP=true" >> "$GITHUB_ENV"
+          else
+            echo "$(date -u +%H:%M) UTC is after the close - proceeding."
+          fi
+        env:
+          ALLOW_PRECLOSE_RUN: ${{ github.event.inputs.allow_preclose_run }}
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -109,6 +145,7 @@ jobs:
           python -m pip install -r requirements-ci.txt
 
       - name: Run daily paper bot CI wrapper
+        if: env.PRECLOSE_SKIP != 'true'
         id: daily_bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -121,6 +158,7 @@ jobs:
           python scripts/run_daily_paper_bot_ci.py 2>&1 | tee daily_bot_ci_console.log
 
       - name: Run Pool A shadow daily monitor (warning only)
+        if: env.PRECLOSE_SKIP != 'true'
         id: pool_a_shadow_monitor
         if: always()
         continue-on-error: true
@@ -166,6 +204,7 @@ jobs:
           exit 0
 
       - name: Run V0.8 Simple Core shadow baseline (warning only)
+        if: env.PRECLOSE_SKIP != 'true'
         id: v08_simple_core_shadow
         if: always()
         continue-on-error: true
