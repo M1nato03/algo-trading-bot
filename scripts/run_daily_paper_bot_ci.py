@@ -64,6 +64,28 @@ def safe_print_text(text: str) -> None:
 
 
 def configure_safety_env() -> None:
+    # Load .env FIRST, before anything reads os.environ.
+    #
+    # This stage reported "optional secret(s) missing: GEMINI_API_KEY,
+    # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID" on every single run, local and
+    # scheduled, while .env sat in the repo root containing all three. Nothing in
+    # this wrapper ever loaded it - a dozen individual modules call load_dotenv()
+    # for themselves, but the stage whose whole job is to report on the
+    # environment did not, so it reported on an environment nobody had populated.
+    #
+    # override=False is deliberate and load-bearing: on the GitHub runner the
+    # secrets are already injected as real environment variables, and a stray
+    # .env must never win against them. Locally there are no injected vars, so
+    # .env fills them in. Both cases end up with the same precedence rule.
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(BASE_DIR / ".env", override=False)
+    except Exception:
+        # python-dotenv is in requirements.txt and requirements-ci.txt, but a
+        # missing .env or a broken parse must not take down the whole run - the
+        # stage will simply report the secrets as missing, which is the truth.
+        pass
+
     os.environ["TRADING_MODE"] = "paper"
     os.environ["LIVE_TRADING_ENABLED"] = "false"
     os.environ.setdefault("POOL_B_DRY_RUN", "false")
