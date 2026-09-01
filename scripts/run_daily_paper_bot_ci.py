@@ -221,11 +221,37 @@ def _disable_execution_router(module: Any) -> None:
 
 
 def stage_pool_b() -> tuple[str, str, dict[str, Any]]:
+    """Pool B, the only engine trading live.
+
+    `run_scan` now RAISES on a mechanical defect - regime unreadable, universe
+    empty, capital inconsistent - and those reach FAIL through run_stage's
+    handler, which halts the day. Everything that returns is a real outcome, so
+    this reports PASS with the reason and the counters rather than the bare
+    "completed" it used to, which could not tell a quiet market from a dead scan.
+    """
     configure_safety_env()
     pool_b = importlib.import_module("pool_b_scanner")
     _disable_execution_router(pool_b)
-    pool_b.run_scan()
-    return PASS, "Pool B scanner completed", {}
+    summary = pool_b.run_scan()
+
+    if not isinstance(summary, dict):
+        # older scanner, or a path that still returns None: say so rather than
+        # inventing a PASS that claims more than is known.
+        return WARN, "Pool B scanner returned no summary — counters unavailable", {}
+
+    if summary.get("regime") == "BULL":
+        return PASS, ("Pool B idle: BULL regime, no entry scan by design "
+                      f"({summary['exits']} exit(s) checked)"), summary
+
+    blocked = summary.get("entries_blocked_reason")
+    if blocked:
+        return PASS, f"Pool B scanned {summary['universe_size']} stocks; entries blocked — {blocked}", summary
+    if summary.get("entries", 0) == 0:
+        return PASS, (f"Pool B scanned {summary['universe_size']} stocks; "
+                      f"no candidates qualified today"), summary
+    return PASS, (f"Pool B scanned {summary['universe_size']} stocks; "
+                  f"{summary['entries']} tranche(s) entered "
+                  f"(T1={summary['new_t1']} T2={summary['new_t2']} T3={summary['new_t3']})"), summary
 
 
 def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
@@ -282,6 +308,22 @@ def stage_pre_execution_validator() -> tuple[str, str, dict[str, Any]]:
         "non_promotable_due_to_freshness_count": summary.get("non_promotable_due_to_freshness_count"),
         "outputs": result.get("outputs", {}),
     }
+    # A blocked promotion is the validator WORKING and stays a WARN: it is the
+    # designed outcome for a stale candidate, it is unselective (one stale symbol
+    # would otherwise halt the whole day including exits, which are deliberately
+    # never gated), and Pool A's sheet is advisory anyway.
+    #
+    # What was NOT expressible before is the validator failing to evaluate at
+    # all. "Every candidate came back data_missing" is not a judgement about the
+    # candidates, it is the check not running - the same declined-versus-failed
+    # distinction as Pool B, and the only reading under which this stage's
+    # critical=True flag means anything.
+    candidates = summary.get("candidate_count") or 0
+    unevaluated = summary.get("non_promotable_due_to_freshness_count") or 0
+    if candidates and unevaluated >= candidates:
+        return FAIL, (f"pre-execution validator could not evaluate any of "
+                      f"{candidates} candidate(s) — every one returned missing "
+                      f"data; the check did not run"), details
     if summary.get("block_count", 0):
         return WARN, "pre-execution validator blocked one or more scanner candidates", details
     if summary.get("watch_count", 0):

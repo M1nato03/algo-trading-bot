@@ -107,7 +107,15 @@ def trading_halted() -> tuple[bool, str]:
     """
     flag = os.getenv("TRADING_HALTED", "").strip().lower()
     if flag in {"1", "true", "yes", "halt", "halted", "stop", "on"}:
-        return True, os.getenv("TRADING_HALT_REASON", "manual kill switch: TRADING_HALTED is set")
+        # `or`, not a getenv default. The workflow sets this from
+        # `${{ vars.TRADING_HALT_REASON }}`, which yields an env var that is
+        # PRESENT BUT EMPTY when the repository variable is unset - and a
+        # getenv default only fires when the name is ABSENT. The result was a
+        # blank reason at exactly the moment the kill switch fired, which is
+        # when an operator most needs it. Same guard shape as the negative-age
+        # and droplevel defects: one edge covered, the adjacent one not.
+        return True, (os.getenv("TRADING_HALT_REASON")
+                      or "manual kill switch: TRADING_HALTED is set")
     return False, ""
 
 
