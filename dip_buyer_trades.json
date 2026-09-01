@@ -23,7 +23,7 @@
       "sma200": 470.11,
       "rsi": 37.28,
       "dist_to_sma200_pct": -14.45,
-      "last_price_sync": "2026-09-01 14:59:46",
+      "last_price_sync": "2026-09-01 15:16:30",
       "vault_amount_used": 24175.802010467527
     },
     "BPCL.NS": {
@@ -47,7 +47,7 @@
       "sma200": 326.75,
       "rsi": 51.82,
       "dist_to_sma200_pct": -2.78,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     },
     "BLUESTARCO.NS": {
       "name": "BLUESTARCO",
@@ -70,7 +70,7 @@
       "sma200": 1717.36,
       "rsi": 40.0,
       "dist_to_sma200_pct": -13.19,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     },
     "VEDL.NS": {
       "name": "VEDL",
@@ -93,7 +93,7 @@
       "sma200": 485.84,
       "rsi": 48.77,
       "dist_to_sma200_pct": -43.6,
-      "last_price_sync": "2026-09-01 14:59:46",
+      "last_price_sync": "2026-09-01 15:16:30",
       "vault_amount_used": 22062.539461364744
     },
     "KPITTECH.NS": {
@@ -117,7 +117,7 @@
       "sma200": 824.96,
       "rsi": 46.23,
       "dist_to_sma200_pct": -28.48,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     },
     "PATANJALI.NS": {
       "name": "PATANJALI",
@@ -140,7 +140,7 @@
       "sma200": 462.35,
       "rsi": 37.22,
       "dist_to_sma200_pct": -25.21,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     },
     "RVNL.NS": {
       "name": "RVNL",
@@ -163,7 +163,7 @@
       "sma200": 279.21,
       "rsi": 29.13,
       "dist_to_sma200_pct": -25.37,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     },
     "HDFCLIFE.NS": {
       "name": "HDFCLIFE",
@@ -186,7 +186,7 @@
       "sma200": 642.34,
       "rsi": 43.9,
       "dist_to_sma200_pct": -15.89,
-      "last_price_sync": "2026-09-01 14:59:46"
+      "last_price_sync": "2026-09-01 15:16:30"
     }
   },
   "trade_history": [
@@ -794,8 +794,8 @@
     }
   ],
   "last_scan": "2026-09-01",
-  "scan_count": 178,
+  "scan_count": 179,
   "vault_balance": 3761.6585281677258,
-  "last_price_sync": "2026-09-01 14:59:46",
+  "last_price_sync": "2026-09-01 15:16:30",
   "peak_equity": 559918.69
 }
