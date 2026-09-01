@@ -85,6 +85,20 @@ jobs:
   run-bot:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    # Gate the daily bot on the test suite.
+    #
+    # `tests` and `run-bot` previously had no dependency, so run-bot succeeded on
+    # every scheduled run from 2026-08-25 onward while tests were red - first on
+    # an unconditional `import msvcrt` that aborted collection entirely, and then
+    # (once that was fixed) on four genuine assertion failures the collection
+    # error had been masking. The bot traded paper money daily against a suite
+    # nobody could see the result of.
+    #
+    # NOTE: with this in place the daily run does NOT execute while any test
+    # fails. That is the point, and it is also an operational commitment: as of
+    # 2026-09-01 the suite is 111 passed / 4 failed, so merging this stops the
+    # daily bot until those four are addressed.
+    needs: tests
 
     steps:
       # -- REFUSE TO SCORE AN UNSETTLED BAR -------------------------------
