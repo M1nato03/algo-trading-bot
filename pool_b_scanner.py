@@ -2070,7 +2070,15 @@ def run_scan():
         log(f"NIFTY: ₹{nifty_close:,.0f} | SMA200: ₹{nifty_sma:,.0f} | "
             f"Gap: {nifty_gap:+.2f}% | {regime_label}")
     else:
-        log("⚠️  NIFTY data unavailable — regime check skipped, defaulting BULL")
+        # MECHANICAL DEFECT, not a market outcome. Defaulting to BULL made Pool B
+        # idle for the whole day and report it as an ordinary quiet session: the
+        # CRITICAL stage saw no exception and recorded PASS. A day on which the
+        # regime could not be read is not a day on which the regime was BULL.
+        raise RuntimeError(
+            "Pool B regime unavailable — NIFTY close came back non-positive "
+            f"({nifty_close}). No scan ran and no entries were evaluated. "
+            "Check the NIFTY fetch before trusting today's state."
+        )
 
     # ── Step 3: BULL regime — Pool B idles (but still checks open pos exits) ─
     if not is_bear:
@@ -2095,7 +2103,12 @@ def run_scan():
         print(f"\n✅ BULL regime scan complete | Exits: {n_exited}")
         with open(LOG_FILE, "a", encoding="utf-8") as f:
             f.write(f"BULL regime — {n_exited} position(s) exited\n")
-        return
+        return {"regime": "BULL", "universe_size": 0, "exits": n_exited,
+                "new_t1": 0, "new_t2": 0, "new_t3": 0, "entries": 0,
+                "entries_blocked_reason": "BULL regime - Pool B is BEAR-only by design",
+                "cash_deployed": 0.0,
+                "open_positions": _count_open_positions(portfolio),
+                "cash": round(portfolio["cash"], 2)}
 
     # ── Step 4: BEAR regime — full scan ──────────────────────────────────────
     print("\n🔴 BEAR REGIME: Running full Pool B scan...")
@@ -2121,7 +2134,16 @@ def run_scan():
             log(f"Price sync complete: {synced} open position(s) marked to market")
             save_portfolio(portfolio)
             export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_str, sync_prices=False)
-        return
+        # ...but the run must not report success. This used to `return`, so the
+        # scanner published a normal-looking dip_buyer_status.json with a fresh
+        # last_scan date and the CRITICAL Pool B stage saw no exception and
+        # recorded PASS. A day on which nothing could be scanned looked
+        # identical to a day on which nothing qualified.
+        raise RuntimeError(
+            "Pool B universe is empty — no entry scan ran. Exits and marks were "
+            "saved; entries were not evaluated at all. Check the NSE fetch and "
+            "approved_universe.json."
+        )
     log(f"Universe: {len(universe)} stocks loaded (NIFTY 200 target)")
 
     # ── Step 4c: Entry scan ───────────────────────────────────────────────────
@@ -2203,8 +2225,11 @@ def run_scan():
                 f"Exits: {n_exited}  |  New tranches: T1={new_t1} T2={new_t2} T3={new_t3}\n"
                 f"Open: {open_count}/{MAX_POSITIONS}  |  Cash: {fmt_inr(portfolio['cash'])}"
             )
-        except Exception:
-            pass
+        except Exception as e:
+            # was a bare `pass` - a notification failure is genuinely non-fatal,
+            # but it was invisible even in the log, so a silent alerting outage
+            # looked identical to a day with nothing worth alerting about.
+            log(f"⚠️  Telegram summary alert failed (non-fatal): {e}")
 
     # ── Step 8: Pool B History Analytics ─────────────────────────────────────
     # Sync existing trades into pool_b_history.json and generate analytics
@@ -2218,6 +2243,32 @@ def run_scan():
             _analytics()                  # compute + save pool_b_analytics.json
         except Exception as e:
             log(f"⚠️  History analytics failed (non-fatal): {e}")
+
+    # ── Step 9: accounting invariant ─────────────────────────────────────────
+    # Cash must never go negative and the vault is ring-fenced. A breach means
+    # the sizing arithmetic is wrong, and every downstream decision made from
+    # this book is wrong with it - so it must halt rather than persist quietly.
+    if portfolio["cash"] < 0 or portfolio.get("vault_balance", 0) < 0:
+        raise RuntimeError(
+            f"Pool B capital inconsistency: cash={portfolio['cash']:.2f} "
+            f"vault={portfolio.get('vault_balance')}. The book was saved; do not "
+            f"trade from it until the sizing path is checked."
+        )
+
+    # A denominator beside every zero. `trades: 0` with no counters cannot
+    # distinguish "nothing qualified" from "nothing was evaluated" - the
+    # ambiguity that hid the supertrend and the Pool A ML defects.
+    return {
+        "regime": "BEAR",
+        "universe_size": len(universe),
+        "exits": n_exited,
+        "new_t1": new_t1, "new_t2": new_t2, "new_t3": new_t3,
+        "entries": total_new,
+        "entries_blocked_reason": None if entries_ok else entries_block_reason,
+        "cash_deployed": round(cash_deployed, 2),
+        "open_positions": _count_open_positions(portfolio),
+        "cash": round(portfolio["cash"], 2),
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
