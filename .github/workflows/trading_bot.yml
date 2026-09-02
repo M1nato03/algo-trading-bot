@@ -376,7 +376,13 @@ jobs:
           # future -- because the sandbox had inherited the local status file.
           # These three carry real state (scan_count, analytics, history); the
           # rest are genuinely regenerated each run and stay out.
-          for path in paper_trades.json dip_buyer_trades.json master_regime.json dip_buyer_status.json pool_b_analytics.json pool_b_history.json; do
+          # daily_bot_ci_report.json added 2026-09-02. It is the ONLY per-run
+          # record of stage status, produced/considered counts and reasons.
+          # Without it 4 of the 9 post-hoc contracts could not evaluate against
+          # live output at all - a check that cannot see the system it audits
+          # reports PASS for the wrong reason. Note this takes effect for FUTURE
+          # runs only; no historical commit contains the file.
+          for path in paper_trades.json dip_buyer_trades.json master_regime.json dip_buyer_status.json pool_b_analytics.json pool_b_history.json daily_bot_ci_report.json; do
             git add -u -- "$path"
           done
 
@@ -389,7 +395,7 @@ jobs:
           # so they come out of here in the same change that puts them in there.
           disallowed_staged="$(
             git diff --cached --name-only | grep -E \
-              '(^reports/|\.log$|daily_bot_ci_report\.json$|validation_report_[0-9_]+\.json$|archive/pool_a_daily_trade_sheet\.json$|equity_history\.json$|portfolio_summary\.json$|sentiment_scores\.json$|news_sentiment\.json$|social_sentiment\.json$|news_cache\.json$|^_runtime_conflict_backup/|^extended_data_cache/|\.parquet$|\.pkl$)' \
+              '(^reports/|\.log$|validation_report_[0-9_]+\.json$|archive/pool_a_daily_trade_sheet\.json$|equity_history\.json$|portfolio_summary\.json$|sentiment_scores\.json$|news_sentiment\.json$|social_sentiment\.json$|news_cache\.json$|^_runtime_conflict_backup/|^extended_data_cache/|\.parquet$|\.pkl$)' \
               || true
           )"
           if [ -n "$disallowed_staged" ]; then
