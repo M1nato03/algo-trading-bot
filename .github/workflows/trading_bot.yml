@@ -382,8 +382,26 @@ jobs:
           # live output at all - a check that cannot see the system it audits
           # reports PASS for the wrong reason. Note this takes effect for FUTURE
           # runs only; no historical commit contains the file.
+          # 2026-09-13 REGRESSION FIX. The line above used `git add -u`, which
+          # stages only ALREADY-TRACKED paths and exits 128 on an untracked one.
+          # `daily_bot_ci_report.json` was added to this list on 2026-09-02 on the
+          # false premise that it was tracked-but-blocked. It was never tracked:
+          # .gitignore line 30 is a blanket `*.json`. So every run from 2026-09-03
+          # to 2026-09-13 died here under `set -e` and committed NOTHING AT ALL -
+          # eleven days of paper state lost because one artifact could not be
+          # staged. The allowlist itself IS the policy, so:
+          #   -f   an explicitly named path must not be silently dropped by the
+          #        blanket *.json ignore (only ever applied to these named paths)
+          #   skip a path the run did not produce, instead of killing the step
+          #   deletions of TRACKED paths are still staged, as `-u` used to do
           for path in paper_trades.json dip_buyer_trades.json master_regime.json dip_buyer_status.json pool_b_analytics.json pool_b_history.json daily_bot_ci_report.json; do
-            git add -u -- "$path"
+            if [ -e "$path" ]; then
+              git add -f -- "$path"
+            elif git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
+              git add -u -- "$path"
+            else
+              echo "SKIP (not produced this run, not tracked): $path"
+            fi
           done
 
           echo "## Staged files after allowed staging"
