@@ -217,12 +217,46 @@ def test_validator_fails_when_it_could_not_evaluate_anything(monkeypatch):
     monkeypatch.setattr(ci, "run_validation", None, raising=False)
     import research.pre_execution_stale_signal_validator as v
     monkeypatch.setattr(v, "run_validation", lambda **kw: {
-        "summary": {"candidate_count": 5, "non_promotable_due_to_freshness_count": 5,
+        "summary": {"candidate_count": 5, "data_missing_count": 5,
+                    "non_promotable_due_to_freshness_count": 5,
                     "block_count": 5, "watch_count": 0},
         "outputs": {}}, raising=False)
     status, message, _ = ci.stage_pre_execution_validator()
     assert status == ci.FAIL
     assert "could not evaluate" in message
+
+
+def test_validator_does_not_halt_when_it_declined_every_candidate(monkeypatch):
+    """The regression of 2026-09-13, pinned.
+
+    On a non-trading day EVERY candidate is legitimately blocked
+    (WEEKEND_OR_HOLIDAY_AMBIGUOUS) while `data_missing` is FALSE for all of them -
+    the validator read a real bar and refused to promote it. That is the stage
+    WORKING. Keying the critical FAIL on the freshness counter turned a correct
+    judgement into a halt and stopped every remaining stage."""
+    import research.pre_execution_stale_signal_validator as v
+    monkeypatch.setattr(v, "run_validation", lambda **kw: {
+        "summary": {"candidate_count": 12, "data_missing_count": 0,
+                    "non_promotable_due_to_freshness_count": 12,
+                    "block_count": 12, "watch_count": 0},
+        "outputs": {}}, raising=False)
+    status, _, _ = ci.stage_pre_execution_validator()
+    assert status == ci.WARN
+
+
+def test_validator_warns_when_it_cannot_tell_declined_from_failed(monkeypatch):
+    """An older validator reporting no data_missing_count must not be read as
+    zero. Absence of the counter is reported, never silently treated as 'fine' -
+    that is how a critical flag goes inert."""
+    import research.pre_execution_stale_signal_validator as v
+    monkeypatch.setattr(v, "run_validation", lambda **kw: {
+        "summary": {"candidate_count": 5,
+                    "non_promotable_due_to_freshness_count": 5,
+                    "block_count": 5, "watch_count": 0},
+        "outputs": {}}, raising=False)
+    status, message, _ = ci.stage_pre_execution_validator()
+    assert status == ci.WARN
+    assert "data_missing_count" in message
 
 
 def test_validator_still_only_WARNS_when_it_blocked_some(monkeypatch):
