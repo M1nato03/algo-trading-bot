@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-09-13T10:48:38+00:00",
+  "exit_code": 1,
+  "overall_status": "FAIL",
+  "safety": {
+    "trading_mode": "paper",
+    "live_trading_enabled": "false",
+    "broker_execution_router_calls": "disabled by CI wrapper monkey patch"
+  },
+  "stages": [
+    {
+      "name": "Environment and safety gates",
+      "status": "WARN",
+      "critical": false,
+      "started_at": "2026-09-13T10:47:01+00:00",
+      "finished_at": "2026-09-13T10:47:01+00:00",
+      "duration_sec": 0.0,
+      "message": "safety env configured; optional secret(s) missing: TELEGRAM_CHAT_ID",
+      "details": {
+        "python": "3.11.16 (main, Aug 13 2026, 02:46:14) [GCC 13.3.0]",
+        "executable": "/opt/hostedtoolcache/Python/3.11.16/x64/bin/python",
+        "trading_mode": "paper",
+        "live_trading_enabled": "false",
+        "gemini_key_present": true,
+        "telegram_token_present": true,
+        "telegram_chat_present": false
+      },
+      "traceback": null
+    },
+    {
+      "name": "Sentiment engine",
+      "status": "PASS",
+      "critical": false,
+      "started_at": "2026-09-13T10:47:01+00:00",
+      "finished_at": "2026-09-13T10:47:37+00:00",
+      "duration_sec": 36.72,
+      "message": "sentiment engine completed",
+      "details": {
+        "returncode": 0,
+        "output_tail": "\n=================================================================\n  SENTIMENT ENGINE — DAILY RUN\n  2026-09-13 10:47:01 IST\n=================================================================\n  Universe: 5 stocks\n\n🔄 Fetching fresh headlines (last 30 days)...\n  📡 Fetching: Hindu BusinessLine Markets...\n    ✅ 60 headlines from Hindu BusinessLine Markets\n  📡 Fetching: LiveMint Markets...\n    ✅ 35 headlines from LiveMint Markets\n  📡 Fetching: Business Standard Markets...\n    ✅ 0 headlines from Business Standard Markets\n  📡 Fetching: NSE Corporate Announcements...\n    ✅ 19 announcements from NSE\n  💾 Cached 113 unique headlines\n\n📱 SOCIAL SENTIMENT MODULE\n\n============================================================\n  SOCIAL SENTIMENT — DAILY RUN\n  2026-09-13 10:47:03 IST\n============================================================\n  Universe: 5 stocks\n  ⚠️  Reddit credentials missing (REDDIT_CLIENT_ID/SECRET)\n     → Skipping Reddit scraping\n  ⚠️  Telegram credentials missing (TELEGRAM_API_ID/HASH)\n\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/social_sentiment.json\n\n============================================================\n  SOCIAL SENTIMENT COMPLETE — 0.0s\n  Stocks with mentions: 0/5\n  Pump flags: 0\n============================================================\n\n\n📊 SENTIMENT SCORING — 5 stocks\n============================================================\n  📂 Using cached headlines (< 24h old)\n\n  🧠 Scoring 5 stocks against 113 headlines...\n  🧠 Loading FinBERT model: Vansh180/FinBERT-India-v1...\nWarning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n\nLoading weights:   0%|          | 0/201 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 201/201 [00:00<00:00, 8445.58it/s]\n  ✅ FinBERT loaded successfully\n  📱 Loaded social scores for 0 stocks\n  💾 Saved sentiment scores to /home/runner/work/algo-trading-bot/algo-trading-bot/sentiment_scores.json\n\n🏛️  PROMOTER PLEDGING CHECK — 5 stocks\n  🔄 Refreshing pledging data from Screener.in...\n  💾 Pledging data saved (5 stocks, 0 vetoed)\n\n🕵️  PUMP & DUMP SCAN — 5 stocks\n  💾 Blacklist updated: 0 new flags, 0 total active\n\n😱📈 FEAR & GREED INDEX (Indian Markets)\n============================================================\n  📊 Fetching India VIX... VIX=12.3 → 92/100\n  📊 NIFTY vs 200-SMA... gap=-2.9% → 40/100\n  📊 Advance/Decline ratio... HTTP Error 404: {\"quoteSummary\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"Quote not found for symbol: TATAMOTORS.NS\"}}}\n$TATAMOTORS.NS: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\n\n1 Failed download:\n['TATAMOTORS.NS']: possibly delisted; no price data found  (period=5d) (Yahoo error = \"No data found, symbol may be delisted\")\nA/D=0.26 → 10/100\n  📊 Gold vs NIFTY 14d... spread=-1.9% → 69/100\n  📊 52w Highs vs Lows... ratio=0.14 → 14/100\n\n  ========================================\n  FEAR & GREED INDEX: 45/100 — Fear\n  ========================================\n  💾 Saved to /home/runner/work/algo-trading-bot/algo-trading-bot/fear_greed.json\n\n=================================================================\n  PIPELINE COMPLETE — 35.1s\n=================================================================\n\n  📊 Stocks scored:       5\n  🚫 Active vetoes:       0 (of top 20 checked)\n  😱 Fear & Greed:        45.3/100 — Fear\n  📐 Position multiplier: 1.00×\n  ⏱️  Total time:          35.1s\n=================================================================\n\n"
+      },
+      "traceback": null
+    },
+    {
+      "name": "State validation",
+      "status": "PASS",
+      "critical": true,
+      "started_at": "2026-09-13T10:47:37+00:00",
+      "finished_at": "2026-09-13T10:47:38+00:00",
+      "duration_sec": 0.53,
+      "message": "state validation passed",
+      "details": {},
+      "traceback": null
+    },
+    {
+      "name": "Pool B scanner",
+      "status": "PASS",
+      "critical": true,
+      "started_at": "2026-09-13T10:47:38+00:00",
+      "finished_at": "2026-09-13T10:48:30+00:00",
+      "duration_sec": 52.46,
+      "message": "Pool B scanned 200 stocks; no candidates qualified today",
+      "details": {
+        "regime": "BEAR",
+        "universe_size": 200,
+        "exits": 0,
+        "new_t1": 0,
+        "new_t2": 0,
+        "new_t3": 0,
+        "entries": 0,
+        "entries_blocked_reason": null,
+        "cash_deployed": 0.0,
+        "open_positions": 8,
+        "cash": 51379.41
+      },
+      "traceback": null
+    },
+    {
+      "name": "Pool A daily scanner",
+      "status": "PASS",
+      "critical": true,
+      "started_at": "2026-09-13T10:48:30+00:00",
+      "finished_at": "2026-09-13T10:48:37+00:00",
+      "duration_sec": 6.52,
+      "message": "Pool A scanner completed",
+      "details": {
+        "as_of_date": "2026-09-11",
+        "buy_orders": 10,
+        "exit_orders": 2,
+        "warnings": [],
+        "status": "PASS",
+        "trade_sheet_type": "SCANNER_CANDIDATES_ONLY",
+        "diagnostic_only": false,
+        "trade_allowed": false,
+        "paper_execution_allowed": false,
+        "shadow_allowed": true
+      },
+      "traceback": null
+    },
+    {
+      "name": "Pre-execution stale-signal validator",
+      "status": "FAIL",
+      "critical": true,
+      "started_at": "2026-09-13T10:48:37+00:00",
+      "finished_at": "2026-09-13T10:48:38+00:00",
+      "duration_sec": 1.52,
+      "message": "pre-execution validator could not evaluate any of 12 candidate(s) — every one returned missing data; the check did not run",
+      "details": {
+        "candidate_count": 12,
+        "allow_count": 0,
+        "watch_count": 0,
+        "block_count": 12,
+        "sheet_date": "2026-09-11",
+        "sheet_status": "PASS",
+        "trade_sheet_type": "SCANNER_CANDIDATES_ONLY",
+        "non_promotable_count": 12,
+        "non_promotable_due_to_freshness_count": 12,
+        "outputs": {
+          "json": "/home/runner/work/algo-trading-bot/algo-trading-bot/reports/pre_execution/pre_execution_validation.json",
+          "csv": "/home/runner/work/algo-trading-bot/algo-trading-bot/reports/pre_execution/pre_execution_validation.csv",
+          "markdown": "/home/runner/work/algo-trading-bot/algo-trading-bot/reports/pre_execution/pre_execution_validation_report.md"
+        }
+      },
+      "traceback": null
+    }
+  ]
+}
