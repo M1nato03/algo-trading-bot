@@ -306,6 +306,7 @@ def stage_pre_execution_validator() -> tuple[str, str, dict[str, Any]]:
         "trade_sheet_type": summary.get("trade_sheet_type"),
         "non_promotable_count": summary.get("non_promotable_count"),
         "non_promotable_due_to_freshness_count": summary.get("non_promotable_due_to_freshness_count"),
+        "data_missing_count": summary.get("data_missing_count"),
         "outputs": result.get("outputs", {}),
     }
     # A blocked promotion is the validator WORKING and stays a WARN: it is the
@@ -318,8 +319,25 @@ def stage_pre_execution_validator() -> tuple[str, str, dict[str, Any]]:
     # candidates, it is the check not running - the same declined-versus-failed
     # distinction as Pool B, and the only reading under which this stage's
     # critical=True flag means anything.
+    # 2026-09-13. This counted `non_promotable_due_to_freshness_count`, which is
+    # a JUDGEMENT the validator makes after successfully reading the bar - the
+    # exact thing the comment above says must NOT trigger the critical FAIL. On
+    # Sunday 2026-09-13 all 12 candidates came back with `data_missing: false`,
+    # a real close of 708.25 and a WEEKEND_OR_HOLIDAY_AMBIGUOUS verdict; the
+    # validator worked perfectly and the wrapper halted the day anyway, claiming
+    # "every one returned missing data". Blocking every candidate on a non-
+    # trading day is the DESIGNED outcome, not a failure to evaluate.
+    #
+    # The FAIL now keys on the validator's own data_missing count, so the stage
+    # still halts when the check genuinely cannot run, and no longer halts when
+    # it runs and says no.
     candidates = summary.get("candidate_count") or 0
-    unevaluated = summary.get("non_promotable_due_to_freshness_count") or 0
+    unevaluated = summary.get("data_missing_count")
+    if unevaluated is None:
+        # An older validator that does not report the count. Say so rather than
+        # silently treating absence as zero, which would make this stage inert.
+        return WARN, ("pre-execution validator did not report data_missing_count; "
+                      "cannot distinguish 'declined' from 'could not run'"), details
     if candidates and unevaluated >= candidates:
         return FAIL, (f"pre-execution validator could not evaluate any of "
                       f"{candidates} candidate(s) — every one returned missing "

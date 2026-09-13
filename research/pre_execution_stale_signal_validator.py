@@ -449,6 +449,14 @@ def summarize(rows: list[dict[str, Any]], sheet: dict[str, Any], current_date: d
             for row in non_promotable
             if PROMOTION_BLOCKED_STALE_DATA in str(row.get("reason_codes", ""))
         ),
+        # DECLINED vs FAILED. The count above is a JUDGEMENT: the validator ran,
+        # looked at the bar, and refused to promote it. The count below is the
+        # check NOT RUNNING - no usable OHLCV came back at all. They are not
+        # interchangeable, and the CI wrapper's critical FAIL depends on exactly
+        # this distinction, so it is measured here rather than inferred there.
+        "data_missing_count": sum(
+            1 for row in rows if bool(row.get("data_missing"))
+        ),
         "report_only": True,
         "orders_created": 0,
         "production_state_mutated": False,
