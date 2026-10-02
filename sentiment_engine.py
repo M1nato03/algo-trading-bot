@@ -233,8 +233,18 @@ def _load_finbert():
         model_name = "Vansh180/FinBERT-India-v1"
         print(f"  🧠 Loading FinBERT model: {model_name}...")
 
-        _finbert_tokenizer = AutoTokenizer.from_pretrained(model_name)
-        _finbert_model = AutoModelForSequenceClassification.from_pretrained(model_name)
+        # Load from the local HuggingFace cache first. Without local_files_only,
+        # from_pretrained asks the Hub for a newer revision even when the model is
+        # fully cached, and on 2026-10-02 that request hung the 15:00 run for over
+        # an hour. Go to the network only when the model is not cached yet.
+        try:
+            _finbert_tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+            _finbert_model = AutoModelForSequenceClassification.from_pretrained(
+                model_name, local_files_only=True)
+        except OSError:
+            print("     (not in the local cache yet — downloading once from HuggingFace)")
+            _finbert_tokenizer = AutoTokenizer.from_pretrained(model_name)
+            _finbert_model = AutoModelForSequenceClassification.from_pretrained(model_name)
         _finbert_model.eval()   # inference mode — no grad tracking
 
         _finbert_available = True
@@ -297,10 +307,13 @@ def _score_headline_finbert_detail(text: str) -> dict:
         outputs = _finbert_model(**inputs)
         probs = torch.nn.functional.softmax(outputs.logits, dim=-1)
 
-    # FinBERT output: [negative, neutral, positive]
-    p_negative = probs[0][0].item()
-    p_neutral  = probs[0][1].item()
-    p_positive = probs[0][2].item()
+    # Read the class order from the model's own config. FinBERT-India-v1's
+    # config.json says {0: positive, 1: neutral, 2: negative}; the old hardcoded
+    # [negative, neutral, positive] order flipped the sign of every score.
+    index = {str(lbl).lower(): int(i) for i, lbl in _finbert_model.config.id2label.items()}
+    p_negative = probs[0][index["negative"]].item()
+    p_neutral  = probs[0][index["neutral"]].item()
+    p_positive = probs[0][index["positive"]].item()
 
     score = round(p_positive - p_negative, 4)
     label = _sentiment_label_from_score(score)
