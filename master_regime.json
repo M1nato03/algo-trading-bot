@@ -5,10 +5,10 @@
   "nifty": 22421.95,
   "sma200": 24355.76,
   "gap_pct": -7.94,
-  "timestamp": "2026-10-02T21:57:10.901916+05:30",
+  "timestamp": "2026-10-06T00:58:48.243541+05:30",
   "source": "live",
   "pending_regime": null,
-  "confirmation_count": 96,
+  "confirmation_count": 97,
   "regime_changed": false,
   "warning": null
 }

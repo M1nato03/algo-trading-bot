@@ -1,5 +1,5 @@
 {
-  "current_equity": 503413.36,
+  "current_equity": 505522.56,
   "cash": 51379.4093970032,
   "positions": {
     "AMBUJACEM.NS": {
@@ -16,14 +16,14 @@
       "shares_t3": 59,
       "entry_date": "2026-04-09",
       "days_above_sma": 0,
-      "current_price": 362.25,
-      "market_value": 68827.5,
-      "unrealized_pnl": -10810.35,
-      "unrealized_pnl_pct": -13.57,
+      "current_price": 366.5,
+      "market_value": 69635.0,
+      "unrealized_pnl": -10002.85,
+      "unrealized_pnl_pct": -12.56,
       "sma200": 453.15,
       "rsi": 29.73,
-      "dist_to_sma200_pct": -20.06,
-      "last_price_sync": "2026-10-02 16:28:26",
+      "dist_to_sma200_pct": -19.12,
+      "last_price_sync": "2026-10-05 19:30:05",
       "vault_amount_used": 24175.802010467527
     },
     "BPCL.NS": {
@@ -40,14 +40,14 @@
       "shares_t3": 0,
       "entry_date": "2026-05-11",
       "days_above_sma": 0,
-      "current_price": 300.6,
-      "market_value": 56212.2,
-      "unrealized_pnl": 1150.05,
-      "unrealized_pnl_pct": 2.09,
+      "current_price": 296.95,
+      "market_value": 55529.65,
+      "unrealized_pnl": 467.5,
+      "unrealized_pnl_pct": 0.85,
       "sma200": 321.93,
       "rsi": 41.0,
-      "dist_to_sma200_pct": -6.63,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -7.76,
+      "last_price_sync": "2026-10-05 19:30:05"
     },
     "BLUESTARCO.NS": {
       "name": "BLUESTARCO",
@@ -63,14 +63,14 @@
       "shares_t3": 0,
       "entry_date": "2026-05-11",
       "days_above_sma": 0,
-      "current_price": 1459.6,
-      "market_value": 48166.8,
-      "unrealized_pnl": -6649.5,
-      "unrealized_pnl_pct": -12.13,
+      "current_price": 1510.0,
+      "market_value": 49830.0,
+      "unrealized_pnl": -4986.3,
+      "unrealized_pnl_pct": -9.1,
       "sma200": 1690.56,
       "rsi": 41.06,
-      "dist_to_sma200_pct": -13.66,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -10.68,
+      "last_price_sync": "2026-10-05 19:30:05"
     },
     "VEDL.NS": {
       "name": "VEDL",
@@ -86,14 +86,14 @@
       "shares_t3": 85,
       "entry_date": "2026-06-22",
       "days_above_sma": 0,
-      "current_price": 252.05,
-      "market_value": 69061.7,
-      "unrealized_pnl": -8383.7,
-      "unrealized_pnl_pct": -10.83,
+      "current_price": 255.05,
+      "market_value": 69883.7,
+      "unrealized_pnl": -7561.7,
+      "unrealized_pnl_pct": -9.76,
       "sma200": 458.31,
       "rsi": 37.74,
-      "dist_to_sma200_pct": -45.0,
-      "last_price_sync": "2026-10-02 16:28:26",
+      "dist_to_sma200_pct": -44.35,
+      "last_price_sync": "2026-10-05 19:30:05",
       "vault_amount_used": 22062.539461364744
     },
     "KPITTECH.NS": {
@@ -110,14 +110,14 @@
       "shares_t3": 0,
       "entry_date": "2026-07-03",
       "days_above_sma": 0,
-      "current_price": 492.0,
-      "market_value": 48708.0,
-      "unrealized_pnl": -6565.85,
-      "unrealized_pnl_pct": -11.88,
+      "current_price": 489.5,
+      "market_value": 48460.5,
+      "unrealized_pnl": -6813.35,
+      "unrealized_pnl_pct": -12.33,
       "sma200": 752.23,
       "rsi": 26.91,
-      "dist_to_sma200_pct": -34.59,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -34.93,
+      "last_price_sync": "2026-10-05 19:30:05"
     },
     "PATANJALI.NS": {
       "name": "PATANJALI",
@@ -133,14 +133,14 @@
       "shares_t3": 0,
       "entry_date": "2026-07-27",
       "days_above_sma": 0,
-      "current_price": 355.15,
-      "market_value": 57179.15,
-      "unrealized_pnl": 1701.2,
-      "unrealized_pnl_pct": 3.07,
+      "current_price": 355.7,
+      "market_value": 57267.7,
+      "unrealized_pnl": 1789.75,
+      "unrealized_pnl_pct": 3.23,
       "sma200": 441.54,
       "rsi": 43.69,
-      "dist_to_sma200_pct": -19.57,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -19.44,
+      "last_price_sync": "2026-10-05 19:30:05"
     },
     "RVNL.NS": {
       "name": "RVNL",
@@ -156,14 +156,14 @@
       "shares_t3": 0,
       "entry_date": "2026-07-29",
       "days_above_sma": 0,
-      "current_price": 197.0,
-      "market_value": 48856.0,
-      "unrealized_pnl": -6657.4,
-      "unrealized_pnl_pct": -11.99,
+      "current_price": 196.95,
+      "market_value": 48843.6,
+      "unrealized_pnl": -6669.8,
+      "unrealized_pnl_pct": -12.01,
       "sma200": 267.19,
       "rsi": 37.22,
-      "dist_to_sma200_pct": -26.27,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -26.29,
+      "last_price_sync": "2026-10-05 19:30:05"
     },
     "HDFCLIFE.NS": {
       "name": "HDFCLIFE",
@@ -179,14 +179,14 @@
       "shares_t3": 0,
       "entry_date": "2026-08-10",
       "days_above_sma": 0,
-      "current_price": 534.2,
-      "market_value": 55022.6,
-      "unrealized_pnl": -397.2,
-      "unrealized_pnl_pct": -0.72,
+      "current_price": 531.0,
+      "market_value": 54693.0,
+      "unrealized_pnl": -726.8,
+      "unrealized_pnl_pct": -1.31,
       "sma200": 617.2,
       "rsi": 48.24,
-      "dist_to_sma200_pct": -13.45,
-      "last_price_sync": "2026-10-02 16:28:26"
+      "dist_to_sma200_pct": -13.97,
+      "last_price_sync": "2026-10-05 19:30:05"
     }
   },
   "trade_history": [
@@ -793,9 +793,9 @@
       "strategy": "POOL_B_DIP"
     }
   ],
-  "last_scan": "2026-10-02",
-  "scan_count": 197,
+  "last_scan": "2026-10-05",
+  "scan_count": 198,
   "vault_balance": 3761.6585281677258,
-  "last_price_sync": "2026-10-02 16:28:26",
+  "last_price_sync": "2026-10-05 19:30:05",
   "peak_equity": 559918.69
 }
