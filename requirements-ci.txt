@@ -2,6 +2,13 @@
 # (Daily Paper Trading Bot, run 30628376704, 2026-07-31). Pinning prevents an
 # unpinned major release (e.g. a future pandas/numpy/torch) from silently
 # breaking the daily job. Bump deliberately, then confirm the workflow stays green.
+#
+# CPU-only wheels (2026-10-21): the default Linux torch wheel pulls ~6 GB of
+# CUDA libraries and xgboost pulls nvidia-nccl-cu12 (351 MB). The runner has no
+# GPU, and from 2026-10-12 the install began failing with "No space left on
+# device". torch comes from the PyTorch CPU index (the +cpu pin can only resolve
+# there) and xgboost-cpu ships the same `xgboost` module without NCCL.
+--extra-index-url https://download.pytorch.org/whl/cpu
 beautifulsoup4==4.15.0
 feedparser==6.0.14
 flask==3.1.3
@@ -17,7 +24,7 @@ requests==2.34.2
 scikit-learn==1.9.0
 streamlit==1.60.0
 telethon==1.44.0
-torch==2.13.0
+torch==2.13.0+cpu
 transformers==5.14.1
-xgboost==3.2.0
+xgboost-cpu==3.2.0
 yfinance==1.5.2
