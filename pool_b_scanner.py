@@ -486,6 +486,28 @@ def load_universe():
 # ─────────────────────────────────────────────────────────────────────────────
 # 5. Market Data Helpers  (cache-first → yfinance fallback)
 # ─────────────────────────────────────────────────────────────────────────────
+# How old the newest bar may be before a ticker is treated as stale. Four
+# calendar days spans a Friday close read on the following Tuesday (weekend plus
+# one holiday) without letting a genuinely dead feed through.
+MAX_BAR_AGE_DAYS = int(os.getenv("POOL_B_MAX_BAR_AGE_DAYS", "4"))
+
+
+def _bar_age_days(df):
+    """Calendar days between the newest bar and today, or None if undeterminable."""
+    try:
+        return (date.today() - df.index[-1].date()).days
+    except Exception:
+        return None
+
+
+def _bar_identity(df):
+    """ISO date of the newest bar, so a counter can tell bars apart from runs."""
+    try:
+        return df.index[-1].date().isoformat()
+    except Exception:
+        return None
+
+
 def _fix_columns(df):
     """Drop the 'Ticker' level from a yfinance v0.2+ multi-level column df."""
     if isinstance(df.columns, pd.MultiIndex):
@@ -515,6 +537,21 @@ def get_stock_df(ticker, min_bars=220):
         df.dropna(inplace=True)
         if df.index.tz is not None:
             df.index = df.index.tz_localize(None)
+
+        # Recency. This validated emptiness, columns and bar count — never
+        # whether the data is CURRENT. On an NSE weekday holiday, or any day
+        # yfinance lags, the last bar is a previous session and the scanner
+        # books it as today: `today_str = datetime.now()` is stamped onto the
+        # trade regardless, `days_above_sma` re-increments on a bar it already
+        # counted, and a BUY is placed at a stale price. The only freshness
+        # logic in the repo lives in the pre-execution validator, which is
+        # report-only and runs AFTER Pool B has traded.
+        stale_days = _bar_age_days(df)
+        if stale_days is not None and stale_days > MAX_BAR_AGE_DAYS:
+            log_data_warning(ticker, f"last bar is {stale_days} calendar day(s) old "
+                                     f"(> {MAX_BAR_AGE_DAYS}); ticker skipped as stale")
+            return None
+
         if len(df) >= min_bars:
             return df
         log_data_warning(ticker, f"insufficient bars {len(df)}/{min_bars}; ticker skipped")
@@ -1337,10 +1374,23 @@ def evaluate_baseline_exit(portfolio, ticker, pos, name, close, sma200, rsi, dis
         return True
 
     # ── Exit 2: 2 consecutive days above own 200-SMA (mean reversion) ────
-    if close > sma200:
+    #
+    # This counted SCANNER RUNS, not BARS. Nothing recorded which bar had
+    # already been counted, so a workflow_dispatch after the cron (the workflow
+    # allows it, cancel-in-progress: false) or a run on an NSE weekday holiday
+    # — where yfinance returns the same previous session — incremented twice on
+    # one bar. EXIT_DAYS_ABOVE is 2, so a single duplicate run was enough to
+    # exit a position a day early at the wrong price.
+    bar_id = _bar_identity(df)
+    already = pos.get("last_counted_bar")
+    if bar_id and already == bar_id:
+        pass                            # this bar is already counted; do nothing
+    elif close > sma200:
         pos["days_above_sma"] = pos.get("days_above_sma", 0) + 1
+        pos["last_counted_bar"] = bar_id
     else:
-        pos["days_above_sma"] = 0   # reset counter on any close below SMA
+        pos["days_above_sma"] = 0       # reset counter on any close below SMA
+        pos["last_counted_bar"] = bar_id
 
     if pos["days_above_sma"] >= EXIT_DAYS_ABOVE:
         log(f"🏁 SMA EXIT: {name} closed above SMA200 for "
