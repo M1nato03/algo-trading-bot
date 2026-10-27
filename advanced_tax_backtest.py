@@ -14,7 +14,8 @@ warnings.filterwarnings('ignore')
 CAPITAL    = 5_00_000.0
 COMMISSION = 0.001  # 0.1% one-way = 0.2% round-trip defaults per Indian standards
 RISK_FREE  = 0.07
-STCG_TAX_RATE = 0.20
+STCG_TAX_RATE = 0.20   # OLD rule only (--tax-rule old): flat 20% on every positive swap, no set-off/LTCG/rate history
+TAX_RULE_DEFAULT = "law"  # "law" = indian_cgt (FIFO, STCG 15%->20%, LTCG 10%->12.5% above exemption, cess, set-off, 8y carry)
 
 P_START  = "2015-01-01"
 P_END    = "2024-01-01"
@@ -37,6 +38,7 @@ def fmt_inr(number):
 
 # (Include Momentum and MR Definitions but add STCG Tax hook)
 from sector_map import SECTOR_MAP, MAX_PER_SECTOR
+from indian_cgt import IndianCGT, fy_of, is_long_term
 
 
 MOM_UNIVERSE = [
@@ -305,56 +307,93 @@ def build_regime_flex(nifty_df, ma_type, period, start_date):
     regime = regime[regime.index >= start_date]
     return regime
 
-def build_dynamic_equity_with_tax_costs(mom_ret, mr_ret, regime, capital):
+def build_dynamic_equity_with_tax_costs(mom_ret, mr_ret, regime, capital, tax_rule=TAX_RULE_DEFAULT):
+    """Regime-switched equity with 0.35% swap costs and capital-gains tax.
+
+    Each regime swap liquidates the whole book, so the gain since the last swap
+    is realized as one lot bought on the last swap date.
+
+    tax_rule="old": legacy rule, STCG_TAX_RATE on every positive swap gain,
+        deducted at once; losses ignored.
+    tax_rule="law": indian_cgt (ported from quant_panel D7x). Realized gains and
+        losses are classed ST/LT by holding period, netted per FY with set-off
+        and 8-year carry-forward, and the FY's tax (with cess) is paid at FY end.
+    Returns (equity_curve, bull_days, bear_days, total_tax_inr).
+    """
+    if tax_rule not in ("old", "law"):
+        raise ValueError(f"tax_rule must be 'old' or 'law', got {tax_rule!r}")
     all_dates = mom_ret.index.union(mr_ret.index).union(regime.index).sort_values().unique()
     all_dates = all_dates[(all_dates >= P_START) & (all_dates < P_END)]
 
     mom_aligned = mom_ret.reindex(all_dates).fillna(0)
     mr_aligned  = mr_ret.reindex(all_dates).fillna(0)
     reg_aligned = regime.reindex(all_dates).ffill().fillna(1)
-    
+
     equity_curve = pd.Series(index=all_dates, dtype=float)
-    
+
     current_eq = capital
     current_regime = int(reg_aligned.iloc[0])  # Start with accurate inferred regime
     last_swap_eq = capital
-    
+    last_swap_dt = all_dates[0]
+    total_tax = 0.0
+    cgt = IndianCGT()
+    fy_rows = []                       # law rule: realized (date, gain, is_lt) in the open FY
+    open_fy = fy_of(all_dates[0])
+
+    def realize(dt, eq):
+        nonlocal total_tax
+        gain = eq - last_swap_eq
+        if tax_rule == "old":
+            if gain > 0:
+                tax = gain * STCG_TAX_RATE
+                total_tax += tax
+                return eq - tax
+            return eq
+        fy_rows.append((dt, gain, is_long_term(last_swap_dt, dt)))
+        return eq
+
     for dt in all_dates:
+        if tax_rule == "law" and fy_of(dt) != open_fy:
+            # FY closed on the previous trading day: pay that FY's tax now.
+            tax = cgt.settle(open_fy, fy_rows)
+            total_tax += tax
+            current_eq -= tax
+            last_swap_eq -= tax        # tax is paid from the book, not a trading loss
+            fy_rows = []
+            open_fy = fy_of(dt)
+
         r = int(reg_aligned.loc[dt])
-        
+
         # Check for Regime Swap
         if r != current_regime:
             # 1. Deduct 0.35% transaction cost for dumping the entire portfolio to cash and reloading new stocks
             current_eq *= (1 - 0.0035)
-            
-            # 2. STCG Tax assessment on Dump
-            # The portfolio was just forcefully liquidated. Any net growth since the last swap is realized.
-            regime_growth = current_eq - last_swap_eq
-            if regime_growth > 0:
-                tax = regime_growth * STCG_TAX_RATE
-                current_eq -= tax
-                
+            # 2. Capital-gains tax on the realized gain since the last swap
+            current_eq = realize(dt, current_eq)
             current_regime = r
             last_swap_eq = current_eq
-            
+            last_swap_dt = dt
+
         # Standard Daily Growth
         if current_regime == 1:
             current_eq *= (1 + mom_aligned.loc[dt])
         else:
             current_eq *= (1 + mr_aligned.loc[dt])
-            
+
         equity_curve.loc[dt] = current_eq
 
     # One final tax assessment at end of backtest (mark-to-market liquidation)
-    regime_growth = current_eq - last_swap_eq
-    if regime_growth > 0:
-        current_eq -= (regime_growth * STCG_TAX_RATE)
+    current_eq = realize(all_dates[-1], current_eq)
+    if tax_rule == "law":
+        tax = cgt.settle(open_fy, fy_rows)
+        total_tax += tax
+        current_eq -= tax
     equity_curve.iloc[-1] = current_eq
-        
+
     bull_days = int(reg_aligned.sum())
     bear_days = len(reg_aligned) - bull_days
 
-    return equity_curve, bull_days, bear_days
+    return equity_curve, bull_days, bear_days, total_tax
 
 def compute_metrics(equity, capital):
     total_ret = ((equity.iloc[-1] - capital) / capital) * 100
@@ -369,15 +408,21 @@ def compute_metrics(equity, capital):
         sharpe = (excess.mean() / excess.std()) * np.sqrt(252)
     else:
         sharpe = 0.0
-    return total_ret, max_dd, sharpe
+    years = (equity.index[-1] - equity.index[0]).days / 365.25
+    cagr = ((equity.iloc[-1] / capital) ** (1 / years) - 1) * 100 if years > 0 and equity.iloc[-1] > 0 else 0.0
+    return total_ret, max_dd, sharpe, cagr
 
-def main():
+def main(tax_rules=(TAX_RULE_DEFAULT,)):
     print("=" * 80)
     print("  TAX & TX COST SIMULATOR — 10-Year Backtest (SMA-200 vs EMA-50)")
     print("=" * 80)
     print(f"  Start Capital : {fmt_inr(CAPITAL)}")
     print(f"  Trans. Cost   : 0.35% round-trip (Broker + Exit/Entry spreads)")
-    print(f"  STCG Tax      : 20% on all positive exits & regime swaps")
+    for tr in tax_rules:
+        if tr == "old":
+            print(f"  Tax (old)     : flat 20% on all positive regime swaps, no set-off")
+        else:
+            print(f"  Tax (law)     : FIFO ST/LT, STCG 15%->20% / LTCG 10%->12.5% (from 2024-07-23), exemption, 4% cess, set-off, 8y carry")
     print("=" * 80)
     
     print(f"\n  Downloading data (warmup from {WARMUP})...")
@@ -422,11 +467,18 @@ def main():
     
     for label, ma_type, period in SWEEP_CONFIGS:
         regime = build_regime_flex(nifty_df, ma_type, period, P_START)
-        equity, bd, brd = build_dynamic_equity_with_tax_costs(mom_ret, mr_ret, regime, CAPITAL)
-        tot_ret, max_dd, sharpe = compute_metrics(equity, CAPITAL)
-        print(f"  [{label:<15}] Return: {tot_ret:>+7.2f}% | DD: {max_dd:>6.2f}% | Sharpe: {sharpe:>5.2f} | End Val: {fmt_inr(equity.iloc[-1])}")
+        for tr in tax_rules:
+            equity, bd, brd, tax_paid = build_dynamic_equity_with_tax_costs(mom_ret, mr_ret, regime, CAPITAL, tax_rule=tr)
+            tot_ret, max_dd, sharpe, cagr = compute_metrics(equity, CAPITAL)
+            print(f"  [{label:<15}|{tr:>3}] Return: {tot_ret:>+7.2f}% | CAGR: {cagr:>6.2f}% | DD: {max_dd:>6.2f}% | "
+                  f"Sharpe: {sharpe:>5.2f} | Tax paid: {fmt_inr(tax_paid)} | End Val: {fmt_inr(equity.iloc[-1])}")
 
     print("\n  Note: NIFTY B&H Return was ~158.85% (pre-tax)")
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--tax-rule", choices=("law", "old", "both"), default=TAX_RULE_DEFAULT,
+                    help="law = indian_cgt (default); old = legacy flat 20%% on positive swaps; both = compare")
+    a = ap.parse_args()
+    main(("old", "law") if a.tax_rule == "both" else (a.tax_rule,))
