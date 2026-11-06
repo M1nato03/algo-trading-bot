@@ -1,14 +1,14 @@
 {
-  "regime": "BEAR",
-  "is_bull": false,
-  "is_bear": true,
-  "nifty": 24536.6,
-  "sma200": 24002.44,
-  "gap_pct": 2.23,
-  "timestamp": "2026-11-05T23:47:57.617885+05:30",
+  "regime": "BULL",
+  "is_bull": true,
+  "is_bear": false,
+  "nifty": 25030.35,
+  "sma200": 23998.93,
+  "gap_pct": 4.3,
+  "timestamp": "2026-11-06T23:12:52.175033+05:30",
   "source": "live",
-  "pending_regime": "BULL",
-  "confirmation_count": 1,
-  "regime_changed": false,
-  "warning": "👀 Potential BULL regime emerging (Day 1/2) — current regime: BEAR"
+  "pending_regime": null,
+  "confirmation_count": 0,
+  "regime_changed": true,
+  "warning": null
 }
