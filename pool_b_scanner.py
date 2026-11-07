@@ -746,6 +746,18 @@ def sync_open_position_prices(portfolio):
         mtm_value += market_value
         synced += 1
 
+    # JAMBVANT J1 (2026-11-07): the BULL-sweep ETFs (portfolio["sweep_etfs"], bought by
+    # jambvant_j1.py) are Pool B money too. They are not dip positions - no dip rule reads
+    # them - but equity must include them, or a sweep would read as a drawdown.
+    for etf_ticker, etf in portfolio.get("sweep_etfs", {}).items():
+        etf_shares = int(etf.get("shares", 0) or 0)
+        if etf_shares <= 0:
+            continue
+        etf_price = get_live_price(etf_ticker) or _safe_float(etf.get("current_price"), 0.0)             or _safe_float(etf.get("avg_entry"), 0.0)
+        etf["current_price"] = round(etf_price, 2)
+        etf["market_value"] = round(etf_price * etf_shares, 2)
+        mtm_value += etf_price * etf_shares
+
     portfolio["current_equity"] = round(portfolio.get("cash", 0.0) + mtm_value, 2)
     portfolio["last_price_sync"] = sync_time
     return synced, mtm_value
@@ -1857,7 +1869,12 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
             "tranche_affected":    swing_guard.get("affected_tranche"),
         })
 
-    current_equity = portfolio["cash"] + mtm_value
+    # JAMBVANT J1: sweep ETFs held inside Pool B (marked by sync_open_position_prices / jambvant_j1)
+    sweep_value = sum(
+        _safe_float(e.get("market_value"), 0.0) or int(e.get("shares", 0) or 0) * _safe_float(e.get("current_price"), 0.0)
+        for e in portfolio.get("sweep_etfs", {}).values()
+    )
+    current_equity = portfolio["cash"] + mtm_value + sweep_value
 
     # ── Build 8-slot grid for the dashboard table ─────────────────────────────
     dashboard_slots = []
@@ -1919,6 +1936,12 @@ def export_status(portfolio, is_bear, nifty_close, nifty_sma, nifty_gap, today_s
         "total_return_pct":  round((current_equity - POOL_B_CAPITAL) / POOL_B_CAPITAL * 100, 2),
         "cash":              round(portfolio["cash"], 2),
         "standard_cash":     round(standard_cash, 2),
+        # ── JAMBVANT J1 BULL sweep (2026-11-07) ──────────────────────────────
+        "sweep_etf_value":   round(sweep_value, 2),
+        "sweep_etfs":        {t: {"shares": e.get("shares"), "current_price": e.get("current_price"),
+                                  "market_value": e.get("market_value")}
+                              for t, e in portfolio.get("sweep_etfs", {}).items()},
+        "transferred_out_to_pool_a_total": round(_safe_float(portfolio.get("transferred_out_to_pool_a_total"), 0.0), 2),
         # ── Emergency Vault metrics (new) ─────────────────────────────────────
         "vault_total":       EMERGENCY_VAULT,
         "vault_balance":     round(vault_balance, 2),

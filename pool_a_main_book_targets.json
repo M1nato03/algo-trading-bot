@@ -1,0 +1,291 @@
+{
+ "book": "dial_s31_gg30",
+ "signal_date": "2026-11-06",
+ "rule": "JAMBVANT J1 Pool A main book (briefs/build_jambvant_j1.md 349b11b): S31 top-quintile 12-1 NSE normalised momentum (house PIT universe: liquidity Rs 0.5 cr 20d median turnover, EQ/BE, H22 ETF exclusion) equal weight at 0.70 / N, GOLDBEES 0.1875, gilt ETF 0.1125; N by the D8 criterion at this capital and these closes (top-30)",
+ "capital_rs": 552641.0,
+ "capital_note": "Pool A equity after the first Pool B BULL sweep and fill, from the bot-side offline simulation (director 2026-11-07)",
+ "n_rule": {
+  "criterion": "fresh-fill cash share < 5%: S31 full if it passes, else the largest N in [5, 10, 15, 20, 30, 50] that passes (D8 criterion as house practice applies it; director 2026-11-07)",
+  "fill": "from all cash at the signal closes, whole units, units = floor(w x capital / close) capped by the cash left, cost 0.1% per buy; gold/gilt legs first, then the stocks in S31 rank order (the bot's rebalance order)",
+  "cash_share_by_n": {
+   "S31 full": {
+    "n": 290,
+    "cash_share": 0.282512
+   },
+   "top-5": {
+    "n": 5,
+    "cash_share": 0.001687
+   },
+   "top-10": {
+    "n": 10,
+    "cash_share": 0.012043
+   },
+   "top-15": {
+    "n": 15,
+    "cash_share": 0.018893
+   },
+   "top-20": {
+    "n": 20,
+    "cash_share": 0.02089
+   },
+   "top-30": {
+    "n": 30,
+    "cash_share": 0.036617
+   },
+   "top-50": {
+    "n": 50,
+    "cash_share": 0.065886
+   }
+  },
+  "chosen": "top-30",
+  "n_chosen": 30
+ },
+ "d8_rule": "top-30",
+ "n_names": 30,
+ "gold_symbol": "GOLDBEES",
+ "gilt_symbol": "LTGILTBEES",
+ "gilt_note": "gilt leg of the tested book = LTGILTBEES (p100_s8.GILT_CHAIN); the bot maps it to the ETF it can price",
+ "symbol_convention": "yfinance NSE tickers (<NSE symbol>.NS), as the bot's paper_trader uses",
+ "targets": [
+  {
+   "rank": 1,
+   "nse_symbol": "BLISSGVS",
+   "symbol": "BLISSGVS.NS",
+   "weight": 0.023333333333,
+   "ref_close": 614.25
+  },
+  {
+   "rank": 2,
+   "nse_symbol": "CUPID",
+   "symbol": "CUPID.NS",
+   "weight": 0.023333333333,
+   "ref_close": 338.9
+  },
+  {
+   "rank": 3,
+   "nse_symbol": "DIACABS",
+   "symbol": "DIACABS.NS",
+   "weight": 0.023333333333,
+   "ref_close": 370.65
+  },
+  {
+   "rank": 4,
+   "nse_symbol": "GCSL",
+   "symbol": "GCSL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 786.05
+  },
+  {
+   "rank": 5,
+   "nse_symbol": "INDSWFTLAB",
+   "symbol": "INDSWFTLAB.NS",
+   "weight": 0.023333333333,
+   "ref_close": 348.2
+  },
+  {
+   "rank": 6,
+   "nse_symbol": "KABRAEXTRU",
+   "symbol": "KABRAEXTRU.NS",
+   "weight": 0.023333333333,
+   "ref_close": 747.3
+  },
+  {
+   "rank": 7,
+   "nse_symbol": "LAURUSLABS",
+   "symbol": "LAURUSLABS.NS",
+   "weight": 0.023333333333,
+   "ref_close": 2340.0
+  },
+  {
+   "rank": 8,
+   "nse_symbol": "MENONBE",
+   "symbol": "MENONBE.NS",
+   "weight": 0.023333333333,
+   "ref_close": 339.0
+  },
+  {
+   "rank": 9,
+   "nse_symbol": "NRL",
+   "symbol": "NRL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 166.88
+  },
+  {
+   "rank": 10,
+   "nse_symbol": "SANSERA",
+   "symbol": "SANSERA.NS",
+   "weight": 0.023333333333,
+   "ref_close": 4322.7
+  },
+  {
+   "rank": 11,
+   "nse_symbol": "SBC",
+   "symbol": "SBC.NS",
+   "weight": 0.023333333333,
+   "ref_close": 68.7
+  },
+  {
+   "rank": 12,
+   "nse_symbol": "SHILPAMED",
+   "symbol": "SHILPAMED.NS",
+   "weight": 0.023333333333,
+   "ref_close": 942.35
+  },
+  {
+   "rank": 13,
+   "nse_symbol": "SHREEJISPG",
+   "symbol": "SHREEJISPG.NS",
+   "weight": 0.023333333333,
+   "ref_close": 884.55
+  },
+  {
+   "rank": 14,
+   "nse_symbol": "SPECTRUM",
+   "symbol": "SPECTRUM.NS",
+   "weight": 0.023333333333,
+   "ref_close": 4413.8
+  },
+  {
+   "rank": 15,
+   "nse_symbol": "SSWL",
+   "symbol": "SSWL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 540.25
+  },
+  {
+   "rank": 16,
+   "nse_symbol": "STLTECH",
+   "symbol": "STLTECH.NS",
+   "weight": 0.023333333333,
+   "ref_close": 719.9
+  },
+  {
+   "rank": 17,
+   "nse_symbol": "SWANDEF",
+   "symbol": "SWANDEF.NS",
+   "weight": 0.023333333333,
+   "ref_close": 2757.3
+  },
+  {
+   "rank": 18,
+   "nse_symbol": "TBZ",
+   "symbol": "TBZ.NS",
+   "weight": 0.023333333333,
+   "ref_close": 592.7
+  },
+  {
+   "rank": 19,
+   "nse_symbol": "CPPLUS",
+   "symbol": "CPPLUS.NS",
+   "weight": 0.023333333333,
+   "ref_close": 4131.4
+  },
+  {
+   "rank": 20,
+   "nse_symbol": "BODALCHEM",
+   "symbol": "BODALCHEM.NS",
+   "weight": 0.023333333333,
+   "ref_close": 153.75
+  },
+  {
+   "rank": 21,
+   "nse_symbol": "WELCORP",
+   "symbol": "WELCORP.NS",
+   "weight": 0.023333333333,
+   "ref_close": 2204.9
+  },
+  {
+   "rank": 22,
+   "nse_symbol": "RPEL",
+   "symbol": "RPEL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 1780.8
+  },
+  {
+   "rank": 23,
+   "nse_symbol": "SKYGOLD",
+   "symbol": "SKYGOLD.NS",
+   "weight": 0.023333333333,
+   "ref_close": 951.95
+  },
+  {
+   "rank": 24,
+   "nse_symbol": "MBAPL",
+   "symbol": "MBAPL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 194.32
+  },
+  {
+   "rank": 25,
+   "nse_symbol": "KRISHANA",
+   "symbol": "KRISHANA.NS",
+   "weight": 0.023333333333,
+   "ref_close": 243.79
+  },
+  {
+   "rank": 26,
+   "nse_symbol": "UYFINCORP",
+   "symbol": "UYFINCORP.NS",
+   "weight": 0.023333333333,
+   "ref_close": 30.34
+  },
+  {
+   "rank": 27,
+   "nse_symbol": "CNL",
+   "symbol": "CNL.NS",
+   "weight": 0.023333333333,
+   "ref_close": 1327.9
+  },
+  {
+   "rank": 28,
+   "nse_symbol": "KAPSTON",
+   "symbol": "KAPSTON.NS",
+   "weight": 0.023333333333,
+   "ref_close": 528.4
+  },
+  {
+   "rank": 29,
+   "nse_symbol": "SGMART",
+   "symbol": "SGMART.NS",
+   "weight": 0.023333333333,
+   "ref_close": 859.15
+  },
+  {
+   "rank": 30,
+   "nse_symbol": "RATNAVEER",
+   "symbol": "RATNAVEER.NS",
+   "weight": 0.023333333333,
+   "ref_close": 365.75
+  },
+  {
+   "rank": null,
+   "nse_symbol": "GOLDBEES",
+   "symbol": "GOLDBEES.NS",
+   "weight": 0.1875,
+   "ref_close": 116.2,
+   "leg": "gold/gilt"
+  },
+  {
+   "rank": null,
+   "nse_symbol": "LTGILTBEES",
+   "symbol": "LTGILTBEES.NS",
+   "weight": 0.1125,
+   "ref_close": 29.72,
+   "leg": "gold/gilt"
+  }
+ ],
+ "weights_sum": 1.0,
+ "data": {
+  "last_session_in_data": "2026-11-06",
+  "panel_v21_px_sha": "e83b5bcb716ed7ea33f5db1485bc21bd286612522d86bb94a22eae743b339433",
+  "panel_v21_raw_sha": "18048de739886c670a68dbd8dfdbedf3d491439de37dbab0a6ae708f4b57c5b7",
+  "px_2026_sha": "5048a5de40c2cf705eb47851784bbcd4b215f4a0e7027397d92a0a4d39521954",
+  "px_forward_pa_sha": "6b75e2e858b7894ef496c5a2434ffb5acb7ccebcf5f33a27df9da2612721e691",
+  "ca_2026_sha": "a40dd99402f292886bc218ee0ab7789d4ed53ae98871f4cead4f3df1f8c46fd5",
+  "ca_factor_cells": 132,
+  "n_eligible": 1449
+ },
+ "code_commit": "bc6116cc8b1a3ccaa3498f2a728da1e1e3f9b4df",
+ "computed_at_ist": "2026-11-07 17:21",
+ "replica": "reports/pool_a_targets_replica.json (names + weights == engine at 2025-07-01 and 2025-10-01)"
+}

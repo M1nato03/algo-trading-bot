@@ -75,6 +75,7 @@ def test_run_halts_on_first_critical_failure_and_exits_nonzero(monkeypatch, tmp_
     monkeypatch.setattr(ci, "stage_state_validation", _boom)
     # everything after it must NOT run
     monkeypatch.setattr(ci, "stage_pool_b", ok_factory("pool_b"))
+    monkeypatch.setattr(ci, "stage_jambvant_j1", ok_factory("j1"))   # J1 money moves: never live in tests
     monkeypatch.setattr(ci, "stage_pool_a", ok_factory("pool_a"))
     monkeypatch.setattr(ci, "stage_pre_execution_validator", ok_factory("validator"))
     # keep the reports out of the repo root
@@ -85,6 +86,7 @@ def test_run_halts_on_first_critical_failure_and_exits_nonzero(monkeypatch, tmp_
 
     assert exit_code == 1, "a critical stage failure must produce a non-zero exit"
     assert "pool_b" not in ran, "Pool B ran after a critical stage failed"
+    assert "j1" not in ran, "J1 money moves ran after a critical stage failed"
     assert "pool_a" not in ran, "Pool A ran after a critical stage failed"
     assert "validator" not in ran, "the validator ran after a critical stage failed"
 
@@ -107,6 +109,7 @@ def test_non_critical_failure_does_not_halt(monkeypatch, tmp_path):
     monkeypatch.setattr(ci, "stage_sentiment", _boom)          # non-critical
     monkeypatch.setattr(ci, "stage_state_validation", ok_factory("state"))
     monkeypatch.setattr(ci, "stage_pool_b", ok_factory("pool_b"))
+    monkeypatch.setattr(ci, "stage_jambvant_j1", ok_factory("j1"))   # J1 money moves: never live in tests
     monkeypatch.setattr(ci, "stage_pool_a", ok_factory("pool_a"))
     monkeypatch.setattr(ci, "stage_pre_execution_validator", ok_factory("validator"))
     monkeypatch.setattr(ci, "REPORT_JSON", tmp_path / "report.json")
@@ -115,7 +118,7 @@ def test_non_critical_failure_does_not_halt(monkeypatch, tmp_path):
     exit_code = ci.main()
 
     assert exit_code == 0, "a non-critical failure must not fail the run"
-    for stage in ("state", "pool_b", "pool_a", "validator"):
+    for stage in ("state", "pool_b", "j1", "pool_a", "validator"):
         assert stage in ran, f"{stage} was skipped after a NON-critical failure"
 
 
@@ -202,12 +205,14 @@ def test_pool_b_raise_reaches_FAIL_and_halts_the_day(monkeypatch, tmp_path):
     monkeypatch.setattr(ci, "stage_sentiment", ok_factory("sentiment"))
     monkeypatch.setattr(ci, "stage_state_validation", ok_factory("state"))
     monkeypatch.setattr(ci, "stage_pool_b", boom_scan)
+    monkeypatch.setattr(ci, "stage_jambvant_j1", ok_factory("j1"))   # J1 money moves: never live in tests
     monkeypatch.setattr(ci, "stage_pool_a", ok_factory("pool_a"))
     monkeypatch.setattr(ci, "stage_pre_execution_validator", ok_factory("validator"))
     monkeypatch.setattr(ci, "REPORT_JSON", tmp_path / "r.json")
     monkeypatch.setattr(ci, "REPORT_MD", tmp_path / "r.md")
 
     assert ci.main() == 1
+    assert "j1" not in ran, "J1 money moves ran after Pool B raised"
     assert "pool_a" not in ran, "Pool A ran after Pool B raised"
     assert "validator" not in ran, "the validator ran after Pool B raised"
 

@@ -810,6 +810,16 @@ def _pool_a_risk_pass(portfolio):
 
 
 def run_rebalance():
+    # === JAMBVANT J1 (Jenil 2026-11-07) ===
+    # Pool A is the main book dial_s31_gg30, executed only by jambvant_j1.py from
+    # pool_a_main_book_targets.json. The legacy momentum re-rank, the BEAR gold/debt
+    # rotation and the Pool A stop-loss pass no longer touch Pool A while that file exists.
+    from jambvant_j1 import main_book_active
+    if main_book_active(SCRIPT_DIR):
+        print("ℹ️  JAMBVANT J1: Pool A = main book (jambvant_j1.py). Legacy momentum / BEAR "
+              "rotation disabled for Pool A; no order placed.")
+        return False
+
     # === STATE VALIDATION GATE ===
     print("\n🔍 Pre-trade State Validation...")
     if not validate_state_before_trading("."):
