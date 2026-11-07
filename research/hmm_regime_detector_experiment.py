@@ -348,6 +348,36 @@ def viterbi(x: np.ndarray, model: HMMModel) -> np.ndarray:
     return states
 
 
+def forward_filter(log_b: np.ndarray, prior: np.ndarray, transmat: np.ndarray) -> np.ndarray:
+    """Causal filtered probabilities P(state_t | obs_0..t), shape (T, n_states).
+
+    `prior` is the predictive state distribution for t=0. Row t depends only on
+    observations 0..t, so a day's state never uses later data (unlike Viterbi,
+    whose backtrack makes state t depend on t+1..T).
+    """
+    log_trans = np.log(np.maximum(transmat, 1e-300))
+    out = np.zeros_like(log_b)
+    la = np.log(np.maximum(prior, 1e-300)) + log_b[0]
+    out[0] = la - logsumexp(la, axis=0)
+    for t in range(1, len(log_b)):
+        la = log_b[t] + logsumexp(out[t - 1][:, None] + log_trans, axis=0)
+        out[t] = la - logsumexp(la, axis=0)
+    return np.exp(out)
+
+
+def causal_test_states(train_z: np.ndarray, test_z: np.ndarray, model: HMMModel) -> tuple[np.ndarray, np.ndarray]:
+    """Filtered argmax states for the test window, started from the training-end state.
+
+    The filter runs over the training window first; its last filtered
+    distribution, propagated one step through the transition matrix, is the
+    prior for the first test day. Returns (states, max filtered probability).
+    """
+    a_train = forward_filter(log_emissions(train_z, model.means, model.variances), model.startprob, model.transmat)
+    prior = a_train[-1] @ model.transmat
+    filt = forward_filter(log_emissions(test_z, model.means, model.variances), prior, model.transmat)
+    return filt.argmax(axis=1), filt.max(axis=1)
+
+
 def semantic_mapping(model: HMMModel, train_mean: np.ndarray, train_std: np.ndarray) -> dict[int, str]:
     means = model.means * train_std[None, :] + train_mean[None, :]
     states = list(range(model.n_states))
@@ -429,8 +459,11 @@ def walk_forward_hmm(features: pd.DataFrame, model_name: str, n_states: int) -> 
         for a, b in zip(train_states[:-1], train_states[1:]):
             transition_accum[int(a), int(b)] += 1
         mapping = semantic_mapping(model, train_mean, train_std)
-        test_states = viterbi(test_z, model)
-        for row, hidden_state in zip(test_rows.to_dict("records"), test_states):
+        # Causal decode: each test day's state uses only observations up to that day.
+        # (Was viterbi(test_z, model), which decoded the whole month at once: up to
+        # ~20 trading days of look-ahead. See quant_panel briefs/regime/bot_hmm_audit.)
+        test_states, test_pmax = causal_test_states(train_z, test_z, model)
+        for row, hidden_state, pmax in zip(test_rows.to_dict("records"), test_states, test_pmax):
             state_rows.append(
                 {
                     "date": row["Date"],
@@ -439,6 +472,8 @@ def walk_forward_hmm(features: pd.DataFrame, model_name: str, n_states: int) -> 
                     "state_count": n_states,
                     "hidden_state": int(hidden_state),
                     "semantic_state": mapping.get(int(hidden_state), "UNKNOWN"),
+                    "decoder": "FORWARD_FILTER_CAUSAL",
+                    "filtered_prob_max": float(pmax),
                     "train_start": features.loc[train_mask, "Date"].iloc[0],
                     "train_end": features.loc[train_mask, "Date"].iloc[-1],
                     "test_start": refit_date,
@@ -818,9 +853,9 @@ def write_report(
         "",
         "## 3. Model Setup",
         "- Tested `HMM_3_STATE` and `HMM_4_STATE`.",
-        "- Model type: pure NumPy diagonal Gaussian HMM using Baum-Welch EM and Viterbi decoding.",
+        "- Model type: pure NumPy diagonal Gaussian HMM using Baum-Welch EM; test days decoded with a causal forward filter (argmax of P(state_t | obs <= t)), started from the training-end state.",
         "- Refit schedule: monthly walk-forward after a 756-trading-day minimum training window.",
-        "- Predictions are chronological and trained only on prior data.",
+        "- Predictions are chronological: the model is trained only on prior data and each day's state uses only observations up to that day.",
         "",
         "## 4. Walk-Forward Protocol",
         markdown_table(walk_metrics.head(12)),
