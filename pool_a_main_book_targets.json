@@ -1,0 +1,2075 @@
+{
+ "book": "dial_s31_gg30",
+ "signal_date": "2026-11-06",
+ "rule": "JAMBVANT J1 Pool A main book (briefs/build_jambvant_j1.md 349b11b): S31 top-quintile 12-1 NSE normalised momentum (house PIT universe: liquidity Rs 0.5 cr 20d median turnover, EQ/BE, H22 ETF exclusion) equal weight at 0.70 / N, GOLDBEES 0.1875, gilt ETF 0.1125; N by the D8 deployability rule at this capital (S31 full)",
+ "capital_rs": 560000.0,
+ "capital_note": "Pool A capital assumed after the first Pool B BULL sweep (director: Rs 5,60,000)",
+ "d8_rule": "S31 full",
+ "n_names": 290,
+ "gold_symbol": "GOLDBEES",
+ "gilt_symbol": "LTGILTBEES",
+ "gilt_note": "gilt leg of the tested book = LTGILTBEES (p100_s8.GILT_CHAIN); the bot maps it to the ETF it can price",
+ "symbol_convention": "yfinance NSE tickers (<NSE symbol>.NS), as the bot's paper_trader uses",
+ "targets": [
+  {
+   "rank": 1,
+   "nse_symbol": "BLISSGVS",
+   "symbol": "BLISSGVS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 614.25
+  },
+  {
+   "rank": 2,
+   "nse_symbol": "CUPID",
+   "symbol": "CUPID.NS",
+   "weight": 0.002413793103,
+   "ref_close": 338.9
+  },
+  {
+   "rank": 3,
+   "nse_symbol": "DIACABS",
+   "symbol": "DIACABS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 370.65
+  },
+  {
+   "rank": 4,
+   "nse_symbol": "GCSL",
+   "symbol": "GCSL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 786.05
+  },
+  {
+   "rank": 5,
+   "nse_symbol": "INDSWFTLAB",
+   "symbol": "INDSWFTLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 348.2
+  },
+  {
+   "rank": 6,
+   "nse_symbol": "KABRAEXTRU",
+   "symbol": "KABRAEXTRU.NS",
+   "weight": 0.002413793103,
+   "ref_close": 747.3
+  },
+  {
+   "rank": 7,
+   "nse_symbol": "LAURUSLABS",
+   "symbol": "LAURUSLABS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2340.0
+  },
+  {
+   "rank": 8,
+   "nse_symbol": "MENONBE",
+   "symbol": "MENONBE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 339.0
+  },
+  {
+   "rank": 9,
+   "nse_symbol": "NRL",
+   "symbol": "NRL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 166.88
+  },
+  {
+   "rank": 10,
+   "nse_symbol": "SANSERA",
+   "symbol": "SANSERA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4322.7
+  },
+  {
+   "rank": 11,
+   "nse_symbol": "SBC",
+   "symbol": "SBC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 68.7
+  },
+  {
+   "rank": 12,
+   "nse_symbol": "SHILPAMED",
+   "symbol": "SHILPAMED.NS",
+   "weight": 0.002413793103,
+   "ref_close": 942.35
+  },
+  {
+   "rank": 13,
+   "nse_symbol": "SHREEJISPG",
+   "symbol": "SHREEJISPG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 884.55
+  },
+  {
+   "rank": 14,
+   "nse_symbol": "SPECTRUM",
+   "symbol": "SPECTRUM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4413.8
+  },
+  {
+   "rank": 15,
+   "nse_symbol": "SSWL",
+   "symbol": "SSWL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 540.25
+  },
+  {
+   "rank": 16,
+   "nse_symbol": "STLTECH",
+   "symbol": "STLTECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 719.9
+  },
+  {
+   "rank": 17,
+   "nse_symbol": "SWANDEF",
+   "symbol": "SWANDEF.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2757.3
+  },
+  {
+   "rank": 18,
+   "nse_symbol": "TBZ",
+   "symbol": "TBZ.NS",
+   "weight": 0.002413793103,
+   "ref_close": 592.7
+  },
+  {
+   "rank": 19,
+   "nse_symbol": "CPPLUS",
+   "symbol": "CPPLUS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4131.4
+  },
+  {
+   "rank": 20,
+   "nse_symbol": "BODALCHEM",
+   "symbol": "BODALCHEM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 153.75
+  },
+  {
+   "rank": 21,
+   "nse_symbol": "WELCORP",
+   "symbol": "WELCORP.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2204.9
+  },
+  {
+   "rank": 22,
+   "nse_symbol": "RPEL",
+   "symbol": "RPEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1780.8
+  },
+  {
+   "rank": 23,
+   "nse_symbol": "SKYGOLD",
+   "symbol": "SKYGOLD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 951.95
+  },
+  {
+   "rank": 24,
+   "nse_symbol": "MBAPL",
+   "symbol": "MBAPL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 194.32
+  },
+  {
+   "rank": 25,
+   "nse_symbol": "KRISHANA",
+   "symbol": "KRISHANA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 243.79
+  },
+  {
+   "rank": 26,
+   "nse_symbol": "UYFINCORP",
+   "symbol": "UYFINCORP.NS",
+   "weight": 0.002413793103,
+   "ref_close": 30.34
+  },
+  {
+   "rank": 27,
+   "nse_symbol": "CNL",
+   "symbol": "CNL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1327.9
+  },
+  {
+   "rank": 28,
+   "nse_symbol": "KAPSTON",
+   "symbol": "KAPSTON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 528.4
+  },
+  {
+   "rank": 29,
+   "nse_symbol": "SGMART",
+   "symbol": "SGMART.NS",
+   "weight": 0.002413793103,
+   "ref_close": 859.15
+  },
+  {
+   "rank": 30,
+   "nse_symbol": "RATNAVEER",
+   "symbol": "RATNAVEER.NS",
+   "weight": 0.002413793103,
+   "ref_close": 365.75
+  },
+  {
+   "rank": 31,
+   "nse_symbol": "ATHERENERG",
+   "symbol": "ATHERENERG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1821.7
+  },
+  {
+   "rank": 32,
+   "nse_symbol": "RPTECH",
+   "symbol": "RPTECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 738.55
+  },
+  {
+   "rank": 33,
+   "nse_symbol": "NINSYS",
+   "symbol": "NINSYS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 973.3
+  },
+  {
+   "rank": 34,
+   "nse_symbol": "VENUSREM",
+   "symbol": "VENUSREM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1447.7
+  },
+  {
+   "rank": 35,
+   "nse_symbol": "WHEELS",
+   "symbol": "WHEELS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2314.6
+  },
+  {
+   "rank": 36,
+   "nse_symbol": "DIVISLAB",
+   "symbol": "DIVISLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 10320.5
+  },
+  {
+   "rank": 37,
+   "nse_symbol": "MAHASTEEL",
+   "symbol": "MAHASTEEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1459.3
+  },
+  {
+   "rank": 38,
+   "nse_symbol": "BLUSPRING",
+   "symbol": "BLUSPRING.NS",
+   "weight": 0.002413793103,
+   "ref_close": 156.12
+  },
+  {
+   "rank": 39,
+   "nse_symbol": "MACPOWER",
+   "symbol": "MACPOWER.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2299.0
+  },
+  {
+   "rank": 40,
+   "nse_symbol": "TFCILTD",
+   "symbol": "TFCILTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 160.5
+  },
+  {
+   "rank": 41,
+   "nse_symbol": "SONACOMS",
+   "symbol": "SONACOMS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 900.0
+  },
+  {
+   "rank": 42,
+   "nse_symbol": "AHCL",
+   "symbol": "AHCL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 27.0
+  },
+  {
+   "rank": 43,
+   "nse_symbol": "RAYMOND",
+   "symbol": "RAYMOND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1082.0
+  },
+  {
+   "rank": 44,
+   "nse_symbol": "HFCL",
+   "symbol": "HFCL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 210.66
+  },
+  {
+   "rank": 45,
+   "nse_symbol": "GLAND",
+   "symbol": "GLAND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3169.3
+  },
+  {
+   "rank": 46,
+   "nse_symbol": "BIRLACABLE",
+   "symbol": "BIRLACABLE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 348.95
+  },
+  {
+   "rank": 47,
+   "nse_symbol": "RUBYMILLS",
+   "symbol": "RUBYMILLS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 473.95
+  },
+  {
+   "rank": 48,
+   "nse_symbol": "SAKAR",
+   "symbol": "SAKAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 975.55
+  },
+  {
+   "rank": 49,
+   "nse_symbol": "WELSPUNLIV",
+   "symbol": "WELSPUNLIV.NS",
+   "weight": 0.002413793103,
+   "ref_close": 241.3
+  },
+  {
+   "rank": 50,
+   "nse_symbol": "MODISONLTD",
+   "symbol": "MODISONLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 355.5
+  },
+  {
+   "rank": 51,
+   "nse_symbol": "MOREPENLAB",
+   "symbol": "MOREPENLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 92.25
+  },
+  {
+   "rank": 52,
+   "nse_symbol": "ANANDRATHI",
+   "symbol": "ANANDRATHI.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2373.5
+  },
+  {
+   "rank": 53,
+   "nse_symbol": "BHAGERIA",
+   "symbol": "BHAGERIA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 360.95
+  },
+  {
+   "rank": 54,
+   "nse_symbol": "IOLCP",
+   "symbol": "IOLCP.NS",
+   "weight": 0.002413793103,
+   "ref_close": 183.29
+  },
+  {
+   "rank": 55,
+   "nse_symbol": "THELEELA",
+   "symbol": "THELEELA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 692.3
+  },
+  {
+   "rank": 56,
+   "nse_symbol": "YASHO",
+   "symbol": "YASHO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3448.1
+  },
+  {
+   "rank": 57,
+   "nse_symbol": "ARHAM",
+   "symbol": "ARHAM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 228.8
+  },
+  {
+   "rank": 58,
+   "nse_symbol": "SALSTEEL",
+   "symbol": "SALSTEEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 90.43
+  },
+  {
+   "rank": 59,
+   "nse_symbol": "GULFPETRO",
+   "symbol": "GULFPETRO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 62.73
+  },
+  {
+   "rank": 60,
+   "nse_symbol": "FCL",
+   "symbol": "FCL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 51.55
+  },
+  {
+   "rank": 61,
+   "nse_symbol": "SAILIFE",
+   "symbol": "SAILIFE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1785.1
+  },
+  {
+   "rank": 62,
+   "nse_symbol": "AEROFLEX",
+   "symbol": "AEROFLEX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 482.7
+  },
+  {
+   "rank": 63,
+   "nse_symbol": "AVADHSUGAR",
+   "symbol": "AVADHSUGAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 824.35
+  },
+  {
+   "rank": 64,
+   "nse_symbol": "PANACHE",
+   "symbol": "PANACHE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 686.05
+  },
+  {
+   "rank": 65,
+   "nse_symbol": "MARINE",
+   "symbol": "MARINE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 391.3
+  },
+  {
+   "rank": 66,
+   "nse_symbol": "CYIENTDLM",
+   "symbol": "CYIENTDLM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 772.3
+  },
+  {
+   "rank": 67,
+   "nse_symbol": "FILATEX",
+   "symbol": "FILATEX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 90.77
+  },
+  {
+   "rank": 68,
+   "nse_symbol": "IRISDOREME",
+   "symbol": "IRISDOREME.NS",
+   "weight": 0.002413793103,
+   "ref_close": 58.27
+  },
+  {
+   "rank": 69,
+   "nse_symbol": "PGIL",
+   "symbol": "PGIL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1338.8
+  },
+  {
+   "rank": 70,
+   "nse_symbol": "EBGNG",
+   "symbol": "EBGNG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 584.35
+  },
+  {
+   "rank": 71,
+   "nse_symbol": "PAISALO",
+   "symbol": "PAISALO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 75.48
+  },
+  {
+   "rank": 72,
+   "nse_symbol": "HONASA",
+   "symbol": "HONASA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 466.4
+  },
+  {
+   "rank": 73,
+   "nse_symbol": "KMEW",
+   "symbol": "KMEW.NS",
+   "weight": 0.002413793103,
+   "ref_close": 652.8
+  },
+  {
+   "rank": 74,
+   "nse_symbol": "HAPPYFORGE",
+   "symbol": "HAPPYFORGE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1694.5
+  },
+  {
+   "rank": 75,
+   "nse_symbol": "ALIVUS",
+   "symbol": "ALIVUS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1480.6
+  },
+  {
+   "rank": 76,
+   "nse_symbol": "ACUTAAS",
+   "symbol": "ACUTAAS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3786.6
+  },
+  {
+   "rank": 77,
+   "nse_symbol": "GRWRHITECH",
+   "symbol": "GRWRHITECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 7653.5
+  },
+  {
+   "rank": 78,
+   "nse_symbol": "KDDL",
+   "symbol": "KDDL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3979.4
+  },
+  {
+   "rank": 79,
+   "nse_symbol": "NITINSPIN",
+   "symbol": "NITINSPIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 655.55
+  },
+  {
+   "rank": 80,
+   "nse_symbol": "UNIMECH",
+   "symbol": "UNIMECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1739.3
+  },
+  {
+   "rank": 81,
+   "nse_symbol": "MARKSANS",
+   "symbol": "MARKSANS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 303.7
+  },
+  {
+   "rank": 82,
+   "nse_symbol": "GLOBAL",
+   "symbol": "GLOBAL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 143.68
+  },
+  {
+   "rank": 83,
+   "nse_symbol": "EMCURE",
+   "symbol": "EMCURE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2212.8
+  },
+  {
+   "rank": 84,
+   "nse_symbol": "WSTCSTPAPR",
+   "symbol": "WSTCSTPAPR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 738.15
+  },
+  {
+   "rank": 85,
+   "nse_symbol": "AVALON",
+   "symbol": "AVALON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1893.6
+  },
+  {
+   "rank": 86,
+   "nse_symbol": "SBCL",
+   "symbol": "SBCL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 997.7
+  },
+  {
+   "rank": 87,
+   "nse_symbol": "SAREGAMA",
+   "symbol": "SAREGAMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 619.65
+  },
+  {
+   "rank": 88,
+   "nse_symbol": "NAZARA",
+   "symbol": "NAZARA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 412.1
+  },
+  {
+   "rank": 89,
+   "nse_symbol": "CUBEXTUB",
+   "symbol": "CUBEXTUB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 191.43
+  },
+  {
+   "rank": 90,
+   "nse_symbol": "SHYAMMETL",
+   "symbol": "SHYAMMETL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1300.6
+  },
+  {
+   "rank": 91,
+   "nse_symbol": "BLSE",
+   "symbol": "BLSE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 149.81
+  },
+  {
+   "rank": 92,
+   "nse_symbol": "AUROPHARMA",
+   "symbol": "AUROPHARMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1800.0
+  },
+  {
+   "rank": 93,
+   "nse_symbol": "DEEDEV",
+   "symbol": "DEEDEV.NS",
+   "weight": 0.002413793103,
+   "ref_close": 542.8
+  },
+  {
+   "rank": 94,
+   "nse_symbol": "SYRMA",
+   "symbol": "SYRMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1459.3
+  },
+  {
+   "rank": 95,
+   "nse_symbol": "VINDHYATEL",
+   "symbol": "VINDHYATEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2471.8
+  },
+  {
+   "rank": 96,
+   "nse_symbol": "AETHER",
+   "symbol": "AETHER.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1561.8
+  },
+  {
+   "rank": 97,
+   "nse_symbol": "BOSCHLTD",
+   "symbol": "BOSCHLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 50700.0
+  },
+  {
+   "rank": 98,
+   "nse_symbol": "AKUMS",
+   "symbol": "AKUMS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 734.95
+  },
+  {
+   "rank": 99,
+   "nse_symbol": "PREMIERPOL",
+   "symbol": "PREMIERPOL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 91.4
+  },
+  {
+   "rank": 100,
+   "nse_symbol": "NRBBEARING",
+   "symbol": "NRBBEARING.NS",
+   "weight": 0.002413793103,
+   "ref_close": 431.1
+  },
+  {
+   "rank": 101,
+   "nse_symbol": "LOKESHMACH",
+   "symbol": "LOKESHMACH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 369.05
+  },
+  {
+   "rank": 102,
+   "nse_symbol": "SHIVAUM",
+   "symbol": "SHIVAUM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 554.35
+  },
+  {
+   "rank": 103,
+   "nse_symbol": "GANDHAR",
+   "symbol": "GANDHAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 251.48
+  },
+  {
+   "rank": 104,
+   "nse_symbol": "CRAFTSMAN",
+   "symbol": "CRAFTSMAN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 10465.0
+  },
+  {
+   "rank": 105,
+   "nse_symbol": "DPABHUSHAN",
+   "symbol": "DPABHUSHAN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1934.7
+  },
+  {
+   "rank": 106,
+   "nse_symbol": "SATIN",
+   "symbol": "SATIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 262.51
+  },
+  {
+   "rank": 107,
+   "nse_symbol": "PVRINOX",
+   "symbol": "PVRINOX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1565.6
+  },
+  {
+   "rank": 108,
+   "nse_symbol": "OAL",
+   "symbol": "OAL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 493.75
+  },
+  {
+   "rank": 109,
+   "nse_symbol": "ZIMLAB",
+   "symbol": "ZIMLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 131.67
+  },
+  {
+   "rank": 110,
+   "nse_symbol": "PARAS",
+   "symbol": "PARAS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1243.3
+  },
+  {
+   "rank": 111,
+   "nse_symbol": "PAYTM",
+   "symbol": "PAYTM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1794.4
+  },
+  {
+   "rank": 112,
+   "nse_symbol": "INDOBORAX",
+   "symbol": "INDOBORAX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 425.65
+  },
+  {
+   "rank": 113,
+   "nse_symbol": "UFBL",
+   "symbol": "UFBL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 538.7
+  },
+  {
+   "rank": 114,
+   "nse_symbol": "SOTL",
+   "symbol": "SOTL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 676.95
+  },
+  {
+   "rank": 115,
+   "nse_symbol": "GHCLTEXTIL",
+   "symbol": "GHCLTEXTIL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 127.87
+  },
+  {
+   "rank": 116,
+   "nse_symbol": "NAVINFLUOR",
+   "symbol": "NAVINFLUOR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 9010.0
+  },
+  {
+   "rank": 117,
+   "nse_symbol": "ICIL",
+   "symbol": "ICIL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 489.85
+  },
+  {
+   "rank": 118,
+   "nse_symbol": "ENTERO",
+   "symbol": "ENTERO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1900.4
+  },
+  {
+   "rank": 119,
+   "nse_symbol": "KENNAMET",
+   "symbol": "KENNAMET.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3585.6
+  },
+  {
+   "rank": 120,
+   "nse_symbol": "KTKBANK",
+   "symbol": "KTKBANK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 318.9
+  },
+  {
+   "rank": 121,
+   "nse_symbol": "MOTHERSON",
+   "symbol": "MOTHERSON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 158.55
+  },
+  {
+   "rank": 122,
+   "nse_symbol": "NILKAMAL",
+   "symbol": "NILKAMAL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2010.7
+  },
+  {
+   "rank": 123,
+   "nse_symbol": "STYLAMIND",
+   "symbol": "STYLAMIND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3139.1
+  },
+  {
+   "rank": 124,
+   "nse_symbol": "SWARAJ",
+   "symbol": "SWARAJ.NS",
+   "weight": 0.002413793103,
+   "ref_close": 370.25
+  },
+  {
+   "rank": 125,
+   "nse_symbol": "IPCALAB",
+   "symbol": "IPCALAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1941.8
+  },
+  {
+   "rank": 126,
+   "nse_symbol": "ROSSTECH",
+   "symbol": "ROSSTECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1383.4
+  },
+  {
+   "rank": 127,
+   "nse_symbol": "COMSYN",
+   "symbol": "COMSYN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 246.23
+  },
+  {
+   "rank": 128,
+   "nse_symbol": "KINGFA",
+   "symbol": "KINGFA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 5932.0
+  },
+  {
+   "rank": 129,
+   "nse_symbol": "SONAMLTD",
+   "symbol": "SONAMLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 69.98
+  },
+  {
+   "rank": 130,
+   "nse_symbol": "LUMAXTECH",
+   "symbol": "LUMAXTECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2327.4
+  },
+  {
+   "rank": 131,
+   "nse_symbol": "TIRUPATIFL",
+   "symbol": "TIRUPATIFL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 66.04
+  },
+  {
+   "rank": 132,
+   "nse_symbol": "KOPRAN",
+   "symbol": "KOPRAN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 261.73
+  },
+  {
+   "rank": 133,
+   "nse_symbol": "ORIENTHOT",
+   "symbol": "ORIENTHOT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 175.3
+  },
+  {
+   "rank": 134,
+   "nse_symbol": "INDORAMA",
+   "symbol": "INDORAMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 76.57
+  },
+  {
+   "rank": 135,
+   "nse_symbol": "VADILALIND",
+   "symbol": "VADILALIND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 7107.5
+  },
+  {
+   "rank": 136,
+   "nse_symbol": "MMP",
+   "symbol": "MMP.NS",
+   "weight": 0.002413793103,
+   "ref_close": 427.35
+  },
+  {
+   "rank": 137,
+   "nse_symbol": "AVTNPL",
+   "symbol": "AVTNPL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 99.65
+  },
+  {
+   "rank": 138,
+   "nse_symbol": "ONEPOINT",
+   "symbol": "ONEPOINT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 75.56
+  },
+  {
+   "rank": 139,
+   "nse_symbol": "OPTIEMUS",
+   "symbol": "OPTIEMUS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 746.75
+  },
+  {
+   "rank": 140,
+   "nse_symbol": "AEGISLOG",
+   "symbol": "AEGISLOG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1141.1
+  },
+  {
+   "rank": 141,
+   "nse_symbol": "ASTRAMICRO",
+   "symbol": "ASTRAMICRO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1557.8
+  },
+  {
+   "rank": 142,
+   "nse_symbol": "NYKAA",
+   "symbol": "NYKAA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 353.0
+  },
+  {
+   "rank": 143,
+   "nse_symbol": "EIMCOELECO",
+   "symbol": "EIMCOELECO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2431.1
+  },
+  {
+   "rank": 144,
+   "nse_symbol": "ESAFSFB",
+   "symbol": "ESAFSFB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 42.04
+  },
+  {
+   "rank": 145,
+   "nse_symbol": "PTCIL",
+   "symbol": "PTCIL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 24335.0
+  },
+  {
+   "rank": 146,
+   "nse_symbol": "TCPLPACK",
+   "symbol": "TCPLPACK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4431.1
+  },
+  {
+   "rank": 147,
+   "nse_symbol": "MANINDS",
+   "symbol": "MANINDS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 797.7
+  },
+  {
+   "rank": 148,
+   "nse_symbol": "AMANTA",
+   "symbol": "AMANTA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 195.28
+  },
+  {
+   "rank": 149,
+   "nse_symbol": "GUFICBIO",
+   "symbol": "GUFICBIO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 430.35
+  },
+  {
+   "rank": 150,
+   "nse_symbol": "COFORGE",
+   "symbol": "COFORGE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2076.0
+  },
+  {
+   "rank": 151,
+   "nse_symbol": "RADICO",
+   "symbol": "RADICO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4515.2
+  },
+  {
+   "rank": 152,
+   "nse_symbol": "E2E",
+   "symbol": "E2E.NS",
+   "weight": 0.002413793103,
+   "ref_close": 487.05
+  },
+  {
+   "rank": 153,
+   "nse_symbol": "HESTERBIO",
+   "symbol": "HESTERBIO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2371.4
+  },
+  {
+   "rank": 154,
+   "nse_symbol": "SPORTKING",
+   "symbol": "SPORTKING.NS",
+   "weight": 0.002413793103,
+   "ref_close": 194.33
+  },
+  {
+   "rank": 155,
+   "nse_symbol": "QUESS",
+   "symbol": "QUESS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 320.1
+  },
+  {
+   "rank": 156,
+   "nse_symbol": "VARROC",
+   "symbol": "VARROC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 792.85
+  },
+  {
+   "rank": 157,
+   "nse_symbol": "CENTUM",
+   "symbol": "CENTUM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4069.2
+  },
+  {
+   "rank": 158,
+   "nse_symbol": "PANAMAPET",
+   "symbol": "PANAMAPET.NS",
+   "weight": 0.002413793103,
+   "ref_close": 438.25
+  },
+  {
+   "rank": 159,
+   "nse_symbol": "REDINGTON",
+   "symbol": "REDINGTON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 327.5
+  },
+  {
+   "rank": 160,
+   "nse_symbol": "KESORAMIND",
+   "symbol": "KESORAMIND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 12.17
+  },
+  {
+   "rank": 161,
+   "nse_symbol": "DOLPHIN",
+   "symbol": "DOLPHIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 636.85
+  },
+  {
+   "rank": 162,
+   "nse_symbol": "INOXINDIA",
+   "symbol": "INOXINDIA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1870.2
+  },
+  {
+   "rank": 163,
+   "nse_symbol": "MCX",
+   "symbol": "MCX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3528.0
+  },
+  {
+   "rank": 164,
+   "nse_symbol": "LOTUSDEV",
+   "symbol": "LOTUSDEV.NS",
+   "weight": 0.002413793103,
+   "ref_close": 233.82
+  },
+  {
+   "rank": 165,
+   "nse_symbol": "ROLEXRINGS",
+   "symbol": "ROLEXRINGS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 201.17
+  },
+  {
+   "rank": 166,
+   "nse_symbol": "FEDERALBNK",
+   "symbol": "FEDERALBNK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 340.1
+  },
+  {
+   "rank": 167,
+   "nse_symbol": "GAYAPROJ",
+   "symbol": "GAYAPROJ.NS",
+   "weight": 0.002413793103,
+   "ref_close": 19.93
+  },
+  {
+   "rank": 168,
+   "nse_symbol": "KROSS",
+   "symbol": "KROSS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 291.0
+  },
+  {
+   "rank": 169,
+   "nse_symbol": "BAHETI",
+   "symbol": "BAHETI.NS",
+   "weight": 0.002413793103,
+   "ref_close": 818.15
+  },
+  {
+   "rank": 170,
+   "nse_symbol": "MAYURUNIQ",
+   "symbol": "MAYURUNIQ.NS",
+   "weight": 0.002413793103,
+   "ref_close": 745.3
+  },
+  {
+   "rank": 171,
+   "nse_symbol": "ACMESOLAR",
+   "symbol": "ACMESOLAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 394.95
+  },
+  {
+   "rank": 172,
+   "nse_symbol": "GNA",
+   "symbol": "GNA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 564.95
+  },
+  {
+   "rank": 173,
+   "nse_symbol": "MAWANASUG",
+   "symbol": "MAWANASUG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 149.92
+  },
+  {
+   "rank": 174,
+   "nse_symbol": "RML",
+   "symbol": "RML.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1256.4
+  },
+  {
+   "rank": 175,
+   "nse_symbol": "GALAPREC",
+   "symbol": "GALAPREC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1165.4
+  },
+  {
+   "rank": 176,
+   "nse_symbol": "SHRINGARMS",
+   "symbol": "SHRINGARMS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 309.45
+  },
+  {
+   "rank": 177,
+   "nse_symbol": "INDHOTEL",
+   "symbol": "INDHOTEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 888.0
+  },
+  {
+   "rank": 178,
+   "nse_symbol": "ARVIND",
+   "symbol": "ARVIND.NS",
+   "weight": 0.002413793103,
+   "ref_close": 494.75
+  },
+  {
+   "rank": 179,
+   "nse_symbol": "MANCREDIT",
+   "symbol": "MANCREDIT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 241.26
+  },
+  {
+   "rank": 180,
+   "nse_symbol": "UNIPARTS",
+   "symbol": "UNIPARTS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 704.6
+  },
+  {
+   "rank": 181,
+   "nse_symbol": "NEOGEN",
+   "symbol": "NEOGEN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2548.6
+  },
+  {
+   "rank": 182,
+   "nse_symbol": "IBULLSLTD",
+   "symbol": "IBULLSLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 29.59
+  },
+  {
+   "rank": 183,
+   "nse_symbol": "ZYDUSLIFE",
+   "symbol": "ZYDUSLIFE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1197.9
+  },
+  {
+   "rank": 184,
+   "nse_symbol": "PCJEWELLER",
+   "symbol": "PCJEWELLER.NS",
+   "weight": 0.002413793103,
+   "ref_close": 15.77
+  },
+  {
+   "rank": 185,
+   "nse_symbol": "SUBEXLTD",
+   "symbol": "SUBEXLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 16.75
+  },
+  {
+   "rank": 186,
+   "nse_symbol": "APARINDS",
+   "symbol": "APARINDS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 14106.0
+  },
+  {
+   "rank": 187,
+   "nse_symbol": "KAMDHENU",
+   "symbol": "KAMDHENU.NS",
+   "weight": 0.002413793103,
+   "ref_close": 36.51
+  },
+  {
+   "rank": 188,
+   "nse_symbol": "RBA",
+   "symbol": "RBA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 88.62
+  },
+  {
+   "rank": 189,
+   "nse_symbol": "MUFIN",
+   "symbol": "MUFIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 141.46
+  },
+  {
+   "rank": 190,
+   "nse_symbol": "SAMBHV",
+   "symbol": "SAMBHV.NS",
+   "weight": 0.002413793103,
+   "ref_close": 163.39
+  },
+  {
+   "rank": 191,
+   "nse_symbol": "STEELCAS",
+   "symbol": "STEELCAS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 361.1
+  },
+  {
+   "rank": 192,
+   "nse_symbol": "SOUTHBANK",
+   "symbol": "SOUTHBANK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 57.75
+  },
+  {
+   "rank": 193,
+   "nse_symbol": "MWL",
+   "symbol": "MWL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 38.45
+  },
+  {
+   "rank": 194,
+   "nse_symbol": "CEIGALL",
+   "symbol": "CEIGALL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 384.05
+  },
+  {
+   "rank": 195,
+   "nse_symbol": "TASTYBITE",
+   "symbol": "TASTYBITE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 9929.5
+  },
+  {
+   "rank": 196,
+   "nse_symbol": "MTARTECH",
+   "symbol": "MTARTECH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 5448.5
+  },
+  {
+   "rank": 197,
+   "nse_symbol": "VIJAYA",
+   "symbol": "VIJAYA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1468.6
+  },
+  {
+   "rank": 198,
+   "nse_symbol": "TDPOWERSYS",
+   "symbol": "TDPOWERSYS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 576.5
+  },
+  {
+   "rank": 199,
+   "nse_symbol": "TMB",
+   "symbol": "TMB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 827.4
+  },
+  {
+   "rank": 200,
+   "nse_symbol": "VALIANTLAB",
+   "symbol": "VALIANTLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 116.1
+  },
+  {
+   "rank": 201,
+   "nse_symbol": "BHEL",
+   "symbol": "BHEL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 418.8
+  },
+  {
+   "rank": 202,
+   "nse_symbol": "PASUPTAC",
+   "symbol": "PASUPTAC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 71.32
+  },
+  {
+   "rank": 203,
+   "nse_symbol": "PPLPHARMA",
+   "symbol": "PPLPHARMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 239.32
+  },
+  {
+   "rank": 204,
+   "nse_symbol": "UNITEDPOLY",
+   "symbol": "UNITEDPOLY.NS",
+   "weight": 0.002413793103,
+   "ref_close": 52.3
+  },
+  {
+   "rank": 205,
+   "nse_symbol": "SHRIPISTON",
+   "symbol": "SHRIPISTON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4273.5
+  },
+  {
+   "rank": 206,
+   "nse_symbol": "CORDSCABLE",
+   "symbol": "CORDSCABLE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 307.7
+  },
+  {
+   "rank": 207,
+   "nse_symbol": "SENORES",
+   "symbol": "SENORES.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1161.0
+  },
+  {
+   "rank": 208,
+   "nse_symbol": "LLOYDSENGG",
+   "symbol": "LLOYDSENGG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 83.11
+  },
+  {
+   "rank": 209,
+   "nse_symbol": "SMSPHARMA",
+   "symbol": "SMSPHARMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 498.55
+  },
+  {
+   "rank": 210,
+   "nse_symbol": "SGFIN",
+   "symbol": "SGFIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 696.95
+  },
+  {
+   "rank": 211,
+   "nse_symbol": "SHREEPUSHK",
+   "symbol": "SHREEPUSHK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 561.4
+  },
+  {
+   "rank": 212,
+   "nse_symbol": "LALPATHLAB",
+   "symbol": "LALPATHLAB.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1970.0
+  },
+  {
+   "rank": 213,
+   "nse_symbol": "ASKAUTOLTD",
+   "symbol": "ASKAUTOLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 614.9
+  },
+  {
+   "rank": 214,
+   "nse_symbol": "YUKEN",
+   "symbol": "YUKEN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1055.4
+  },
+  {
+   "rank": 215,
+   "nse_symbol": "PARACABLES",
+   "symbol": "PARACABLES.NS",
+   "weight": 0.002413793103,
+   "ref_close": 64.13
+  },
+  {
+   "rank": 216,
+   "nse_symbol": "MINDACORP",
+   "symbol": "MINDACORP.NS",
+   "weight": 0.002413793103,
+   "ref_close": 712.65
+  },
+  {
+   "rank": 217,
+   "nse_symbol": "CHENNPETRO",
+   "symbol": "CHENNPETRO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1441.8
+  },
+  {
+   "rank": 218,
+   "nse_symbol": "PASHUPATI",
+   "symbol": "PASHUPATI.NS",
+   "weight": 0.002413793103,
+   "ref_close": 108.43
+  },
+  {
+   "rank": 219,
+   "nse_symbol": "TVSMOTOR",
+   "symbol": "TVSMOTOR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4491.7
+  },
+  {
+   "rank": 220,
+   "nse_symbol": "FLUOROCHEM",
+   "symbol": "FLUOROCHEM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4665.5
+  },
+  {
+   "rank": 221,
+   "nse_symbol": "WELENT",
+   "symbol": "WELENT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 677.3
+  },
+  {
+   "rank": 222,
+   "nse_symbol": "BALRAMCHIN",
+   "symbol": "BALRAMCHIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 670.3
+  },
+  {
+   "rank": 223,
+   "nse_symbol": "INDNIPPON",
+   "symbol": "INDNIPPON.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1127.7
+  },
+  {
+   "rank": 224,
+   "nse_symbol": "NRAIL",
+   "symbol": "NRAIL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 673.0
+  },
+  {
+   "rank": 225,
+   "nse_symbol": "RISHABH",
+   "symbol": "RISHABH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 625.0
+  },
+  {
+   "rank": 226,
+   "nse_symbol": "RAMRAT",
+   "symbol": "RAMRAT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 514.25
+  },
+  {
+   "rank": 227,
+   "nse_symbol": "TECHM",
+   "symbol": "TECHM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1831.0
+  },
+  {
+   "rank": 228,
+   "nse_symbol": "CEMPRO",
+   "symbol": "CEMPRO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1323.3
+  },
+  {
+   "rank": 229,
+   "nse_symbol": "APOLLO",
+   "symbol": "APOLLO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 413.65
+  },
+  {
+   "rank": 230,
+   "nse_symbol": "KOTAKBANK",
+   "symbol": "KOTAKBANK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 480.0
+  },
+  {
+   "rank": 231,
+   "nse_symbol": "NUVAMA",
+   "symbol": "NUVAMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1848.1
+  },
+  {
+   "rank": 232,
+   "nse_symbol": "ADOR",
+   "symbol": "ADOR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1414.4
+  },
+  {
+   "rank": 233,
+   "nse_symbol": "DEEPINDS",
+   "symbol": "DEEPINDS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 641.7
+  },
+  {
+   "rank": 234,
+   "nse_symbol": "CAPLIPOINT",
+   "symbol": "CAPLIPOINT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2382.5
+  },
+  {
+   "rank": 235,
+   "nse_symbol": "KARURVYSYA",
+   "symbol": "KARURVYSYA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 370.05
+  },
+  {
+   "rank": 236,
+   "nse_symbol": "KMSUGAR",
+   "symbol": "KMSUGAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 32.95
+  },
+  {
+   "rank": 237,
+   "nse_symbol": "ETERNAL",
+   "symbol": "ETERNAL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 363.15
+  },
+  {
+   "rank": 238,
+   "nse_symbol": "TORNTPHARM",
+   "symbol": "TORNTPHARM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4750.0
+  },
+  {
+   "rank": 239,
+   "nse_symbol": "OCCLLTD",
+   "symbol": "OCCLLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 165.03
+  },
+  {
+   "rank": 240,
+   "nse_symbol": "TITAN",
+   "symbol": "TITAN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 5000.0
+  },
+  {
+   "rank": 241,
+   "nse_symbol": "SYNCOMF",
+   "symbol": "SYNCOMF.NS",
+   "weight": 0.002413793103,
+   "ref_close": 20.2
+  },
+  {
+   "rank": 242,
+   "nse_symbol": "THANGAMAYL",
+   "symbol": "THANGAMAYL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 4148.2
+  },
+  {
+   "rank": 243,
+   "nse_symbol": "ANTHEM",
+   "symbol": "ANTHEM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 915.55
+  },
+  {
+   "rank": 244,
+   "nse_symbol": "INDIAGLYCO",
+   "symbol": "INDIAGLYCO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 294.55
+  },
+  {
+   "rank": 245,
+   "nse_symbol": "SUNDRMFAST",
+   "symbol": "SUNDRMFAST.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1078.8
+  },
+  {
+   "rank": 246,
+   "nse_symbol": "IGPL",
+   "symbol": "IGPL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 575.0
+  },
+  {
+   "rank": 247,
+   "nse_symbol": "SMCGLOBAL",
+   "symbol": "SMCGLOBAL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 93.79
+  },
+  {
+   "rank": 248,
+   "nse_symbol": "RAIN",
+   "symbol": "RAIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 181.4
+  },
+  {
+   "rank": 249,
+   "nse_symbol": "PDSL",
+   "symbol": "PDSL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 403.9
+  },
+  {
+   "rank": 250,
+   "nse_symbol": "SEAMECLTD",
+   "symbol": "SEAMECLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1474.0
+  },
+  {
+   "rank": 251,
+   "nse_symbol": "DBOL",
+   "symbol": "DBOL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 127.32
+  },
+  {
+   "rank": 252,
+   "nse_symbol": "UTTAMSUGAR",
+   "symbol": "UTTAMSUGAR.NS",
+   "weight": 0.002413793103,
+   "ref_close": 359.6
+  },
+  {
+   "rank": 253,
+   "nse_symbol": "MMFL",
+   "symbol": "MMFL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 629.4
+  },
+  {
+   "rank": 254,
+   "nse_symbol": "VENUSPIPES",
+   "symbol": "VENUSPIPES.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1722.5
+  },
+  {
+   "rank": 255,
+   "nse_symbol": "DIVGIITTS",
+   "symbol": "DIVGIITTS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 884.45
+  },
+  {
+   "rank": 256,
+   "nse_symbol": "PRICOLLTD",
+   "symbol": "PRICOLLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 710.7
+  },
+  {
+   "rank": 257,
+   "nse_symbol": "ORCHPHARMA",
+   "symbol": "ORCHPHARMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 868.0
+  },
+  {
+   "rank": 258,
+   "nse_symbol": "ARFIN",
+   "symbol": "ARFIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 94.15
+  },
+  {
+   "rank": 259,
+   "nse_symbol": "AEROENTER",
+   "symbol": "AEROENTER.NS",
+   "weight": 0.002413793103,
+   "ref_close": 119.66
+  },
+  {
+   "rank": 260,
+   "nse_symbol": "BBOX",
+   "symbol": "BBOX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 810.95
+  },
+  {
+   "rank": 261,
+   "nse_symbol": "APOLLOPIPE",
+   "symbol": "APOLLOPIPE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 498.7
+  },
+  {
+   "rank": 262,
+   "nse_symbol": "PHOENIXLTD",
+   "symbol": "PHOENIXLTD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2154.9
+  },
+  {
+   "rank": 263,
+   "nse_symbol": "AZAD",
+   "symbol": "AZAD.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2422.7
+  },
+  {
+   "rank": 264,
+   "nse_symbol": "TIPSMUSIC",
+   "symbol": "TIPSMUSIC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 769.25
+  },
+  {
+   "rank": 265,
+   "nse_symbol": "NGLFINE",
+   "symbol": "NGLFINE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 2832.4
+  },
+  {
+   "rank": 266,
+   "nse_symbol": "AJANTPHARM",
+   "symbol": "AJANTPHARM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 3307.7
+  },
+  {
+   "rank": 267,
+   "nse_symbol": "ICICIBANK",
+   "symbol": "ICICIBANK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1571.2
+  },
+  {
+   "rank": 268,
+   "nse_symbol": "MARICO",
+   "symbol": "MARICO.NS",
+   "weight": 0.002413793103,
+   "ref_close": 897.75
+  },
+  {
+   "rank": 269,
+   "nse_symbol": "GRANULES",
+   "symbol": "GRANULES.NS",
+   "weight": 0.002413793103,
+   "ref_close": 799.65
+  },
+  {
+   "rank": 270,
+   "nse_symbol": "ARROWGREEN",
+   "symbol": "ARROWGREEN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 723.2
+  },
+  {
+   "rank": 271,
+   "nse_symbol": "VSSL",
+   "symbol": "VSSL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 362.25
+  },
+  {
+   "rank": 272,
+   "nse_symbol": "SMLMAH",
+   "symbol": "SMLMAH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 5259.5
+  },
+  {
+   "rank": 273,
+   "nse_symbol": "JSWINFRA",
+   "symbol": "JSWINFRA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 338.3
+  },
+  {
+   "rank": 274,
+   "nse_symbol": "KOVAI",
+   "symbol": "KOVAI.NS",
+   "weight": 0.002413793103,
+   "ref_close": 5948.5
+  },
+  {
+   "rank": 275,
+   "nse_symbol": "YATHARTH",
+   "symbol": "YATHARTH.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1026.95
+  },
+  {
+   "rank": 276,
+   "nse_symbol": "JGCHEM",
+   "symbol": "JGCHEM.NS",
+   "weight": 0.002413793103,
+   "ref_close": 582.05
+  },
+  {
+   "rank": 277,
+   "nse_symbol": "PRECWIRE",
+   "symbol": "PRECWIRE.NS",
+   "weight": 0.002413793103,
+   "ref_close": 401.45
+  },
+  {
+   "rank": 278,
+   "nse_symbol": "MANOMAY",
+   "symbol": "MANOMAY.NS",
+   "weight": 0.002413793103,
+   "ref_close": 247.65
+  },
+  {
+   "rank": 279,
+   "nse_symbol": "ONWARDTEC",
+   "symbol": "ONWARDTEC.NS",
+   "weight": 0.002413793103,
+   "ref_close": 377.3
+  },
+  {
+   "rank": 280,
+   "nse_symbol": "MAZDA",
+   "symbol": "MAZDA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 296.9
+  },
+  {
+   "rank": 281,
+   "nse_symbol": "STLNETWORK",
+   "symbol": "STLNETWORK.NS",
+   "weight": 0.002413793103,
+   "ref_close": 39.33
+  },
+  {
+   "rank": 282,
+   "nse_symbol": "KRONOX",
+   "symbol": "KRONOX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 194.32
+  },
+  {
+   "rank": 283,
+   "nse_symbol": "RATEGAIN",
+   "symbol": "RATEGAIN.NS",
+   "weight": 0.002413793103,
+   "ref_close": 726.35
+  },
+  {
+   "rank": 284,
+   "nse_symbol": "MATRIMONY",
+   "symbol": "MATRIMONY.NS",
+   "weight": 0.002413793103,
+   "ref_close": 549.2
+  },
+  {
+   "rank": 285,
+   "nse_symbol": "AYMSYNTEX",
+   "symbol": "AYMSYNTEX.NS",
+   "weight": 0.002413793103,
+   "ref_close": 260.91
+  },
+  {
+   "rank": 286,
+   "nse_symbol": "WABAG",
+   "symbol": "WABAG.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1988.2
+  },
+  {
+   "rank": 287,
+   "nse_symbol": "STOVEKRAFT",
+   "symbol": "STOVEKRAFT.NS",
+   "weight": 0.002413793103,
+   "ref_close": 796.5
+  },
+  {
+   "rank": 288,
+   "nse_symbol": "SOLARINDS",
+   "symbol": "SOLARINDS.NS",
+   "weight": 0.002413793103,
+   "ref_close": 18608.0
+  },
+  {
+   "rank": 289,
+   "nse_symbol": "IIFL",
+   "symbol": "IIFL.NS",
+   "weight": 0.002413793103,
+   "ref_close": 625.75
+  },
+  {
+   "rank": 290,
+   "nse_symbol": "WOCKPHARMA",
+   "symbol": "WOCKPHARMA.NS",
+   "weight": 0.002413793103,
+   "ref_close": 1947.0
+  },
+  {
+   "rank": null,
+   "nse_symbol": "GOLDBEES",
+   "symbol": "GOLDBEES.NS",
+   "weight": 0.1875,
+   "ref_close": 116.2,
+   "leg": "gold/gilt"
+  },
+  {
+   "rank": null,
+   "nse_symbol": "LTGILTBEES",
+   "symbol": "LTGILTBEES.NS",
+   "weight": 0.1125,
+   "ref_close": 29.72,
+   "leg": "gold/gilt"
+  }
+ ],
+ "weights_sum": 1.0,
+ "data": {
+  "last_session_in_data": "2026-11-06",
+  "panel_v21_px_sha": "e83b5bcb716ed7ea33f5db1485bc21bd286612522d86bb94a22eae743b339433",
+  "panel_v21_raw_sha": "18048de739886c670a68dbd8dfdbedf3d491439de37dbab0a6ae708f4b57c5b7",
+  "px_2026_sha": "5048a5de40c2cf705eb47851784bbcd4b215f4a0e7027397d92a0a4d39521954",
+  "px_forward_pa_sha": "6b75e2e858b7894ef496c5a2434ffb5acb7ccebcf5f33a27df9da2612721e691",
+  "ca_2026_sha": "a40dd99402f292886bc218ee0ab7789d4ed53ae98871f4cead4f3df1f8c46fd5",
+  "ca_factor_cells": 132,
+  "n_eligible": 1449
+ },
+ "code_commit": "e10cbbe4b44bbcf4f6ac47c9c86f56747996521d",
+ "computed_at_ist": "2026-11-07 17:04",
+ "replica": "reports/pool_a_targets_replica.json (names + weights == engine at 2025-07-01 and 2025-10-01)"
+}

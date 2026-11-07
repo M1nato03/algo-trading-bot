@@ -111,7 +111,16 @@ class StateValidator:
             if pos_market_value in (None, 0):
                 pos_market_value = shares * current_price
             market_value += float(pos_market_value or 0)
-        
+
+        # JAMBVANT J1 (2026-11-07): Pool B's BULL-sweep ETFs live in `sweep_etfs`, not in
+        # `positions`; they are part of current_equity, so they are part of this check.
+        for etf in (state.get("sweep_etfs") or {}).values():
+            etf_shares = int(etf.get("shares", 0) or 0)
+            etf_entry = float(etf.get("avg_entry", 0) or 0)
+            etf_price = float(etf.get("current_price", etf_entry) or etf_entry)
+            deployed_capital += etf_shares * etf_entry
+            market_value += float(etf.get("market_value") or etf_shares * etf_price)
+
         # Calculate realized P&L from trade history
         trade_history = state.get("trade_history", [])
         realized_pnl = sum(

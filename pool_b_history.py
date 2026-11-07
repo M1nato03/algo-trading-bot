@@ -337,7 +337,10 @@ def rebuild_from_scanner_data():
     print("\nRebuilding pool_b_history.json from dip_buyer_trades.json...")
 
     raw = _load_json(TRADES_FILE)
-    flat_history = raw.get("trade_history", [])
+    # JAMBVANT J1: the BULL-sweep ETF trades and the transfers to Pool A are not dip trades;
+    # the dip history and its analytics stay dip-only.
+    flat_history = [t for t in raw.get("trade_history", [])
+                    if not t.get("sweep") and t.get("action") in ("BUY", "SELL")]
     open_positions = raw.get("positions", {})
     open_position_tickers = {
         ticker

@@ -310,7 +310,14 @@ def execute_trades(buy_signals: dict, prices: dict):
     
     # 3. Write to paper_trades.json
     print("  [3/3] Simulating MOC Orders...")
-    
+
+    # JAMBVANT J1 (Jenil 2026-11-07): Pool A is the main book; only jambvant_j1.py trades it.
+    from jambvant_j1 import main_book_active
+    if main_book_active():
+        print("  ℹ️  JAMBVANT J1: Pool A = main book (jambvant_j1.py). MOC signals are information only; "
+              "no Pool A order written.")
+        return
+
     trades_data = safe_load_json(
         TRADES_FILE,
         {"cash": 100000.0, "positions": {}, "trade_history": []},

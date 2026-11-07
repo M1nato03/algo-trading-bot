@@ -254,6 +254,33 @@ def stage_pool_b() -> tuple[str, str, dict[str, Any]]:
                   f"(T1={summary['new_t1']} T2={summary['new_t2']} T3={summary['new_t3']})"), summary
 
 
+def stage_jambvant_j1() -> tuple[str, str, dict[str, Any]]:
+    """JAMBVANT J1 (Jenil 2026-11-07): Pool B BULL sweep / BEAR unwind, then the Pool A
+    main-book executor (the only code allowed to trade Pool A). Runs AFTER the Pool B
+    scan, so the money moves happen at the close after Pool B's own trades, as in the
+    P100-A102 test. Both state files are written only after every step succeeded."""
+    configure_safety_env()
+    import jambvant_j1
+
+    out = jambvant_j1.run(str(BASE_DIR))
+    if out.get("status") == "SKIPPED":
+        return WARN, out.get("reason", "J1 skipped"), out
+    parts = [f"regime {out['regime']}"]
+    if out.get("sweep"):
+        parts.append(f"swept Rs {out['sweep']['to_pool_a']:,.0f} to Pool A + Rs {out['sweep']['etf_spent']:,.0f} into sweep ETFs")
+    if out.get("unwind"):
+        parts.append(f"sold sweep ETFs for Rs {out['unwind']['proceeds']:,.0f}")
+    if out.get("pool_a"):
+        parts.append(f"Pool A {out['pool_a']['mode']} ({out['pool_a']['trades']} trades)")
+    else:
+        parts.append(f"Pool A holds (targets {out['targets_signal_date']} already applied)")
+    unpriced = (out.get("pool_a") or {}).get("unpriced_targets") or []
+    status = WARN if unpriced else PASS
+    if unpriced:
+        parts.append(f"{len(unpriced)} target(s) without a close today, held as cash")
+    return status, "; ".join(parts), out
+
+
 def stage_pool_a() -> tuple[str, str, dict[str, Any]]:
     model_file = BASE_DIR / "archive" / "xgboost_meta_classifier.json"
     if not model_file.exists() or model_file.stat().st_size == 0:
@@ -407,6 +434,7 @@ def main() -> int:
         ("Sentiment engine", stage_sentiment, False),
         ("State validation", stage_state_validation, True),
         ("Pool B scanner", stage_pool_b, True),
+        ("JAMBVANT J1 Pool A main book + Pool B sweep", stage_jambvant_j1, True),
         ("Pool A daily scanner", stage_pool_a, True),
         ("Pre-execution stale-signal validator", stage_pre_execution_validator, True),
     ]
