@@ -1,6 +1,6 @@
 {
-  "current_equity": 464895.24,
-  "cash": 3854.257462554946,
+  "current_equity": 416389.97,
+  "cash": 3803.480749542246,
   "positions": {
     "AMBUJACEM.NS": {
       "name": "AMBUJACEM",
@@ -23,7 +23,7 @@
       "sma200": 432.24,
       "rsi": 62.42,
       "dist_to_sma200_pct": -9.88,
-      "last_price_sync": "2026-11-09 21:03:58",
+      "last_price_sync": "2026-11-10 18:13:04",
       "vault_amount_used": 24175.802010467527
     },
     "BLUESTARCO.NS": {
@@ -47,7 +47,7 @@
       "sma200": 1666.26,
       "rsi": 51.73,
       "dist_to_sma200_pct": -5.33,
-      "last_price_sync": "2026-11-09 21:03:58"
+      "last_price_sync": "2026-11-10 18:13:04"
     },
     "VEDL.NS": {
       "name": "VEDL",
@@ -70,7 +70,7 @@
       "sma200": 412.71,
       "rsi": 61.49,
       "dist_to_sma200_pct": -36.52,
-      "last_price_sync": "2026-11-09 21:03:58",
+      "last_price_sync": "2026-11-10 18:13:04",
       "vault_amount_used": 22062.539461364744
     },
     "KPITTECH.NS": {
@@ -94,30 +94,7 @@
       "sma200": 680.49,
       "rsi": 54.46,
       "dist_to_sma200_pct": -20.3,
-      "last_price_sync": "2026-11-09 21:03:58"
-    },
-    "PATANJALI.NS": {
-      "name": "PATANJALI",
-      "ticker": "PATANJALI.NS",
-      "total_shares": 161,
-      "avg_entry": 344.58354025894073,
-      "total_cost": 55477.94998168945,
-      "t1": true,
-      "t2": true,
-      "t3": false,
-      "shares_t1": 79,
-      "shares_t2": 82,
-      "shares_t3": 0,
-      "entry_date": "2026-07-27",
-      "days_above_sma": 1,
-      "current_price": 429.45,
-      "market_value": 69141.45,
-      "unrealized_pnl": 13663.5,
-      "unrealized_pnl_pct": 24.63,
-      "sma200": 421.96,
-      "rsi": 74.93,
-      "dist_to_sma200_pct": 1.77,
-      "last_price_sync": "2026-11-09 21:03:58"
+      "last_price_sync": "2026-11-10 18:13:04"
     },
     "RVNL.NS": {
       "name": "RVNL",
@@ -140,7 +117,7 @@
       "sma200": 250.08,
       "rsi": 59.08,
       "dist_to_sma200_pct": -19.34,
-      "last_price_sync": "2026-11-09 21:03:58"
+      "last_price_sync": "2026-11-10 18:13:04"
     },
     "HDFCLIFE.NS": {
       "name": "HDFCLIFE",
@@ -163,7 +140,7 @@
       "sma200": 594.0,
       "rsi": 65.29,
       "dist_to_sma200_pct": -4.81,
-      "last_price_sync": "2026-11-09 21:03:58"
+      "last_price_sync": "2026-11-10 18:13:04"
     }
   },
   "trade_history": [
@@ -816,37 +793,85 @@
       "strategy": "POOL_B_SWEEP_ETF",
       "sweep": true,
       "date": "2026-11-09"
+    },
+    {
+      "action": "SELL",
+      "symbol": "PATANJALI",
+      "ticker": "PATANJALI.NS",
+      "shares": 161,
+      "exit_price": 429.45,
+      "avg_entry": 344.58,
+      "pnl": 13594.36,
+      "pnl_pct": 24.5,
+      "reason": "SMA200_MEAN_REVERSION",
+      "date": "2026-11-10",
+      "strategy": "POOL_B_DIP"
+    },
+    {
+      "action": "TRANSFER_OUT",
+      "amount": 48415.44,
+      "destination": "to Pool A",
+      "reason": "J1_BULL_SWEEP_70PCT",
+      "strategy": "J1_TRANSFER",
+      "free_cash_before": 69164.91,
+      "date": "2026-11-10"
+    },
+    {
+      "action": "BUY",
+      "symbol": "GOLDBEES",
+      "ticker": "GOLDBEES.NS",
+      "shares": 124,
+      "entry_price": 116.86000061035156,
+      "cost_incl_comm": 14505.13,
+      "commission": 14.49,
+      "reason": "J1_BULL_SWEEP_30PCT_ETF",
+      "strategy": "POOL_B_SWEEP_ETF",
+      "sweep": true,
+      "date": "2026-11-10"
+    },
+    {
+      "action": "BUY",
+      "symbol": "LTGILTBEES",
+      "ticker": "LTGILTBEES.NS",
+      "shares": 208,
+      "entry_price": 29.790000915527344,
+      "cost_incl_comm": 6202.52,
+      "commission": 6.2,
+      "reason": "J1_BULL_SWEEP_30PCT_ETF",
+      "strategy": "POOL_B_SWEEP_ETF",
+      "sweep": true,
+      "date": "2026-11-10"
     }
   ],
-  "last_scan": "2026-11-09",
-  "scan_count": 213,
+  "last_scan": "2026-11-10",
+  "scan_count": 214,
   "vault_balance": 3761.6585281677258,
-  "last_price_sync": "2026-11-09 21:03:58",
-  "peak_equity": 484753.23,
+  "last_price_sync": "2026-11-10 18:13:04",
+  "peak_equity": 436337.79,
   "sweep_etfs": {
     "GOLDBEES.NS": {
       "ticker": "GOLDBEES.NS",
       "name": "GOLDBEES",
-      "shares": 192,
+      "shares": 316,
       "avg_entry": 116.86000061035156,
-      "total_cost": 22459.55723730469,
+      "total_cost": 36964.68795306396,
       "entry_date": "2026-11-09",
       "strategy": "POOL_B_SWEEP_ETF",
       "current_price": 116.86,
-      "market_value": 22437.12
+      "market_value": 36927.76
     },
     "LTGILTBEES.NS": {
       "ticker": "LTGILTBEES.NS",
       "name": "LTGILTBEES",
-      "shares": 324,
+      "shares": 532,
       "avg_entry": 29.790000915527344,
-      "total_cost": 9661.61225692749,
+      "total_cost": 15864.128767547607,
       "entry_date": "2026-11-09",
       "strategy": "POOL_B_SWEEP_ETF",
       "current_price": 29.79,
-      "market_value": 9651.96
+      "market_value": 15848.28
     }
   },
-  "transferred_out_to_pool_a_total": 75165.46,
+  "transferred_out_to_pool_a_total": 123580.9,
   "peak_equity_policy": "J1: peak_equity is reduced by each TRANSFER_OUT to Pool A (transferred_out_to_pool_a_total)"
 }
