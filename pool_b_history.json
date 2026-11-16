@@ -485,13 +485,13 @@
       "tranche": "T1",
       "shares": 51,
       "capital_deployed": 27567.54,
-      "exit_date": null,
-      "exit_price": null,
-      "exit_reason": null,
-      "pnl": null,
-      "pnl_pct": null,
-      "holding_days": null,
-      "status": "OPEN"
+      "exit_date": "2026-11-16",
+      "exit_price": 592.25,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2607.01,
+      "pnl_pct": 9.46,
+      "holding_days": 98,
+      "status": "CLOSED"
     },
     {
       "trade_id": "PB030",
@@ -502,14 +502,14 @@
       "tranche": "T2",
       "shares": 52,
       "capital_deployed": 27907.68,
-      "exit_date": null,
-      "exit_price": null,
-      "exit_reason": null,
-      "pnl": null,
-      "pnl_pct": null,
-      "holding_days": null,
-      "status": "OPEN"
+      "exit_date": "2026-11-16",
+      "exit_price": 592.25,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 2858.52,
+      "pnl_pct": 10.24,
+      "holding_days": 97,
+      "status": "CLOSED"
     }
   ],
-  "last_updated": "2026-11-10 18:13:04"
+  "last_updated": "2026-11-16 20:42:17"
 }

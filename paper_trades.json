@@ -1,28 +1,28 @@
 {
-  "cash": 54713.34936554327,
+  "cash": 78310.33714463987,
   "positions": {
     "GOLDBEES": {
-      "shares": 967,
-      "entry_price": 124.56295877356071,
+      "shares": 1086,
+      "entry_price": 123.17649315821751,
       "sector": "GOLD_DEBT",
       "strategy": "MAIN_BOOK",
       "allocation": 70.0,
       "entry_date": "2026-04-23",
-      "total_cost": 120461.2624940796,
+      "total_cost": 133791.8702203064,
       "current_price": 111.91,
-      "market_value": 108216.97
+      "market_value": 121534.26
     },
     "LTGILTBEES": {
-      "shares": 2277,
-      "entry_price": 29.790000915527344,
-      "total_cost": 67899.66391674042,
+      "shares": 2472,
+      "entry_price": 29.76791348272157,
+      "total_cost": 73659.86841141702,
       "ticker": "LTGILTBEES.NS",
       "sector": "GOLD_DEBT",
       "strategy": "MAIN_BOOK",
       "allocation": 11.25,
       "entry_date": "2026-11-09",
-      "current_price": 29.54,
-      "market_value": 67262.58
+      "current_price": 29.51,
+      "market_value": 72948.72
     },
     "BLISSGVS": {
       "shares": 19,
@@ -1091,10 +1091,44 @@
       "reason": "J1_SWEEP_INFLOW",
       "strategy": "MAIN_BOOK",
       "date": "2026-11-10"
+    },
+    {
+      "action": "TRANSFER_IN",
+      "amount": 42687.8,
+      "source": "from Pool B",
+      "reason": "J1_BULL_SWEEP_70PCT",
+      "strategy": "J1_TRANSFER",
+      "date": "2026-11-16"
+    },
+    {
+      "action": "BUY",
+      "symbol": "GOLDBEES",
+      "ticker": "GOLDBEES.NS",
+      "shares": 119,
+      "entry_price": 111.91000366210938,
+      "cost_incl_comm": 13330.61,
+      "commission": 13.32,
+      "pnl": 0,
+      "reason": "J1_SWEEP_INFLOW",
+      "strategy": "MAIN_BOOK",
+      "date": "2026-11-16"
+    },
+    {
+      "action": "BUY",
+      "symbol": "LTGILTBEES",
+      "ticker": "LTGILTBEES.NS",
+      "shares": 195,
+      "entry_price": 29.510000228881836,
+      "cost_incl_comm": 5760.2,
+      "commission": 5.75,
+      "pnl": 0,
+      "reason": "J1_SWEEP_INFLOW",
+      "strategy": "MAIN_BOOK",
+      "date": "2026-11-16"
     }
   ],
   "last_rebalance": "2026-05-30",
-  "transferred_in_from_pool_b_total": 123580.9,
+  "transferred_in_from_pool_b_total": 166268.7,
   "main_book": {
     "book": "dial_s31_gg30",
     "applied_signal_date": "2026-11-06",
@@ -1104,6 +1138,6 @@
     "n_names": 30,
     "rule": "JAMBVANT J1 (Jenil 2026-11-07); quant_panel pool_a_targets.py"
   },
-  "current_equity": 605937.38,
-  "last_price_sync": "2026-11-13 18:03:27"
+  "current_equity": 648537.8,
+  "last_price_sync": "2026-11-16 20:42:22"
 }
