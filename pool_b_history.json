@@ -179,13 +179,13 @@
       "tranche": "T1",
       "shares": 33,
       "capital_deployed": 54871.12,
-      "exit_date": null,
-      "exit_price": null,
-      "exit_reason": null,
-      "pnl": null,
-      "pnl_pct": null,
-      "holding_days": null,
-      "status": "OPEN"
+      "exit_date": "2026-11-23",
+      "exit_price": 1791.0,
+      "exit_reason": "SMA200_MEAN_REVERSION",
+      "pnl": 4172.78,
+      "pnl_pct": 7.6,
+      "holding_days": 196,
+      "status": "CLOSED"
     },
     {
       "trade_id": "PB012",
@@ -511,5 +511,5 @@
       "status": "CLOSED"
     }
   ],
-  "last_updated": "2026-11-16 20:42:17"
+  "last_updated": "2026-11-23 22:14:54"
 }
