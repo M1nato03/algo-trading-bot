@@ -9,8 +9,8 @@
       "allocation": 70.0,
       "entry_date": "2026-04-23",
       "total_cost": 147808.64286475373,
-      "current_price": 103.05,
-      "market_value": 126030.15
+      "current_price": 100.11,
+      "market_value": 122434.53
     },
     "LTGILTBEES": {
       "shares": 2519,
@@ -21,8 +21,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 11.25,
       "entry_date": "2026-11-09",
-      "current_price": 29.78,
-      "market_value": 75015.82
+      "current_price": 29.89,
+      "market_value": 75292.91
     },
     "BLISSGVS": {
       "shares": 19,
@@ -1172,6 +1172,6 @@
     "n_names": 30,
     "rule": "JAMBVANT J1 (Jenil 2026-11-07); quant_panel pool_a_targets.py"
   },
-  "current_equity": 664423.19,
-  "last_price_sync": "2026-11-24 20:53:45"
+  "current_equity": 661104.65,
+  "last_price_sync": "2026-11-25 20:12:36"
 }
