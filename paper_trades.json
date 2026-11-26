@@ -21,8 +21,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 11.25,
       "entry_date": "2026-11-09",
-      "current_price": 29.89,
-      "market_value": 75292.91
+      "current_price": 29.78,
+      "market_value": 75015.82
     },
     "BLISSGVS": {
       "shares": 19,
@@ -33,8 +33,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 665.25,
-      "market_value": 12639.75
+      "current_price": 645.1,
+      "market_value": 12256.9
     },
     "CUPID": {
       "shares": 37,
@@ -45,8 +45,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 362.15,
-      "market_value": 13399.55
+      "current_price": 366.35,
+      "market_value": 13554.95
     },
     "DIACABS": {
       "shares": 34,
@@ -57,8 +57,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 364.05,
-      "market_value": 12377.7
+      "current_price": 347.9,
+      "market_value": 11828.6
     },
     "GCSL": {
       "shares": 16,
@@ -69,8 +69,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 849.3,
-      "market_value": 13588.8
+      "current_price": 852.45,
+      "market_value": 13639.2
     },
     "INDSWFTLAB": {
       "shares": 37,
@@ -81,8 +81,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 314.65,
-      "market_value": 11642.05
+      "current_price": 317.45,
+      "market_value": 11745.65
     },
     "KABRAEXTRU": {
       "shares": 17,
@@ -93,8 +93,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 724.25,
-      "market_value": 12312.25
+      "current_price": 716.55,
+      "market_value": 12181.35
     },
     "LAURUSLABS": {
       "shares": 5,
@@ -105,8 +105,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 2370.7,
-      "market_value": 11853.5
+      "current_price": 2460.0,
+      "market_value": 12300.0
     },
     "MENONBE": {
       "shares": 37,
@@ -117,8 +117,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 293.55,
-      "market_value": 10861.35
+      "current_price": 289.35,
+      "market_value": 10705.95
     },
     "NRL": {
       "shares": 76,
@@ -129,8 +129,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 181.11,
-      "market_value": 13764.36
+      "current_price": 180.14,
+      "market_value": 13690.64
     },
     "SANSERA": {
       "shares": 2,
@@ -141,8 +141,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 4619.3,
-      "market_value": 9238.6
+      "current_price": 4708.5,
+      "market_value": 9417.0
     },
     "SBC": {
       "shares": 188,
@@ -153,8 +153,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 68.07,
-      "market_value": 12797.16
+      "current_price": 68.27,
+      "market_value": 12834.76
     },
     "SHILPAMED": {
       "shares": 13,
@@ -165,8 +165,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 857.2,
-      "market_value": 11143.6
+      "current_price": 852.85,
+      "market_value": 11087.05
     },
     "SHREEJISPG": {
       "shares": 14,
@@ -177,8 +177,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 910.0,
-      "market_value": 12740.0
+      "current_price": 908.15,
+      "market_value": 12714.1
     },
     "SPECTRUM": {
       "shares": 2,
@@ -189,8 +189,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 4244.8,
-      "market_value": 8489.6
+      "current_price": 4032.6,
+      "market_value": 8065.2
     },
     "SSWL": {
       "shares": 23,
@@ -201,8 +201,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 490.45,
-      "market_value": 11280.35
+      "current_price": 494.2,
+      "market_value": 11366.6
     },
     "STLTECH": {
       "shares": 19,
@@ -213,8 +213,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 590.8,
-      "market_value": 11225.2
+      "current_price": 579.9,
+      "market_value": 11018.1
     },
     "SWANDEF": {
       "shares": 4,
@@ -225,8 +225,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 2864.6,
-      "market_value": 11458.4
+      "current_price": 2858.6,
+      "market_value": 11434.4
     },
     "TBZ": {
       "shares": 20,
@@ -237,8 +237,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 534.9,
-      "market_value": 10698.0
+      "current_price": 513.7,
+      "market_value": 10274.0
     },
     "CPPLUS": {
       "shares": 3,
@@ -249,8 +249,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 4074.1,
-      "market_value": 12222.3
+      "current_price": 4204.7,
+      "market_value": 12614.1
     },
     "BODALCHEM": {
       "shares": 80,
@@ -261,8 +261,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 140.59,
-      "market_value": 11247.2
+      "current_price": 133.57,
+      "market_value": 10685.6
     },
     "WELCORP": {
       "shares": 5,
@@ -273,8 +273,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 2152.8,
-      "market_value": 10764.0
+      "current_price": 2117.5,
+      "market_value": 10587.5
     },
     "RPEL": {
       "shares": 6,
@@ -285,8 +285,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 1863.7,
-      "market_value": 11182.2
+      "current_price": 1906.2,
+      "market_value": 11437.2
     },
     "SKYGOLD": {
       "shares": 13,
@@ -297,8 +297,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 819.45,
-      "market_value": 10652.85
+      "current_price": 802.3,
+      "market_value": 10429.9
     },
     "MBAPL": {
       "shares": 65,
@@ -309,8 +309,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 192.2,
-      "market_value": 12493.0
+      "current_price": 195.15,
+      "market_value": 12684.75
     },
     "KRISHANA": {
       "shares": 52,
@@ -321,8 +321,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 241.26,
-      "market_value": 12545.52
+      "current_price": 245.39,
+      "market_value": 12760.28
     },
     "UYFINCORP": {
       "shares": 426,
@@ -333,8 +333,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 30.82,
-      "market_value": 13129.32
+      "current_price": 29.48,
+      "market_value": 12558.48
     },
     "CNL": {
       "shares": 9,
@@ -345,8 +345,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 1370.0,
-      "market_value": 12330.0
+      "current_price": 1351.7,
+      "market_value": 12165.3
     },
     "KAPSTON": {
       "shares": 23,
@@ -357,8 +357,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 539.35,
-      "market_value": 12405.05
+      "current_price": 533.4,
+      "market_value": 12268.2
     },
     "SGMART": {
       "shares": 14,
@@ -369,8 +369,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 1036.8,
-      "market_value": 14515.2
+      "current_price": 829.45,
+      "market_value": 11612.3
     },
     "RATNAVEER": {
       "shares": 35,
@@ -381,8 +381,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 2.3333,
       "entry_date": "2026-11-09",
-      "current_price": 403.3,
-      "market_value": 14115.5
+      "current_price": 404.55,
+      "market_value": 14159.25
     }
   },
   "trade_history": [
@@ -1172,6 +1172,6 @@
     "n_names": 30,
     "rule": "JAMBVANT J1 (Jenil 2026-11-07); quant_panel pool_a_targets.py"
   },
-  "current_equity": 661104.65,
-  "last_price_sync": "2026-11-25 20:12:36"
+  "current_equity": 655792.52,
+  "last_price_sync": "2026-11-26 19:49:53"
 }
