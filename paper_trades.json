@@ -21,8 +21,8 @@
       "strategy": "MAIN_BOOK",
       "allocation": 11.25,
       "entry_date": "2026-11-09",
-      "current_price": 29.69,
-      "market_value": 74789.11
+      "current_price": 29.65,
+      "market_value": 74688.35
     },
     "BLISSGVS": {
       "shares": 19,
@@ -1172,6 +1172,6 @@
     "n_names": 30,
     "rule": "JAMBVANT J1 (Jenil 2026-11-07); quant_panel pool_a_targets.py"
   },
-  "current_equity": 676691.72,
-  "last_price_sync": "2026-12-03 12:53:10"
+  "current_equity": 676590.96,
+  "last_price_sync": "2026-12-04 19:26:59"
 }
