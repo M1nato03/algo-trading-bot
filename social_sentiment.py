@@ -317,7 +317,15 @@ def scrape_telegram(patterns: dict) -> tuple:
 
     try:
         client = TelegramClient(SESSION_FILE, int(api_id), api_hash)
-        client.start()
+        # Non-interactive: never call client.start() here. start() asks for a
+        # phone/OTP on the console and hangs the scheduler when the session has
+        # expired. If the session is not logged in, skip Telegram (scores = 0).
+        client.connect()
+        if not client.is_user_authorized():
+            print("  ⚠️  Telegram session not logged in — skipping Telegram "
+                  "(run: python social_sentiment.py --auth to re-login)")
+            client.disconnect()
+            return {}, {}
     except Exception as e:
         print(f"  ❌ Telegram connect failed: {e}")
         return {}, {}
