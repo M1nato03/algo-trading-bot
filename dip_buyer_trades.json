@@ -1,5 +1,5 @@
 {
-  "current_equity": 309362.28,
+  "current_equity": 310681.3,
   "cash": 3806.7501878032676,
   "positions": {
     "AMBUJACEM.NS": {
@@ -16,14 +16,14 @@
       "shares_t3": 59,
       "entry_date": "2026-04-09",
       "days_above_sma": 0,
-      "current_price": 323.7,
-      "market_value": 61503.0,
-      "unrealized_pnl": -18134.85,
-      "unrealized_pnl_pct": -22.77,
-      "sma200": 410.14,
-      "rsi": 22.8,
-      "dist_to_sma200_pct": -21.08,
-      "last_price_sync": "2026-12-22 17:42:26",
+      "current_price": 330.0,
+      "market_value": 62700.0,
+      "unrealized_pnl": -16937.85,
+      "unrealized_pnl_pct": -21.27,
+      "sma200": 409.3,
+      "rsi": 29.05,
+      "dist_to_sma200_pct": -19.37,
+      "last_price_sync": "2026-12-23 17:34:19",
       "vault_amount_used": 24175.802010467527
     },
     "VEDL.NS": {
@@ -40,14 +40,14 @@
       "shares_t3": 85,
       "entry_date": "2026-06-22",
       "days_above_sma": 0,
-      "current_price": 223.14,
-      "market_value": 61140.36,
-      "unrealized_pnl": -16305.04,
-      "unrealized_pnl_pct": -21.05,
-      "sma200": 351.21,
-      "rsi": 34.27,
-      "dist_to_sma200_pct": -36.47,
-      "last_price_sync": "2026-12-22 17:42:26",
+      "current_price": 222.8,
+      "market_value": 61047.2,
+      "unrealized_pnl": -16398.2,
+      "unrealized_pnl_pct": -21.17,
+      "sma200": 348.86,
+      "rsi": 34.01,
+      "dist_to_sma200_pct": -36.14,
+      "last_price_sync": "2026-12-23 17:34:19",
       "vault_amount_used": 22062.539461364744
     },
     "KPITTECH.NS": {
@@ -64,14 +64,14 @@
       "shares_t3": 0,
       "entry_date": "2026-07-03",
       "days_above_sma": 0,
-      "current_price": 559.1,
-      "market_value": 55350.9,
-      "unrealized_pnl": 77.05,
-      "unrealized_pnl_pct": 0.14,
-      "sma200": 619.58,
-      "rsi": 54.94,
-      "dist_to_sma200_pct": -9.76,
-      "last_price_sync": "2026-12-22 17:42:26"
+      "current_price": 552.8,
+      "market_value": 54727.2,
+      "unrealized_pnl": -546.65,
+      "unrealized_pnl_pct": -0.99,
+      "sma200": 618.53,
+      "rsi": 52.63,
+      "dist_to_sma200_pct": -10.63,
+      "last_price_sync": "2026-12-23 17:34:19"
     },
     "RVNL.NS": {
       "name": "RVNL",
@@ -87,14 +87,14 @@
       "shares_t3": 0,
       "entry_date": "2026-07-29",
       "days_above_sma": 0,
-      "current_price": 181.6,
-      "market_value": 45036.8,
-      "unrealized_pnl": -10476.6,
-      "unrealized_pnl_pct": -18.87,
-      "sma200": 231.23,
-      "rsi": 40.16,
-      "dist_to_sma200_pct": -21.46,
-      "last_price_sync": "2026-12-22 17:42:26"
+      "current_price": 184.08,
+      "market_value": 45651.84,
+      "unrealized_pnl": -9861.56,
+      "unrealized_pnl_pct": -17.76,
+      "sma200": 230.58,
+      "rsi": 44.77,
+      "dist_to_sma200_pct": -20.17,
+      "last_price_sync": "2026-12-23 17:34:19"
     }
   },
   "trade_history": [
@@ -893,10 +893,10 @@
       "date": "2026-11-23"
     }
   ],
-  "last_scan": "2026-12-22",
-  "scan_count": 236,
+  "last_scan": "2026-12-23",
+  "scan_count": 237,
   "vault_balance": 3761.6585281677258,
-  "last_price_sync": "2026-12-22 17:42:26",
+  "last_price_sync": "2026-12-23 17:34:19",
   "peak_equity": 352277.64,
   "sweep_etfs": {
     "GOLDBEES.NS": {
@@ -907,8 +907,8 @@
       "total_cost": 62114.96341007233,
       "entry_date": "2026-11-09",
       "strategy": "POOL_B_SWEEP_ETF",
-      "current_price": 101.27,
-      "market_value": 55799.77
+      "current_price": 101.66,
+      "market_value": 56014.66
     },
     "LTGILTBEES.NS": {
       "ticker": "LTGILTBEES.NS",
@@ -918,8 +918,8 @@
       "total_cost": 26635.07912227821,
       "entry_date": "2026-11-09",
       "strategy": "POOL_B_SWEEP_ETF",
-      "current_price": 29.86,
-      "market_value": 26724.7
+      "current_price": 29.87,
+      "market_value": 26733.65
     }
   },
   "transferred_out_to_pool_a_total": 207641.05,
